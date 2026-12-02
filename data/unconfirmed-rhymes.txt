@@ -95,3 +95,8 @@ somatic judge:claude-sonnet-5-5 overrule high AE D AH K
 storefront judge:claude-sonnet-5-5 overrule high AH N T
 biltong judge:claude-sonnet-5-5 missing-reading medium AA NG
 mutuality judge:claude-sonnet-5-5 overrule high AE L AH D IY
+sterol judge:claude-sonnet-5-5 missing-reading medium AA L
+googol judge:claude-sonnet-5-5 missing-reading medium AA L
+isopropanol judge:claude-sonnet-5-5 missing-reading medium AA L
+sacramental judge:claude-sonnet-5-5 overrule high EH N T AH L
+coos judge:claude-sonnet-5-5 overrule high UW Z

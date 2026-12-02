@@ -1,0 +1,9 @@
+# Tier moves from Session Records (#270, ADR-0015 amended). Machine-written by
+# `npm run tier:moves`; never hand-edited, and never by the Editor's Pass. Each
+# row moves a Bonus Word to Answer: the build reads it over the editor's
+# verdicts in data/tier-overrides.csv and under a locked one. Append-only:
+# nothing here moves a word back. The columns after the word are the evidence.
+word,moved,finds,sessions,lower_bound
+bebop,2026-12-02T04:31:27.628Z,2,2,0.2236
+lop,2026-12-02T04:31:27.628Z,2,2,0.2236
+sop,2026-12-02T04:31:27.628Z,2,2,0.2236

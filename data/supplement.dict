@@ -2544,3 +2544,59 @@ ornament(2) AO1 R N AH0 M EH2 N T
 # regiment: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
 regiment R EH1 JH AH0 M AH0 N T
 regiment(2) R EH1 JH AH0 M EH2 N T
+# pepped (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `slept` on EH P T at high confidence.
+pepped P EH1 P T
+# suscept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `slept` on EH P T at high confidence.
+suscept S AH0 S EH1 P T
+# pawl (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `wall` on AA L at high confidence.
+pawl P AO1 L
+# kickball (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `wall` on AA L at high confidence.
+kickball K IH1 K B AO2 L
+# awl (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `wall` on AA L at high confidence.
+awl AO1 L
+# trawl (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `wall` on AA L at high confidence.
+trawl T R AO1 L
+# sawhorse (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `horse` on AO R S at high confidence.
+sawhorse S AO1 HH AO2 R S
+# snored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+snored S N AO1 R D
+# cored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+cored K AO1 R D
+# unrestored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+unrestored AH2 N R IY0 S T AO1 R D
+# cartography (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `pornography` on AA G R AH F IY at high confidence.
+cartography K AA0 R T AA1 G R AH0 F IY0
+# filmography (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `pornography` on AA G R AH F IY at high confidence.
+filmography F IH0 L M AA1 G R AH0 F IY0
+# gobstopper (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `grasshopper` on AA P ER at high confidence.
+gobstopper G AA1 B S T AA2 P ER0
+# dander (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `commander` on AE N D ER at high confidence.
+dander D AE1 N D ER0
+# tared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `laird` on EH R D at high confidence.
+tared T EH1 R D
+# reshared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `laird` on EH R D at high confidence.
+reshared R IY0 SH EH1 R D
+# subdues (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `booze` on UW Z at high confidence.
+subdues S AH0 B D UW1 Z
+# flues (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `booze` on UW Z at high confidence.
+flues F L UW1 Z
+# gnus (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `booze` on UW Z at high confidence.
+gnus N UW1 Z
+# imbues (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `booze` on UW Z at high confidence.
+imbues IH0 M B Y UW1 Z
+# trues (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `booze` on UW Z at high confidence.
+trues T R UW1 Z
+# spearmint (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `sprint` on IH N T at high confidence.
+spearmint S P IH1 R M IH2 N T
+# chocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+chocks CH AA1 K S
+# crocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+crocks K R AA1 K S
+# unlocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+unlocks AH0 N L AA1 K S
+# unblocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+unblocks AH0 N B L AA1 K S
+# hocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+hocks HH AA1 K S
+# undocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+undocks AH0 N D AA1 K S
