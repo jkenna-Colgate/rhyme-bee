@@ -2519,31 +2519,6 @@ tang T AE1 NG
 twang T W AE1 NG
 # lastre: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against AE S T ER — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
 lastre L AE1 S T ER0
-# comment: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-comment K AA1 M AH0 N T
-comment(2) K AA1 M EH2 N T
-# compliment: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-compliment K AA1 M P L AH0 M AH0 N T
-compliment(2) K AA1 M P L AH0 M EH2 N T
-# complement: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-complement K AA1 M P L AH0 M AH0 N T
-complement(2) K AA1 M P L AH0 M EH2 N T
-# implement: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-implement IH1 M P L AH0 M AH0 N T
-implement(2) IH1 M P L AH0 M EH2 N T
-# document: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-document D AA1 K Y AH0 M AH0 N T
-document(2) D AA1 K Y UW0 M AH0 N T
-document(3) D AA1 K Y AH0 M EH2 N T
-# fragment: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-fragment F R AE1 G M AH0 N T
-fragment(2) F R AE1 G M EH2 N T
-# ornament: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-ornament AO1 R N AH0 M AH0 N T
-ornament(2) AO1 R N AH0 M EH2 N T
-# regiment: correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293), against EH N T — joins the engine's reading as an alternate rather than replacing it, so the word is accepted on either pronunciation (ADR-0017).
-regiment R EH1 JH AH0 M AH0 N T
-regiment(2) R EH1 JH AH0 M EH2 N T
 # pepped (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `slept` on EH P T at high confidence.
 pepped P EH1 P T
 # suscept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-02) ruled it a Rhyme for `slept` on EH P T at high confidence.
