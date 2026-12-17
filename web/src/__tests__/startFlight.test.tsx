@@ -188,6 +188,29 @@ describe("cleaning up", () => {
     expect(resizeListeners(unlistening)).toBe(resizeListeners(listening));
   });
 
+  it("leaves the page complete when a frame throws", () => {
+    openGame();
+    const listening = vi.spyOn(window, "addEventListener");
+    const unlistening = vi.spyOn(window, "removeEventListener");
+    tapStart();
+    advance(600);
+    expect(flight()).not.toBeNull();
+    const fault = vi.spyOn(Element.prototype, "setAttribute").mockImplementationOnce(() => {
+      throw new Error("a fault in the middle of a frame");
+    });
+
+    advance(16);
+
+    expect(fault.mock.results[0]?.type).toBe("throw");
+    expect(flight()).toBeNull();
+    expect(frames.size).toBe(0);
+    expect(leftovers()).toEqual([]);
+    const resizeListeners = (spy: typeof listening) => spy.mock.calls.filter(([type]) => type === "resize").length;
+    expect(resizeListeners(unlistening)).toBe(resizeListeners(listening));
+    expect(document.querySelector(".seed__word .perch")).not.toBeNull();
+    expect(answerBox()).not.toBeNull();
+  });
+
   it("flies on when only the height changes, as when a phone's keyboard opens", () => {
     openGame();
     tapStart();
