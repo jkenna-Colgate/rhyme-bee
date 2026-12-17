@@ -34,14 +34,18 @@
  * reworked. The colours are therefore written out again here, and `styles.css`
  * is where they come from.
  *
- * The one thing it shares is the two font files, whose hashed addresses the
- * build passes in (`servedFonts.ts`). They are small, and a recipient who goes on
- * to play already has them.
+ * It shares two things. One is the font files, whose hashed addresses the build
+ * passes in (`servedFonts.ts`). They are small, and a recipient who goes on to
+ * play already has them. The other is the bee, which is drawn in one place
+ * (`src/bee/Bee.tsx`) and written into the page here.
  */
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { escapeMarkup } from "./escapeMarkup.ts";
 import type { PageFonts } from "./servedFonts.ts";
 import type { ShareTarget } from "./src/share/shareTargets.ts";
+import { Bee } from "./src/bee/Bee.tsx";
 import { GAME_NAME, PREMISE } from "./src/brand.ts";
 
 /** The call into the game. The front page is the whole of the way in. */
@@ -110,6 +114,7 @@ export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
         border-bottom: 4px double;
         font: 400 clamp(2rem, 7vw, 3.2rem)/1.1 "Caprasimo", "Old Standard TT", serif;
       }
+      h1 svg { width: 1.25em; margin-right: 0.16em; vertical-align: -0.1em; }
       main {
         display: flex;
         align-items: center;
@@ -153,7 +158,7 @@ export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
     </style>
   </head>
   <body>
-    <h1>🐝 ${escapeMarkup(GAME_NAME)}</h1>
+    <h1>${renderToStaticMarkup(createElement(Bee))}${escapeMarkup(GAME_NAME)}</h1>
     <main>
       <img src="${escapeMarkup(target.badgePath)}" alt="${label}" />
       <div>
