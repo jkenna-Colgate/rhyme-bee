@@ -8,11 +8,20 @@ export interface LetterInk {
   baseline: number;
 }
 
+export interface InkFont {
+  weight: string;
+  family: string;
+}
+
+export function fontOf(style: CSSStyleDeclaration): InkFont {
+  return { weight: style.fontWeight, family: style.fontFamily };
+}
+
 const SIZE = 200;
 const measured = new Map<string, LetterInk | null>();
 
 /** Read off the letter drawn on a canvas, since a letter's box says nothing about its ink. */
-export function letterInk(letter: string, font: { weight: string; family: string }): LetterInk | null {
+export function letterInk(letter: string, font: InkFont): LetterInk | null {
   const key = `${font.weight} ${font.family} ${letter}`;
   if (!measured.has(key)) measured.set(key, measure(letter, `${font.weight} ${SIZE}px ${font.family}`));
   return measured.get(key)!;

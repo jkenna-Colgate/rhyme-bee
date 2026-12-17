@@ -50,7 +50,7 @@ function phone(width: number, height: number, top: { takeoff: number; word: numb
     takeoff: { x: 58, y: top.takeoff },
     word: { x: 20, y: top.word, width: wordWidth, height: 70 },
     letters,
-    underline: top.word + 66,
+    underlineY: top.word + 66,
     perch: { x: 20 + wordWidth - size / 2, y: top.word + 6 },
   };
 }

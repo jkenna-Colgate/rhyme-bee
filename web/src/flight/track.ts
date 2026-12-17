@@ -35,7 +35,7 @@ export class Track {
     const to = this.points[high]!;
     const span = this.distances[high]! - this.distances[low]!;
     const share = span === 0 ? 0 : (d - this.distances[low]!) / span;
-    return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+    return mixPoints(from, to, share);
   }
 
   /** Which way the line runs at `distance`, looking `reach` either side to smooth out the sampling. */
@@ -48,9 +48,9 @@ export class Track {
 }
 
 /** Builds a Track a stroke at a time, noting the distance at any point worth naming. */
-export class Course {
+export class Course<Mark extends string> {
   private readonly points: Point[];
-  private readonly marks = new Map<string, number>();
+  private readonly marks = new Map<Mark, number>();
 
   constructor(start: Point) {
     this.points = [start];
@@ -74,7 +74,7 @@ export class Course {
     for (let i = 1; i <= steps; i++) {
       const share = i / steps;
       this.points.push({
-        x: from.x + (x - from.x) * share,
+        x: lerp(from.x, x, share),
         y: from.y + (depth / 2) * Math.sin(Math.PI * humps * share),
       });
     }
@@ -98,16 +98,16 @@ export class Course {
     return this;
   }
 
-  mark(name: string): this {
+  mark(name: Mark): this {
     this.marks.set(name, this.track().length);
     return this;
   }
 
-  find(name: string): number | undefined {
+  find(name: Mark): number | undefined {
     return this.marks.get(name);
   }
 
-  marked(name: string): number {
+  marked(name: Mark): number {
     const distance = this.find(name);
     if (distance === undefined) throw new Error(`No mark called ${name}`);
     return distance;
@@ -120,6 +120,14 @@ export class Course {
 
 export function distanceBetween(a: Point, b: Point): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+export function lerp(from: number, to: number, share: number): number {
+  return from + (to - from) * share;
+}
+
+export function mixPoints(a: Point, b: Point, share: number): Point {
+  return { x: lerp(a.x, b.x, share), y: lerp(a.y, b.y, share) };
 }
 
 export function clamp(value: number, low: number, high: number): number {

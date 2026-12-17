@@ -17,21 +17,26 @@ import {
   type Pose,
   type Scene,
 } from "./flightPlan.ts";
-import { letterInk } from "./letterInk.ts";
-import { clamp, type Point } from "./track.ts";
+import { fontOf, letterInk } from "./letterInk.ts";
+import { clamp, distanceBetween, lerp, type Point } from "./track.ts";
 
 /** The start gate as it was at the tap, for the bee to fly out of once the page has changed. */
-export interface Departure {
-  /** No flight at all: the page changes at once, with the bee already on the word. */
-  flight: FlightKind | null;
-  gate?: { copy: HTMLElement; box: Box; bee: SVGSVGElement; takeoff: Point; screen: Box; beeScale: number };
+export interface GateAtTap {
+  copy: HTMLElement;
+  box: Box;
+  bee: SVGSVGElement;
+  takeoff: Point;
+  screen: Box;
+  beeScale: number;
 }
 
-const NO_FLIGHT: Departure = { flight: null };
+export type Departure = { flight: FlightKind; gate: GateAtTap } | { flight: "none" };
+
+const NO_FLIGHT: Departure = { flight: "none" };
 
 /** Whether the bee ends up standing on the Seed Word. */
 export function perches(departure: Departure | null): boolean {
-  return departure !== null && (departure.flight === null || departure.flight === "lands");
+  return departure !== null && (departure.flight === "none" || departure.flight === "lands");
 }
 
 /** Called from the start tap, after the Seed Word has been spoken. Never throws. */
@@ -94,13 +99,12 @@ const COMES_MS = 360;
 const DIP_MS = 420;
 
 /**
- * Plays the flight over a page that is already complete. Everything it hides it
- * puts back, so stopping it at any moment, or never starting it, leaves the page
- * as it should be. Returns the way to stop it.
+ * Plays the flight over a page that is already complete, and returns the way to stop it.
+ * Everything it hides it puts back, so a flight stopped at any moment leaves the page whole.
  */
 export function arrive(departure: Departure, page: HTMLElement): () => void {
+  if (departure.flight === "none") return () => {};
   const { flight: kind, gate } = departure;
-  if (!kind || !gate) return () => {};
   const changes = new PageChanges();
   let frame = 0;
   let stopped = false;
@@ -130,7 +134,7 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
     document.body.append(overlay);
     const going = gateWords(stage.gate).map(pieceOf);
     const coming = parts.arriving.map(pieceOf);
-    const letters = parts.letters.map((letter, i) => ({ ...pieceOf(letter), since: flight.letterRises[i]! }));
+    const letters = parts.letters.map((letter, i) => ({ ...pieceOf(letter), startedMs: flight.letterRisesMs[i]! }));
     const finalPanel = pageBox(parts.panel.getBoundingClientRect());
 
     for (const { element } of coming) {
@@ -145,29 +149,31 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
       changes.style(parts.perch, "visibility", "hidden");
       changes.keep(parts.perch, "transform");
     }
-    changes.className(parts.panel, "panel--arriving");
+    changes.addClassName(parts.panel, "panel--arriving");
     changes.keep(parts.panel, ...SKY_PROPERTIES);
-    changes.className(page, "arriving");
+    changes.addClassName(page, "arriving");
 
     const draw = (ms: number) => {
       const pose = poseAt(flight, ms);
       const sky = mixBoxes(gate.box, finalPanel, panelShareAt(flight, ms));
       placeSky(parts.panel, finalPanel, sky);
-      if (ms > flight.duration * 0.55) changes.removeClassName(page, "arriving");
+      if (ms > flight.durationMs * 0.55) changes.removeClassName(page, "arriving");
 
       const reach = reachAt(flight, ms);
       for (const piece of coming) {
-        const passed = Math.hypot(piece.middle.x - pose.at.x, piece.middle.y - pose.at.y) < reach - 70;
-        if (piece.since < 0 && passed && !stillUnder(sky, finalPanel, piece.box)) piece.since = ms;
-        if (piece.since >= 0) come(piece.element, ms - piece.since);
+        const passed = distanceBetween(piece.anchor, pose.at) < reach - 70;
+        if (piece.startedMs === null && passed && !stillUnder(sky, finalPanel, piece.box)) piece.startedMs = ms;
+        if (piece.startedMs !== null) come(piece.element, ms - piece.startedMs);
       }
-      for (const letter of letters) rise(letter.element, ms - letter.since);
-      const arriving = [...coming, ...letters].filter((piece) => piece.since >= 0 && piece.since <= ms + GOES_MS / 2);
+      for (const letter of letters) rise(letter.element, ms - letter.startedMs);
+      const arriving = [...coming, ...letters].filter(
+        (piece) => piece.startedMs !== null && piece.startedMs <= ms + GOES_MS / 2,
+      );
       for (const piece of going) {
-        const near = Math.hypot(piece.middle.x - pose.at.x, (piece.middle.y - pose.at.y) * 0.4) < reach + 40;
+        const near = distanceFlattened(piece.anchor, pose.at) < reach + 40;
         const inTheWay = arriving.some((other) => overlap(other.box, piece.box));
-        if (piece.since < 0 && (near || inTheWay)) piece.since = ms;
-        if (piece.since >= 0) leave(piece, pose.at, ms);
+        if (piece.startedMs === null && (near || inTheWay)) piece.startedMs = ms;
+        if (piece.startedMs !== null) leave(piece, pose.at, ms - piece.startedMs);
       }
 
       showBee(stage.bee, pose, flight, parts, ms);
@@ -180,7 +186,7 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
       try {
         const ms = now - start;
         draw(ms);
-        if (ms >= flight.ends) stop();
+        if (ms >= flight.endsMs) stop();
         else frame = requestAnimationFrame(step);
       } catch {
         stop();
@@ -216,14 +222,16 @@ class PageChanges {
     }
   }
 
-  className(element: Element, name: string) {
+  addClassName(element: Element, name: string) {
     if (element.classList.contains(name)) return;
     element.classList.add(name);
     this.undos.push(() => element.classList.remove(name));
   }
 
   removeClassName(element: Element, name: string) {
+    if (!element.classList.contains(name)) return;
     element.classList.remove(name);
+    this.undos.push(() => element.classList.add(name));
   }
 
   undo() {
@@ -250,10 +258,10 @@ function findParts(page: HTMLElement): Parts {
   };
 }
 
-/** Where the stylesheet changes from a phone's layout to a computer's. */
+/** Must match the 760px breakpoint in styles.css, where a phone's layout changes to a computer's. */
 const COMPUTER_WIDTH = 760;
 
-function measureScene(gate: NonNullable<Departure["gate"]>, parts: Parts): Scene {
+function measureScene(gate: GateAtTap, parts: Parts): Scene {
   const letters = parts.letters.map((letter) => pageBox(letter.getBoundingClientRect()));
   const word = letters.reduce(unionOf);
   const perch = parts.perch ? pageBox(parts.perch.getBoundingClientRect()) : { x: word.x + word.width, y: word.y };
@@ -264,16 +272,16 @@ function measureScene(gate: NonNullable<Departure["gate"]>, parts: Parts): Scene
     takeoff: gate.takeoff,
     word,
     letters,
-    underline: underlineHeight(parts.letters[0]!, word),
+    underlineY: underlineY(parts.letters[0]!, word),
     perch,
   };
 }
 
 /** Just under the baseline, through any tails that hang below it, to keep clear of the respelling. */
-function underlineHeight(letter: HTMLElement, word: Box): number {
+function underlineY(letter: HTMLElement, word: Box): number {
   const style = getComputedStyle(letter);
   const size = parseFloat(style.fontSize) || word.height;
-  const ink = letterInk(letter.textContent ?? "", { weight: style.fontWeight, family: style.fontFamily });
+  const ink = letterInk(letter.textContent ?? "", fontOf(style));
   const baseline = word.y + (ink ? ink.baseline * size : word.height * 0.78);
   return baseline + 0.2 * size;
 }
@@ -284,7 +292,7 @@ interface Stage {
   paint: (ms: number) => void;
 }
 
-function buildStage(overlay: HTMLElement, gate: NonNullable<Departure["gate"]>, flight: Flight): Stage {
+function buildStage(overlay: HTMLElement, gate: GateAtTap, flight: Flight): Stage {
   const { screen } = gate;
   const height = Math.min(screen.y + screen.height, document.documentElement.scrollHeight);
   overlay.className = "flight";
@@ -353,8 +361,12 @@ function paintInk(context: CanvasRenderingContext2D, flight: Flight, ms: number)
   }
   context.fillStyle = gradient;
   context.beginPath();
-  spots.forEach((spot, i) => (i === 0 ? context.moveTo(spot.x, spot.y - spot.half) : context.lineTo(spot.x, spot.y - spot.half)));
-  for (const spot of [...spots].reverse()) context.lineTo(spot.x, spot.y + spot.half);
+  spots.forEach((spot, i) => {
+    const y = spot.y - spot.halfThickness;
+    if (i === 0) context.moveTo(spot.x, y);
+    else context.lineTo(spot.x, y);
+  });
+  for (const spot of [...spots].reverse()) context.lineTo(spot.x, spot.y + spot.halfThickness);
   context.closePath();
   context.fill();
 }
@@ -364,12 +376,11 @@ function withOpacity(hex: string, opacity: number): string {
   return `rgba(${value >> 16}, ${(value >> 8) & 255}, ${value & 255}, ${opacity.toFixed(3)})`;
 }
 
-/** In the air, or standing on the word in its place on the page, or gone. */
 function showBee(bee: SVGSVGElement, pose: Pose, flight: Flight, parts: Parts, ms: number) {
   if (pose.landed && parts.perch) {
     bee.remove();
     parts.perch.style.visibility = "";
-    dip(parts, ms - flight.duration, flight.scene.phone);
+    dip(parts, ms - flight.durationMs, flight.scene.phone);
   } else if (pose.gone) {
     bee.remove();
   } else {
@@ -382,7 +393,7 @@ function placeBee(bee: SVGSVGElement, pose: Pose, scale: number) {
   const holdY = (pose.holds.y - BEE_FRAME.y) * scale;
   bee.style.transform =
     `translate(${pose.at.x}px, ${pose.at.y}px) rotate(${pose.tilt}deg) ` +
-    `scale(${pose.facing}, 1) translate(${-holdX}px, ${-holdY}px)`;
+    `scale(${pose.horizontalScale}, 1) translate(${-holdX}px, ${-holdY}px)`;
   const [near, far] = bee.querySelectorAll(".bee__wing");
   near?.setAttribute("transform", `rotate(${pose.wingBeat})`);
   far?.setAttribute("transform", `rotate(${-pose.wingBeat})`);
@@ -400,38 +411,42 @@ function placeSky(panel: HTMLElement, final: Box, sky: Box) {
   SKY_PROPERTIES.forEach((property, i) => panel.style.setProperty(property, `${values[i]}px`));
 }
 
-/** Inside the blue panel on its way out, and outside where it will settle. */
 function stillUnder(sky: Box, final: Box, box: Box): boolean {
   return overlap(sky, box) && !overlap(final, box);
 }
 
-function leave(piece: Piece, bee: Point, ms: number) {
-  const share = clamp((ms - piece.since) / GOES_MS, 0, 1);
-  const away = Math.hypot(piece.middle.x - bee.x, piece.middle.y - bee.y) || 1;
+function leave(piece: Piece, bee: Point, elapsedMs: number) {
+  const share = clamp(elapsedMs / GOES_MS, 0, 1);
+  const away = distanceBetween(bee, piece.anchor) || 1;
   const drift = 14 * smooth(share);
   piece.element.style.opacity = String(1 - smooth(share));
-  piece.element.style.transform = `translate(${((piece.middle.x - bee.x) / away) * drift}px, ${((piece.middle.y - bee.y) / away) * drift}px)`;
+  piece.element.style.transform = `translate(${((piece.anchor.x - bee.x) / away) * drift}px, ${((piece.anchor.y - bee.y) / away) * drift}px)`;
 }
 
-function come(element: HTMLElement, since: number) {
-  const share = smooth(clamp(since / COMES_MS, 0, 1));
+/** Height counts for 0.4 of width, so that a line of the start gate goes together. */
+function distanceFlattened(a: Point, b: Point): number {
+  return Math.hypot(b.x - a.x, (b.y - a.y) * 0.4);
+}
+
+function come(element: HTMLElement, elapsedMs: number) {
+  const share = smooth(clamp(elapsedMs / COMES_MS, 0, 1));
   element.style.opacity = String(share);
   element.style.transform = share < 1 ? `translateY(${6 * (1 - share)}px)` : "";
 }
 
 /** Letters are moved by `top`, since a transform does nothing to an inline box. */
-function rise(letter: HTMLElement, since: number) {
-  if (since < 0) return;
-  const share = 1 - (1 - clamp(since / LETTER_RISE_MS, 0, 1)) ** 3;
+function rise(letter: HTMLElement, elapsedMs: number) {
+  if (elapsedMs < 0) return;
+  const share = 1 - (1 - clamp(elapsedMs / LETTER_RISE_MS, 0, 1)) ** 3;
   letter.style.opacity = String(share);
   letter.style.top = share < 1 ? `${0.2 * (1 - share)}em` : "";
 }
 
 /** The letter gives a little under the bee as it lands. */
-function dip(parts: Parts, since: number, phone: boolean) {
+function dip(parts: Parts, elapsedMs: number, phone: boolean) {
   const letter = parts.letters[Number(parts.perch?.dataset.letter)];
   if (!letter || !parts.perch) return;
-  const depth = (phone ? 3 : 5) * Math.sin(Math.PI * clamp(since / DIP_MS, 0, 1));
+  const depth = (phone ? 3 : 5) * Math.sin(Math.PI * clamp(elapsedMs / DIP_MS, 0, 1));
   letter.style.top = depth > 0.01 ? `${depth}px` : "";
   parts.perch.style.transform = depth > 0.01 ? `translateY(${depth}px)` : "";
 }
@@ -468,14 +483,18 @@ function pageBox(rect: DOMRect): Box {
 interface Piece {
   element: HTMLElement;
   box: Box;
-  /** Where the bee is measured from, which for a wide piece is near its start. */
-  middle: Point;
-  since: number;
+  anchor: Point;
+  startedMs: number | null;
 }
 
 function pieceOf(element: HTMLElement): Piece {
   const box = pageBox(element.getBoundingClientRect());
-  return { element, box, middle: { x: box.x + Math.min(box.width, 260) / 2, y: box.y + box.height / 2 }, since: -1 };
+  return {
+    element,
+    box,
+    anchor: { x: box.x + Math.min(box.width, 260) / 2, y: box.y + box.height / 2 },
+    startedMs: null,
+  };
 }
 
 function unionOf(a: Box, b: Box): Box {
@@ -485,8 +504,12 @@ function unionOf(a: Box, b: Box): Box {
 }
 
 function mixBoxes(a: Box, b: Box, share: number): Box {
-  const mix = (from: number, to: number) => from + (to - from) * share;
-  return { x: mix(a.x, b.x), y: mix(a.y, b.y), width: mix(a.width, b.width), height: mix(a.height, b.height) };
+  return {
+    x: lerp(a.x, b.x, share),
+    y: lerp(a.y, b.y, share),
+    width: lerp(a.width, b.width, share),
+    height: lerp(a.height, b.height, share),
+  };
 }
 
 function overlap(a: Box, b: Box): boolean {

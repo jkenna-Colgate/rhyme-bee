@@ -52,7 +52,6 @@
   /* The page's side margin, and the panel's, so their text shares an edge where
      the panel runs the full width of a phone. */
   --gutter: 20px;
-  /* The bee in flight and standing, here and in the flight (#332). */
   --bee-width: 70px;
 }
 
@@ -792,7 +791,7 @@ code {
   }
 }
 
-/* --- The bee, standing, and in its flight (#332) --------------------------- */
+/* --- The bee, standing, and in its flight -------------------------------- */
 
 .visually-hidden {
   position: absolute;

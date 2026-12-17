@@ -1,17 +1,19 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Bee, BEE_FRAME } from "../bee/Bee.tsx";
 import { landingLetter } from "./flightPlan.ts";
-import { letterInk, type LetterInk } from "./letterInk.ts";
+import { fontOf, letterInk, type LetterInk } from "./letterInk.ts";
 
 const FEET: CSSProperties = {
   ["--feet-across" as string]: `${(-BEE_FRAME.x / BEE_FRAME.width) * 100}%`,
   ["--feet-down" as string]: `${(-BEE_FRAME.y / BEE_FRAME.height) * 100}%`,
 };
 
+export type Facing = "left" | "right";
+
 /** The bee standing with its feet on the point this sits at. */
-export function PerchedBee({ facing, className = "" }: { facing: "left" | "right"; className?: string }) {
+export function PerchedBee({ facing }: { facing: Facing }) {
   return (
-    <span className={`perch perch--facing-${facing} ${className}`} style={FEET} aria-hidden="true">
+    <span className={`perch perch--facing-${facing}`} style={FEET} aria-hidden="true">
       <Bee legs="standing" className="perch__bee" />
     </span>
   );
@@ -64,8 +66,7 @@ function placePerch(word: HTMLElement) {
   const letters = [...word.querySelectorAll<HTMLElement>(".seed__letter")];
   if (!perch || letters.length === 0) return;
   const style = getComputedStyle(word);
-  const font = { weight: style.fontWeight, family: style.fontFamily };
-  const inks = letters.map((letter) => letterInk(letter.textContent ?? "", font));
+  const inks = letters.map((letter) => letterInk(letter.textContent ?? "", fontOf(style)));
   if (inks.some((ink) => ink === null)) return;
   const index = landingLetter(inks.map((ink) => ink!.top));
   const letter = letters[index]!;
