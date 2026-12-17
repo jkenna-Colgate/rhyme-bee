@@ -1,13 +1,14 @@
 # UI refresh: handoff, 2026-12-17
 
 **Start here.** The work is filed under #328: #329 look, #330 wording, #333 a page of bees to choose from, #331 bee,
-preview and favicon, #332 animation. `round4.html` is the prototype to match, except for its bee. No game code has
+preview and favicon, #332 animation. `round4.html` is the prototype to match, except for its
+bee and the look of the underline: for those, match `bee-final.html`. No game code has
 changed. The issues hold the decisions; this file holds how they were reached.
 
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
 
-**Next:** #333 (`bees2.html` is ready, and needs the maintainer to choose), and #329 and #330, which wait for nothing.
+**Next:** #333 (the bee is chosen: `bee-final.html`), and #329 and #330, which wait for nothing.
 
 ## Decided by the maintainer
 
@@ -135,8 +136,7 @@ So A is the base, with C's brush line and M's pen nib to mix in. The other ten a
 
 ## Bees, round 2 (`bees2.html`), 2026-12-17
 
-Same layout as `bees.html`. A, C and M unchanged at the top, then nine new bees, each changing one thing. Waiting for
-the maintainer's verdicts.
+Same layout as `bees.html`. A, C and M unchanged at the top, then nine new bees, each changing one thing.
 
 - **Which nib, on A with nothing else changed:** 1 Nib (middle size, white), 2 Quiet nib (small and black), 3 Gold nib
   (large), 4 Steel nib (large, white), 5 Ink drop (4 with a drop).
@@ -153,3 +153,30 @@ Worth carrying into the build:
 - **Long Seed Words need smaller lettering on a phone.** With round 4's sizes and a 390px screen, 8 of the 259 scheduled
   Seed Words are already wider than the blue panel allows (`microbiologist`), and a large nib would be cut off on 13
   (A's own sting on 8). Size the word so that about 45px is left to the right of the letter the bee stands on.
+
+### Verdict on `bees2.html`, 2026-12-17
+
+> "I like 8, the bards ruff, smallest litte note: theres only two black bands across the bee, but I like three like in the
+> tidied version, I think its okay if the ruff goes over the third line. lets go solid on the line and make it fade away
+> similar to a laser tool on a white board app."
+
+## The bee (`bee-final.html`), 2026-12-17
+
+**The reference for #331 (the drawing), in place of every earlier bee, and for how the underline's trail looks (#332), in
+place of `round4.html`.** The other two flights keep their dotted trails.
+
+- **The bee** is 8 with A's three black bands, exactly where A has them, and the ruff drawn over the third. The ruff sits
+  2.5 drawing units further forward than in 8 (about 1px at phone size). Left where it was, it hid so much of the third
+  band that the band looked like the ruff's own edge, and a small bee still seemed to have two. Nothing else changed.
+- **For the browser tab,** the plain bee (A) is offered at 24px, because the nib and the ruff cannot be made out there.
+  Not yet confirmed by the maintainer.
+- **The underline is playable,** at phone and computer size, with three fade lengths and slow motion. It uses round 4's
+  pace and waves. The nib's tip, not the bee's middle, follows the path.
+- **How the line fades:** each spot of ink keeps its own age. It holds, then thins and fades, so the first spot written is
+  the first to go and the fade runs along the line after the bee. Nothing is left at the end, unlike round 4's dots,
+  which stayed. The ink starts and stops with the word: the nib lifts just past the last letter, and the way in and the
+  way out leave no trail.
+- **Fade length:** 1.5 seconds recommended, not yet confirmed. The whole underline is there for a moment, already paler at
+  the start, and it has gone before the bee leaves the screen. At 0.8 the start has gone before the end is written, so
+  the word is never fully underlined. At 2.2 the ink outlasts the bee on a phone.
+- The bee comes in from the left here. In the game it starts from the Start button, as in round 4.
