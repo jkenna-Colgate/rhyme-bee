@@ -7,7 +7,7 @@ changed. The issues hold the decisions; this file holds how they were reached.
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
 
-**Next:** #333 (`bees.html` is ready, and needs the maintainer to choose), and #329 and #330, which wait for nothing.
+**Next:** #333 (`bees2.html` is ready, and needs the maintainer to choose), and #329 and #330, which wait for nothing.
 
 ## Decided by the maintainer
 
@@ -113,7 +113,7 @@ where they differ, so no bumpy edges, and mock 1 rather than round 4 is the one 
 
 `bees.html` opens by double-clicking and needs no network. All the bees are side by side at the top, then all of them on
 the word, then each one at four sizes, on the word, on the link card, beside the title, in a browser tab and in pieces.
-"Make them fly" beats the wings and swaps the legs. Waiting for the maintainer's verdicts.
+"Make them fly" beats the wings and swaps the legs.
 
 - **Mock 1:** the `BEE` from `index.html`, unchanged. Round 4 is there too, small, for comparison.
 - **Mock 1 polished:** A Tidied, B Plump, C Brush.
@@ -124,3 +124,32 @@ the word, then each one at four sizes, on the word, on the link card, beside the
 
 Feet sit on measured ink: the top of the bold `d` is flat, 0.712 of the font size up, and only 25 drawing units wide at
 phone size, so standing feet keep within 12 units of the middle.
+
+### Verdict on `bees.html`, 2026-12-17
+
+> "tidied. letter A is definitely the winner. However, I do like C or brush. maybe We could do a second round. As a
+> runner-up, I like the Bard idea. the stinger being an ink nib is a genius idea. it also brings it back to the idea that
+> this is a rhyming game so you could add some versions of these three ideas in the second round"
+
+So A is the base, with C's brush line and M's pen nib to mix in. The other ten are out.
+
+## Bees, round 2 (`bees2.html`), 2026-12-17
+
+Same layout as `bees.html`. A, C and M unchanged at the top, then nine new bees, each changing one thing. Waiting for
+the maintainer's verdicts.
+
+- **Which nib, on A with nothing else changed:** 1 Nib (middle size, white), 2 Quiet nib (small and black), 3 Gold nib
+  (large), 4 Steel nib (large, white), 5 Ink drop (4 with a drop).
+- **C's brush line on A:** 6 without the nib, 7 with it.
+- **More of the Bard, on 1:** 8 the ruff, 9 the moustache and beard.
+
+It also has stills of 4 and 7 writing the line under `cloud`, as dots and as a solid line of ink: a choice for #332.
+
+Worth carrying into the build:
+
+- **The nib's tip is where the trail starts** (`tip` on each bee). The nib is a part of its own, like the wings.
+- **The slit and hole show at phone size only on the large nibs.** At 24px no nib reads as one, so a favicon could keep
+  A's plain sting.
+- **Long Seed Words need smaller lettering on a phone.** With round 4's sizes and a 390px screen, 8 of the 259 scheduled
+  Seed Words are already wider than the blue panel allows (`microbiologist`), and a large nib would be cut off on 13
+  (A's own sting on 8). Size the word so that about 45px is left to the right of the letter the bee stands on.
