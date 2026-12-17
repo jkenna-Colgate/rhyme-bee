@@ -26,6 +26,17 @@ const PAGE_FONT_FILES: PageFonts = {
   text: "old-standard-tt-latin-400-normal.woff2",
 };
 
+/**
+ * The same two faces as TrueType files, for the pictures the build makes (#331).
+ * The rasteriser cannot read WOFF2. It says nothing when it skips a file, and
+ * sets the words in the other face, so a test checks that both can be read.
+ * These are never served.
+ */
+export const RASTER_FONT_FILES = [
+  resolve(FONTS_DIR, "caprasimo", "Caprasimo-Regular.ttf"),
+  resolve(FONTS_DIR, "old-standard-tt", "OldStandard-Regular.ttf"),
+];
+
 /** What `pageFonts` reads off a build's output: a file, and what it was made from. */
 export type BundledFile = { fileName: string; originalFileNames?: readonly string[] };
 

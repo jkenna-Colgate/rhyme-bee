@@ -37,10 +37,18 @@ likely skipped step 1.
 `web/dist` is the uploaded assets directory, and it holds only what the running
 game needs: `index.html`, `assets/*`, `_headers`, the current
 `index-<hash>.json` and `index.manifest.json`, the shared Rank pages and badges
-under `share/`, and the licences of the fonts under `fonts/`.
+under `share/`, the licences of the fonts under `fonts/`, the front page's link
+preview (`link-preview.png`) and the bee's icons (`favicon.ico`,
+`apple-touch-icon.png`).
+
+The bee has one drawing, [`src/bee/Bee.tsx`](./src/bee/Bee.tsx). The titles, the
+link preview and the icons are all made from it, so a change there changes them
+all on the next build.
 
 The fonts are the game's own files, vendored in [`fonts/`](./fonts) and published
-hashed under `assets/`. No page asks an outside host for one.
+hashed under `assets/`. No page asks an outside host for one. The two TrueType
+files beside them are for the build only: the link preview is set in them, because
+the rasteriser cannot read WOFF2.
 
 The dev server reaches the index through `publicDir`, which is the whole of
 `../dist-data` — but a **build takes a named list out of that directory instead**

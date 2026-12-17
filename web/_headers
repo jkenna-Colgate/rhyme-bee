@@ -32,3 +32,14 @@
 
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# The link preview card and the two icons (#331). Their names are fixed, so a
+# redrawn bee keeps its old address and has to be checked for.
+/link-preview.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/favicon.ico
+  Cache-Control: public, max-age=0, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=0, must-revalidate
