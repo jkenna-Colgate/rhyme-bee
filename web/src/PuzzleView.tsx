@@ -28,7 +28,7 @@
  * view only asks it and renders what comes back.
  */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { playableSeeds } from "../../src/curation.ts";
 import type { PuzzleEntry, RhymeIndex, SeedWord } from "../../src/rhymeIndex.ts";
 import { localCalendarDate } from "../../src/schedule.ts";
@@ -46,6 +46,8 @@ import { GAME_NAME, PREMISE } from "./brand.ts";
 import { dateline } from "./dateline.ts";
 import { APPEAL_PATH } from "./endpoints.ts";
 import { isFirstVisit, markVisited } from "./firstVisit.ts";
+import { perches, takeOff, useArrival, type Departure } from "./flight/arrival.ts";
+import { PerchedBee, SeedWordText } from "./flight/SeedWordText.tsx";
 import { Masthead } from "./Masthead.tsx";
 import { shareRank, type ShareContext, type ShareOutcome } from "./share/shareGesture.ts";
 import { speak, speechSupported } from "./speech.ts";
@@ -94,9 +96,13 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   // for the rest of the visit on iOS — so the effect below must not say it a
   // second time. Every later Seed (a free-play draw) is spoken by the effect,
   // which is allowed to because the tap already unlocked it.
-  const [started, setStarted] = useState(false);
+  const [departure, setDeparture] = useState<Departure | null>(null);
+  const started = departure !== null;
   const spoken = useRef<string | null>(null);
   const seedWord = session.puzzle.seed.word;
+  const gateRef = useRef<HTMLElement>(null);
+  const puzzleRef = useRef<HTMLDivElement>(null);
+  useArrival(departure, puzzleRef);
 
   function start() {
     speak(seedWord);
@@ -106,7 +112,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     // Tutorial. Kept recording while the Tutorial is off (#130), so the flag
     // still means "has played before" when it returns.
     if (firstVisit) markVisited();
-    setStarted(true);
+    setDeparture(takeOff(gateRef.current));
   }
 
   useEffect(() => {
@@ -190,7 +196,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   // not decoration: without a gesture the Seed Word is never spoken on a phone,
   // and a game adjudicated against a pronunciation the player never heard is a
   // game whose premise is discovered through rejection.
-  if (!started) return <StartGate kind={kind} date={date} onStart={start} />;
+  if (!started) return <StartGate kind={kind} date={date} onStart={start} panelRef={gateRef} />;
 
   // Where a Session goes next. At the foot of the page while one is in play, and
   // with the notice that says it is over once it has ended, since by then the
@@ -226,9 +232,9 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
       {/* In this order for a phone, which shows one thing under another: the
           word, the box, the Rank, the words found, then the ladder. A computer
           moves the ladder to a column on the right (`styles.css`). */}
-      <div className="puzzle">
+      <div className="puzzle" ref={puzzleRef}>
         <section className="panel panel--play" aria-label="Seed Word">
-          <Seed session={session} />
+          <Seed session={session} perched={perches(departure)} />
 
           {/* An ended Session has no entry: the shell reflects "over" structurally,
               rather than rendering a refusal for every word typed after the fact. */}
@@ -375,17 +381,19 @@ function StartGate({
   kind,
   date,
   onStart,
+  panelRef,
 }: {
   kind: PuzzleKind;
   date: string;
   onStart: () => void;
+  panelRef: React.RefObject<HTMLElement>;
 }) {
   return (
     <>
       <Masthead>
         <p>{dateline(date)}</p>
       </Masthead>
-      <section className="panel">
+      <section className="panel" ref={panelRef}>
         <h2 className="panel__title">{START_TITLE[kind]}</h2>
         {/* The sound-not-spelling sentence used to be the Tutorial's alone, and it
             was the only part of the Tutorial carrying its weight (#130). It now
@@ -393,9 +401,12 @@ function StartGate({
             premise, and a player who has not been told it discovers it through
             rejection. */}
         <p className="panel__body">{PREMISE}</p>
-        <button type="button" className="button start-gate__start" onClick={onStart} autoFocus>
-          Start
-        </button>
+        <div className="start-gate__go">
+          <PerchedBee facing="right" />
+          <button type="button" className="button start-gate__start" onClick={onStart} autoFocus>
+            Start
+          </button>
+        </div>
         {speechSupported() && (
           <p className="panel__note">The word is read aloud, so have the sound on.</p>
         )}
@@ -406,11 +417,9 @@ function StartGate({
 
 // --- The Seed Word -------------------------------------------------------------
 
-function Seed({ session }: { session: Session }) {
+function Seed({ session, perched }: { session: Session; perched: boolean }) {
   const { puzzle } = session;
   const word = puzzle.seed.word;
-  // How many letters the line has to hold, for the type size (`styles.css`).
-  const letters = { "--letters": word.length } as CSSProperties;
 
   // Speaking lives in the boot path, not here: the first utterance of a visit
   // has to come out of the start tap's own handler or iOS never plays it. The
@@ -418,9 +427,7 @@ function Seed({ session }: { session: Session }) {
 
   return (
     <>
-      <p className="seed__word" style={letters}>
-        {word}
-      </p>
+      <SeedWordText word={word} perched={perched} />
       <div className="seed__said">
         <p className="seed__respelling">{puzzle.seedRespelling}</p>
         {speechSupported() && (

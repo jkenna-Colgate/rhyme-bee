@@ -11,16 +11,16 @@
  */
 
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCmudict } from "../cmudict.ts";
 import type { Pronunciation } from "../phonology.ts";
 import type { RhymeIndex, RhymeIndexData } from "../rhymeIndex.ts";
 import { buildSlice, type FixtureSlice } from "./build.ts";
 
-const cmudictText = readFileSync(
-  fileURLToPath(new URL("./mini.cmudict", import.meta.url)),
-  "utf8",
-);
+// Not `new URL("./mini.cmudict", import.meta.url)`: Vite rewrites that into a web
+// address when a test runs in a browser-like environment.
+const cmudictText = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "mini.cmudict"), "utf8");
 
 /** Common English words (lower-cased). Wordhood gate — excludes names. */
 const words = new Set<string>([
