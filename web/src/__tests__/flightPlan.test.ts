@@ -35,12 +35,12 @@ describe("the letter the bee lands on", () => {
 });
 
 describe("the flight picked on each opening", () => {
-  it("lands 3 times in 5, underlines once and flies across once", () => {
-    const draws = Array.from({ length: 100 }, (_, i) => chooseFlight(() => i / 100));
+  it("lands, underlines and flies across equally often", () => {
+    const draws = Array.from({ length: 300 }, (_, i) => chooseFlight(() => i / 300));
     const count = (kind: string) => draws.filter((d) => d === kind).length;
-    expect(count("lands")).toBe(60);
-    expect(count("underlines")).toBe(20);
-    expect(count("crosses")).toBe(20);
+    expect(count("lands")).toBe(100);
+    expect(count("underlines")).toBe(100);
+    expect(count("crosses")).toBe(100);
   });
 });
 

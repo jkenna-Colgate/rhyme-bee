@@ -1,12 +1,12 @@
 import { NIB_TIP, type BeeLegs } from "../bee/Bee.tsx";
 import { clamp, Course, distanceBetween, mixPoints, type Point, Track } from "./track.ts";
 
-export type FlightKind = "lands" | "underlines" | "crosses";
+const FLIGHTS = ["lands", "underlines", "crosses"] as const;
+
+export type FlightKind = (typeof FLIGHTS)[number];
 
 export function chooseFlight(random: () => number): FlightKind {
-  const draw = random() * 5;
-  if (draw < 3) return "lands";
-  return draw < 4 ? "underlines" : "crosses";
+  return FLIGHTS[Math.floor(random() * FLIGHTS.length)]!;
 }
 
 export interface Box {
