@@ -7,7 +7,7 @@ changed. The issues hold the decisions; this file holds how they were reached.
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
 
-**Next:** #333 (needs the maintainer to choose), and #329 and #330, which wait for nothing.
+**Next:** #333 (`bees.html` is ready, and needs the maintainer to choose), and #329 and #330, which wait for nothing.
 
 ## Decided by the maintainer
 
@@ -100,3 +100,27 @@ the landing: a smaller bee, room kept above the word, and a check against whatev
 - **Bee:** "No. But it's getting closer." A new agent makes many versions to choose from (#333).
 - **Underline:** write the word sooner. It now finishes about 1.3 s after the tap on a computer and 1 s on a phone (it was
   2.2 s and 1.7 s); the rest of the flight keeps its pace. The maintainer has not seen this version yet.
+
+## Bees to choose from (`bees.html`), 2026-12-17
+
+The maintainer's feedback before this page was made, dictated ("B" is "bee", "Mach 1" is "mock 1"). It overrides #333
+where they differ, so no bumpy edges, and mock 1 rather than round 4 is the one to beat:
+
+> "My opinion on the most recent B is it looks too bumpy. Kind of looks like a cloud. Honestly, the original B from Mach
+> 1, Prototype 1, I like the best. And just kind of like a more refurbished, polished version of that B, I think would be
+> great. So that could be one of the versions, and then maybe the agent could throw in some crazy ones for me to look at,
+> but it shouldn't be realistic. I don't like realistic. Maybe do like a black and white B."
+
+`bees.html` opens by double-clicking and needs no network. All the bees are side by side at the top, then all of them on
+the word, then each one at four sizes, on the word, on the link card, beside the title, in a browser tab and in pieces.
+"Make them fly" beats the wings and swaps the legs. Waiting for the maintainer's verdicts.
+
+- **Mock 1:** the `BEE` from `index.html`, unchanged. Round 4 is there too, small, for comparison.
+- **Mock 1 polished:** A Tidied, B Plump, C Brush.
+- **Black and white:** D Newsprint, E Stamp, F Talkie (1930s cartoon, stands upright).
+- **Adventurous:** G Quote (speech bubble, quotation marks for wings), H Letter B, I Wind-up (a key that turns), J One
+  line, K Big head, L Gumball, M The Bard (ruff, and a pen nib for a sting).
+- **Dropped:** a very long bee (a caterpillar at small sizes) and a cut paper one (looked like an ant).
+
+Feet sit on measured ink: the top of the bold `d` is flat, 0.712 of the font size up, and only 25 drawing units wide at
+phone size, so standing feet keep within 12 units of the middle.
