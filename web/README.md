@@ -36,7 +36,11 @@ likely skipped step 1.
 
 `web/dist` is the uploaded assets directory, and it holds only what the running
 game needs: `index.html`, `assets/*`, `_headers`, the current
-`index-<hash>.json` and `index.manifest.json`.
+`index-<hash>.json` and `index.manifest.json`, the shared Rank pages and badges
+under `share/`, and the licences of the fonts under `fonts/`.
+
+The fonts are the game's own files, vendored in [`fonts/`](./fonts) and published
+hashed under `assets/`. No page asks an outside host for one.
 
 The dev server reaches the index through `publicDir`, which is the whole of
 `../dist-data` — but a **build takes a named list out of that directory instead**

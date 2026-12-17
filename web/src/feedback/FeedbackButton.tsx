@@ -1,9 +1,9 @@
 /**
- * The feedback affordance: a fixed bottom-right button that opens a non-modal,
- * compact popover with a single textarea. Submitting POSTs the note, plus the
- * live session context read at submit time, to the feedback endpoint, which
- * files it as an issue on the tracker — a dev-server Vite plugin during
- * `npm run dev`, a route on the Worker once deployed (#118).
+ * The feedback affordance: a link in the masthead that opens a non-modal panel
+ * with a single textarea. Submitting POSTs the note, plus the live session
+ * context read at submit time, to the feedback endpoint, which files it as an
+ * issue on the tracker — a dev-server Vite plugin during `npm run dev`, a route
+ * on the Worker once deployed (#118).
  *
  * It ships in production. A playtester's only channel back is what they can say
  * from inside the game, and reporting is out of band: if the endpoint is down or
@@ -11,13 +11,15 @@
  * happens in the browser (ADR-0013). A failed submit keeps the typed text, so a
  * hiccup never eats what someone wrote.
  *
- * The popover has no backdrop and no focus trap: the game underneath stays fully
- * interactive, so you can keep submitting words to reproduce a pattern and jot
+ * The panel has no backdrop and no focus trap, and it never covers the answer
+ * box: a phone unfolds it in the masthead and moves the game down, and a computer
+ * lays it over the ladder's column (`styles.css`). So the game stays fully
+ * interactive, and you can keep submitting words to reproduce a pattern and jot
  * them all into one note. It holds no game logic and is left untested, like the
  * rest of the shell; the interesting decisions live in `feedbackIssue.ts`.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Session } from "../../../src/session.ts";
 import { FEEDBACK_PATH } from "../endpoints.ts";
 import type { FeedbackContext } from "./feedbackIssue.ts";
@@ -46,6 +48,13 @@ export function FeedbackButton({ session }: { session: Session }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const openerRef = useRef<HTMLButtonElement>(null);
+
+  // Back to the link that opened it, so a keyboard player is not left nowhere.
+  function close() {
+    setOpen(false);
+    openerRef.current?.focus();
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -70,70 +79,68 @@ export function FeedbackButton({ session }: { session: Session }) {
     }
   }
 
-  if (!open) {
-    return (
+  return (
+    <>
       <button
+        ref={openerRef}
         type="button"
-        className="feedback-fab"
-        onClick={() => setOpen(true)}
-        aria-label="Open feedback"
+        className="link masthead__feedback"
+        onClick={() => (open ? close() : setOpen(true))}
+        aria-expanded={open}
         title="Send feedback"
       >
         Feedback
       </button>
-    );
-  }
-
-  return (
-    <section className="feedback-panel" aria-label="Send feedback">
-      <div className="feedback-panel__head">
-        <span className="feedback-panel__title">Feedback</span>
-        <button
-          type="button"
-          className="feedback-panel__close"
-          onClick={() => setOpen(false)}
-          aria-label="Close feedback"
-        >
-          ×
-        </button>
-      </div>
-      <form onSubmit={submit}>
-        <textarea
-          className="feedback-panel__text"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            if (status.kind !== "sending") setStatus({ kind: "idle" });
-          }}
-          placeholder="What's wrong (or right)? Jot it down…"
-          rows={4}
-          autoFocus
-        />
-        <div className="feedback-panel__foot">
-          <button
-            type="submit"
-            className="feedback-panel__submit"
-            disabled={status.kind === "sending" || text.trim() === ""}
-          >
-            {status.kind === "sending" ? "Filing…" : "Submit"}
-          </button>
-          {status.kind === "filed" && (
-            <a
-              className="feedback-panel__filed"
-              href={status.url}
-              target="_blank"
-              rel="noreferrer"
+      {open && (
+        <section className="feedback-panel" aria-label="Send feedback">
+          <div className="feedback-panel__head">
+            <span className="feedback-panel__title">Feedback</span>
+            <button
+              type="button"
+              className="close feedback-panel__close"
+              onClick={close}
+              aria-label="Close feedback"
             >
-              ✓ Filed #{status.number}
-            </a>
-          )}
-          {status.kind === "error" && (
-            <span className="feedback-panel__error" role="alert">
-              {status.message}
-            </span>
-          )}
-        </div>
-      </form>
-    </section>
+              ×
+            </button>
+          </div>
+          <form onSubmit={submit}>
+            <textarea
+              className="feedback-panel__text"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                if (status.kind !== "sending") setStatus({ kind: "idle" });
+              }}
+              placeholder="What's wrong (or right)? Jot it down…"
+              rows={4}
+              autoFocus
+            />
+            <div className="feedback-panel__foot">
+              <button
+                type="submit"
+                className="button"
+                disabled={status.kind === "sending" || text.trim() === ""}
+              >
+                {status.kind === "sending" ? "Filing…" : "Submit"}
+              </button>
+              {status.kind === "filed" && (
+                <a
+                  className="feedback-panel__filed"
+                  href={status.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  ✓ Filed #{status.number}
+                </a>
+              )}
+              {status.kind === "error" && (
+                <span role="alert">⚠ {status.message}</span>
+              )}
+            </div>
+          </form>
+        </section>
+      )}
+    </>
   );
 }

@@ -22,6 +22,8 @@ const ORIGIN = "https://example.test";
 
 const TARGETS = shareTargets(DEFAULT_RANK_LADDER, ORIGIN);
 
+const FONTS = { title: "/assets/title-1a2b.woff2", text: "/assets/text-3c4d.woff2" };
+
 /** The `content` of a `<meta>` carrying the given `property` or `name`. */
 function metaContent(html: string, key: string): string | null {
   const tag = new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`).exec(html)?.[0];
@@ -31,7 +33,7 @@ function metaContent(html: string, key: string): string | null {
 describe("renderSharePage", () => {
   it("claims the Rank in the Open Graph title, and in the document title too", () => {
     for (const target of TARGETS) {
-      const html = renderSharePage(target);
+      const html = renderSharePage(target, FONTS);
       expect(metaContent(html, "og:title")).toBe(target.title);
       expect(html).toContain(`<title>${target.title}</title>`);
     }
@@ -39,7 +41,7 @@ describe("renderSharePage", () => {
 
   it("points a scraper at an absolute badge URL rooted at the supplied origin", () => {
     for (const target of TARGETS) {
-      const image = metaContent(renderSharePage(target), "og:image");
+      const image = metaContent(renderSharePage(target, FONTS), "og:image");
       expect(image).toBe(target.badgeUrl);
       expect(image).toBe(`${ORIGIN}/${target.badgeFile}`);
     }
@@ -47,7 +49,7 @@ describe("renderSharePage", () => {
 
   it("declares its own absolute URL as canonical, so a card cannot be attributed elsewhere", () => {
     for (const target of TARGETS) {
-      const html = renderSharePage(target);
+      const html = renderSharePage(target, FONTS);
       expect(metaContent(html, "og:url")).toBe(target.url);
       expect(html).toContain(`<link rel="canonical" href="${target.url}" />`);
     }
@@ -55,7 +57,7 @@ describe("renderSharePage", () => {
 
   it("carries no description, so the card stays graphic, title and host", () => {
     for (const target of TARGETS) {
-      const html = renderSharePage(target);
+      const html = renderSharePage(target, FONTS);
       expect(metaContent(html, "og:description")).toBeNull();
       expect(metaContent(html, "description")).toBeNull();
     }
@@ -63,14 +65,23 @@ describe("renderSharePage", () => {
 
   it("shows the badge and offers exactly one way into the game", () => {
     for (const target of TARGETS) {
-      const html = renderSharePage(target);
+      const html = renderSharePage(target, FONTS);
       expect(html).toContain(`src="${target.badgePath}"`);
       expect([...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((m) => m[1])).toEqual(["/"]);
     }
   });
 
+  it("loads the badge and the two fonts, all from the game's own host", () => {
+    for (const target of TARGETS) {
+      const html = renderSharePage(target, FONTS);
+      const loaded = [...html.matchAll(/(?:\ssrc="|url\("?)([^")]+)/g)].map((m) => m[1]);
+      expect(loaded.sort()).toEqual([FONTS.text, FONTS.title, target.badgePath].sort());
+      expect(html).not.toMatch(/@import|rel="stylesheet"|rel="preconnect"/);
+    }
+  });
+
   it("names no date and no Score, so it can neither spoil a day nor go stale", () => {
-    const html = renderSharePage(TARGETS[0]!);
+    const html = renderSharePage(TARGETS[0]!, FONTS);
     // The Seed Word is deliberately not checked for, and could not be: this
     // module is handed a Rank and never sees a schedule, so there is no word
     // here to look for. What is checkable is that none of the vocabulary of a
@@ -87,7 +98,7 @@ describe("renderSharePage", () => {
       label: `Bard & "Co." <script>`,
       title: `I got Bard & "Co." <script> in Rhyming Bee`,
     };
-    const html = renderSharePage(hostile);
+    const html = renderSharePage(hostile, FONTS);
 
     expect(html).not.toContain("<script>");
     expect(html).toContain("&amp;");

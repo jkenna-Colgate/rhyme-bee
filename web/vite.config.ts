@@ -9,6 +9,7 @@ import {
 } from "../scripts/indexArtifact.ts";
 import { deployHeadersPlugin } from "./deployHeadersPlugin.ts";
 import { indexAssetPlugin } from "./indexAssetPlugin.ts";
+import { fontLicencePlugin } from "./servedFonts.ts";
 import { shareAssetPlugin } from "./shareAssetPlugin.ts";
 import { editorAddPlugin } from "./editorAddPlugin.ts";
 import { editorCandidatesPlugin } from "./editorCandidatesPlugin.ts";
@@ -102,8 +103,8 @@ export default defineConfig(({ command }) => {
   return {
     root: rootDir,
     // `feedbackPlugin`, `supplementPlugin` and the nine `editor*` plugins are
-    // dev-only (`apply: "serve"`); `deployHeadersPlugin`, `indexAssetPlugin` and
-    // `shareAssetPlugin` are build-only. Five of the editor plugins write to
+    // dev-only (`apply: "serve"`); `deployHeadersPlugin`, `fontLicencePlugin`,
+    // `indexAssetPlugin` and `shareAssetPlugin` are build-only. Five of the editor plugins write to
     // `data/` — and `editorAddPlugin` and `editorCorrectionPlugin` also rebuild
     // `dist-data/` — which is why the build's
     // inputs are named below rather than defaulted. `editorStatusPlugin`,
@@ -124,6 +125,7 @@ export default defineConfig(({ command }) => {
     plugins: [
       react(),
       deployHeadersPlugin(),
+      fontLicencePlugin(),
       indexAssetPlugin(distDataDir),
       shareAssetPlugin(shareOrigin),
       editorDayPlugin(),

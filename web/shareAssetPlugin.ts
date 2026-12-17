@@ -27,6 +27,7 @@ import { dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { renderBadge } from "./badgeRenderer.ts";
+import { pageFonts, type PageFonts } from "./servedFonts.ts";
 import { renderSharePage } from "./sharePageRenderer.ts";
 import { shareTargets } from "./src/share/shareTargets.ts";
 
@@ -43,12 +44,13 @@ import { shareTargets } from "./src/share/shareTargets.ts";
  * link card requires are the one thing here that a wrong value corrupts
  * silently: a page whose `og:image` points at the wrong host renders as a card
  * with no badge, and nothing short of sending one would say so. It arrives from
- * `vite.config.ts`, which is where the deployment is described.
+ * `vite.config.ts`, which is where the deployment is described. The fonts come
+ * from the bundle, the only thing that knows what their files ended up called.
  */
-export function writeShareAssets(outDir: string, origin: string): void {
+export function writeShareAssets(outDir: string, origin: string, fonts: PageFonts): void {
   for (const target of shareTargets(DEFAULT_SCORING_CONFIG.rankLadder, origin)) {
     writeAsset(resolve(outDir, target.badgeFile), renderBadge(target.label));
-    writeAsset(resolve(outDir, target.pageFile), renderSharePage(target));
+    writeAsset(resolve(outDir, target.pageFile), renderSharePage(target, fonts));
   }
 }
 
@@ -64,10 +66,10 @@ export function shareAssetPlugin(origin: string): Plugin {
     apply: "build",
     // `writeBundle`, not `generateBundle`: these are files beside the bundle
     // rather than part of it, which is the same call `indexAssetPlugin` makes.
-    writeBundle(options) {
+    writeBundle(options, bundle) {
       const outDir = options.dir;
       if (outDir === undefined) return;
-      writeShareAssets(outDir, origin);
+      writeShareAssets(outDir, origin, pageFonts(bundle));
     },
   };
 }
