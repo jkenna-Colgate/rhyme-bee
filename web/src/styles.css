@@ -750,6 +750,15 @@ code {
     top: 3.5rem;
   }
 
+  /* The keyboard opens with the tap, so the bee must take off from above where it will be. */
+  .panel__body {
+    margin-top: 0.6rem;
+  }
+
+  .start-gate__go {
+    margin-top: calc(var(--bee-width) * 0.76 + 0.1rem);
+  }
+
   /* The start gate has just shown the date, so the board drops it and Feedback
      moves up beside the title. Free Play's name stays, because it is what says
      this is not the Daily Puzzle. */

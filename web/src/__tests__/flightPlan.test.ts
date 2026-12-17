@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { BEE_FRAME } from "../bee/Bee.tsx";
 import {
   chooseFlight,
+  inkAt,
   keyboardTop,
   landingLetter,
+  onPage,
   planFlight,
+  poseAt,
+  trailAt,
   type Box,
   type FlightKind,
   type Scene,
@@ -59,21 +64,36 @@ describe("a flight on a phone", () => {
   const phones = {
     "390 by 844": phone(390, 844, { takeoff: 329, word: 149 }, 154),
     "375 by 667": phone(375, 667, { takeoff: 329, word: 149 }, 148),
-    "320 by 568": phone(320, 568, { takeoff: 310, word: 94 }, 115),
-    "320 by 568, with a long Seed Word": phone(320, 568, { takeoff: 310, word: 94 }, 255),
+    "320 by 568": phone(320, 568, { takeoff: 294, word: 94 }, 115),
+    "320 by 568, with a long Seed Word": phone(320, 568, { takeoff: 294, word: 94 }, 255),
   };
   const kinds: FlightKind[] = ["lands", "underlines", "crosses"];
-  const halfABee = 20;
+  const { x, y, width, height } = BEE_FRAME;
+  const frameCorners = [
+    { x, y },
+    { x: x + width, y },
+    { x, y: y + height },
+    { x: x + width, y: y + height },
+  ];
 
-  // On the smallest phones the Start button itself is down at the keyboard's edge.
-  const afterTakeoff = 30;
+  /** The lowest the space the bee fills, its dotted trail or its ink reaches, at any moment from the tap. */
+  function lowestPoint(kind: FlightKind, scene: Scene): number {
+    const flight = planFlight(kind, scene);
+    let lowest = -Infinity;
+    for (let ms = 0; ms <= flight.endsMs; ms += 8) {
+      if (ms <= flight.durationMs) {
+        const pose = poseAt(flight, ms);
+        for (const corner of frameCorners) lowest = Math.max(lowest, onPage(pose, scene.beeScale, corner).y);
+      }
+      for (const dot of trailAt(flight, ms)) lowest = Math.max(lowest, dot.y);
+      for (const spot of inkAt(flight, ms)) lowest = Math.max(lowest, spot.y + spot.halfThickness);
+    }
+    return lowest;
+  }
 
   describe.each(Object.entries(phones))("%s", (_, scene) => {
-    it.each(kinds)("keeps the bee above the keyboard when it %s", (kind) => {
-      const { track } = planFlight(kind, scene);
-      const flown = Array.from({ length: Math.floor(track.length) }, (_, d) => d).filter((d) => d > afterTakeoff);
-      const lowest = Math.max(...flown.map((d) => track.at(d).y));
-      expect(lowest + halfABee).toBeLessThan(keyboardTop(scene));
+    it.each(kinds)("keeps the bee, its trail and its ink above the keyboard when it %s", (kind) => {
+      expect(lowestPoint(kind, scene)).toBeLessThan(keyboardTop(scene));
     });
   });
 });
