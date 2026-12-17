@@ -165,8 +165,11 @@ button {
   white-space: nowrap;
 }
 
-.shell__brand::before {
-  content: "🐝 ";
+/* Level with the letters, and low enough that it does not make the line taller. */
+.shell__bee {
+  width: 1.25em;
+  margin-right: 0.16em;
+  vertical-align: -0.1em;
 }
 
 .masthead__edition {

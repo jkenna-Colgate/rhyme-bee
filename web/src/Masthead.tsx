@@ -8,12 +8,16 @@
  */
 
 import type { ReactNode } from "react";
+import { Bee } from "./bee/Bee.tsx";
 import { GAME_NAME } from "./brand.ts";
 
 export function Masthead({ children }: { children: ReactNode }) {
   return (
     <header className="masthead">
-      <h1 className="shell__brand">{GAME_NAME}</h1>
+      <h1 className="shell__brand">
+        <Bee className="shell__bee" />
+        {GAME_NAME}
+      </h1>
       <div className="masthead__edition">{children}</div>
     </header>
   );
