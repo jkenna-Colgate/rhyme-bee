@@ -245,6 +245,37 @@ export function rank(context: PuzzleContext, state: PlayState): Rank {
   return { index: chosen, label: reached.label, threshold: reached.threshold };
 }
 
+/** One Rank of a Puzzle's ladder, with the Score that reaches it in this Puzzle. */
+export interface RankScore {
+  label: string;
+  points: number;
+}
+
+/**
+ * The Rank ladder in this Puzzle's own points, lowest Rank first: the fewest
+ * whole points that `rank` resolves to each Rank. A Rank's place here is the
+ * `index` that `rank` reports.
+ */
+export function ladder(context: PuzzleContext): RankScore[] {
+  return context.config.rankLadder.map(({ label, threshold }) => ({
+    label,
+    points: Math.ceil((threshold * context.maxScore) / 100),
+  }));
+}
+
+/** The Rank above the player's, and how many points short of it they are. */
+export interface NextRank {
+  label: string;
+  pointsAway: number;
+}
+
+/** The next Rank up the ladder, or null once the player stands on the top one. */
+export function nextRank(context: PuzzleContext, state: PlayState): NextRank | null {
+  const next = ladder(context)[rank(context, state).index + 1];
+  if (next === undefined) return null;
+  return { label: next.label, pointsAway: next.points - score(context, state) };
+}
+
 /** How far through the Puzzle: Answers found of the total, and Bonus Words collected. */
 export function progress(context: PuzzleContext, state: PlayState): Progress {
   return {
@@ -399,6 +430,16 @@ export class Session {
   /** The player's resolved Rank on the ladder. */
   rank(): Rank {
     return rank(this.context, this.state);
+  }
+
+  /** Every Rank with the Score that reaches it in this Puzzle, lowest first. */
+  ladder(): RankScore[] {
+    return ladder(this.context);
+  }
+
+  /** The next Rank up and the points it is away, or null at the top. */
+  nextRank(): NextRank | null {
+    return nextRank(this.context, this.state);
   }
 
   /** How far through the Puzzle: Answers found of the total, Bonus collected. */

@@ -23,7 +23,7 @@ afterEach(() => {
 describe("the premise", () => {
   it("is on every shared Rank page", () => {
     for (const target of shareTargets(DEFAULT_RANK_LADDER, "https://example.test")) {
-      expect(renderSharePage(target)).toContain(PREMISE_AS_READ);
+      expect(renderSharePage(target, { title: "/t", text: "/x" })).toContain(PREMISE_AS_READ);
     }
   });
 

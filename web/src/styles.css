@@ -1,19 +1,57 @@
+/*
+ * The game's look (#329): a newspaper puzzle page that is a little bit cute.
+ * White paper, ink, and one blue panel behind the place where the player types.
+ * Corners are square and nothing floats on a shadow. Labels are ordinary words
+ * at a readable size, and an action that is not the main one is an underlined
+ * link rather than another box.
+ *
+ * Yellow is the bee's. It marks one thing, a new Rank, so that it stays news.
+ */
+
+/* Served from the game's own assets, each beside its licence (web/fonts/). The
+   files hold the Latin letters only; the verdict glyphs (★ ✓ ✗ ⚠ ＋) are in
+   neither face and come from the player's system. */
+@font-face {
+  font-family: "Caprasimo";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/caprasimo/caprasimo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Old Standard TT";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/old-standard-tt/old-standard-tt-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Old Standard TT";
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("../fonts/old-standard-tt/old-standard-tt-latin-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Old Standard TT";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/old-standard-tt/old-standard-tt-latin-700-normal.woff2") format("woff2");
+}
+
 :root {
-  --bg: #fffdf5;
-  --surface: #ffffff;
-  --ink: #1c1a12;
-  --muted: #6b6552;
-  --line: #e7e1cf;
-  --accent: #f6c945;
-  --accent-ink: #4a3b00;
-  --good: #1f9d55;
-  --good-bg: #e7f6ec;
-  --bonus: #8a4bd6;
-  --bonus-bg: #f2e9fb;
-  --bad: #b23a3a;
-  --bad-bg: #fbeaea;
-  --radius: 12px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+  --paper: #ffffff;
+  --sky: #cfe4ee;
+  --ink: #14263a;
+  --soft: #465d70;
+  --yolk: #ffcf33;
+  --text: "Old Standard TT", "Times New Roman", serif;
+  --title: "Caprasimo", "Old Standard TT", serif;
+  /* The page's side margin, and the panel's, so their text shares an edge where
+     the panel runs the full width of a phone. */
+  --gutter: 20px;
 }
 
 * {
@@ -22,794 +60,686 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font);
-  line-height: 1.5;
+  font: 1.125rem/1.4 var(--text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* --- Buttons and links ---------------------------------------------------- */
+
+.button {
+  padding: 0.6rem 1.6rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.2rem;
+}
+
+.button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.button:disabled {
+  background: var(--soft);
+  border-color: var(--soft);
+  cursor: default;
+}
+
+.button--plain {
+  background: none;
+  color: var(--ink);
+}
+
+.link {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  font-size: 1.05rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover:not(:disabled) {
+  text-decoration-thickness: 2px;
+}
+
+.link:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+
+/* --- The page and its masthead -------------------------------------------- */
+
 .shell {
-  max-width: 640px;
+  width: min(100% - 2 * var(--gutter), 980px);
   margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+  padding: 1.5rem 0 4rem;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 4px double var(--ink);
 }
 
 .shell__brand {
-  margin: 0 0 1.5rem;
-  font-size: 1.5rem;
-  letter-spacing: 0.02em;
+  font: 400 clamp(2rem, 7vw, 3.2rem) / 1.1 var(--title);
+  white-space: nowrap;
 }
 
 .shell__brand::before {
   content: "🐝 ";
 }
 
-/* --- Loading / error states --------------------------------------------- */
-
-.state {
+.masthead__edition {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--muted);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.25rem;
 }
 
-.state__spinner {
-  width: 2rem;
-  height: 2rem;
-  border: 3px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+/* --- The blue panel ------------------------------------------------------- */
+/* Loading, the start gate, the failed load and the board are all this one
+   panel, so the page keeps its shape from opening it to playing it. */
+
+.panel {
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  padding: 2rem 1.75rem;
+  background: var(--sky);
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.panel__title {
+  font-size: 2.2rem;
+  line-height: 1.15;
 }
 
-.state--error {
-  color: var(--ink);
+.panel__body {
+  max-width: 32rem;
+  margin-top: 1.1rem;
+  font-size: 1.25rem;
 }
 
-.state__title {
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin: 0;
+.panel__note {
+  margin-top: 1.1rem;
+  font-size: 1rem;
 }
 
-.state__detail {
-  color: var(--bad);
-  margin: 0;
+.start-gate__start {
+  margin-top: 1.75rem;
+  padding: 0.8rem 2.75rem;
+  font-size: 1.3rem;
 }
 
-.state__hint {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin: 0;
+/* A row of dots walking along, for a wait of some seconds. */
+.loading__trail {
+  width: 8rem;
+  height: 6px;
+  margin-top: 1.1rem;
+  background: radial-gradient(circle, var(--ink) 2.5px, transparent 3px) 0 0 / 16px 6px;
 }
 
 code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  background: var(--line);
-  padding: 0.1em 0.35em;
-  border-radius: 6px;
   font-size: 0.9em;
 }
 
-/* --- The start tap (#116) ------------------------------------------------- */
+/* --- The Seed Word and the answer box ------------------------------------- */
 
-.start-gate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 2.5rem 1.25rem;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+/* The space above the Seed Word is kept clear on purpose: the bee lands there
+   (#332). */
+.panel--play {
+  padding: 92px 1.75rem 1.6rem;
 }
 
-.start-gate__title {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.start-gate__body {
-  margin: 0;
-  max-width: 28rem;
-  color: var(--muted);
-}
-
-.start-gate__start {
-  padding: 0.9rem 2rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-.start-gate__note {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-/* --- The Seed Word ------------------------------------------------------- */
-
-.seed {
-  text-align: center;
-  padding: 1.5rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.seed__label {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
+/* As large as the panel allows, and smaller for a long word, so that it stays
+   on one line. Among the Seed Words long enough for that, the widest letters
+   (`commander`) average 0.564 of the font size; `overflow-wrap` is for a word
+   that is wider still. */
 .seed__word {
-  margin: 0.25rem 0 0;
-  font-size: clamp(2.5rem, 12vw, 4rem);
-  font-weight: 800;
-  line-height: 1.1;
+  max-width: 100%;
+  font-size: min(clamp(3.4rem, 20cqw, 7.4rem), 100cqw / (var(--letters) * 0.58));
+  font-weight: 700;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
-.seed__respelling {
-  margin: 0.25rem 0 0;
-  font-size: 1.25rem;
-  color: var(--muted);
-}
-
-.seed__replay {
-  margin: 0.9rem auto 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.seed__replay:hover {
-  border-color: var(--accent);
-}
-
-.puzzle {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.puzzle__bar {
+.seed__said {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0 0.9rem;
+  margin-top: 0.6rem;
 }
 
-.new-puzzle,
-.daily-puzzle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  cursor: pointer;
+.seed__respelling {
+  font-size: 1.3rem;
+  font-style: italic;
 }
-
-.new-puzzle:hover,
-.daily-puzzle:hover {
-  border-color: var(--accent);
-}
-
-/* The way out of the Tutorial, and back from a free-play draw. It sits beside
-   the free-play button and has to read as the onward route rather than a second
-   equal option, so it takes the accent the start tap uses. */
-.daily-puzzle {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-/* --- Stats: Score / Rank / Answers / Bonus ----------------------------- */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.stat {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.6rem 0.5rem;
-  text-align: center;
-}
-
-.stat__label {
-  margin: 0;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.stat__value {
-  margin: 0.15rem 0 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-/* The share control (#205): a quiet pill under the Rank, permanent rather than
-   timed, and small enough that it does not read as a second Rank. */
-.stat__share {
-  display: block;
-  margin: 0.3rem auto 0;
-  padding: 0.1rem 0.55rem;
-  border: 1px dashed var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.stat__share:hover {
-  color: var(--ink);
-  border-color: var(--muted);
-}
-
-/* Empty until there is something to confirm, so the live region is already on
-   the page when the text arrives. */
-.stat__share-notice:not(:empty) {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.65rem;
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--muted);
-}
-
-/* --- The entry form ----------------------------------------------------- */
 
 .entry {
   display: flex;
-  gap: 0.5rem;
+  margin-top: 1rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+/* The box and its button are one control, so the ring goes round both. The
+   button, which has the box's edge on three sides, draws its own inside. */
+.entry:focus-within {
+  outline: 2px solid var(--ink);
 }
 
 .entry__input {
   flex: 1;
   min-width: 0;
-  font-size: 1.15rem;
-  padding: 0.7rem 0.9rem;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  /* Coming back to the box from the foot of the page brings the Seed Word into
+     view with it, not just the box. */
+  scroll-margin-top: 15rem;
 }
 
-.entry__input:focus {
+.entry__input:focus-visible {
   outline: none;
-  border-color: var(--accent);
 }
 
-.entry__submit {
-  padding: 0.7rem 1.1rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-.entry__submit:hover {
-  filter: brightness(0.96);
-}
-
-/* --- Per-Submission feedback ------------------------------------------- */
-
-.feedback {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--radius);
-  animation: pop 0.18s ease-out;
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-}
-
-.feedback__badge {
-  font-weight: 700;
-}
-
-.feedback__word {
-  font-size: 1.1rem;
-}
-
-.feedback__delta {
-  font-weight: 700;
-}
-
-.feedback__note {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.feedback--answer {
-  background: var(--good-bg);
-  color: var(--good);
-}
-
-.feedback--bonus {
-  background: var(--bonus-bg);
-  color: var(--bonus);
-}
-
-.feedback--reject {
-  background: var(--bad-bg);
-  color: var(--bad);
-}
-
-.feedback--reject .feedback__note {
-  color: var(--bad);
-}
-
-/* Dev-only "should count" Appeal on a rejection (supplement-candidate capture). */
-.feedback__appeal {
-  margin-left: auto;
-  padding: 0.15rem 0.55rem;
-  border: 1px dashed currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-  opacity: 0.75;
-}
-
-.feedback__appeal:hover:not(:disabled) {
+.entry__input::placeholder {
+  color: var(--soft);
   opacity: 1;
 }
 
-.feedback__appealed {
-  margin-left: auto;
-  font-size: 0.8rem;
-  opacity: 0.8;
+.entry__submit {
+  padding: 0 1.5rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
 }
 
-/* --- Rank banner -------------------------------------------------------- */
-
-.rank-banner {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  text-align: center;
-  font-size: 1.1rem;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-radius: var(--radius);
-  animation: pop 0.2s ease-out;
+.entry__submit:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-/* --- Puzzle-complete overlay (#49) -------------------------------------- */
-
-.complete-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  background: rgba(28, 26, 18, 0.55);
-  animation: pop 0.15s ease-out;
+.entry__submit:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -6px;
 }
 
-.complete-card {
-  position: relative;
-  max-width: 24rem;
-  width: 100%;
-  padding: 1.75rem 1.5rem;
-  text-align: center;
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(28, 26, 18, 0.3);
-}
+/* --- What the last Submission did ----------------------------------------- */
 
-.complete-card__close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: 50%;
-}
-
-.complete-card__close:hover {
-  background: var(--line);
-}
-
-.complete-card__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.5rem;
-}
-
-.complete-card__body {
-  margin: 0 0 1.25rem;
-  color: var(--muted);
-}
-
-.complete-card__primary {
-  padding: 0.7rem 1.2rem;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* --- Found lists -------------------------------------------------------- */
-
-.found {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.found__title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.found__title--bonus {
-  color: var(--bonus);
-}
-
-.found__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.6em;
-  padding: 0 0.35em;
-  height: 1.6em;
-  border-radius: 999px;
-  background: var(--line);
-  color: var(--ink);
-  font-size: 0.8rem;
-}
-
-.found__empty {
-  margin: 0;
-  color: var(--muted);
-}
-
-.found__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.4rem;
-}
-
-.found__item {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.45rem 0.7rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.found__item--bonus {
-  color: var(--bonus);
-  border-color: var(--bonus-bg);
-  background: var(--bonus-bg);
-}
-
-.found__points {
-  color: var(--good);
-  font-variant-numeric: tabular-nums;
-}
-
-/* --- The Reveal (#62) ---------------------------------------------------- */
-/* Deliberately quieter than "New puzzle": giving up is available, not inviting.
-   The confirmation reuses the completion overlay's card, so the two modals in the
-   shell look like one thing. The `--missed` modifiers sit *after* the found-list
-   rules they override: same specificity, so source order decides. */
-
-.reveal-button {
-  margin-right: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--muted);
-  background: transparent;
-  border: 1px dashed var(--line);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.reveal-button:hover {
-  color: var(--ink);
-  border-color: var(--muted);
-}
-
-.give-up__actions {
+/* Holds a line open, so the page does not jump at the first verdict. */
+.result {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  min-height: 2rem;
+  margin-top: 0.5rem;
 }
 
-/* The irreversible action is the plainer of the two: "Keep playing" keeps the
-   filled accent button, and the focus. */
-.give-up__confirm {
-  padding: 0.7rem 1.2rem;
-  border: 1px solid var(--bad);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--bad);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-size: 1.15rem;
 }
 
-.give-up__confirm:hover {
-  background: var(--bad-bg);
+.feedback__word {
+  overflow-wrap: anywhere;
 }
+
+.rank-banner {
+  padding: 0.1rem 0.7rem;
+  background: var(--yolk);
+  font-size: 1.15rem;
+}
+
+/* --- The Rank, its ladder, and sharing it --------------------------------- */
+
+/* A phone's reading of the Rank, in the panel. A computer has the ladder beside
+   the panel and shows it there instead. */
+.rank-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-top: 0.35rem;
+}
+
+.ended + .rank-line {
+  margin-top: 1.1rem;
+}
+
+.rank-line__standing {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.share {
+  white-space: nowrap;
+}
+
+.share-notice:empty {
+  display: none;
+}
+
+.ladder__title,
+.words__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ladder__rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding: 1px 0;
+  color: var(--soft);
+}
+
+.ladder__rank--reached {
+  color: var(--ink);
+}
+
+.ladder__rank--held {
+  margin: 2px -8px;
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ladder__points {
+  margin-left: auto;
+}
+
+.ladder__rank .share {
+  padding: 0;
+}
+
+.ladder__rank .share:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 1px;
+}
+
+.ladder__rank .share-notice {
+  order: 1;
+  flex-basis: 100%;
+}
+
+/* --- The board, and the words under it ------------------------------------ */
+
+.puzzle__words {
+  padding-top: 1.1rem;
+}
+
+.words__group + .words__group {
+  margin-top: 1.25rem;
+}
+
+.words__list {
+  columns: 3 9rem;
+  column-gap: 1.5rem;
+  column-rule: 1px solid var(--ink);
+  margin-top: 0.35rem;
+  font-size: 1.15rem;
+}
+
+.words__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+/* A missed word carries how it is said, which can be as long as the word again,
+   so these columns are wide: one on a phone, two on a computer. */
+.words__list--missed {
+  columns: 2 17rem;
+}
+
+.words__item--missed {
+  flex-wrap: wrap;
+  color: var(--soft);
+}
+
+.words__respelling {
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.words__empty {
+  margin-top: 0.35rem;
+}
+
+.puzzle__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin-top: 1.9rem;
+}
+
+/* --- The ended Session ---------------------------------------------------- */
 
 .ended {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: center;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ink);
+}
+
+/* Focus is put here when a Session ends, to bring the notice into view. It is
+   not a control, so it draws no ring. */
+.ended:focus {
+  outline: none;
 }
 
 .ended__title {
-  font-size: 1.05rem;
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .ended__detail {
-  color: var(--muted);
-  font-size: 0.95rem;
+  margin: 0.2rem 0 0.9rem;
 }
 
-.missed {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+/* --- Dialogs: every Answer found, and giving up --------------------------- */
 
-.found__title--missed {
-  color: var(--bad);
-}
-
-/* Misses read as absences: no fill, a dashed edge, and the word un-bolded — the
-   player's own finds keep the solid tiles above. */
-.found__item--missed {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  background: transparent;
-  border-style: dashed;
-  color: var(--muted);
-}
-
-.found__item--bonus-missed {
-  color: var(--bonus);
-  border-color: var(--bonus);
-  opacity: 0.75;
-}
-
-.missed__word {
-  color: var(--ink);
-}
-
-.found__item--bonus-missed .missed__word {
-  color: inherit;
-}
-
-.missed__respelling {
-  font-size: 0.85rem;
-}
-
-/* --- Narrow (phone-width) screens --------------------------------------- */
-
-@media (max-width: 480px) {
-  .shell {
-    padding: 1.25rem 0.9rem 3rem;
-  }
-
-  /* Four stat tiles don't fit a phone row — the "Beginner" Rank overflows an
-     ~80px column. Drop to a 2×2 grid so every value stays legible. */
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .stat__value {
-    font-size: 1.25rem;
-  }
-
-  /* Keep the input the obvious central action; shrink the button, not it. */
-  .entry__submit {
-    padding: 0.7rem 0.85rem;
-  }
-
-  .feedback {
-    padding: 0.55rem 0.75rem;
-  }
-
-  .feedback-fab,
-  .feedback-panel {
-    right: 0.75rem;
-    bottom: 0.75rem;
-  }
-
-  .feedback-panel {
-    width: min(20rem, calc(100vw - 1.5rem));
-  }
-}
-
-/* --- Feedback button (#41, shipped by #118) ----------------------------- */
-/* A fixed, non-modal affordance: no backdrop, so the game stays interactive.
-   It ships in production — a playtester's note is filed by the Worker rather
-   than the dev server, but the control itself is unchanged. */
-
-.feedback-fab {
+.dialog-backdrop {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 50;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.9rem;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
-  cursor: pointer;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  overflow: auto;
+  background: rgb(20 38 58 / 60%);
 }
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.75rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.dialog__title {
+  padding: 0 2rem 0.5rem 0;
+  border-bottom: 4px double var(--ink);
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.dialog__body {
+  margin-top: 0.9rem;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.dialog .button {
+  padding-inline: 1.1rem;
+  font-size: 1.125rem;
+}
+
+.close {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.dialog__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* --- Feedback (#41, shipped by #118) --------------------------------------- */
+/* Not modal and with no backdrop, so the game stays playable behind it. */
 
 .feedback-panel {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: var(--gutter);
+  bottom: var(--gutter);
   z-index: 50;
-  width: 22rem;
-  max-width: calc(100vw - 2rem);
-  padding: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+  width: min(24rem, 100% - 2 * var(--gutter));
+  padding: 0.75rem 1.25rem 1.25rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
 }
 
 .feedback-panel__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
 }
 
 .feedback-panel__title {
-  font-weight: 600;
+  font-size: 1.3rem;
+  font-weight: 700;
 }
 
 .feedback-panel__close {
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
+  margin-right: -0.75rem;
 }
 
 .feedback-panel__text {
+  display: block;
   width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
   resize: vertical;
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.9rem;
+}
+
+.feedback-panel__text::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.feedback-panel__text:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
 }
 
 .feedback-panel__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.55rem;
-}
-
-.feedback-panel__submit {
-  padding: 0.45rem 0.9rem;
-  border: none;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.feedback-panel__submit:disabled {
-  opacity: 0.5;
-  cursor: default;
+  gap: 0.4rem 1rem;
+  margin-top: 0.75rem;
 }
 
 .feedback-panel__filed {
-  color: var(--good);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
+  color: var(--ink);
 }
 
-.feedback-panel__error {
-  color: var(--bad);
-  font-size: 0.85rem;
+/* --- Phones, and anything else too narrow for two columns ----------------- */
+
+@media (max-width: 759px) {
+  .shell {
+    padding-top: 0.9rem;
+  }
+
+  /* Full width, out through the page's margins. Its text keeps the margin. */
+  .panel {
+    margin: 0.75rem calc(-1 * var(--gutter)) 0;
+    padding: 1.6rem var(--gutter) 1.9rem;
+  }
+
+  /* The word, the box and the verdict have to fit above the phone's keyboard,
+     which takes about the bottom 45% of the screen. */
+  .panel--play {
+    padding: 50px var(--gutter) 0.9rem;
+  }
+
+  .entry {
+    margin-top: 0.75rem;
+  }
+
+  .ladder {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .ladder .share,
+  .ladder .share-notice {
+    display: none;
+  }
+}
+
+/* --- Computers: the ladder in a column on the right ------------------------ */
+
+@media (min-width: 760px) {
+  .puzzle {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) 250px;
+    column-gap: 2rem;
+  }
+
+  .ladder {
+    grid-area: 1 / 2 / 3;
+    padding: 1.5rem 0 0 1.75rem;
+    border-left: 1px solid var(--ink);
+  }
+
+  .rank-line {
+    display: none;
+  }
+}
+
+/* --- The smallest screens: a small phone, or a phone on its side ----------- */
+/* Less of everything, so the verdict still fits above the keyboard. */
+
+@media (max-width: 350px), (max-height: 640px) {
+  .shell {
+    padding-top: 0.5rem;
+  }
+
+  .shell__brand {
+    font-size: 1.75rem;
+  }
+
+  .masthead {
+    padding-bottom: 0.25rem;
+  }
+
+  /* The start gate has just shown the date. Free Play's name stays, because it
+     is what says this is not the Daily Puzzle. */
+  .masthead:has(+ .puzzle) .masthead__date {
+    display: none;
+  }
+
+  .panel--play {
+    margin-top: 0.5rem;
+    padding-top: 42px;
+  }
+
+  .seed__word {
+    font-size: min(3.25rem, 100cqw / (var(--letters) * 0.58));
+  }
+
+  .seed__said {
+    margin-top: 0.25rem;
+  }
+
+  .seed__respelling {
+    font-size: 1.15rem;
+  }
+
+  .entry {
+    margin-top: 0.4rem;
+  }
+
+  .entry__input {
+    padding-block: 0.4rem;
+  }
+
+  .result {
+    margin-top: 0.35rem;
+  }
+}
+
+/* --- Movement, for players who have not asked for less of it --------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading__trail {
+    animation: walk 0.8s linear infinite;
+  }
+
+  .feedback,
+  .rank-banner {
+    animation: arrive 0.18s ease-out;
+  }
+}
+
+@keyframes walk {
+  to {
+    background-position-x: 16px;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
 }

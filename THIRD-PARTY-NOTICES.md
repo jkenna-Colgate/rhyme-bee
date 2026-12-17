@@ -93,6 +93,16 @@ The machine-readable extraction is Kaikki.org's, by Tatu Ylonen: "Wiktextract:
 Wiktionary as Machine-Readable Structured Data", LREC 2022
 (https://kaikki.org/dictionary/rawdata.html).
 
+## Caprasimo and Old Standard TT (fonts)
+
+The faces the game and the shared Rank pages are set in, served to players as
+WOFF2. The files are the Latin subsets Google Fonts serves, as packaged by
+Fontsource 5.3.1, and are unmodified here. Both are licensed under the SIL Open
+Font License 1.1. Each licence ships beside its font, at
+[`web/fonts/caprasimo/OFL.txt`](./web/fonts/caprasimo/OFL.txt) and
+[`web/fonts/old-standard-tt/OFL.txt`](./web/fonts/old-standard-tt/OFL.txt), and is
+published with the game under `/fonts/`; neither is duplicated here.
+
 ## Cinzel (font)
 
 Bundled in the shared-badge renderer as `web/badge/font/Cinzel-Variable.ttf`

@@ -519,3 +519,49 @@ describe("Session facade over the core (fixture `ate` Puzzle)", () => {
     expect(session.score()).toBe(score(context, saved));
   });
 });
+
+// --- The ladder as a player reads it -------------------------------------------
+
+describe("the Rank ladder of one Puzzle (fixture `ate`, 54 points in all)", () => {
+  const index = makeTestIndex();
+
+  function after(...words: string[]): Session {
+    return words.reduce(
+      (session, word) => session.submit(word).session,
+      Session.start(index, "ate", PLAYTHROUGH_CONFIG),
+    );
+  }
+
+  it("lists every Rank with the Score that reaches it, lowest first", () => {
+    expect(after().ladder().map(({ label, points }) => [label, points])).toEqual([
+      ["Beginner", 0],
+      ["First Verse", 2],
+      ["Budding Poet", 3],
+      ["Rhymster", 5],
+      ["Silver Tongue", 9],
+      ["Troubadour", 14],
+      ["Bard", 22],
+      ["Wordsmith", 27],
+      ["Laureate", 38],
+      ["Shakespeare", 54],
+    ]);
+  });
+
+  it("places the player's Rank on that ladder, at exactly the Score it names", () => {
+    const session = after("late", "defenestrate", "eight", "gate");
+    expect(session.score()).toBe(27);
+    expect(session.ladder()[session.rank().index]).toEqual({ label: "Wordsmith", points: 27 });
+  });
+
+  it("says how many points away the next Rank is", () => {
+    expect(after().nextRank()).toEqual({ label: "First Verse", pointsAway: 2 });
+    expect(after("late").nextRank()).toEqual({ label: "Rhymster", pointsAway: 1 });
+    // A Bonus Word is accepted and moves nothing.
+    expect(after("late", "objurgate").nextRank()).toEqual({ label: "Rhymster", pointsAway: 1 });
+  });
+
+  it("has no next Rank once every Answer is found", () => {
+    const all = ["late", "defenestrate", "eight", "collate", "gate", "impregnate", "adjudicate"];
+    expect(after(...all).nextRank()).toBeNull();
+  });
+});

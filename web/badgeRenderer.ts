@@ -19,9 +19,9 @@
  * Nothing here is reachable from the browser bundle or the Worker: it is
  * imported by `shareAssetPlugin`, which the Vite config runs during a build.
  * The rasteriser is a native dependency and the display face is a font file,
- * and neither is shipped — the site declares system font stacks, so there is no
- * interface typography for the badge to match and it is free to be an award
- * rather than an extension of the interface.
+ * and neither is shipped. The face is not one the game is set in
+ * (`servedFonts.ts`): the badge is an award rather than an extension of the
+ * interface.
  *
  * ## What the tests here can and cannot settle
  *

@@ -26,15 +26,21 @@
  * and a description would push a paragraph of prose into a graphic that is
  * meant to read as a trophy.
  *
- * ## No shared stylesheet
+ * ## The game's look, with no shared stylesheet
  *
- * The page is standalone: one `<style>` block, system font stacks, no bundle.
- * It is served to a recipient who has never played and may never load the game,
- * so it costs them nothing beyond the badge itself, and it cannot break when
- * the shell's CSS is next reworked.
+ * The page looks like the game (#329), and is still standalone: one `<style>`
+ * block and no bundle. It is served to a recipient who has never played and may
+ * never load the game, and it cannot break when the shell's CSS is next
+ * reworked. The colours are therefore written out again here, and `styles.css`
+ * is where they come from.
+ *
+ * The one thing it shares is the two font files, whose hashed addresses the
+ * build passes in (`servedFonts.ts`). They are small, and a recipient who goes on
+ * to play already has them.
  */
 
 import { escapeMarkup } from "./escapeMarkup.ts";
+import type { PageFonts } from "./servedFonts.ts";
 import type { ShareTarget } from "./src/share/shareTargets.ts";
 import { GAME_NAME, PREMISE } from "./src/brand.ts";
 
@@ -49,7 +55,7 @@ const PLAY_LABEL = `Play ${GAME_NAME}`;
  * nothing else that varies, which is what makes renaming a Rank a rebuild
  * rather than an edit.
  */
-export function renderSharePage(target: ShareTarget): string {
+export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
   const title = escapeMarkup(target.title);
   const label = escapeMarkup(target.label);
 
@@ -76,40 +82,85 @@ export function renderSharePage(target: ShareTarget): string {
     <meta name="twitter:card" content="summary_large_image" />
 
     <style>
-      :root { color-scheme: light; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1.5rem;
-        padding: 2rem 1.25rem;
-        box-sizing: border-box;
-        background: #f7f2e7;
-        color: #2c2a26;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        text-align: center;
+      @font-face {
+        font-family: "Caprasimo";
+        font-display: swap;
+        src: url("${escapeMarkup(fonts.title)}") format("woff2");
       }
-      img { width: min(100%, 32rem); height: auto; }
-      p { margin: 0; max-width: 32rem; font-size: 1.05rem; line-height: 1.5; }
+      @font-face {
+        font-family: "Old Standard TT";
+        font-display: swap;
+        src: url("${escapeMarkup(fonts.text)}") format("woff2");
+      }
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        width: min(100% - 40px, 980px);
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+        background: #ffffff;
+        color: #14263a;
+        font: 1.25rem/1.4 "Old Standard TT", "Times New Roman", serif;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      h1 {
+        margin: 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 4px double;
+        font: 400 clamp(2rem, 7vw, 3.2rem)/1.1 "Caprasimo", "Old Standard TT", serif;
+      }
+      main {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem 3rem;
+        margin-top: 1.5rem;
+        padding: 2rem 1.75rem;
+        background: #cfe4ee;
+      }
+      /* The badge is drawn for a link card, as a seal on a wide card of its own
+         colour. Here the seal is wanted without the card, so the picture is cut
+         to the seal's outer ring. */
+      img {
+        flex: none;
+        width: 20rem;
+        max-width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        clip-path: circle(46.8%);
+      }
+      p { margin: 0 0 1.5rem; max-width: 26rem; }
       a {
         display: inline-block;
-        padding: 0.75rem 1.75rem;
-        border-radius: 999px;
-        background: #2c2a26;
-        color: #f7f2e7;
-        font-size: 1.05rem;
-        font-weight: 600;
+        padding: 0.7rem 2rem;
+        background: #14263a;
+        color: #ffffff;
+        font-size: 1.3rem;
         text-decoration: none;
+      }
+      a:hover { text-decoration: underline; text-underline-offset: 4px; }
+      a:focus-visible { outline: 3px solid #14263a; outline-offset: 3px; }
+      @media (max-width: 759px) {
+        body { padding-top: 0.9rem; }
+        main {
+          flex-direction: column;
+          align-items: flex-start;
+          margin: 0.75rem -20px 0;
+          padding: 1.6rem 20px 1.9rem;
+        }
+        img { width: 18rem; margin-left: -0.5rem; }
       }
     </style>
   </head>
   <body>
-    <img src="${escapeMarkup(target.badgePath)}" alt="${label}" />
-    <p>${escapeMarkup(PREMISE)}</p>
-    <a href="/">${escapeMarkup(PLAY_LABEL)}</a>
+    <h1>🐝 ${escapeMarkup(GAME_NAME)}</h1>
+    <main>
+      <img src="${escapeMarkup(target.badgePath)}" alt="${label}" />
+      <div>
+        <p>${escapeMarkup(PREMISE)}</p>
+        <a href="/">${escapeMarkup(PLAY_LABEL)}</a>
+      </div>
+    </main>
   </body>
 </html>
 `;

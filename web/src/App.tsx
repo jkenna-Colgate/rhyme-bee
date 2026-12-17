@@ -5,8 +5,11 @@
  * shows is derived from the tested engine core in ../src.
  */
 
-import { GAME_NAME } from "./brand.ts";
+import type { ReactNode } from "react";
+import { localCalendarDate } from "../../src/schedule.ts";
+import { dateline } from "./dateline.ts";
 import { LoadError } from "./LoadError.tsx";
+import { Masthead } from "./Masthead.tsx";
 import { useRhymeIndex } from "./useRhymeIndex.ts";
 import { PuzzleView } from "./PuzzleView.tsx";
 
@@ -15,19 +18,41 @@ export function App() {
 
   return (
     <main className="shell">
-      <h1 className="shell__brand">{GAME_NAME}</h1>
-      {load.status === "loading" && <Loading />}
-      {load.status === "error" && <LoadError message={load.message} />}
+      {load.status === "loading" && (
+        <BeforePuzzle>
+          <Loading />
+        </BeforePuzzle>
+      )}
+      {load.status === "error" && (
+        <BeforePuzzle>
+          <LoadError message={load.message} />
+        </BeforePuzzle>
+      )}
       {load.status === "ready" && <PuzzleView index={load.index} />}
     </main>
   );
 }
 
+/**
+ * The page with no Puzzle to name yet, under a masthead dated today. `PuzzleView`
+ * sets its own, because the Puzzle it opens decides what the masthead says.
+ */
+function BeforePuzzle({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Masthead>
+        <p>{dateline(localCalendarDate())}</p>
+      </Masthead>
+      {children}
+    </>
+  );
+}
+
 function Loading() {
   return (
-    <section className="state" role="status" aria-live="polite">
-      <p className="state__spinner" aria-hidden="true" />
-      <p>Loading today’s words…</p>
+    <section className="panel" role="status" aria-live="polite">
+      <h2 className="panel__title">Loading today’s words…</h2>
+      <p className="loading__trail" aria-hidden="true" />
     </section>
   );
 }
