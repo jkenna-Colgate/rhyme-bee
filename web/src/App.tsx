@@ -6,6 +6,7 @@
  */
 
 import { GAME_NAME } from "./brand.ts";
+import { LoadError } from "./LoadError.tsx";
 import { useRhymeIndex } from "./useRhymeIndex.ts";
 import { PuzzleView } from "./PuzzleView.tsx";
 
@@ -27,18 +28,6 @@ function Loading() {
     <section className="state" role="status" aria-live="polite">
       <p className="state__spinner" aria-hidden="true" />
       <p>Loading today’s words…</p>
-    </section>
-  );
-}
-
-function LoadError({ message }: { message: string }) {
-  return (
-    <section className="state state--error" role="alert">
-      <p className="state__title">Couldn’t load the puzzle.</p>
-      <p className="state__detail">{message}</p>
-      <p className="state__hint">
-        Build the index first with <code>npm run build:index</code>, then reload.
-      </p>
     </section>
   );
 }

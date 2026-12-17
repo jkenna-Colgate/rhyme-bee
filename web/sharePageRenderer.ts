@@ -36,19 +36,7 @@
 
 import { escapeMarkup } from "./escapeMarkup.ts";
 import type { ShareTarget } from "./src/share/shareTargets.ts";
-import { GAME_NAME } from "./src/brand.ts";
-
-/**
- * What the game is, in one line, for somebody who has never seen it.
- *
- * Deliberately not the start gate's sentence, though it says the same thing:
- * that one addresses a player about to start and mentions how a turn goes,
- * where this one is answering "what is this?" for a stranger. Sharing a
- * constant would force one wording to serve both readers.
- */
-const PREMISE =
-  "A daily word puzzle: one word, and every word you can find that rhymes with it — " +
-  "by sound, not spelling.";
+import { GAME_NAME, PREMISE } from "./src/brand.ts";
 
 /** The call into the game. The front page is the whole of the way in. */
 const PLAY_LABEL = `Play ${GAME_NAME}`;

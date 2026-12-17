@@ -43,6 +43,9 @@ export function useRhymeIndex(): IndexLoad {
         if (!cancelled) setLoad({ status: "ready", index });
       })
       .catch((error: unknown) => {
+        // The built game does not show a player the error, so this is the one
+        // place it can be read (#330).
+        console.error("[rhyme-bee] the Rhyme Index did not load", error);
         if (!cancelled) {
           setLoad({
             status: "error",

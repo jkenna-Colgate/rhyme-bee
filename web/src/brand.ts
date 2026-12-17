@@ -1,7 +1,7 @@
 /**
- * What the game calls itself to a player — one constant, so the wordmark cannot
- * differ between the heading above the board and anything generated from it
- * (#199).
+ * What the game calls itself to a player, and the sentence that says what it is
+ * (`PREMISE`, below). The name is one constant, so the wordmark cannot differ
+ * between the heading above the board and anything generated from it (#199).
  *
  * It is deliberately *not* the `rhyme-bee` slug, which names the package, the
  * repository, the R2 bucket, the deployed Worker and every `localStorage` key.
@@ -23,3 +23,15 @@
  * reading as a clipped modern coinage rather than a member of the tradition.
  */
 export const GAME_NAME = "Rhyming Bee";
+
+/**
+ * The game's premise: what it is and how it is played, for somebody who may
+ * never have seen it.
+ *
+ * The start gate and the shared Rank page both read it, so a person who follows
+ * a shared link is told the same thing twice and not two different things
+ * (#330). They used to be worded separately, one for a player about to start and
+ * one for a stranger, and one plain sentence turned out to serve both.
+ */
+export const PREMISE =
+  "You get one word. Find the words that rhyme with it. Go by sound, not spelling.";

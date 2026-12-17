@@ -42,7 +42,7 @@ import {
   type AppealedVerdict,
 } from "../../src/verdict.ts";
 import { dailyPuzzle, freePlayPuzzle, openingPuzzle, SCHEDULE, type PuzzleKind } from "./bootPuzzle.ts";
-import { GAME_NAME } from "./brand.ts";
+import { GAME_NAME, PREMISE } from "./brand.ts";
 import { APPEAL_PATH } from "./endpoints.ts";
 import { isFirstVisit, markVisited } from "./firstVisit.ts";
 import { shareRank, type ShareContext, type ShareOutcome } from "./share/shareGesture.ts";
@@ -325,10 +325,7 @@ function StartGate({ kind, onStart }: { kind: PuzzleKind; onStart: () => void })
           reads on every visit, whichever Puzzle follows: it is the game's
           premise, and a player who has not been told it discovers it through
           rejection. */}
-      <p className="start-gate__body">
-        One word, and every word you can find that rhymes with it. It is about
-        sound, not spelling.
-      </p>
+      <p className="start-gate__body">{PREMISE}</p>
       <button type="button" className="start-gate__start" onClick={onStart} autoFocus>
         ▶ Tap to start
       </button>
