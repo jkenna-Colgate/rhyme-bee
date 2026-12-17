@@ -123,16 +123,13 @@ export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
         padding: 2rem 1.75rem;
         background: #cfe4ee;
       }
-      /* The badge is drawn for a link card, as a seal on a wide card of its own
-         colour. Here the seal is wanted without the card, so the picture is cut
-         to the seal's outer ring. */
+      /* Square, which cuts off the empty sides of the link card's picture. */
       img {
         flex: none;
         width: 20rem;
         max-width: 100%;
         aspect-ratio: 1;
         object-fit: cover;
-        clip-path: circle(46.8%);
       }
       p { margin: 0 0 1.5rem; max-width: 26rem; }
       a {

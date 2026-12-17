@@ -4,8 +4,9 @@
  * the files that ship the same.
  */
 
+import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
-import { pageFonts } from "../servedFonts.ts";
+import { pageFonts, RASTER_FONT_FILES } from "../servedFonts.ts";
 
 const TITLE = {
   fileName: "assets/caprasimo-latin-400-normal-Ab12.woff2",
@@ -27,5 +28,22 @@ describe("pageFonts", () => {
 
   it("stops the build when a face did not ship", () => {
     expect(() => pageFonts({ a: SCRIPT, b: TITLE })).toThrow(/old-standard-tt/);
+  });
+});
+
+describe("RASTER_FONT_FILES", () => {
+  it("gives the rasteriser Old Standard TT in bold as well as regular", () => {
+    // Asked for a weight it does not hold, the rasteriser sets the other one
+    // without a word, and both would leave the same amount of ink.
+    const ink = (weight: number) => {
+      const pixels = new Resvg(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="200">` +
+          `<text x="10" y="150" font-family="Old Standard TT" font-weight="${weight}" font-size="100">Shakespeare</text></svg>`,
+        { font: { fontFiles: RASTER_FONT_FILES, loadSystemFonts: false } },
+      ).render().pixels;
+      return pixels.filter((_, at) => at % 4 === 3).reduce((sum, alpha) => sum + alpha, 0);
+    };
+
+    expect(ink(700)).toBeGreaterThan(ink(400) * 1.2);
   });
 });
