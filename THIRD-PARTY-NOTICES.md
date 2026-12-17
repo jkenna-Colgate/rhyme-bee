@@ -97,18 +97,12 @@ Wiktionary as Machine-Readable Structured Data", LREC 2022
 
 The faces the game and the shared Rank pages are set in, served to players as
 WOFF2. The files are the Latin subsets Google Fonts serves, as packaged by
-Fontsource 5.3.1, and are unmodified here. The link preview card is set in the same
-two faces, from `web/fonts/caprasimo/Caprasimo-Regular.ttf` and
-`web/fonts/old-standard-tt/OldStandard-Regular.ttf`, which are the unmodified files
+Fontsource 5.3.1, and are unmodified here. The link preview card and the Rank
+badges are set in the same two faces, from `web/fonts/caprasimo/Caprasimo-Regular.ttf`,
+`web/fonts/old-standard-tt/OldStandard-Regular.ttf` and
+`web/fonts/old-standard-tt/OldStandard-Bold.ttf`, which are the unmodified files
 in the [Google Fonts repository](https://github.com/google/fonts). Both faces are licensed under the SIL Open
 Font License 1.1. Each licence ships beside its font, at
 [`web/fonts/caprasimo/OFL.txt`](./web/fonts/caprasimo/OFL.txt) and
 [`web/fonts/old-standard-tt/OFL.txt`](./web/fonts/old-standard-tt/OFL.txt), and is
 published with the game under `/fonts/`; neither is duplicated here.
-
-## Cinzel (font)
-
-Bundled in the shared-badge renderer as `web/badge/font/Cinzel-Variable.ttf`
-and served with the badge image. Licensed under the SIL Open Font License 1.1,
-whose text ships beside the font at
-[`web/badge/font/OFL.txt`](./web/badge/font/OFL.txt) and is not duplicated here.

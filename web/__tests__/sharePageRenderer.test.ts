@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_RANK_LADDER } from "../../src/scoring.ts";
 import { shareTargets, type ShareTarget } from "../src/share/shareTargets.ts";
 import { renderSharePage } from "../sharePageRenderer.ts";
+import { SKY } from "../src/palette.ts";
 
 const ORIGIN = "https://example.test";
 
@@ -69,6 +70,13 @@ describe("renderSharePage", () => {
       expect(html).toContain(`src="${target.badgePath}"`);
       expect([...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((m) => m[1])).toEqual(["/"]);
     }
+  });
+
+  it("sets the badge on a panel of the badge's own colour, with nothing cut away but its sides", () => {
+    const html = renderSharePage(TARGETS[0]!, FONTS);
+
+    expect(/main\s*\{[^}]*background:\s*([^;]+);/.exec(html)?.[1]).toBe(SKY);
+    expect(html).not.toMatch(/clip-path/);
   });
 
   it("loads the badge and the two fonts, all from the game's own host", () => {

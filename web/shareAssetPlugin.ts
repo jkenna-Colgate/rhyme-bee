@@ -26,7 +26,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
-import { renderBadge } from "./badgeRenderer.ts";
+import { renderBadge } from "./badgeRenderer.tsx";
 import { pageFonts, type PageFonts } from "./servedFonts.ts";
 import { renderSharePage } from "./sharePageRenderer.ts";
 import { shareTargets } from "./src/share/shareTargets.ts";

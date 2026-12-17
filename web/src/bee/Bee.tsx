@@ -1,6 +1,7 @@
 /**
  * The bee (#331). This is the only drawing of it: the title, the shared Rank
- * page, the link preview card and the icons are all made from here.
+ * page, the Rank badges, the link preview card and the icons are all made from
+ * here.
  *
  * It faces right. Its units are about a pixel each at 140 wide, `0,0` is the
  * ground midway between its standing feet, and y is negative above the ground.
