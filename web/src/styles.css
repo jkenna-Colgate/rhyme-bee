@@ -52,6 +52,14 @@
   /* The page's side margin, and the panel's, so their text shares an edge where
      the panel runs the full width of a phone. */
   --gutter: 20px;
+  /* The bee in flight and standing, here and in the flight (#332). */
+  --bee-width: 70px;
+}
+
+@media (min-width: 760px) {
+  :root {
+    --bee-width: 112px;
+  }
 }
 
 * {
@@ -212,8 +220,19 @@ button {
   font-size: 1rem;
 }
 
+/* Room above the button for the bee standing on it, which is 106/140 as tall as it is wide. */
+.start-gate__go {
+  position: relative;
+  display: inline-block;
+  margin-top: calc(var(--bee-width) * 0.76 + 0.6rem);
+}
+
+.start-gate__go > .perch {
+  left: 28%;
+  top: 0;
+}
+
 .start-gate__start {
-  margin-top: 1.75rem;
   padding: 0.8rem 2.75rem;
   font-size: 1.3rem;
 }
@@ -234,8 +253,10 @@ code {
 /* --- The Seed Word and the answer box ------------------------------------- */
 
 /* The space above the Seed Word is kept clear on purpose: the bee lands there
-   (#332). */
+   (#332). Its nib needs about 45px to the right of the word, some of which the
+   panel's own side gives. */
 .panel--play {
+  --nib-room: calc(45px - 1.75rem);
   padding: 92px 1.75rem 1.6rem;
 }
 
@@ -244,8 +265,9 @@ code {
    (`commander`) average 0.564 of the font size; `overflow-wrap` is for a word
    that is wider still. */
 .seed__word {
+  position: relative;
   max-width: 100%;
-  font-size: min(clamp(3.4rem, 20cqw, 7.4rem), 100cqw / (var(--letters) * 0.58));
+  font-size: min(clamp(3.4rem, 20cqw, 7.4rem), (100cqw - var(--nib-room)) / (var(--letters) * 0.58));
   font-weight: 700;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -653,6 +675,7 @@ code {
   /* The word, the box and the verdict have to fit above the phone's keyboard,
      which takes about the bottom 45% of the screen. */
   .panel--play {
+    --nib-room: calc(45px - var(--gutter));
     padding: 50px var(--gutter) 0.9rem;
   }
 
@@ -745,7 +768,7 @@ code {
   }
 
   .seed__word {
-    font-size: min(3.25rem, 100cqw / (var(--letters) * 0.58));
+    font-size: min(3.25rem, (100cqw - var(--nib-room)) / (var(--letters) * 0.58));
   }
 
   .seed__said {
@@ -767,6 +790,96 @@ code {
   .result {
     margin-top: 0.35rem;
   }
+}
+
+/* --- The bee, standing, and in its flight (#332) --------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.seed__letter {
+  position: relative;
+}
+
+/* A point to stand the bee's feet on. */
+.perch {
+  position: absolute;
+  pointer-events: none;
+}
+
+.perch__bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--bee-width);
+  overflow: visible;
+  transform-origin: var(--feet-across) var(--feet-down);
+  transform: translate(calc(-1 * var(--feet-across)), calc(-1 * var(--feet-down)));
+}
+
+.perch--facing-left .perch__bee {
+  transform: translate(calc(-1 * var(--feet-across)), calc(-1 * var(--feet-down))) scaleX(-1);
+}
+
+.flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flight .flight__gate {
+  position: absolute;
+  margin: 0;
+  background: none;
+}
+
+.flight__word {
+  display: inline-block;
+}
+
+.flight__trail,
+.flight__bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.flight__bee {
+  overflow: visible;
+  transform-origin: 0 0;
+}
+
+/* The blue panel, drawn by the flight as it changes shape, behind the page's own words. */
+.panel--arriving {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+.panel--arriving::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--sky-y);
+  left: var(--sky-x);
+  width: var(--sky-width);
+  height: var(--sky-height);
+  background: var(--sky);
+}
+
+/* Its rule would cut across the blue panel while that still has the start gate's shape. */
+.arriving .ladder {
+  border-color: transparent;
 }
 
 /* --- Movement, for players who have not asked for less of it --------------- */
