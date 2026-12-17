@@ -44,6 +44,15 @@ the dangerous direction to be wrong in. The real suite is the count
 `git ls-files '*.test.*' '*.spec.*' | wc -l` prints, and the "Test Files" total
 `npm test` reports must equal it.
 
+## Comments
+
+A comment carries only what the code cannot: why something non-obvious is so (an
+iOS rule, a tool's silent quirk, a decision the maintainer made), or a hazard the
+next reader would walk into. Say what the code does through names, types, small
+functions and tests; when a block seems to need explaining, rename or extract it.
+Keep a comment to a line or two. History, alternatives tried and the ticket's
+reasoning belong in the commit message and the pull request.
+
 ## Scratch scripts
 
 A throwaway script or measurement goes in `.scratch/<issue>/` (or
