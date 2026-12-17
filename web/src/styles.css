@@ -161,7 +161,7 @@ button {
 }
 
 .shell__brand {
-  font: 400 clamp(2rem, 7vw, 3.2rem) / 1.1 var(--title);
+  font: 400 clamp(2rem, 6.4vw, 3.2rem) / 1.1 var(--title);
   white-space: nowrap;
 }
 
@@ -171,9 +171,15 @@ button {
 
 .masthead__edition {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 1.25rem;
+  gap: 1.25rem;
+}
+
+/* A link's padding is there to make it easy to hit, and must not make the
+   masthead taller than its text. */
+.masthead .link {
+  margin-block: -0.3rem;
+  white-space: nowrap;
 }
 
 /* --- The blue panel ------------------------------------------------------- */
@@ -552,14 +558,10 @@ code {
 }
 
 /* --- Feedback (#41, shipped by #118) --------------------------------------- */
-/* Not modal and with no backdrop, so the game stays playable behind it. */
+/* Not modal and with no backdrop, so the game stays playable while it is open.
+   Where it opens depends on the width: see the phone and computer rules. */
 
 .feedback-panel {
-  position: fixed;
-  right: var(--gutter);
-  bottom: var(--gutter);
-  z-index: 50;
-  width: min(24rem, 100% - 2 * var(--gutter));
   padding: 0.75rem 1.25rem 1.25rem;
   border: 1px solid var(--ink);
   background: var(--paper);
@@ -618,6 +620,27 @@ code {
     padding-top: 0.9rem;
   }
 
+  /* The title on a line of its own, then one line for everything else, with
+     Feedback at its far end. The edition's parts join the masthead's own row so
+     that the open panel can take a full line under them, pushing the game down
+     rather than covering it. */
+  .shell__brand {
+    flex-basis: 100%;
+  }
+
+  .masthead__edition {
+    display: contents;
+  }
+
+  .masthead__feedback {
+    margin-left: auto;
+  }
+
+  .feedback-panel {
+    flex-basis: 100%;
+    margin: 0.75rem 0 0.5rem;
+  }
+
   /* Full width, out through the page's margins. Its text keeps the margin. */
   .panel {
     margin: 0.75rem calc(-1 * var(--gutter)) 0;
@@ -664,6 +687,17 @@ code {
   .rank-line {
     display: none;
   }
+
+  /* Over the ladder, and out into the page's right margin when there is one, but
+     never as far as the blue panel: 250px of column and its 2rem gap, less a
+     little air. */
+  .feedback-panel {
+    position: fixed;
+    top: 6.5rem;
+    right: var(--gutter);
+    z-index: 50;
+    width: min(24rem, max(0px, (100vw - 980px) / 2 - var(--gutter)) + 16.5rem);
+  }
 }
 
 /* --- The smallest screens: a small phone, or a phone on its side ----------- */
@@ -675,17 +709,31 @@ code {
   }
 
   .shell__brand {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
   }
 
   .masthead {
+    column-gap: 0.75rem;
     padding-bottom: 0.25rem;
   }
 
-  /* The start gate has just shown the date. Free Play's name stays, because it
-     is what says this is not the Daily Puzzle. */
+  .masthead .link {
+    font-size: 1rem;
+  }
+
+  .feedback-panel {
+    top: 3.5rem;
+  }
+
+  /* The start gate has just shown the date, so the board drops it and Feedback
+     moves up beside the title. Free Play's name stays, because it is what says
+     this is not the Daily Puzzle. */
   .masthead:has(+ .puzzle) .masthead__date {
     display: none;
+  }
+
+  .masthead:has(+ .puzzle):has(.masthead__date) .shell__brand {
+    flex-basis: auto;
   }
 
   .panel--play {

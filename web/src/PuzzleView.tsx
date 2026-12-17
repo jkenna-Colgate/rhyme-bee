@@ -192,7 +192,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   // game whose premise is discovered through rejection.
   if (!started) return <StartGate kind={kind} date={date} onStart={start} />;
 
-  // Where a Session goes next. Beside the Feedback link while one is in play, and
+  // Where a Session goes next. At the foot of the page while one is in play, and
   // with the notice that says it is over once it has ended, since by then the
   // lists of missed words stand between the player and the foot of the page.
   const freePlay = (className: string) => (
@@ -216,6 +216,11 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
             Today’s Puzzle
           </button>
         )}
+        {/* Ships in production (#118). A playtester's only channel back is what
+            they can say from inside the game, so the note goes with them. It is
+            up here because a phone shows the foot of the page only to somebody
+            who scrolls past the whole ladder. */}
+        <FeedbackButton session={session} />
       </Masthead>
 
       {/* In this order for a phone, which shows one thing under another: the
@@ -284,26 +289,27 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         <RankLadder session={session} kind={kind} />
       </div>
 
-      <footer className="puzzle__foot">
-        {/* Nothing left to disclose (a perfect game, Bonus Words and all) means
-            no Reveal to offer: the button would end the Session for nothing.
-            With every Answer already found there is nothing left to *give up*
-            either, so that state skips the confirmation: the gate guards the
-            Answers a player could still have found, and there are none. */}
-        {!session.ended && (missed.answers.length > 0 || missed.bonus.length > 0) && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => (isComplete ? takeReveal() : setConfirming(true))}
-          >
-            {isComplete ? "★ Show the Bonus Words I missed" : "Reveal Answers"}
-          </button>
-        )}
-        {!session.ended && freePlay("link")}
-        {/* Ships in production (#118). A playtester's only channel back is what
-            they can say from inside the game, so the note goes with them. */}
-        <FeedbackButton session={session} />
-      </footer>
+      {/* Neither has anything to offer once the Session has ended: there is
+          nothing left to reveal, and the notice carries the way on. */}
+      {!session.ended && (
+        <footer className="puzzle__foot">
+          {/* Nothing left to disclose (a perfect game, Bonus Words and all) means
+              no Reveal to offer: the button would end the Session for nothing.
+              With every Answer already found there is nothing left to *give up*
+              either, so that state skips the confirmation: the gate guards the
+              Answers a player could still have found, and there are none. */}
+          {(missed.answers.length > 0 || missed.bonus.length > 0) && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => (isComplete ? takeReveal() : setConfirming(true))}
+            >
+              {isComplete ? "★ Show the Bonus Words I missed" : "Reveal Answers"}
+            </button>
+          )}
+          {freePlay("link")}
+        </footer>
+      )}
 
       {showComplete && (
         <CompletionOverlay

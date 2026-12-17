@@ -1,9 +1,9 @@
 /**
- * The feedback affordance: a link at the foot of the page that opens a non-modal,
- * compact popover, fixed to the bottom right, with a single textarea. Submitting POSTs the note, plus the
- * live session context read at submit time, to the feedback endpoint, which
- * files it as an issue on the tracker — a dev-server Vite plugin during
- * `npm run dev`, a route on the Worker once deployed (#118).
+ * The feedback affordance: a link in the masthead that opens a non-modal panel
+ * with a single textarea. Submitting POSTs the note, plus the live session
+ * context read at submit time, to the feedback endpoint, which files it as an
+ * issue on the tracker — a dev-server Vite plugin during `npm run dev`, a route
+ * on the Worker once deployed (#118).
  *
  * It ships in production. A playtester's only channel back is what they can say
  * from inside the game, and reporting is out of band: if the endpoint is down or
@@ -11,8 +11,10 @@
  * happens in the browser (ADR-0013). A failed submit keeps the typed text, so a
  * hiccup never eats what someone wrote.
  *
- * The popover has no backdrop and no focus trap: the game underneath stays fully
- * interactive, so you can keep submitting words to reproduce a pattern and jot
+ * The panel has no backdrop and no focus trap, and it never covers the answer
+ * box: a phone unfolds it in the masthead and moves the game down, and a computer
+ * lays it over the ladder's column (`styles.css`). So the game stays fully
+ * interactive, and you can keep submitting words to reproduce a pattern and jot
  * them all into one note. It holds no game logic and is left untested, like the
  * rest of the shell; the interesting decisions live in `feedbackIssue.ts`.
  */
@@ -82,7 +84,7 @@ export function FeedbackButton({ session }: { session: Session }) {
       <button
         ref={openerRef}
         type="button"
-        className="link"
+        className="link masthead__feedback"
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         title="Send feedback"
