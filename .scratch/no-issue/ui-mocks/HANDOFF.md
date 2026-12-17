@@ -8,7 +8,7 @@ changed. The issues hold the decisions; this file holds how they were reached.
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
 
-**Next:** #333 (the bee is chosen: `bee-final.html`), and #329 and #330, which wait for nothing.
+**Next:** #333 is done (the bee is `bee-final.html`). #329 and #330 are on `feat/328-ui-refresh`. Then #331, #332, and #334 (the badge).
 
 ## Decided by the maintainer
 
@@ -169,14 +169,14 @@ place of `round4.html`.** The other two flights keep their dotted trails.
   2.5 drawing units further forward than in 8 (about 1px at phone size). Left where it was, it hid so much of the third
   band that the band looked like the ruff's own edge, and a small bee still seemed to have two. Nothing else changed.
 - **For the browser tab,** the plain bee (A) is offered at 24px, because the nib and the ruff cannot be made out there.
-  Not yet confirmed by the maintainer.
+  The maintainer agreed.
 - **The underline is playable,** at phone and computer size, with three fade lengths and slow motion. It uses round 4's
   pace and waves. The nib's tip, not the bee's middle, follows the path.
 - **How the line fades:** each spot of ink keeps its own age. It holds, then thins and fades, so the first spot written is
   the first to go and the fade runs along the line after the bee. Nothing is left at the end, unlike round 4's dots,
   which stayed. The ink starts and stops with the word: the nib lifts just past the last letter, and the way in and the
   way out leave no trail.
-- **Fade length:** 1.5 seconds recommended, not yet confirmed. The whole underline is there for a moment, already paler at
-  the start, and it has gone before the bee leaves the screen. At 0.8 the start has gone before the end is written, so
-  the word is never fully underlined. At 2.2 the ink outlasts the bee on a phone.
+- **Fade length:** 2.2 seconds, chosen by the maintainer over 0.8 and 1.5. The ink outlasts the bee on a phone, and that is
+  accepted.
+- **Verdict:** "yes the bee is beautiful. I like the solid line i like 2.2 seconds."
 - The bee comes in from the left here. In the game it starts from the Start button, as in round 4.

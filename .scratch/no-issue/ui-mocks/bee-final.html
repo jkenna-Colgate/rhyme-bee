@@ -205,8 +205,8 @@ function card(b) {
 // ---------- The underline, written in ink that fades ----------
 // Everything here is worked out from the time alone, so any moment can be drawn on its own.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);
-const FADES = [[.8, "0.8 seconds"], [1.5, "1.5 seconds (recommended)"], [2.2, "2.2 seconds"]];
-let lasts = 1.5; // seconds from the nib writing a spot to that spot being gone
+const FADES = [[.8, "0.8 seconds"], [1.5, "1.5 seconds"], [2.2, "2.2 seconds (chosen)"]];
+let lasts = 2.2; // seconds from the nib writing a spot to that spot being gone
 
 /** One stage: \`at\` is where the word starts, and the flight's shape and pace are round 4's, at its calmer speed. */
 function stageOf({ id, w, h, px, k, x, base, ms, waves, amp, pen, rise, exit }) {
