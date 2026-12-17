@@ -8,7 +8,18 @@ changed. The issues hold the decisions; this file holds how they were reached.
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
 
-**Next:** #333 is done (the bee is `bee-final.html`). #329 and #330 are on `feat/328-ui-refresh`. Then #331, #332, and #334 (the badge).
+**Next (2026-12-17):** the look and wording (#329, #330) are merged and live, and the bee is chosen (#333). Left: #331 (bee,
+link card, favicon) and #334 (Rank badge), which can run side by side, then #332 (animation), which needs #331. Each
+ticket stands on its own. Worth knowing:
+
+- **Worktrees are ready,** with packages, `dist-data/` and these mocks: `.claude/worktrees/look-328` on
+  `feat/331-bee-card-favicon`, and `.claude/worktrees/badge-334` on `feat/334-rank-badge`. Both are cut from `main` after
+  #335, hold no commits and are not pushed.
+- **#331:** the shared Rank page (`web/sharePageRenderer.ts`) has its own markup and its own 🐝 in the title. Replace both.
+- **#334:** stop after two or three versions and let the maintainer pick.
+- **Show the maintainer the result before opening a PR.** Merging to `main` deploys.
+- **Check:** on first load in headless Chrome the Start button shows its focus ring with no key pressed. Find out whether
+  a player sees that too, since the bee will sit on that button.
 
 ## Decided by the maintainer
 
