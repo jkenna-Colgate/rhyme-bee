@@ -1,0 +1,367 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway, round 2. Question: what does look C's page in look A's
+  blues look like, which bee, and do the start animations work on a phone?
+  Switches: ground, lettering, bee, title bee, animation, screen, word, phone.
+  Not the real game: short word lists typed by hand, points are word length only,
+  and the animations ignore reduced-motion so that they can be judged.
+  Round 1 is index.html beside this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyming Bee mocks, round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #777; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#stage { --sky: #cfe4ee; --ink: #14263a; --soft: #465d70; --yolk: #ffcf33; --page: var(--sky);
+  position: absolute; inset: 0 0 88px; overflow: hidden; container-type: inline-size; font-family: "Old Standard TT", serif; }
+#stage[data-ground=panel] { --page: #fff; }
+#stage.phone { left: 50%; right: auto; width: 390px; max-height: 760px; margin: auto 0; transform: translateX(-50%); }
+.layer { position: absolute; inset: 0; overflow: auto; background: var(--page); color: var(--ink); line-height: 1.4; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: hidden; }
+.wide { width: min(100% - 40px, 980px); margin: 0 auto; padding: 24px 0 60px; }
+
+.mast { border-bottom: 4px double var(--ink); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; padding-bottom: 8px; }
+.brand { font-size: clamp(2rem, 7cqw, 3.2rem); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+[data-type=round] .brand, [data-type=round] .card .t { font-family: Caprasimo, serif; font-weight: 400; }
+.brand svg { height: .8em; width: 1.15em; overflow: visible; vertical-align: -.06em; }
+
+.gate { display: grid; gap: 22px; max-width: 34rem; padding-top: 38px; }
+.gate h2 { font-size: 2.2rem; line-height: 1.15; }
+.gate p { font-size: 1.25rem; }
+.gate .note { font-size: 1rem; }
+.go { justify-self: start; position: relative; margin-top: 74px; background: var(--ink); color: #fff; border: 0; padding: 13px 44px; font-size: 1.3rem; }
+[data-ground=panel] .gate { background: var(--sky); max-width: none; padding: 32px 32px 34px; margin-top: 24px; }
+[data-ground=panel] .gate p { max-width: 32rem; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.top { padding: 92px 0 0; }
+[data-ground=panel] .top { background: var(--sky); margin-top: 24px; padding: 92px 28px 26px; }
+.word { position: relative; width: max-content; max-width: 100%; font-weight: 700; font-size: clamp(3.8rem, 18cqw, 7.4rem); line-height: 1; }
+.word .letters span { display: inline-block; position: relative; }
+.perched, .kept { position: absolute; overflow: visible; pointer-events: none; }
+.say { font-size: 1.3rem; font-style: italic; margin-top: 12px; }
+.linkish { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.say .linkish { font-style: normal; font-size: 1rem; margin-left: 10px; }
+.entry { display: flex; margin-top: 18px; border: 1px solid var(--ink); background: #fff; }
+.entry input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 1.4rem; padding: 10px 12px; }
+.entry:focus-within { outline: 2px solid var(--ink); }
+.entry button { border: 0; background: var(--ink); color: #fff; padding: 0 24px; }
+.msg { min-height: 1.5em; margin-top: 8px; font-size: 1.1rem; }
+.nowline { font-size: 1.1rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.h { font-weight: 700; font-size: 1.15rem; }
+.lists { padding: 18px 0 0; }
+.found { columns: 3 7.5rem; column-rule: 1px solid var(--ink); column-gap: 24px; font-size: 1.15rem; margin: 6px 0 20px; }
+.found li { display: flex; justify-content: space-between; }
+.side { padding: 16px 0; margin-top: 10px; border-top: 1px solid var(--ink); }
+.ladder li { display: flex; justify-content: space-between; font-size: 1.1rem; padding: 1px 0; color: var(--soft); }
+.ladder li.done { color: var(--ink); }
+.ladder li.now { background: var(--ink); color: #fff; padding: 3px 8px; margin: 2px -8px; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 30px; }
+@container (max-width: 759px) {
+  .wide { padding-top: 14px; }
+  .top { padding-top: 50px; }
+  .gate { padding-top: 26px; gap: 16px; }
+  .go { margin-top: 44px; }
+  .side { order: 3; }
+  .say { margin-top: 10px; }
+  .entry { margin-top: 12px; }
+  [data-ground=panel] .wide { width: 100%; }
+  [data-ground=panel] .wide > .mast, [data-ground=panel] .lists, [data-ground=panel] .side, [data-ground=panel] .foot { margin-left: 20px; margin-right: 20px; }
+}
+#stage.phone[data-ground=panel] .wide { width: 100%; }
+#stage.phone[data-ground=panel] :is(.mast, .lists, .side, .foot) { margin-left: 20px; margin-right: 20px; }
+#stage.phone[data-ground=panel] .top { margin-top: 12px; padding: 50px 20px 14px; }
+#stage.phone[data-ground=panel] .gate { margin-top: 12px; padding: 26px 20px 30px; }
+#stage.phone .wide { padding-bottom: 320px; }
+@container (min-width: 760px) {
+  .cols { grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto 1fr; column-gap: 32px; }
+  .side { grid-column: 2; grid-row: 1 / 3; border-top: 0; border-left: 1px solid var(--ink); padding: 24px 0 0 28px; margin-top: 0; }
+  .nowline { display: none; }
+}
+
+/* a stand-in for the phone's own keyboard */
+#keys { position: absolute; left: 0; right: 0; bottom: 0; height: 290px; background: #d3d6dc; z-index: 6; padding: 10px 4px; display: grid; gap: 10px; transition: transform .28s ease-out; }
+#keys.down { transform: translateY(100%); }
+#keys div { display: flex; gap: 6px; justify-content: center; }
+#keys b { flex: 0 1 33px; background: #fff; border-radius: 5px; display: grid; place-items: center; font: 400 20px system-ui; color: #111; }
+
+.thread { position: absolute; inset: 0; background: #fff; display: grid; place-content: center; justify-items: end; gap: 8px; font-family: system-ui, sans-serif; color: #111; padding: 20px; }
+.bubble { width: min(92cqw, 640px); background: #e9e9eb; border-radius: 18px; overflow: hidden; }
+.cap { padding: 10px 16px 12px; font-size: .95rem; line-height: 1.3; }
+.cap span { color: #6b6b70; font-size: .8rem; }
+.card { container-type: inline-size; width: 100%; aspect-ratio: 1200 / 630; background: var(--sky); color: var(--ink); position: relative; overflow: hidden; font-family: "Old Standard TT", serif; }
+.card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card p { position: absolute; left: 6%; }
+.card .t { top: 10%; font-size: 16.5cqw; line-height: .9; font-weight: 700; letter-spacing: -.01em; }
+[data-type=round] .card .t { font-size: 14.5cqw; line-height: .95; top: 14%; }
+.card .l { bottom: 9%; font-size: 4.7cqw; line-height: 1.2; max-width: 62%; }
+
+.bees { position: absolute; inset: 0; overflow: auto; background: var(--sky); color: var(--ink); padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-content: center; gap: 20px; }
+.bees > div { text-align: center; font-size: 1.2rem; }
+.bees svg { overflow: visible; display: block; margin: 0 auto; }
+
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 88px; background: #222; color: #eee; font: 13px system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; align-content: center; padding: 0 12px; overflow: auto; white-space: nowrap; }
+#bar select, #bar button { background: #444; color: #fff; border: 1px solid #666; padding: 4px 7px; }
+#bar #replay { background: #2f6fed; border-color: #2f6fed; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar">
+  <button id="replay">▶ Play the start</button>
+  <label>Animation <select id="anim"><option value="0">Surprise me (random)</option><option value="1">1: Lands on the letter</option><option value="2">2: Underlines the word</option><option value="3">3: Flies across</option></select></label>
+  <label>Screen <select id="screen"><option value="gate">Start</option><option value="play">Playing</option><option value="link">Link preview</option><option value="bees">The three bees</option></select></label>
+  <label><input type="checkbox" id="phone"> Phone size</label>
+  <label>Bee <select id="bee"><option value="ink">a: Ink drawing</option><option value="flat">b: Flat shapes</option><option value="stamp">c: One-colour stamp</option></select></label>
+  <label>Blue <select id="ground"><option value="sky">a: Whole page</option><option value="panel">b: White page, blue panel</option></select></label>
+  <label>Title letters <select id="type"><option value="serif">a: Newspaper</option><option value="round">b: Rounded</option></select></label>
+  <label>Title bee <select id="title"><option value="emoji">a: Emoji</option><option value="drawn">b: Drawn</option></select></label>
+  <label>Bee before Start <select id="wait"><option value="1">a: Sits on the button</option><option value="0">b: Not there yet</option></select></label>
+  <label>Word <select id="word"><option>cloud</option><option>ate</option><option>facility</option></select></label>
+  <label><input type="checkbox" id="kb"> Phone keyboard</label>
+  <label><input type="checkbox" id="voice" checked> Voice</label>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $("#stage");
+const WORDS = {
+  cloud: { say: "klowd", a: "allowed aloud avowed bowed cowed crowd disallowed endowed enshroud highbrowed loud overcrowd ploughed plowed proud shroud sowed unbowed vowed wowed", b: "browed disavowed kowtowed stroud", f: "loud crowd shroud aloud" },
+  ate: { say: "ayt", a: "bait crate date eight fate gate great hate late mate plate rate skate slate state straight trait wait weight debate estate locate relate create", b: "spate sate prate", f: "great eight weight plate" },
+  facility: { say: "fuh-SIL-uh-tee", a: "ability agility civility docility fertility fragility futility hostility humility mobility nobility probability sterility tranquility utility virility volatility", b: "servility", f: "ability agility utility" },
+};
+const LADDER = [[0,"Beginner"],[2,"First Verse"],[5,"Budding Poet"],[8,"Rhymster"],[15,"Silver Tongue"],[25,"Troubadour"],[40,"Bard"],[50,"Wordsmith"],[70,"Laureate"],[100,"Shakespeare"]];
+const PREMISE = "You get one word. Find the words that rhyme with it. Go by sound, not spelling.";
+
+const q = new URLSearchParams(location.search);
+const S = { anim: "1", screen: "gate", bee: "ink", ground: "sky", type: "serif", title: "emoji", wait: "1", word: "cloud", phone: "0", kb: "1", ...Object.fromEntries(q) };
+let D, found, bonus, msg = "", run = 0, mark = null; // mark: what the animation left behind ("bee", "line")
+function deal() { const w = WORDS[S.word]; D = { say: w.say, a: w.a.split(" "), b: w.b.split(" ") }; D.max = D.a.reduce((n, x) => n + x.length, 0); found = w.f.split(" "); bonus = [D.b.at(-1)]; msg = ""; mark = null; }
+deal();
+const score = () => found.reduce((n, w) => n + w.length, 0);
+const rankAt = () => LADDER.filter(([t]) => 100 * score() / D.max >= t).length - 1;
+const toNext = () => { const n = LADDER[rankAt() + 1]; if (!n) return "Every Answer found"; const k = Math.ceil(n[0] * D.max / 100) - score(); return `${k} to ${n[1]}`; };
+
+// ---------- The bees ----------
+// Side-on, facing right, about 125 wide. 0,0 is between the feet, so a bee is
+// placed by where it stands. Wings hinge at WING, so one transform beats them.
+const WING = [2, -55];
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const fur = (cx, cy, rx, ry, n, len) => Array.from({ length: n }, (_, i) => { const a = i * 2.399963, e = Math.sqrt((i + .5) / n), k = len * (.7 + .6 * rnd()), x = cx + rx * e * Math.cos(a), y = cy + ry * e * Math.sin(a), w = Math.PI - .5 * Math.sin(a) * e + (rnd() - .5) * .5; return `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(w) * k).toFixed(1)} ${(Math.sin(w) * k).toFixed(1)}`; }).join("");
+const ABDOMEN = "M-4 -50 C-14 -62 -40 -63 -56 -46 C-66 -35 -71 -24 -74 -14 C-62 -11 -42 -11 -26 -18 C-12 -24 -3 -34 -4 -50Z";
+const BANDS = "M-17 -66 Q-5 -40 -19 -12 L-28 -10 Q-15 -38 -27 -66Z M-37 -66 Q-25 -38 -38 -8 L-47 -8 Q-35 -38 -46 -64Z M-54 -58 Q-44 -34 -55 -8 L-62 -8 Q-53 -32 -61 -52Z M-67 -44 L-63 -8 L-80 -8Z";
+const FORE = "M4 -55 C-4 -80 -30 -108 -54 -108 C-71 -107 -68 -90 -52 -78 C-36 -67 -14 -58 4 -55Z";
+const HIND = "M0 -54 C-18 -70 -44 -84 -60 -78 C-70 -72 -58 -60 -40 -56 C-26 -53 -10 -52 0 -54Z";
+const BEES = {
+  ink: `
+    <g class="wings" stroke="#14263a" stroke-width="1.7" stroke-linejoin="round" fill="#fff" fill-opacity=".82"><path d="${HIND}"/><path d="${FORE}"/>
+      <path d="M2 -56 C-16 -74 -36 -92 -58 -101 M-8 -66 C-26 -76 -42 -82 -55 -84 M-22 -80 L-30 -75 M-34 -90 L-44 -81 M-45 -98 L-57 -92 M-4 -55 C-22 -62 -42 -70 -58 -71" fill="none" stroke-width="1"/></g>
+    <g fill="none" stroke="#14263a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 -28 L27 -17 L22 -2 L27 0 M6 -26 L9 -13 L2 -1 L7 1"/><path d="M-6 -27 L-20 -18 L-17 -4 L-12 0"/><path d="M-20 -19 L-18 -7" stroke-width="5"/></g>
+    <clipPath id="ab"><path d="${ABDOMEN}"/></clipPath><path d="${ABDOMEN}" fill="#f4b928"/><g clip-path="url(#ab)"><path d="${BANDS}" fill="#14263a"/><path d="M-12 -20 l6 -9 M-30 -14 l5 -9 M-34 -12 l5 -10 M-49 -10 l3 -9 M-53 -9 l3 -10 M-9 -24 l4 -8 M-30 -55 l3 6 M-48 -50 l3 6" stroke="#14263a" stroke-width="1" fill="none"/></g><path d="${ABDOMEN}" fill="none" stroke="#14263a" stroke-width="2"/>
+    <ellipse cx="8" cy="-42" rx="17" ry="16" fill="#c98716"/><path d="${fur(10, -42, 18, 17, 70, 6)}" stroke="#14263a" stroke-width="1.25" stroke-linecap="round" fill="none"/><path d="${fur(12, -45, 13, 11, 26, 5)}" stroke="#f7cf66" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <path d="M28 -54 C38 -56 45 -47 43 -37 C42 -28 37 -22 32 -23 C25 -25 22 -33 22 -41 C22 -48 24 -53 28 -54Z" fill="#14263a"/><path d="M34 -48 C39 -46 39 -38 36 -34" fill="none" stroke="#cfe4ee" stroke-width="2" stroke-linecap="round"/>
+    <path d="M36 -53 L41 -66 L56 -69 M31 -54 L33 -69 L46 -77" fill="none" stroke="#14263a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  flat: `
+    <g class="wings" fill="#fff"><path d="${HIND}" fill="#eaf4f9"/><path d="${FORE}"/></g>
+    <g fill="none" stroke="#14263a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 -28 L25 -16 L21 0 M5 -26 L8 -13 L3 0 M-7 -27 L-17 -17 L-14 0"/></g>
+    <clipPath id="ab"><path d="${ABDOMEN}"/></clipPath><path d="${ABDOMEN}" fill="#ffcf33"/><g clip-path="url(#ab)"><path d="${BANDS}" fill="#14263a"/></g>
+    <ellipse cx="8" cy="-42" rx="18" ry="17" fill="#e09a12"/>
+    <path d="M28 -55 C39 -57 46 -47 44 -37 C42 -27 37 -21 31 -22 C24 -24 21 -33 21 -41 C21 -49 23 -54 28 -55Z" fill="#14263a"/>
+    <path d="M36 -53 L42 -67 L54 -70" fill="none" stroke="#14263a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  stamp: `
+    <g class="wings" fill="#14263a"><path d="${HIND}" opacity=".55"/><path d="${FORE}"/><path d="M-4 -60 C-20 -76 -38 -92 -56 -99 M-12 -66 C-28 -74 -42 -80 -54 -83" fill="none" stroke="#cfe4ee" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g fill="none" stroke="#14263a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 -28 L26 -16 L22 0 M5 -26 L8 -13 L3 0 M-7 -27 L-18 -17 L-15 0"/></g>
+    <path d="${ABDOMEN}" fill="#14263a"/><path d="M-16 -62 Q-5 -40 -17 -17 M-34 -62 Q-23 -38 -35 -12 M-51 -56 Q-42 -34 -51 -11" fill="none" stroke="#cfe4ee" stroke-width="5"/>
+    <ellipse cx="8" cy="-42" rx="17" ry="16.5" fill="#14263a"/><path d="M-5 -55 Q2 -42 -5 -29" fill="none" stroke="#cfe4ee" stroke-width="2.4"/>
+    <path d="M30 -55 C40 -56 46 -47 44 -37 C42 -27 38 -21 32 -22 C27 -24 25 -33 25 -41 C25 -49 26 -54 30 -55Z" fill="#14263a"/>
+    <path d="M37 -53 L43 -67 L55 -70" fill="none" stroke="#14263a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const bee = (k = S.bee) => BEES[k];
+
+// ---------- Screens ----------
+const mast = () => `<div class="mast"><h1 class="brand">${S.title === "emoji" ? "🐝" : `<svg viewBox="-76 -108 134 110">${bee()}</svg>`} Rhyming Bee</h1><span>Thursday, December 17</span></div>`;
+const letters = w => `<span class="sr">${w}</span><span class="letters" aria-hidden="true">${[...w].map(c => `<span>${c}</span>`).join("")}</span>`;
+const GATE = () => `<div class="wide">${mast()}<div class="gate"><h2>Today’s puzzle</h2><p>${PREMISE}</p><button class="go">Start</button><p class="note">The word is read aloud, so have the sound on.</p></div></div>`;
+const PLAY = () => `<div class="wide">${mast()}<div class="cols">
+  <div class="top"><p class="word">${letters(S.word)}</p><p class="say">${D.say} <button class="linkish hear">Hear it again</button></p>
+    <form class="entry"><input aria-label="Your rhyme" placeholder="Type a rhyme" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Enter</button></form>
+    <p class="msg" role="status">${msg}</p><p class="nowline"><span><b>${LADDER[rankAt()][1]}</b>, ${score()} points</span><span>${toNext()}</span></p></div>
+  <div class="side"><p class="h">Score ${score()}</p><ol class="ladder">${LADDER.map(([t, l], i) => `<li class="${i === rankAt() ? "now" : i < rankAt() ? "done" : ""}"><span>${l}</span><span>${Math.ceil(t * D.max / 100)}</span></li>`).reverse().join("")}</ol></div>
+  <div class="lists"><p class="h">Answers, ${found.length} of ${D.a.length}</p><ul class="found">${found.map(w => `<li><span>${w}</span><span>${w.length}</span></li>`).join("")}</ul><p class="h">Bonus Words</p><ul class="found">${bonus.map(w => `<li>★ ${w}</li>`).join("")}</ul></div>
+  </div><div class="foot"><button class="linkish">Reveal Answers</button><button class="linkish">Free play</button><button class="linkish">Feedback</button></div></div>`;
+const LINK = () => `<div class="thread"><div class="bubble"><div class="card"><svg viewBox="0 0 1200 630"><path d="${trailForCard()}" fill="none" stroke="#14263a" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 20"/><g transform="translate(1042 462) rotate(-10) scale(2.2)">${bee()}</g></svg><p class="t">Rhyming<br>Bee</p><p class="l">How many rhymes can you find for one word?</p></div><p class="cap"><b>Rhyming Bee</b><br><span>bramble-bee.kenna-dev.workers.dev</span></p></div></div>`;
+const trailForCard = () => new Path(640, 650).curve(690, 600, 730, 585, 790, 585).loop(52, 40).curve(900, 585, 905, 520, 884, 474).d;
+const BEESHOW = () => `<div class="bees">${Object.entries({ ink: "a: Ink drawing", flat: "b: Flat shapes", stamp: "c: One-colour stamp" }).map(([k, n]) => `<div><svg viewBox="-80 -114 146 120" width="290">${bee(k)}</svg><p style="margin:10px 0 14px">${n}</p><div style="display:flex;justify-content:center;gap:36px;align-items:end"><span><svg viewBox="-80 -114 146 120" width="104">${bee(k)}</svg><small>on a computer</small></span><span><svg viewBox="-80 -114 146 120" width="62">${bee(k)}</svg><small>on a phone</small></span><span><svg viewBox="-80 -114 146 120" width="24">${bee(k)}</svg><small>browser tab</small></span></div></div>`).join("")}</div>`;
+const KEYS = `<div id="keys" class="down">${["qwertyuiop", "asdfghjkl", "zxcvbnm"].map(r => `<div>${[...r].map(c => `<b>${c}</b>`).join("")}</div>`).join("")}<div><b style="flex:0 1 190px">space</b></div></div>`;
+
+// ---------- Path building: loops are a fixed size, only the curves between stretch ----------
+class Path {
+  constructor(x, y) { this.x = x; this.y = y; this.d = `M${x} ${y}`; }
+  curve(a, b, c, d, x, y) { this.d += ` C${a} ${b} ${c} ${d} ${x} ${y}`; this.x = x; this.y = y; return this; }
+  /** One loop of radius r, entered and left heading right, ending `drift` further on. */
+  loop(r, drift) { const { x, y } = this; for (let i = 1; i <= 40; i++) { const t = i / 40, a = t * 2 * Math.PI; this.d += ` L${(x + drift * t + r * Math.sin(a)).toFixed(1)} ${(y - r * (1 - Math.cos(a))).toFixed(1)}`; } this.x = x + drift; return this; }
+  wave(x1, step, amp) { const n = Math.max(2, Math.round((x1 - this.x) / step)), s = (x1 - this.x) / n; for (let i = 0; i < n; i++) this.d += ` q${s / 2} ${i % 2 ? -amp : amp} ${s} 0`; this.x = x1; return this; }
+}
+const small = () => stage.clientWidth < 760;
+const size = () => small() ? .42 : .74;
+
+// ---------- Where a bee can stand on a letter ----------
+const box = el => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; };
+/** The top of the last letter's ink, as an offset from that letter's box. */
+function standingPoint(span) {
+  const cs = getComputedStyle(span), px = parseFloat(cs.fontSize), cv = document.createElement("canvas"), n = Math.ceil(px * 2);
+  cv.width = cv.height = n; const c = cv.getContext("2d", { willReadFrequently: true }); c.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+  const m = c.measureText(span.firstChild.data), base = Math.round(px * 1.4), left = Math.round(px * .3);
+  c.fillText(span.firstChild.data, left, base);
+  const a = c.getImageData(0, 0, n, n).data; let top = -1, xs = [];
+  for (let y = 0; y < n && (top < 0 || y < top + px * .05); y++) for (let x = 0; x < n; x++) if (a[(y * n + x) * 4 + 3] > 120) { if (top < 0) top = y; xs.push(x); }
+  const baseline = (span.getBoundingClientRect().height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2 - left, y: baseline - (base - top) };
+}
+function leaveMark(el) {
+  if (mark === "bee") { const s = [...el.querySelectorAll(".letters span")].at(-1), p = standingPoint(s); s.insertAdjacentHTML("beforeend", `<svg class="perched" style="left:${p.x}px;top:${p.y + 1}px" width="1" height="1"><g transform="scale(${-size()} ${size()})">${bee()}</g></svg>`); }
+  if (mark === "line") { const w = $(".word", el), b = box($(".letters", el)), y = underY(b); w.insertAdjacentHTML("beforeend", `<svg class="kept" style="left:0;top:0" width="1" height="1"><path d="${new Path(0, y - box(w).y).wave(b.w, waveStep(), waveAmp()).d}" ${trailLook()}/></svg>`); }
+}
+const underY = b => b.y + b.h * (/[gjpqy]/.test(S.word) ? 1.06 : .95);
+const waveStep = () => small() ? 34 : 58, waveAmp = () => small() ? 7 : 12;
+const trailLook = () => `fill="none" stroke="#14263a" stroke-linecap="round" stroke-width="${small() ? 3.2 : 4.6}" stroke-dasharray="0 ${small() ? 9 : 13}"`;
+
+// ---------- Render ----------
+function layer(html) { const el = document.createElement("div"); el.className = "layer"; el.innerHTML = html; return el; }
+function speak() { if (!$("#voice").checked || !window.speechSynthesis) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(S.word)); }
+function keys(up) { if (S.phone !== "1" || S.kb !== "1") return; if (!$("#keys")) stage.insertAdjacentHTML("beforeend", KEYS); const k = $("#keys"); k.getBoundingClientRect(); k.classList.toggle("down", !up); }
+function wirePlay(el) {
+  $(".hear", el).onclick = speak;
+  $("form", el).onsubmit = e => {
+    e.preventDefault();
+    const w = $("input", el).value.trim().toLowerCase(); if (!w) return;
+    if (found.includes(w) || bonus.includes(w)) msg = `You already have ${w}.`;
+    else if (D.a.includes(w)) { const r = rankAt(); found.unshift(w); msg = `✓ ${w}, ${w.length} points.` + (rankAt() > r ? ` New Rank: ${LADDER[rankAt()][1]}.` : ""); }
+    else if (D.b.includes(w)) { bonus.unshift(w); msg = `★ ${w} is a Bonus Word.`; }
+    else msg = `✗ ${w.replace(/[^a-z'-]/g, "")} isn’t on this mock’s list.`;
+    render(); $("input", stage).focus({ preventScroll: true });
+  };
+}
+function render() {
+  run++;
+  for (const k of ["ground", "type"]) stage.dataset[k] = S[k];
+  stage.classList.toggle("phone", S.phone === "1");
+  for (const k of KNOBS) $("#" + k).value = S[k];
+  for (const k of ["phone", "kb"]) $("#" + k).checked = S[k] === "1";
+  history.replaceState(null, "", "?" + new URLSearchParams(S));
+  if (S.screen === "link") return void (stage.innerHTML = LINK());
+  if (S.screen === "bees") return void (stage.innerHTML = BEESHOW());
+  const el = layer(S.screen === "gate" ? GATE() : PLAY());
+  stage.replaceChildren(el);
+  if (S.screen === "gate") { $(".go", el).onclick = start; if (S.wait === "1") $(".go", el).insertAdjacentHTML("beforeend", `<svg class="perched" style="right:${small() ? 26 : 40}px;top:1px" width="1" height="1"><g transform="scale(${size()})">${bee()}</g></svg>`); }
+  else { wirePlay(el); leaveMark(el); keys(true); }
+}
+
+// ---------- The start ----------
+function tween(ms, step) { const id = run; return new Promise(done => { const t0 = performance.now(); (function f(now) { if (id !== run) return; const t = Math.min(1, Math.max(0, (now - t0) / ms)); step(t); t < 1 ? requestAnimationFrame(f) : done(); })(t0); }); }
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/**
+ * A bee that flies `d` with a dotted trail. It never goes upside down: it noses up
+ * and down with the path, and turns round when the path doubles back.
+ */
+function flyer(d, tail = Infinity) {
+  const gap = small() ? 22 : 40;
+  stage.insertAdjacentHTML("beforeend", `<svg id="fx"><mask id="m" maskUnits="userSpaceOnUse" x="-400" y="-400" width="4000" height="3000"><path d="${d}" fill="none" stroke="#fff" stroke-width="30"/></mask><path class="trail" d="${d}" ${trailLook()} mask="url(#m)"/><g class="bee">${bee()}</g></svg>`);
+  const fx = $("#fx"), m = $("mask path", fx), g = $(".bee", fx), wings = $(".wings", fx), L = m.getTotalLength(), k = size(), keep = Math.min(tail, L);
+  m.style.strokeDasharray = `${keep} ${L * 2 + keep}`;
+  let face = 1, want = 1;
+  return { fx, L, at(t, settle = 0) {
+    const l = L * t, p = m.getPointAtLength(l), b = m.getPointAtLength(Math.max(0, l - 12)), a = m.getPointAtLength(Math.min(L, l + 12)), len = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const dx = (a.x - b.x) / len; if (Math.abs(dx) > .3) want = Math.sign(dx); if (settle) want = -1; face += clamp(want - face, -.28, .28);
+    const now = performance.now(), tilt = (a.y - b.y) / len * 32 * (1 - settle), bob = Math.sin(now / 70) * 4 * k * (1 - settle);
+    m.style.strokeDashoffset = -(l - gap - keep);
+    // the path is the bee's middle in flight and its feet once it lands
+    g.setAttribute("transform", `translate(${p.x} ${p.y + bob + 42 * k * (1 - settle)}) scale(${(Math.abs(face) < .12 ? .12 * Math.sign(face || 1) : face) * k} ${k}) rotate(${tilt} 0 -42)`);
+    wings.setAttribute("transform", settle >= 1 ? "" : `translate(${WING}) rotate(${-6 + 20 * Math.sin(now / 13)}) scale(1 ${.5 + .5 * Math.abs(Math.sin(now / 19))}) translate(${-WING[0]} ${-WING[1]})`);
+    return p;
+  } };
+}
+
+async function start() {
+  speak();
+  const gate = $(".layer", stage), sat = $(".go .perched", gate), b0 = sat && box(sat), small_ = small();
+  if (sat) sat.remove();
+  S.screen = "play"; mark = null; run++;
+  const id = run, anim = S.anim === "0" ? ["1", "1", "1", "2", "3"][Math.floor(Math.random() * 5)] : S.anim;
+  const play = layer(PLAY()); stage.prepend(play); wirePlay(play); keys(true);
+  const W = stage.clientWidth, H = stage.clientHeight - ($("#keys") ? 290 : 0), k = size();
+  const chars = [...play.querySelectorAll(".letters span")], wb = box($(".letters", play));
+  const from = b0 ? { x: b0.x, y: b0.y - 42 * k } : null;
+
+  if (anim === "1") {
+    // Lands on the last letter, coming in from the right so its body hangs over empty page.
+    const last = chars.at(-1), lb = box(last), p = standingPoint(last), T = { x: lb.x + p.x, y: lb.y + p.y + 1 }, r = small_ ? 30 : 62;
+    const lx = clamp(T.x + (small_ ? 10 : 70), r + 30, W - r - (small_ ? 70 : 120)), ly = Math.min(T.y + (small_ ? 190 : 250), H - 20), s = from || { x: -50, y: ly + 10 };
+    const out = Math.min(lx + (small_ ? 150 : 300), W + 10);
+    const f = flyer(new Path(s.x, s.y).curve(s.x + 50, s.y - (from ? 60 : 0), lx - (small_ ? 70 : 150), ly, lx, ly).loop(r, r * .7).curve(out, ly, Math.min(T.x + (small_ ? 130 : 230), W), T.y - (small_ ? 46 : 70), T.x, T.y).d, small_ ? 300 : 800);
+    tween(240, t => gate.style.opacity = 1 - t).then(() => gate.remove());
+    await tween(small_ ? 1450 : 1650, t => f.at(1 - (1 - t) ** 1.4, clamp((t - .84) / .16, 0, 1)));
+    if (id !== run) return;
+    $(".bee", f.fx).remove(); mark = "bee"; leaveMark(play);
+    last.animate([{ transform: "none" }, { transform: `translateY(${small_ ? 4 : 8}px)` }, { transform: "translateY(-2px)" }, { transform: "none" }], { duration: 340, easing: "ease-out" });
+    $("input", play).focus({ preventScroll: true });
+    await tween(500, t => f.fx.style.opacity = 1 - t);
+  } else if (anim === "2") {
+    // The letters come up as it passes under them, and the dotted line stays.
+    const x0 = wb.x, x1 = wb.x + wb.w, y = underY(wb), s = from || { x: -50, y: y + 120 }, path = new Path(s.x, s.y), room = W - x1;
+    if (from) path.curve(s.x - (small_ ? 30 : 130), s.y - (small_ ? 50 : 40), x0 - (small_ ? 62 : 130), y + 4, x0, y); else path.curve(s.x + 30, s.y - 60, x0 - 40, y, x0, y);
+    path.wave(x1, waveStep(), waveAmp());
+    if (room > (small_ ? 150 : 320)) { const r = small_ ? 26 : 56; path.curve(x1 + r * .7, y, x1 + r * .7, y, x1 + r * 1.5, y).loop(r, r * .8); }
+    path.curve(path.x + room * .3, y, W - 10, y - (small_ ? 60 : 120), W + 70, y - (small_ ? 130 : 260));
+    const f = flyer(path.d); gate.remove(); chars.forEach(c => c.style.opacity = 0);
+    const mids = chars.map(c => { const b = box(c); return b.x + b.w * .3; }); let under = false;
+    await tween(small_ ? 1500 : 1800, t => { const p = f.at(t); if (Math.abs(p.y - y) < 20 && p.x < x0 + 60) under = true; if (under) chars.forEach((c, i) => { if (c.style.opacity === "0" && p.x > mids[i]) { c.style.opacity = 1; c.animate([{ transform: "translateY(30%)", opacity: 0 }, { transform: "translateY(-5%)", opacity: 1 }, { transform: "none" }], { duration: 260, easing: "ease-out" }); } }); });
+    if (id !== run) return;
+    chars.forEach(c => c.style.opacity = 1); mark = "line"; leaveMark(play);
+    $("input", play).focus({ preventScroll: true });
+    await tween(450, t => f.fx.style.opacity = 1 - t);
+  } else {
+    // Crosses the page with one loop; the game is uncovered behind it.
+    const r = small_ ? 46 : 92, cx = W * .5 - r * .4, y = small_ ? H * .74 : H * .6, s = from || { x: -50, y: y + 40 };
+    const f = flyer(new Path(s.x, s.y).curve(s.x + 40, s.y - 50, cx - (small_ ? 60 : 170), y, cx, y).loop(r, r * .8).curve(cx + r * 2.6, y, W - (small_ ? 60 : 180), y - (small_ ? 120 : 190), W + 80, y - (small_ ? 190 : 300)).d, small_ ? 420 : 1100);
+    let far = 0;
+    await tween(small_ ? 1400 : 1700, t => { const p = f.at(t); far = Math.max(far, p.x * Math.min(1, t * 5)); gate.style.maskImage = `linear-gradient(90deg, transparent ${far - 70}px, #000 ${far + 10}px)`; });
+    if (id !== run) return;
+    gate.remove(); $("input", play).focus({ preventScroll: true });
+    await tween(450, t => f.fx.style.opacity = 1 - t);
+  }
+  if (id !== run) return;
+  $("#fx")?.remove(); $("#screen").value = "play";
+}
+
+const KNOBS = ["anim", "screen", "bee", "ground", "type", "title", "wait", "word"];
+for (const k of KNOBS) $("#" + k).onchange = e => {
+  S[k] = e.target.value;
+  if (k === "word") deal();
+  if (k === "anim" || k === "wait") { S.screen = "gate"; mark = null; }
+  if (k === "screen" && S.screen === "gate") mark = null;
+  render();
+  if (k === "anim") start();
+};
+for (const k of ["phone", "kb"]) $("#" + k).onchange = e => { S[k] = e.target.checked ? "1" : "0"; render(); };
+$("#replay").onclick = () => { S.screen = "gate"; mark = null; render(); start(); };
+document.fonts.ready.then(render);
+render();
+if (q.get("auto")) document.fonts.ready.then(() => setTimeout(start, 300));
+</script>
+</body>
+</html>

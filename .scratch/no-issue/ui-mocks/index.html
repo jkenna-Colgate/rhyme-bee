@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Question: what should the game, its start animation and
+  its link preview look like? Three looks (?look=A|B|C), four start animations
+  (?anim=1..4), mixable, plus the link card for each look with a choice of line.
+  Not the real game: the Puzzle is a fixed `cloud` list, points are word length
+  only, and the animations ignore reduced-motion so that they can be judged.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyming Bee mocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Bowlby+One&family=Caprasimo&family=Karla:wght@400;600;700&family=Libre+Franklin:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #777; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+#stage { position: absolute; inset: 0 0 52px; overflow: hidden; container-type: inline-size; }
+#stage.phone { left: 50%; right: auto; width: 390px; max-height: 780px; margin: auto 0; transform: translateX(-50%); }
+.layer { position: absolute; inset: 0; overflow: auto; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.45; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+.wrap { width: min(100% - 40px, 680px); margin: 0 auto; padding: 28px 0 60px; }
+.wide { width: min(100% - 40px, 980px); }
+.brand { font-size: 1.25rem; font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.letters span { display: inline-block; }
+.linkish { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 40px; }
+.entry { display: flex; }
+.entry input { flex: 1; min-width: 0; outline: none; }
+.msg { min-height: 1.6em; margin-top: 8px; }
+
+/* ---------- Look A: flight path ---------- */
+[data-look=A] { --bg: #cfe4ee; --ink: #1d2b3a; --body: Karla, sans-serif; --trail: #1d2b3a; }
+[data-look=A] .display, [data-look=A] .brand { font-family: Caprasimo, serif; font-weight: 400; }
+.a-gate { min-height: 100%; display: flex; flex-direction: column; }
+.a-gate .wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; }
+.a-gate h2 { font-size: clamp(2.8rem, 12cqw, 5.4rem); line-height: .98; }
+.a-gate p { font-size: 1.2rem; max-width: 30rem; }
+.a-go { background: #ffcf33; border: 0; padding: 15px 34px; font-size: 1.25rem; font-weight: 700; }
+.a-hill { height: 84px; background: #4d8a55; clip-path: polygon(0 55%, 12% 34%, 28% 20%, 45% 22%, 62% 40%, 78% 48%, 90% 38%, 100% 18%, 100% 100%, 0 100%); flex: none; }
+.a-word { font-size: clamp(4rem, 21cqw, 8.5rem); line-height: 1; margin-top: 30px; }
+.a-say { font-size: 1.15rem; margin-top: 8px; }
+.a-path { display: block; width: 100%; height: auto; margin: 18px 0 0; overflow: visible; }
+.a-rank { font-size: 1.15rem; }
+.a-rank b { font-family: Caprasimo, serif; font-weight: 400; font-size: 1.5rem; }
+[data-look=A] .entry { margin-top: 24px; border-bottom: 4px solid var(--ink); }
+[data-look=A] .entry input { background: none; border: 0; font-size: 1.6rem; padding: 8px 0; }
+[data-look=A] .entry button { background: var(--ink); color: #fff; border: 0; padding: 0 24px; font-weight: 700; }
+.a-found { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 1.45rem; font-weight: 600; margin-top: 10px; }
+.a-found sup { font-size: .8rem; font-weight: 400; margin-left: 3px; }
+.a-h { font-size: 1.05rem; margin-top: 22px; font-weight: 400; }
+
+/* ---------- Look B: contest poster ---------- */
+[data-look=B] { --bg: #f9c80e; --ink: #111; --body: "Archivo Narrow", sans-serif; --trail: #111; }
+[data-look=B] .display, [data-look=B] .brand { font-family: "Bowlby One", sans-serif; font-weight: 400; }
+.b-gate { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+.b-top { padding: 20px 24px 0; }
+.b-title { font-size: clamp(3.5rem, 18.5cqw, 15rem); line-height: .82; align-self: center; padding: 0 20px; letter-spacing: -.03em; }
+.b-low { background: #111; color: #fff; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+.b-low p { max-width: 32rem; font-size: 1.25rem; }
+.b-go { background: #f9c80e; color: #111; border: 0; padding: 14px 36px; font-family: "Bowlby One"; font-size: 1.5rem; }
+.b-strings { display: flex; justify-content: space-between; width: 56%; margin: 0 auto; height: 46px; }
+.b-strings i { width: 3px; background: #111; }
+.b-placard { background: #fff; padding: 16px 20px 22px; text-align: center; }
+.b-word { font-size: clamp(3.4rem, 19cqw, 8.6rem); line-height: 1.02; letter-spacing: -.02em; }
+.b-say { font-size: 1.25rem; }
+[data-look=B] .entry { margin-top: 18px; }
+[data-look=B] .entry input { background: #fff; border: 0; font-size: 1.5rem; padding: 14px 16px; }
+[data-look=B] .entry button { background: #111; color: #f9c80e; border: 0; padding: 0 26px; font-weight: 700; font-size: 1.2rem; }
+.b-score { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: end; margin-top: 18px; }
+.b-num { font-size: 5rem; line-height: .9; }
+.b-rank { font-size: 1.7rem; line-height: 1.1; }
+.b-sheet { margin-top: 18px; border-top: 5px solid #111; columns: 2; column-gap: 32px; }
+.b-sheet li { display: flex; justify-content: space-between; border-bottom: 1px solid #111; padding: 5px 0; font-size: 1.25rem; font-weight: 600; break-inside: avoid; }
+
+/* ---------- Look C: puzzle page ---------- */
+[data-look=C] { --bg: #fff; --ink: #000; --body: "Old Standard TT", serif; --trail: #000; }
+[data-look=C] .display { font-family: "Old Standard TT", serif; font-weight: 700; }
+.c-mast { border-bottom: 4px double #000; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; padding-bottom: 8px; }
+.c-mast .brand { font-size: clamp(2rem, 7cqw, 3.2rem); font-weight: 700; line-height: 1.1; }
+.c-gate { display: grid; gap: 24px; padding-top: 40px; max-width: 34rem; }
+.c-gate h2 { font-size: 2.2rem; line-height: 1.15; }
+.c-gate p { font-size: 1.25rem; }
+.c-go { justify-self: start; background: #000; color: #fff; border: 0; padding: 12px 30px; font-size: 1.2rem; }
+.c-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.c-main { padding: 22px 0; }
+.c-side { padding: 16px 0; border-top: 1px solid #000; }
+.c-word { font-size: clamp(3.8rem, 18cqw, 7.4rem); line-height: 1; }
+.c-say { font-style: italic; font-size: 1.3rem; }
+[data-look=C] .entry { margin-top: 24px; border: 1px solid #000; }
+[data-look=C] .entry input { border: 0; font-size: 1.4rem; padding: 10px 12px; background: none; }
+[data-look=C] .entry button { background: none; border: 0; border-left: 1px solid #000; padding: 0 22px; }
+.c-found { columns: 3 7.5rem; column-rule: 1px solid #000; column-gap: 24px; font-size: 1.15rem; margin-top: 8px; }
+.c-found li { display: flex; justify-content: space-between; }
+.c-ladder li { display: flex; justify-content: space-between; font-size: 1.1rem; padding: 1px 0; color: #666; }
+.c-ladder li.done { color: #000; }
+.c-ladder li.now { background: #000; color: #fff; padding: 3px 8px; margin: 2px -8px; }
+.c-h { font-weight: 700; font-size: 1.15rem; margin-top: 20px; }
+@container (min-width: 760px) {
+  .c-cols { grid-template-columns: minmax(0, 1fr) 250px; }
+  .c-main { padding: 28px 32px 0 0; }
+  .c-side { border-top: 0; border-left: 1px solid #000; padding: 28px 0 0 28px; }
+}
+
+/* ---------- Link card, shown in a message thread ---------- */
+.thread { position: absolute; inset: 0; background: #fff; display: grid; place-content: center; justify-items: end; gap: 8px; font-family: system-ui, sans-serif; color: #111; padding: 20px; }
+.bubble { width: min(92cqw, 620px); background: #e9e9eb; border-radius: 18px; overflow: hidden; }
+.bubble .cap { padding: 10px 16px 12px; font-size: .95rem; line-height: 1.3; }
+.bubble .cap span { color: #6b6b70; font-size: .8rem; }
+.card { container-type: inline-size; width: 100%; aspect-ratio: 1200 / 630; background: var(--bg); color: var(--ink); position: relative; overflow: hidden; font-family: var(--body); }
+.card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card .t { position: absolute; line-height: .95; }
+.card .l { position: absolute; line-height: 1.2; }
+[data-look=A] .card .t { left: 6%; top: 15%; font-size: 14.5cqw; }
+[data-look=A] .card .l { left: 6.4%; bottom: 9%; font-size: 4.3cqw; font-weight: 600; max-width: 62%; }
+[data-look=B] .card .t { left: 4%; top: 7%; font-size: 17.4cqw; line-height: .86; letter-spacing: -.03em; }
+[data-look=B] .card .l { left: 0; right: 0; bottom: 0; background: #111; color: #fff; padding: 2.6cqw 4.4cqw; font-size: 4.6cqw; font-weight: 600; }
+[data-look=C] .card .t { left: 5%; right: 5%; top: 14%; font-size: 14.6cqw; text-align: center; border-top: .5cqw solid #000; border-bottom: 1.1cqw double #000; padding: 4cqw 0 4.6cqw; white-space: nowrap; }
+[data-look=C] .card .l { left: 4%; right: 4%; bottom: 14%; text-align: center; font-size: 4.1cqw; }
+
+/* ---------- Mock controls: not part of any design ---------- */
+@media (max-width: 1240px) { #stage { bottom: 88px !important; } #bar { height: 88px !important; flex-wrap: wrap; } }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: #222; color: #eee; font: 13px system-ui, sans-serif; display: flex; gap: 12px; align-items: center; padding: 0 12px; overflow-x: auto; white-space: nowrap; }
+#bar select, #bar button { background: #444; color: #fff; border: 1px solid #666; padding: 5px 8px; }
+#bar #line { width: 150px; }
+#bar #anim { width: 175px; }
+#bar #replay { background: #2f6fed; border-color: #2f6fed; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar">
+  <label>Look <select id="look"><option value="A">A: Flight path</option><option value="B">B: Contest poster</option><option value="C">C: Puzzle page</option></select></label>
+  <label>Start animation <select id="anim"><option value="1">1: Bee flies across</option><option value="2">2: Bee lands on the word</option><option value="3">3: Bee underlines the word</option><option value="4">4: Card turns, no bee</option></select></label>
+  <button id="replay">▶ Play the start</button>
+  <label>Screen <select id="screen"><option value="gate">Start</option><option value="play">Playing</option><option value="link">Link preview</option></select></label>
+  <label>Link line <select id="line"></select></label>
+  <label><input type="checkbox" id="phone"> Phone size</label>
+  <label><input type="checkbox" id="voice" checked> Voice</label>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $("#stage");
+const ANSWERS = "allowed aloud avowed bowed cloud cowed crowd disallowed endowed enshroud highbrowed loud overcrowd ploughed plowed proud shroud sowed unbowed unplowed vowed wowed".split(" ").filter(w => w !== "cloud");
+const BONUS = "browed disavowed dowd emeraude kowtowed overloud stroud unsowed".split(" ");
+const LADDER = [[0,"Beginner"],[2,"First Verse"],[5,"Budding Poet"],[8,"Rhymster"],[15,"Silver Tongue"],[25,"Troubadour"],[40,"Bard"],[50,"Wordsmith"],[70,"Laureate"],[100,"Shakespeare"]];
+const LINES = ["A daily rhyming puzzle", "How many rhymes can you find for one word?", "ate, eight, great, weight: if it sounds right, it counts", ""];
+const MAX = ANSWERS.reduce((n, w) => n + w.length, 0);
+$("#line").innerHTML = LINES.map((l, i) => `<option value="${i}">${l || "(no line)"}</option>`).join("");
+
+const q = new URLSearchParams(location.search);
+const S = { look: q.get("look") || "A", anim: q.get("anim") || "1", screen: q.get("screen") || "gate", line: q.get("line") || "0", phone: q.get("phone") === "1" };
+let found = ["loud", "crowd", "shroud", "aloud"], bonus = ["kowtowed"], msg = "", run = 0;
+
+const score = () => found.reduce((n, w) => n + w.length, 0);
+const pct = () => 100 * score() / MAX;
+const rankAt = () => LADDER.filter(([t]) => pct() >= t).length - 1;
+const toNext = () => { const n = LADDER[rankAt() + 1]; return n ? ((k) => `${k} ${k === 1 ? "point" : "points"} to ${n[1]}`)(Math.ceil(n[0] * MAX / 100) - score()) : "Every Answer found"; };
+
+// The bee, drawn side-on and facing right, about 60 units wide, centred on 0,0.
+const BEE = `
+  <g stroke="#15181c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <g class="wings" fill="#fff"><ellipse cx="-7" cy="-19" rx="8" ry="14" transform="rotate(-24 -7 -19)"/><ellipse cx="6" cy="-19" rx="7.5" ry="13" transform="rotate(14 6 -19)"/></g>
+    <path d="M-27 1 l-7 1.5 7 3z" fill="#15181c"/>
+    <ellipse cx="-3" cy="2" rx="24" ry="15" fill="#ffcf33"/>
+    <path d="M-15 -10.5 Q-20 2 -15 14.5 M-5 -12.6 Q-10 2 -5 16.6 M5 -12 Q0 2 5 16" fill="none" stroke-width="5"/>
+    <circle cx="20" cy="1" r="11" fill="#ffcf33"/>
+    <path d="M22 -9 Q24 -18 31 -18 M17 -9.5 Q17 -19 23 -21" fill="none"/>
+    <path d="M22 6 Q25 8 27 5" fill="none" stroke-width="2"/>
+  </g><circle cx="24" cy="-1" r="2.2" fill="#15181c"/>`;
+
+const letters = w => `<span class="sr">${w}</span><span class="letters" aria-hidden="true">${[...w].map(c => `<span>${c}</span>`).join("")}</span>`;
+const foot = `<div class="foot"><button class="linkish">Reveal Answers</button><button class="linkish">Free play</button><button class="linkish">Feedback</button></div>`;
+const entry = `<form class="entry"><input aria-label="Your rhyme" placeholder="Type a rhyme" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Enter</button></form><p class="msg" role="status">${""}</p>`;
+const PREMISE = "You get one word. Find the words that rhyme with it. Go by sound, not spelling.";
+
+// Look A's progress line: the dotted trail is the Rank ladder, the bee is the player.
+function flightPath() {
+  const W = 680, y = x => 52 + 20 * Math.sin(x / 58);
+  const X = 24 + (W - 48) * pct() / 100;
+  let d = ""; for (let x = 24; x <= W - 24; x += 6) d += `${d ? "L" : "M"}${x} ${y(x).toFixed(1)}`;
+  const stops = LADDER.map(([t], i) => { const x = 24 + (W - 48) * t / 100; return `<circle cx="${x}" cy="${y(x)}" r="${i === 9 ? 9 : 6}" fill="${pct() >= t ? "#1d2b3a" : "#cfe4ee"}" stroke="#1d2b3a" stroke-width="3"/>`; }).join("");
+  return `<svg class="a-path" viewBox="0 0 ${W} 100" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d2b3a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11"/>${stops}<g transform="translate(${X} ${y(X) - 20})">${BEE}</g></svg>`;
+}
+
+const GATE = {
+  A: () => `<div class="a-gate"><div class="wrap"><h1 class="brand">🐝 Rhyming Bee</h1><h2 class="display">Today’s puzzle</h2><p>${PREMISE}</p><button class="a-go go">Start</button><p style="font-size:1rem">The word is read aloud, so have the sound on.</p></div><div class="a-hill"></div></div>`,
+  B: () => `<div class="b-gate"><p class="b-top" style="font-size:1.25rem;font-weight:600">🐝 Today’s puzzle, December 17</p><h1 class="display b-title">Rhyming Bee</h1><div class="b-low"><div><p>${PREMISE}</p><p style="font-size:1rem;margin-top:6px">The word is read aloud, so have the sound on.</p></div><button class="b-go go">Start</button></div></div>`,
+  C: () => `<div class="wrap wide"><div class="c-mast"><h1 class="brand">🐝 Rhyming Bee</h1><span>Thursday, December 17</span></div><div class="c-gate"><h2 class="display">Today’s puzzle</h2><p>${PREMISE}</p><button class="c-go go">Start</button><p style="font-size:1rem">The word is read aloud, so have the sound on.</p></div></div>`,
+};
+const PLAY = {
+  A: () => `<div class="wrap"><h1 class="brand">🐝 Rhyming Bee</h1>
+    <p class="display a-word word">${letters("cloud")}</p><p class="a-say">Say it “klowd”. <button class="linkish say">Hear it again</button></p>
+    ${flightPath()}<p class="a-rank"><b>${LADDER[rankAt()][1]}</b>, ${score()} points. ${toNext()}.</p>
+    ${entry}
+    <p class="a-h">${found.length} of ${ANSWERS.length} Answers</p><ul class="a-found">${found.map(w => `<li>${w}<sup>${w.length}</sup></li>`).join("")}</ul>
+    <p class="a-h">Bonus Words</p><ul class="a-found">${bonus.map(w => `<li>★ ${w}</li>`).join("")}</ul>${foot}</div>`,
+  B: () => `<div class="wrap" style="padding-top:18px"><h1 class="brand">🐝 Rhyming Bee</h1>
+    <div class="b-strings"><i></i><i></i></div>
+    <div class="b-placard"><p class="display b-word word">${letters("cloud")}</p><p class="b-say">“klowd” <button class="linkish say">Hear it again</button></p></div>
+    ${entry}
+    <div class="b-score"><p class="display b-num">${score()}</p><div><p class="display b-rank">${LADDER[rankAt()][1]}</p><p style="font-size:1.15rem">${toNext()}</p></div></div>
+    <ul class="b-sheet">${found.map(w => `<li><span>${w}</span><span>${w.length}</span></li>`).join("")}${bonus.map(w => `<li><span>★ ${w}</span><span>bonus</span></li>`).join("")}</ul>
+    <p style="margin-top:8px;font-size:1.1rem">${found.length} of ${ANSWERS.length} Answers</p>${foot}</div>`,
+  C: () => `<div class="wrap wide"><div class="c-mast"><h1 class="brand">🐝 Rhyming Bee</h1><span>Thursday, December 17</span></div>
+    <div class="c-cols"><div class="c-main"><p class="display c-word word">${letters("cloud")}</p><p class="c-say">klowd <button class="linkish say" style="font-style:normal;font-size:1rem;margin-left:10px">Hear it again</button></p>
+    ${entry}
+    <p class="c-h">Answers, ${found.length} of ${ANSWERS.length}</p><ul class="c-found">${found.map(w => `<li><span>${w}</span><span>${w.length}</span></li>`).join("")}</ul>
+    <p class="c-h">Bonus Words</p><ul class="c-found">${bonus.map(w => `<li>★ ${w}</li>`).join("")}</ul></div>
+    <div class="c-side"><p class="c-h" style="margin-top:0">Score ${score()}</p><ol class="c-ladder">${LADDER.map(([t, l], i) => `<li class="${i === rankAt() ? "now" : i < rankAt() ? "done" : ""}"><span>${l}</span><span>${Math.ceil(t * MAX / 100)}</span></li>`).reverse().join("")}</ol></div></div>${foot}</div>`,
+};
+const ART = {
+  A: `<svg viewBox="0 0 1200 630"><path d="M0 560 Q160 500 330 520 T720 560 T1200 500 V630 H0Z" fill="#4d8a55" opacity="0"/><path d="M790 600 C850 590 850 480 920 480 C1010 484 990 600 920 585 C860 570 910 450 1010 400" fill="none" stroke="#1d2b3a" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 20"/><g transform="translate(1075 360) rotate(-18) scale(2.5)">${BEE}</g></svg>`,
+  B: `<svg viewBox="0 0 1200 630"><g transform="translate(985 400) rotate(-10) scale(3.6)">${BEE}</g></svg>`,
+  C: `<svg viewBox="0 0 1200 630"></svg>`,
+};
+const LINK = () => { const l = LINES[S.line]; return `<div class="thread"><div class="bubble"><div class="card">${ART[S.look]}<p class="t display">${S.look === "C" ? "Rhyming Bee" : "Rhyming<br>Bee"}</p>${l ? `<p class="l">${l}</p>` : ""}</div><p class="cap"><b>Rhyming Bee</b><br><span>bramble-bee.kenna-dev.workers.dev</span></p></div></div>`; };
+
+function layer(html) { const el = document.createElement("div"); el.className = "layer"; el.innerHTML = html; return el; }
+function speak() { if (!$("#voice").checked || !window.speechSynthesis) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance("cloud")); }
+
+function wirePlay(el) {
+  el.querySelectorAll(".say").forEach(b => b.onclick = speak);
+  $(".msg", el).textContent = msg;
+  $("form", el).onsubmit = e => {
+    e.preventDefault();
+    const w = $("input", el).value.trim().toLowerCase(); if (!w) return;
+    if (found.includes(w) || bonus.includes(w)) msg = `You already have ${w}.`;
+    else if (ANSWERS.includes(w)) { const before = rankAt(); found.unshift(w); msg = `✓ ${w}, ${w.length} points.` + (rankAt() > before ? ` New Rank: ${LADDER[rankAt()][1]}.` : ""); }
+    else if (BONUS.includes(w)) { bonus.unshift(w); msg = `★ ${w} is a Bonus Word.`; }
+    else msg = `✗ ${w} isn’t on this mock’s list.`;
+    render(); $("input", stage).focus();
+  };
+}
+function render() {
+  run++;
+  stage.dataset.look = S.look; stage.classList.toggle("phone", S.phone);
+  for (const k of ["look", "anim", "screen", "line"]) $("#" + k).value = S[k];
+  $("#phone").checked = S.phone;
+  history.replaceState(null, "", "?" + new URLSearchParams({ ...S, phone: S.phone ? 1 : 0 }));
+  if (S.screen === "link") { stage.innerHTML = LINK(); return; }
+  const el = layer((S.screen === "gate" ? GATE : PLAY)[S.look]());
+  stage.replaceChildren(el);
+  if (S.screen === "gate") $(".go", el).onclick = start; else wirePlay(el);
+}
+
+// ---------- Start animations ----------
+// Every one speaks first, inside the tap, and only then moves anything.
+const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+function tween(ms, step) { const id = run; return new Promise(done => { const t0 = performance.now(); (function f(now) { if (id !== run) return; const t = Math.min(1, Math.max(0, (now - t0) / ms)); step(t); t < 1 ? requestAnimationFrame(f) : done(); })(t0); }); }
+
+/** A bee that flies `d`, leaving a dotted trail. Returns at(t), t in 0..1. */
+function flyer(d, size = 1.25) {
+  stage.insertAdjacentHTML("beforeend", `<svg id="fx"><mask id="m" maskUnits="userSpaceOnUse" x="-200" y="-200" width="4000" height="3000"><path d="${d}" fill="none" stroke="#fff" stroke-width="30"/></mask><path class="trail" d="${d}" fill="none" stroke="var(--trail)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 14" mask="url(#m)"/><g class="bee">${BEE}</g></svg>`);
+  const fx = $("#fx"), m = $("mask path", fx), bee = $(".bee", fx), wings = $(".wings", fx), L = m.getTotalLength();
+  m.style.strokeDasharray = `${L} ${L}`;
+  return { fx, at(t, level = 0) {
+    const l = L * t, p = m.getPointAtLength(l), b = m.getPointAtLength(Math.max(0, l - 4)), a = m.getPointAtLength(Math.min(L, l + 4));
+    const deg = Math.atan2(a.y - b.y, a.x - b.x) * 180 / Math.PI * (1 - level);
+    m.style.strokeDashoffset = L - Math.max(0, l - 34);
+    bee.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${deg}) scale(${size})`);
+    wings.setAttribute("transform", `translate(0 -7) scale(1 ${.55 + .45 * Math.abs(Math.sin(performance.now() / 22))}) translate(0 7)`);
+    return p;
+  } };
+}
+const box = el => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; };
+
+async function start() {
+  speak();
+  S.screen = "play"; run++;
+  const id = run, gate = $(".layer", stage), play = layer(PLAY[S.look]());
+  stage.prepend(play); wirePlay(play);
+  const W = stage.clientWidth, H = stage.clientHeight, word = box($(".word .letters", play)), chars = [...play.querySelectorAll(".letters span")];
+
+  if (S.anim === "1") {
+    // Loops once in the middle; the game is uncovered behind it as it goes.
+    const r = Math.min(W * .16, H * .17), cx = W * .5, y = H * .5;
+    const f = flyer(`M-70 ${H * .68} C${W * .12} ${H * .34} ${W * .28} ${H * .86} ${cx} ${y + r} C${cx + r * 1.5} ${y + r * .7} ${cx + r * 1.2} ${y - r} ${cx} ${y - r} C${cx - r * 1.2} ${y - r} ${cx - r * 1.3} ${y + r * .9} ${cx + r * .4} ${y + r * .9} C${W * .74} ${y + r * .8} ${W * .8} ${H * .2} ${W + 90} ${H * .26}`, 1.6);
+    let far = 0;
+    await tween(1500, t => { const p = f.at(t); far = Math.max(far, p.x); gate.style.clipPath = `inset(0 0 0 ${Math.max(0, far)}px)`; });
+    gate.remove(); await tween(450, t => f.fx.style.opacity = 1 - t);
+  } else if (S.anim === "2") {
+    // The word is there almost at once; the bee drops in and the last letter gives.
+    const last = chars.at(-1), lb = box(last), tx = lb.x + lb.w * .72, ty = word.y + word.h * { A: .13, B: .17, C: .1 }[S.look] - 18;
+    const f = flyer(`M${W + 60} ${H * .75} C${W * .7} ${H * .95} ${W * .3} ${H * .8} ${W * .42} ${H * .62} C${W * .54} ${H * .46} ${W * .72} ${H * .66} ${W * .56} ${H * .74} C${W * .3} ${H * .84} ${tx - 190} ${ty - 70} ${tx} ${ty}`, 1.15);
+    tween(220, t => gate.style.opacity = 1 - t).then(() => gate.remove());
+    await tween(1250, t => { const e = 1 - (1 - t) ** 1.7; f.at(e, Math.max(0, (t - .82) / .18)); });
+    last.animate([{ transform: "none" }, { transform: "translateY(9px) scaleY(.9)" }, { transform: "translateY(-3px)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+    await tween(600, t => $(".trail", f.fx).style.opacity = 1 - t);
+  } else if (S.anim === "3") {
+    // The trail becomes the word's underline, and each letter comes up as the bee passes.
+    gate.remove();
+    const x0 = word.x, x1 = word.x + word.w, y = word.y + word.h * { A: .9, B: .93, C: .88 }[S.look], n = 5, step = (x1 - x0) / n;
+    let d = `M-70 ${y + 90} Q${x0 * .4} ${y + 10} ${x0} ${y}`;
+    for (let i = 0; i < n; i++) d += ` q${step / 2} ${i % 2 ? -13 : 13} ${step} 0`;
+    d += ` C${x1 + W * .12} ${y - 10} ${x1 + W * .15} ${y - 160} ${W + 90} ${y - 190}`;
+    const f = flyer(d, 1.1); chars.forEach(c => c.style.opacity = 0);
+    const mids = chars.map(c => { const b = box(c); return b.x + b.w * .3; });
+    await tween(1250, t => { const p = f.at(t); chars.forEach((c, i) => { if (c.style.opacity === "0" && p.x > mids[i]) { c.style.opacity = 1; c.animate([{ transform: "translateY(38%)", opacity: 0 }, { transform: "translateY(-7%)", opacity: 1 }, { transform: "none" }], { duration: 260, easing: "ease-out" }); } }); });
+    await tween(500, t => { f.fx.style.opacity = 1 - t; });
+  } else {
+    stage.style.perspective = "1600px"; play.style.visibility = "hidden";
+    await tween(260, t => gate.style.transform = `rotateY(${90 * t * t}deg)`);
+    gate.remove(); play.style.visibility = "";
+    await tween(340, t => play.style.transform = `rotateY(${-90 * (1 - t) ** 2}deg)`);
+    play.style.transform = ""; stage.style.perspective = "";
+  }
+  if (id !== run) return;
+  // The landed bee stays on its word; the other trails are gone by now.
+  if (S.anim !== "2") $("#fx")?.remove(); else $("#fx .trail")?.remove();
+  $("#screen").value = "play"; $("input", play).focus({ preventScroll: true });
+}
+
+for (const k of ["look", "anim", "screen", "line"]) $("#" + k).onchange = e => {
+  S[k] = e.target.value;
+  if (k === "line") S.screen = "link";
+  if (k === "anim") S.screen = "gate";
+  render();
+  if (k === "anim") start();
+};
+$("#phone").onchange = e => { S.phone = e.target.checked; render(); };
+$("#replay").onclick = () => { S.screen = "gate"; render(); start(); };
+render();
+</script>
+</body>
+</html>

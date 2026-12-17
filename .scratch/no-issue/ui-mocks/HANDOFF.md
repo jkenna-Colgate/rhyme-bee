@@ -1,0 +1,102 @@
+# UI refresh: handoff, 2026-12-17
+
+**Start here.** The work is filed under #328: #329 look, #330 wording, #333 a page of bees to choose from, #331 bee,
+preview and favicon, #332 animation. `round4.html` is the prototype to match, except for its bee. No game code has
+changed. The issues hold the decisions; this file holds how they were reached.
+
+This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
+branch, never to `main`.
+
+**Next:** #333 (needs the maintainer to choose), and #329 and #330, which wait for nothing.
+
+## Decided by the maintainer
+
+- **Scope:** the game and the shared Rank page. Not the Editor's Pass.
+- **Look:** combine two of the mocks. C (Puzzle page) for the playing page: its layout, its "professional and firm"
+  feel, the Rank ladder listed in full. A (Flight path) for the feel: the blues and the bee. A as drawn is "a little
+  bit too childish". B (yellow poster) is out.
+- **Link preview:** A's card, liked a lot. Line: "How many rhymes can you find for one word?" ("the clearest one
+  about what the game is"). The first line offered, "One word. Every rhyme you can find.", read like an AI ad:
+  avoid that cadence in all copy.
+- **Start animation:** the three with the bee stay (flies across, lands on the word, underlines the word). The card
+  flip is out. Favourite: landing on the word. The player gets one of a few variations on opening the game.
+- **The bee needs a better drawing.**
+- **Phones need their own animations.** On the phone size the trails looked squished, and the landed bee covered the
+  date behind it.
+- **The 🐝 emoji in the title stays**, on purpose, for now. It lives in `.shell__brand::before` in `web/src/styles.css`.
+- **Wants gone:** the AI-looking UI. Rounded boxes first; the session also named the cream background, a bordered
+  white card round everything, pill buttons, tiny spaced capitals as labels, and the four stat tiles.
+
+## Fixes agreed to go in the same build
+
+- `LoadError` in `web/src/App.tsx` tells players to run `npm run build:index`.
+- `web/sharePageRenderer.ts`: an em-dash in `PREMISE`, and colours of its own (`#f7f2e7`, `#2c2a26`) and a pill button.
+- No favicon (`/favicon.ico` is a 404 live).
+
+## Constraints found
+
+- **Speech comes first, inside the tap handler.** iOS plays the voice only from the gesture (`start()` in
+  `web/src/PuzzleView.tsx`, #116). The animation follows it and never delays it. Recommended, not yet confirmed:
+  skip the animation under `prefers-reduced-motion`.
+- **The front page has no Open Graph tags.** A card needs absolute URLs, so `web/index.html` needs the origin that
+  `web/vite.config.ts` resolves as `shareOrigin`. `web/badgeRenderer.ts` already rasterises SVG to a 1200x630 PNG at
+  build time (resvg), and is the pattern to follow.
+- **Previews are cached for a long time,** so the card names no Seed Word and no date (same reason as
+  `sharePageRenderer.ts`).
+- **No bee imagery in Rank names** (`src/scoring.ts`). A bee beside the ladder is not a Rank name.
+- **The shared badge shows no progress, deliberately** (`web/badge/template.svg`). That rule is about the badge, not
+  the player's own screen.
+- `web/src/__tests__/brand.test.ts` reads the title in `web/index.html`.
+
+## Why the mock animations break on a phone
+
+`start()` in `index.html` builds its paths from shares of the stage's width and height, so a narrow tall screen
+squashes the loops. Draw the loop at a fixed size and vary only the lead-in and exit, with separate phone paths. For
+the landing: a smaller bee, room kept above the word, and a check against whatever sits above it (C's date line).
+
+## Round 2 verdicts (`round2.html`), 2026-12-17
+
+- **Bee:** ink-drawn, but a bumblebee. Round 2's ink bee "looks more like a wasp", "kind of scary".
+- **Blue:** white page with the blue panel. It "draws the attention right where it should be, which is the answer box".
+- **Title letters:** A's rounded ones (Caprasimo), the same in the game and on the link preview.
+- **Title bee:** the drawn bee replaces the emoji.
+- **Before Start:** the bee sits on the button. **Variations:** random each opening, landing about 3 in 5.
+- **Reduced motion:** no flight, the bee is already on the word.
+- **Motion:** landing on a computer "pretty much there", flying across "great". Underline on a computer "way too
+  jittery"; on a phone it was the best of the phone ones. Phone flights still "smushed and squished". The change from
+  start page to playing page needs a "more smooth and direct relationship with the bee flying". Its feet sat off the
+  letter.
+
+## Round 3 mock (`round3.html`), 2026-12-17
+
+`shots.mjs` takes exact-time screenshots of it (a fake clock). Worth carrying into the build:
+
+- **The bee changes the page** (`start()`): each old word goes and each new piece comes as the bee's reach gets to it.
+  The blue panel is one panel throughout and eases from the first shape to the second.
+- **The Seed Word's letters rise as the bee passes.** Complete by about 0.5 s in the landing, about 1.3 s in the
+  underline. The game means the word to be spoken and written together (`StartGate`'s comment), so this is a trade.
+- **Loops are a fixed size** and the bee rolls right round with them. It turns about only once, coming back to land.
+  Round 2 turned it edge-on twice a loop, which probably caused some of the "squished" feel. The phone landing has no
+  loop: one wide sweep.
+- **It lands on the last letter, or the one before when that is taller** (`landingLetter`), at a spot measured from the
+  letter's ink (`standingPoint`), with its feet gathered (`LEGS.sit`).
+- **The phone keyboard takes the bottom half.** The answer box has `autoFocus`, so it should open on the start tap (not
+  checked on a real phone). Every phone flight stays above it. Found words come before the ladder on a phone.
+- Frame timing was steady in rounds 2 and 3 alike (headless, 4x CPU slowdown), so round 2's choppiness was the motion:
+  fast bobbing, wings beating out of step with the screen, and quick turns.
+
+## Round 3 verdicts, 2026-12-17
+
+- **Bee:** gold stripes, but "horrifyingly detailed", like "an actual bug on my screen". It should be "a little bit cute".
+  Liking the newspaper look was never a wish for a realistic insect.
+- **Seed Word's letters:** newspaper. **Speed:** calmer, "looks way better".
+- **The animation ticket** must use the prototype as reference only. No prototype code in the game: the maintainer wants
+  robust code.
+
+`round4.html` is round 3 with a cuter bee and the calmer speed as default.
+
+## Round 4 verdicts, 2026-12-17
+
+- **Bee:** "No. But it's getting closer." A new agent makes many versions to choose from (#333).
+- **Underline:** write the word sooner. It now finishes about 1.3 s after the tap on a computer and 1 s on a phone (it was
+  2.2 s and 1.7 s); the rest of the flight keeps its pace. The maintainer has not seen this version yet.
