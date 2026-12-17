@@ -2,8 +2,8 @@
 
 **Start here.** The work is filed under #328: #329 look, #330 wording, #333 a page of bees to choose from, #331 bee,
 preview and favicon, #332 animation. `round4.html` is the prototype to match, except for its
-bee and the look of the underline: for those, match `bee-final.html`. No game code has
-changed. The issues hold the decisions; this file holds how they were reached.
+bee and the look of the underline: for those, match `bee-final.html`.
+The issues hold the decisions; this file holds how they were reached.
 
 This folder is on the pushed branch `prototype/328-ui-refresh`. On `main` it is gitignored, so commit changes to that
 branch, never to `main`.
