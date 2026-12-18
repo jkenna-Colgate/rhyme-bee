@@ -100,7 +100,7 @@ export function planFlight(kind: FlightKind, scene: Scene): Flight {
   const { phone } = scene;
   const ink =
     kind === "underlines"
-      ? inked(line, { from: course.marked("word"), to: course.marked("past word"), lift: inkLift(scene), pen: phone ? 2.7 : 4 })
+      ? inked(line, { from: course.marked("word"), to: course.marked("past word"), lift: inkLift(scene), thickness: phone ? 2.7 : 4 })
       : null;
   const trail =
     kind === "underlines" ? null : dotted(line, phone ? { gap: 9, tail: 330, fading: 90 } : { gap: 13, tail: 900, fading: 200 });
@@ -131,7 +131,7 @@ function nibOverFeet({ takeoff, beeScale }: Scene): Point {
   return { x: takeoff.x + NIB_TIP.x * beeScale, y: takeoff.y + NIB_TIP.y * beeScale };
 }
 
-/** Moves a path planned for the bee's middle onto its nib, so that the bee flies where it always did. */
+/** The landing and crossing paths are laid out for the bee's middle; this moves them onto its nib. */
 function nibFromMiddle({ beeScale }: Scene): Point {
   return { x: (NIB_TIP.x - BEE_MIDDLE.x) * beeScale, y: (NIB_TIP.y - BEE_MIDDLE.y) * beeScale };
 }

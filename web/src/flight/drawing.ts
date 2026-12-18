@@ -14,7 +14,7 @@ export interface Drawing<Spot> {
   at(ms: number): Spot[];
 }
 
-export function whenAlong(line: PenLine, distance: number): number {
+function whenAlong(line: PenLine, distance: number): number {
   let low = 0;
   let high = line.durationMs;
   for (let i = 0; i < 32; i++) {
@@ -31,20 +31,17 @@ export interface TrailDot extends Point {
 
 const DOTS_CATCH_UP_MS = 700;
 
-/**
- * Dots `gap` apart behind the pen. Those more than `tail` behind it fade out over
- * `fading`, and once the pen stops the dots catch up with it.
- */
+/** Once the pen stops, the dots catch up with it. */
 export function dotted(line: PenLine, { gap, tail, fading }: { gap: number; tail: number; fading: number }): Drawing<TrailDot> {
   return {
     endsMs: line.durationMs + DOTS_CATCH_UP_MS,
     at(ms) {
-      const pen = line.alongAt(ms);
-      const after = clamp((ms - line.durationMs) / DOTS_CATCH_UP_MS, 0, 1);
-      const from = pen - tail + (tail + 60) * smooth(after);
+      const penAlong = line.alongAt(ms);
+      const caughtUp = clamp((ms - line.durationMs) / DOTS_CATCH_UP_MS, 0, 1);
+      const from = penAlong - tail + (tail + 60) * smooth(caughtUp);
       const dots: TrailDot[] = [];
-      for (let along = 0; along < pen - 4; along += gap) {
-        const opacity = clamp((along - from) / fading, 0, 1) * (1 - 0.4 * after);
+      for (let along = 0; along < penAlong - 4; along += gap) {
+        const opacity = clamp((along - from) / fading, 0, 1) * (1 - 0.4 * caughtUp);
         if (opacity > 0) dots.push({ ...line.track.at(along), opacity });
       }
       return dots;
@@ -59,13 +56,10 @@ export interface InkSpot extends Point {
 
 const INK_LASTS_MS = 2200;
 
-/**
- * A solid stroke `pen` thick from `from` to `to`, thinning to nothing over `lift` as the
- * nib leaves the paper. Each spot holds, then thins and fades, and is gone INK_LASTS_MS after it was written.
- */
+/** The stroke thins to nothing over `lift` past `to`, as the nib leaves the paper. */
 export function inked(
   line: PenLine,
-  { from, to, lift, pen }: { from: number; to: number; lift: number; pen: number },
+  { from, to, lift, thickness }: { from: number; to: number; lift: number; thickness: number },
 ): Drawing<InkSpot> {
   const written: Array<{ at: Point; writtenMs: number; taper: number }> = [];
   for (let along = from; along <= to + lift; along += 4) {
@@ -81,8 +75,8 @@ export function inked(
       written
         .filter((spot) => spot.writtenMs <= ms)
         .map(({ at, writtenMs, taper }) => {
-          const left = 1 - smooth(clamp(((ms - writtenMs) / INK_LASTS_MS - 0.35) / 0.65, 0, 1));
-          return { ...at, halfThickness: (pen / 2) * taper * (0.45 + 0.55 * left), opacity: left };
+          const remaining = 1 - smooth(clamp(((ms - writtenMs) / INK_LASTS_MS - 0.35) / 0.65, 0, 1));
+          return { ...at, halfThickness: (thickness / 2) * taper * (0.45 + 0.55 * remaining), opacity: remaining };
         }),
   };
 }

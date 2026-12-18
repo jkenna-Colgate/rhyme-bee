@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { dotted, type PenLine } from "../flight/drawing.ts";
 import { type Point, Track } from "../flight/track.ts";
 
-/** A pen that draws the whole of `track` in a second, at an even pace. */
 function drawnInASecond(track: Track): PenLine {
   return { track, durationMs: 1000, alongAt: (ms) => track.length * Math.min(ms / 1000, 1) };
 }
