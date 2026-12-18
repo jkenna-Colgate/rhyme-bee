@@ -3,10 +3,8 @@ import { useState, type ReactNode } from "react";
 export type AnswerOrder = "input" | "alphabetical";
 
 /**
- * The Answers a player has found, with a toggle between the order they were
- * found in and alphabetical. The order is held here and nowhere else, so it is
- * the same list during play and on the end screen, and a new Puzzle (a fresh
- * mount) always starts in input order.
+ * The order lives in this component's state and nowhere else, so it resets only
+ * on a remount: `PuzzleView` keys the list per Puzzle for that.
  */
 export function AnswerList({
   heading,
