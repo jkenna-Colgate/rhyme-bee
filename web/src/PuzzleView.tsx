@@ -53,6 +53,7 @@ import { shareRank, type ShareContext, type ShareOutcome } from "./share/shareGe
 import { speak, speechSupported } from "./speech.ts";
 import { usePuzzleSession } from "./usePuzzleSession.ts";
 import { FeedbackButton } from "./feedback/FeedbackButton.tsx";
+import { AnswerList } from "./AnswerList.tsx";
 
 export function PuzzleView({ index }: { index: RhymeIndex }) {
   // The shared in-band Seed pool (#33), which both the opening fallback and the
@@ -81,7 +82,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     [index, pool, daily, firstVisit],
   );
 
-  const { session, last, seq, kind, submit, reveal, newPuzzle } = usePuzzleSession(
+  const { session, last, seq, game, kind, submit, reveal, newPuzzle } = usePuzzleSession(
     index,
     opening,
   );
@@ -288,7 +289,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         </section>
 
         <div className="puzzle__words">
-          <FoundWords session={session} />
+          {/* Keyed per game, so the answer order is never carried into the next one. */}
+          <FoundWords key={game} session={session} />
           {session.ended && <MissedWords answers={missed.answers} bonus={missed.bonus} />}
         </div>
 
@@ -1021,26 +1023,13 @@ function FoundWords({ session }: { session: Session }) {
   const { found, totalAnswers } = session.progress();
   return (
     <>
-      <section className="words__group" aria-label="Answers you have found">
-        <h2 className="words__title">
-          Answers, {found} of {totalAnswers}
-        </h2>
-        {foundAnswers.length === 0 ? (
-          // Once the Session is over there is no entry control to point at.
-          <p className="words__empty">
-            {session.ended ? "You found no Answers this time." : "No Answers yet. Type one above."}
-          </p>
-        ) : (
-          <ul className="words__list">
-            {foundAnswers.map((word) => (
-              <li key={word} className="words__item">
-                <span>{word}</span>
-                <span>{session.pointsFor(word)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <AnswerList
+        heading={`Answers, ${found} of ${totalAnswers}`}
+        words={foundAnswers}
+        pointsFor={(word) => session.pointsFor(word)}
+        // Once the Session is over there is no entry control to point at.
+        empty={session.ended ? "You found no Answers this time." : "No Answers yet. Type one above."}
+      />
 
       {foundBonus.length > 0 && (
         <section className="words__group" aria-label="Bonus Words you have found">
