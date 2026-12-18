@@ -67,15 +67,16 @@ export class Course<Mark extends string> {
     return this;
   }
 
-  /** Along to `x` in gentle humps either side of the current height, the first one dipping. */
+  /** Along to `x` in gentle humps either side of the current height, the first one dipping. It sets off and arrives level. */
   wave(x: number, humps: number, depth: number): this {
     const from = this.end;
     const steps = Math.max(8, Math.ceil(Math.abs(x - from.x) / 2));
     for (let i = 1; i <= steps; i++) {
       const share = i / steps;
+      const level = smooth(clamp(2 * humps * share, 0, 1)) * smooth(clamp(2 * humps * (1 - share), 0, 1));
       this.points.push({
         x: lerp(from.x, x, share),
-        y: from.y + (depth / 2) * Math.sin(Math.PI * humps * share),
+        y: from.y + (depth / 2) * Math.sin(Math.PI * humps * share) * level,
       });
     }
     return this;
@@ -132,6 +133,10 @@ export function mixPoints(a: Point, b: Point, share: number): Point {
 
 export function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
+}
+
+export function smooth(t: number): number {
+  return t * t * (3 - 2 * t);
 }
 
 function cubic(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {

@@ -2,15 +2,13 @@ import { useLayoutEffect, type RefObject } from "react";
 import { BEE_FRAME } from "../bee/Bee.tsx";
 import { INK } from "../palette.ts";
 import {
+  beeAt,
   chooseFlight,
-  inkAt,
   LETTER_RISE_MS,
   panelShareAt,
   planFlight,
   poseAt,
   reachAt,
-  smooth,
-  trailAt,
   type Box,
   type Flight,
   type FlightKind,
@@ -18,7 +16,7 @@ import {
   type Scene,
 } from "./flightPlan.ts";
 import { fontOf, letterInk } from "./letterInk.ts";
-import { clamp, distanceBetween, lerp, type Point } from "./track.ts";
+import { clamp, distanceBetween, lerp, type Point, smooth } from "./track.ts";
 
 /** The start gate as it was at the tap, for the bee to fly out of once the page has changed. */
 export interface GateAtTap {
@@ -155,13 +153,14 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
 
     const draw = (ms: number) => {
       const pose = poseAt(flight, ms);
+      const bee = beeAt(flight, pose);
       const sky = mixBoxes(gate.box, finalPanel, panelShareAt(flight, ms));
       placeSky(parts.panel, finalPanel, sky);
       if (ms > flight.durationMs * 0.55) changes.removeClassName(page, "arriving");
 
       const reach = reachAt(flight, ms);
       for (const piece of coming) {
-        const passed = distanceBetween(piece.anchor, pose.at) < reach - 70;
+        const passed = distanceBetween(piece.anchor, bee) < reach - 70;
         if (piece.startedMs === null && passed && !stillUnder(sky, finalPanel, piece.box)) piece.startedMs = ms;
         if (piece.startedMs !== null) come(piece.element, ms - piece.startedMs);
       }
@@ -170,10 +169,10 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
         (piece) => piece.startedMs !== null && piece.startedMs <= ms + GOES_MS / 2,
       );
       for (const piece of going) {
-        const near = distanceFlattened(piece.anchor, pose.at) < reach + 40;
+        const near = distanceFlattened(piece.anchor, bee) < reach + 40;
         const inTheWay = arriving.some((other) => overlap(other.box, piece.box));
         if (piece.startedMs === null && (near || inTheWay)) piece.startedMs = ms;
-        if (piece.startedMs !== null) leave(piece, pose.at, ms - piece.startedMs);
+        if (piece.startedMs !== null) leave(piece, bee, ms - piece.startedMs);
       }
 
       showBee(stage.bee, pose, flight, parts, ms);
@@ -339,7 +338,7 @@ function buildStage(overlay: HTMLElement, gate: GateAtTap, flight: Flight): Stag
 function paintTrail(context: CanvasRenderingContext2D, flight: Flight, ms: number) {
   const radius = flight.scene.phone ? 1.6 : 2.3;
   context.fillStyle = INK;
-  for (const dot of trailAt(flight, ms)) {
+  for (const dot of flight.trail?.at(ms) ?? []) {
     context.globalAlpha = dot.opacity;
     context.beginPath();
     context.arc(dot.x, dot.y, radius, 0, 2 * Math.PI);
@@ -350,7 +349,7 @@ function paintTrail(context: CanvasRenderingContext2D, flight: Flight, ms: numbe
 
 /** A filled band, thinning where the ink is old, its fade carried by a gradient along it. */
 function paintInk(context: CanvasRenderingContext2D, flight: Flight, ms: number) {
-  const spots = inkAt(flight, ms);
+  const spots = flight.ink?.at(ms) ?? [];
   if (spots.length < 2) return;
   const first = spots[0]!.x;
   const last = spots.at(-1)!.x;
