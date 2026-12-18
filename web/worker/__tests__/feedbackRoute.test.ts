@@ -81,9 +81,16 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
-/** Everything the route wrote to the Worker's log since the last test. */
+/**
+ * Everything the route wrote to the Worker's log since this was last called. It
+ * empties the log as it reads, so each round of a looped test checks its own.
+ */
 const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
-const logged = () => errorLog.mock.calls.map((args) => args.join(" ")).join("\n");
+function logged(): string {
+  const lines = errorLog.mock.calls.map((args) => args.join(" ")).join("\n");
+  errorLog.mockClear();
+  return lines;
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -238,7 +245,9 @@ describe("the general-note endpoint", () => {
       const response = await handleFeedback(post({ text: "a note" }), env);
 
       expect(response.status).toBe(502);
-      expect(logged()).toMatch(expected);
+      const log = logged();
+      expect(log).toMatch(expected);
+      expect(log.split("\n")).toHaveLength(1);
       expect(JSON.stringify(await response.json())).not.toMatch(/\d{3}|credential|tracker/);
     }
   });

@@ -4,6 +4,7 @@ import {
   cleanGeneratedTitle,
   deriveTitle,
   failureMessage,
+  NOTE_TOO_LONG,
   noteFromReport,
   resolveTitle,
   type FeedbackContext,
@@ -182,6 +183,16 @@ describe("noteFromReport", () => {
 describe("failureMessage", () => {
   it("tells a player over the rate limit to wait", () => {
     expect(failureMessage(429)).toMatch(/wait a minute/i);
+  });
+
+  it("tells a player whose note is too long to shorten it, by bytes or by characters", () => {
+    expect(failureMessage(413)).toMatch(/too long.*shorten/i);
+    expect(failureMessage(400, NOTE_TOO_LONG)).toBe(failureMessage(413));
+  });
+
+  it("does not call a note too long for some other refusal", () => {
+    expect(failureMessage(400, "Unrecognised field in note.")).not.toMatch(/too long/i);
+    expect(failureMessage(500, NOTE_TOO_LONG)).not.toMatch(/too long/i);
   });
 
   it("says the same friendly thing for every other failure, naming no cause", () => {

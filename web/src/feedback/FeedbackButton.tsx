@@ -22,7 +22,7 @@
 import { useRef, useState } from "react";
 import type { Session } from "../../../src/session.ts";
 import { FEEDBACK_PATH } from "../endpoints.ts";
-import { failureMessage, type FeedbackContext } from "./feedbackIssue.ts";
+import { failureMessage, MAX_TEXT_LENGTH, type FeedbackContext } from "./feedbackIssue.ts";
 
 type Status =
   | { kind: "idle" }
@@ -66,10 +66,14 @@ export function FeedbackButton({ session }: { session: Session }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, context: snapshot(session) }),
       });
-      const payload = (await res.json().catch(() => ({}))) as { number?: number; url?: string };
+      const payload = (await res.json().catch(() => ({}))) as {
+        number?: number;
+        url?: string;
+        error?: unknown;
+      };
       if (!res.ok || payload.number === undefined || payload.url === undefined) {
         // Keep the typed text — a hiccup must never eat what you wrote.
-        setStatus({ kind: "error", message: failureMessage(res.status) });
+        setStatus({ kind: "error", message: failureMessage(res.status, payload.error) });
         return;
       }
       setStatus({ kind: "filed", number: payload.number, url: payload.url });
@@ -114,6 +118,7 @@ export function FeedbackButton({ session }: { session: Session }) {
               }}
               placeholder="What's wrong (or right)? Jot it down…"
               rows={4}
+              maxLength={MAX_TEXT_LENGTH}
               autoFocus
             />
             <div className="feedback-panel__foot">
