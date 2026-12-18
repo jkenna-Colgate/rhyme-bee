@@ -51,7 +51,7 @@ const noGeneratedTitle = async (): Promise<null> => null;
 function refusalReason(status: number): string {
   switch (status) {
     case 401:
-      return "the tracker rejected the reporting credential (401): it is empty, invalid or expired";
+      return "the tracker did not recognise the reporting credential (401): GitHub does not know the token sent";
     case 403:
       return "the tracker refused the reporting credential (403): it is not allowed to file issues here";
     case 404:
