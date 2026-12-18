@@ -48,7 +48,7 @@ export interface PuzzleSession {
    */
   seq: number;
   /** Increments each time a different Puzzle is opened, and never per Submission. */
-  game: number;
+  puzzleSeq: number;
   /** Which kind of Puzzle is being played — what the view labels it as. */
   kind: PuzzleKind;
   submit: (raw: string) => void;
@@ -137,7 +137,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
   const [play, setPlay] = useState<Play>(() => open(index, opening));
   const [last, setLast] = useState<SubmissionResult | null>(null);
   const [seq, setSeq] = useState(0);
-  const [game, setGame] = useState(0);
+  const [puzzleSeq, setPuzzleSeq] = useState(0);
 
   const submit = useCallback(
     (raw: string) => {
@@ -188,7 +188,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
       setPlay(open(index, next));
       setLast(null);
       setSeq((n) => n + 1);
-      setGame((n) => n + 1);
+      setPuzzleSeq((n) => n + 1);
     },
     [index],
   );
@@ -197,7 +197,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
     session: play.session,
     last,
     seq,
-    game,
+    puzzleSeq,
     kind: play.kind,
     submit,
     reveal,

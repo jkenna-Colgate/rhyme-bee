@@ -82,7 +82,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     [index, pool, daily, firstVisit],
   );
 
-  const { session, last, seq, game, kind, submit, reveal, newPuzzle } = usePuzzleSession(
+  const { session, last, seq, puzzleSeq, kind, submit, reveal, newPuzzle } = usePuzzleSession(
     index,
     opening,
   );
@@ -289,8 +289,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         </section>
 
         <div className="puzzle__words">
-          {/* Keyed per game, so the answer order is never carried into the next one. */}
-          <FoundWords key={game} session={session} />
+          {/* Keyed per Puzzle, so the answer order is never carried into the next one. */}
+          <FoundWords key={puzzleSeq} session={session} />
           {session.ended && <MissedWords answers={missed.answers} bonus={missed.bonus} />}
         </div>
 

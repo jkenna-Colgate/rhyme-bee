@@ -5,7 +5,7 @@ export type AnswerOrder = "input" | "alphabetical";
 /**
  * The Answers a player has found, with a toggle between the order they were
  * found in and alphabetical. The order is held here and nowhere else, so it is
- * the same list during play and on the end screen, and a new game (a fresh
+ * the same list during play and on the end screen, and a new Puzzle (a fresh
  * mount) always starts in input order.
  */
 export function AnswerList({
@@ -27,13 +27,14 @@ export function AnswerList({
       <div className="words__head">
         <h2 className="words__title">{heading}</h2>
         {words.length > 0 && (
-          // The label never changes, only its weight of underline, so switching
-          // cannot reflow the heading row.
+          // The label never changes, only its fill, so switching cannot reflow
+          // the heading row. The spoken name keeps the visible "A–Z" in it, so
+          // a player using voice control can say what they see.
           <button
             type="button"
             className="link words__sort"
             aria-pressed={alphabetical}
-            aria-label="Sort Answers alphabetically"
+            aria-label="A–Z: sort Answers alphabetically"
             onClick={() => setOrder(alphabetical ? "input" : "alphabetical")}
           >
             A–Z
