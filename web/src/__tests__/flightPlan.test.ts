@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { BEE_FRAME } from "../bee/Bee.tsx";
+import { BEE_FRAME, NIB_TIP } from "../bee/Bee.tsx";
 import {
   chooseFlight,
-  inkAt,
   keyboardTop,
   landingLetter,
   onPage,
   planFlight,
   poseAt,
-  trailAt,
   type Box,
   type FlightKind,
   type Scene,
 } from "../flight/flightPlan.ts";
+import type { Track } from "../flight/track.ts";
 
 /** How high each letter's ink reaches in the Seed Word's type, measured in Chrome. */
 const INK_TOP: Record<string, number> = {
@@ -60,14 +59,63 @@ function phone(width: number, height: number, top: { takeoff: number; word: numb
   };
 }
 
-describe("a flight on a phone", () => {
-  const phones = {
-    "390 by 844": phone(390, 844, { takeoff: 329, word: 149 }, 154),
-    "375 by 667": phone(375, 667, { takeoff: 329, word: 149 }, 148),
-    "320 by 568": phone(320, 568, { takeoff: 294, word: 94 }, 115),
-    "320 by 568, with a long Seed Word": phone(320, 568, { takeoff: 294, word: 94 }, 255),
+/** A computer's opening at 1280 by 800, laid out roughly as the page sets it. */
+function computer(): Scene {
+  const word: Box = { x: 470, y: 220, width: 330, height: 110 };
+  const size = word.width / 3;
+  return {
+    screen: { x: 0, y: 0, width: 1280, height: 800 },
+    phone: false,
+    beeScale: 0.8,
+    takeoff: { x: 560, y: 540 },
+    word,
+    letters: [0, 1, 2].map((i) => ({ ...word, x: word.x + i * size, width: size })),
+    underlineY: word.y + 103,
+    perch: { x: word.x + word.width - size / 2, y: word.y + 6 },
   };
-  const kinds: FlightKind[] = ["lands", "underlines", "crosses"];
+}
+
+const phones = {
+  "390 by 844": phone(390, 844, { takeoff: 329, word: 149 }, 154),
+  "375 by 667": phone(375, 667, { takeoff: 329, word: 149 }, 148),
+  "320 by 568": phone(320, 568, { takeoff: 294, word: 94 }, 115),
+  "320 by 568, with a long Seed Word": phone(320, 568, { takeoff: 294, word: 94 }, 255),
+};
+const layouts = { "a computer": computer(), ...phones };
+const kinds: FlightKind[] = ["lands", "underlines", "crosses"];
+
+/** The most the line turns, in degrees, between one 2px step along it and the next. */
+function sharpestTurn(track: Track): number {
+  const points = Array.from({ length: Math.floor(track.length / 2) + 1 }, (_, i) => track.at(i * 2));
+  let sharpest = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [a, b, c] = [points[i - 1]!, points[i]!, points[i + 1]!];
+    const turn = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x);
+    sharpest = Math.max(sharpest, Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))));
+  }
+  return (sharpest * 180) / Math.PI;
+}
+
+describe("the line the bee draws", () => {
+  describe.each(Object.entries(layouts))("on %s", (_, scene) => {
+    it.each(kinds)("turns no corner when it %s", (kind) => {
+      expect(sharpestTurn(planFlight(kind, scene).track)).toBeLessThan(8);
+    });
+
+    it.each(kinds)("comes from the nib's tip at every moment when it %s", (kind) => {
+      const flight = planFlight(kind, scene);
+      let furthest = 0;
+      for (let ms = 0; ms <= flight.durationMs; ms += 8) {
+        const nib = onPage(poseAt(flight, ms), scene.beeScale, NIB_TIP);
+        const head = flight.track.at(flight.alongAt(ms));
+        furthest = Math.max(furthest, Math.hypot(nib.x - head.x, nib.y - head.y));
+      }
+      expect(furthest).toBeLessThan(1);
+    });
+  });
+});
+
+describe("a flight on a phone", () => {
   const { x, y, width, height } = BEE_FRAME;
   const frameCorners = [
     { x, y },
@@ -85,8 +133,8 @@ describe("a flight on a phone", () => {
         const pose = poseAt(flight, ms);
         for (const corner of frameCorners) lowest = Math.max(lowest, onPage(pose, scene.beeScale, corner).y);
       }
-      for (const dot of trailAt(flight, ms)) lowest = Math.max(lowest, dot.y);
-      for (const spot of inkAt(flight, ms)) lowest = Math.max(lowest, spot.y + spot.halfThickness);
+      for (const dot of flight.trail?.at(ms) ?? []) lowest = Math.max(lowest, dot.y);
+      for (const spot of flight.ink?.at(ms) ?? []) lowest = Math.max(lowest, spot.y + spot.halfThickness);
     }
     return lowest;
   }
