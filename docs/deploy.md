@@ -126,6 +126,15 @@ To see what would be uploaded without uploading it,
    token, it did not work, and the only symptom is an opaque auth failure the
    first time someone files a note. Re-running overwrites, so recovery is doing
    it again properly.
+
+   If GitHub stops accepting the secret, for instance because the token was
+   regenerated or revoked, every note fails. A player sees only that the note
+   did not send; the reason is in the Worker's log, so run
+   `npx wrangler tail bramble-bee` in `web/` and send a note. A line reading
+   `feedback not filed: the tracker did not recognise the reporting credential (401)`
+   means GitHub did not recognise the token the Worker sent. Mint a new one as
+   in #114 Step 6, then run the `secret put` above again. Nothing needs
+   deploying: the Worker reads the secret on its next request.
 3. `credentials.env` at the repo root, holding the read-only R2 token for
    `npm run appeals:pull` and `npm run records:pull`. Git-ignored, and it stays
    that way.

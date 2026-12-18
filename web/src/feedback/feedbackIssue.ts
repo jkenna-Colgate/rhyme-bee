@@ -121,7 +121,9 @@ const CONTEXT_STRINGS = ["seedWord", "rank", "url", "timestamp"] as const;
 const CONTEXT_COUNTS = ["score", "foundAnswers", "totalAnswers", "foundBonus"] as const;
 const CONTEXT_FIELDS = new Set<string>([...CONTEXT_STRINGS, ...CONTEXT_COUNTS]);
 
-const MAX_TEXT_LENGTH = 4000;
+export const MAX_TEXT_LENGTH = 4000;
+/** `failureMessage` matches this exact string to tell a player to shorten the note. */
+export const NOTE_TOO_LONG = "That note is too long.";
 const MAX_CONTEXT_STRING_LENGTH = 300;
 const MAX_COUNT = 1_000_000;
 
@@ -168,7 +170,7 @@ export function noteFromReport(body: unknown): NoteReport {
   if (typeof report.text !== "string") return refuse("Note text is required.");
   const text = report.text.trim();
   if (text === "") return refuse("Note text is required.");
-  if (text.length > MAX_TEXT_LENGTH) return refuse("That note is too long.");
+  if (text.length > MAX_TEXT_LENGTH) return refuse(NOTE_TOO_LONG);
 
   if (report.context === undefined || report.context === null) {
     return { ok: true, note: { text, context: null } };
@@ -221,4 +223,22 @@ function count(value: unknown): number | null {
   if (typeof value !== "number" || !Number.isInteger(value)) return null;
   if (value < 0 || value > MAX_COUNT) return null;
   return value;
+}
+
+// --- What the panel says when a note does not go -----------------------------
+
+/**
+ * `status` is `null` when no reply arrived. The message is written here rather
+ * than taken from the reply, because why the tracker refused is the maintainer's
+ * business and the endpoint logs it; only a long note or a rate limit is
+ * something a player can act on.
+ */
+export function failureMessage(status: number | null, error?: unknown): string {
+  if (status === 429) return "Too many notes just now. Wait a minute and send this one again.";
+  // 413 is the Worker's byte cap, which a note under MAX_TEXT_LENGTH can still
+  // exceed when it is mostly emoji or other multi-byte text.
+  if (status === 413 || (status === 400 && error === NOTE_TOO_LONG)) {
+    return "That note is too long. Shorten it and send it again.";
+  }
+  return "Sorry, your note didn't send. It's still here, so try again in a little while.";
 }

@@ -3,6 +3,8 @@ import {
   buildIssueBody,
   cleanGeneratedTitle,
   deriveTitle,
+  failureMessage,
+  NOTE_TOO_LONG,
   noteFromReport,
   resolveTitle,
   type FeedbackContext,
@@ -175,5 +177,27 @@ describe("noteFromReport", () => {
     expect(report.ok).toBe(false);
     if (!report.ok) expect(report.error).toBeTruthy();
     expect(report).not.toHaveProperty("note");
+  });
+});
+
+describe("failureMessage", () => {
+  it("tells a player over the rate limit to wait", () => {
+    expect(failureMessage(429)).toMatch(/wait a minute/i);
+  });
+
+  it("tells a player whose note is too long to shorten it, by bytes or by characters", () => {
+    expect(failureMessage(413)).toMatch(/too long.*shorten/i);
+    expect(failureMessage(400, NOTE_TOO_LONG)).toBe(failureMessage(413));
+  });
+
+  it("does not call a note too long for some other refusal", () => {
+    expect(failureMessage(400, "Unrecognised field in note.")).not.toMatch(/too long/i);
+    expect(failureMessage(500, NOTE_TOO_LONG)).not.toMatch(/too long/i);
+  });
+
+  it("says the same friendly thing for every other failure, naming no cause", () => {
+    const messages = [401, 403, 404, 422, 500, 502, 503, null].map(failureMessage);
+    expect(new Set(messages).size).toBe(1);
+    expect(messages[0]).not.toMatch(/\d{3}|credential|tracker|token/i);
   });
 });

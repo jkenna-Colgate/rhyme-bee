@@ -1,0 +1,67 @@
+# The checks on a pull request: install, test and typecheck, as the deploy
+# workflow does before it ships. Nothing here builds the index or deploys.
+#
+# Two test files read data/cmudict.dict, one of the private index sources, so
+# the sources are fetched with the same read-only R2 secrets the deploy uses. A
+# pull request from a fork is given no secrets, and its fetch fails by name.
+# The fetch prints file names only: the prevalence norms are licensed for
+# academic use and a CI log is public.
+
+name: Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+
+      - name: Install
+        run: npm ci && npm ci --prefix web
+
+      - name: Fetch the index sources from the mirror
+        run: npm run sources:fetch
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      # AGENTS.md: the "Test Files" total must equal the tracked test files, or
+      # the run walked into a stray checkout and passed on the wrong count.
+      - name: Test
+        env:
+          # Vitest colours its summary under CI, which the count below reads.
+          NO_COLOR: "1"
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+          ran=$(grep -E '^ *Test Files' "$RUNNER_TEMP/vitest.log" | grep -oE '\(([0-9]+)\)' | tr -d '()')
+          tracked=$(git ls-files '*.test.*' '*.spec.*' | wc -l)
+          echo "Test files run: $ran, tracked: $tracked"
+          [ "$ran" = "$tracked" ]
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Typecheck the web shell
+        run: npx tsc --noEmit -p web/tsconfig.json

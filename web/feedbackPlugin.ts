@@ -129,7 +129,10 @@ export function feedbackPlugin(): Plugin {
             // owns the note — so a note the endpoint would refuse is refused
             // here too, and dev is not a more forgiving judge than production.
             const report = noteFromReport(await readJson(req));
-            if (!report.ok) return sendJson(res, 400, { error: report.error });
+            if (!report.ok) {
+              console.error(`[rhyme-bee] feedback refused: ${report.error}`);
+              return sendJson(res, 400, { error: report.error });
+            }
 
             const { text, context } = report.note;
             const title = await resolveTitle(text, () => generateTitle(text));
@@ -137,6 +140,9 @@ export function feedbackPlugin(): Plugin {
             const issue = await createIssue(title, buildIssueBody(text, context));
             sendJson(res, 201, issue);
           } catch (error) {
+            // The panel shows its own copy rather than this reply, so the
+            // terminal running `npm run dev` is the only place the reason shows.
+            console.error("[rhyme-bee] feedback not filed:", error);
             sendJson(res, 500, {
               error: error instanceof Error ? error.message : "Failed to file feedback.",
             });
