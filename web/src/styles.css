@@ -449,6 +449,27 @@ code {
   padding-top: 1.1rem;
 }
 
+.words__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+/* Padded in both states so pressing it never reflows the heading row. "On" is
+   filled, because a thicker underline is what every .link does on hover. */
+.words__sort {
+  margin-left: auto;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.95rem;
+  color: var(--soft);
+}
+
+.words__sort[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
 .words__group + .words__group {
   margin-top: 1.25rem;
 }
