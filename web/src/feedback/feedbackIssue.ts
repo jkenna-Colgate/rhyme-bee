@@ -222,3 +222,16 @@ function count(value: unknown): number | null {
   if (value < 0 || value > MAX_COUNT) return null;
   return value;
 }
+
+// --- What the panel says when a note does not go -----------------------------
+
+/**
+ * The message a player reads when their note was not filed, by the reply's HTTP
+ * status, or `null` when no reply arrived. Written here rather than taken from
+ * the reply: why the tracker refused is the maintainer's business, and the
+ * endpoint logs it. A refusal over the rate limit is the one a player can act on.
+ */
+export function failureMessage(status: number | null): string {
+  if (status === 429) return "Too many notes just now. Wait a minute and send this one again.";
+  return "Sorry, your note didn't send. It's still here, so try again in a little while.";
+}

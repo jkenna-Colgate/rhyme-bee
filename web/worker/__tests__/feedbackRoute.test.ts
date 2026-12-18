@@ -3,8 +3,8 @@
  * module and is tested there; what is tested here is the transport around it —
  * that a good note reaches the tracker as an issue the maintainer's triage will
  * see, that a refused one never calls the tracker at all, that an unusable
- * credential is a named failure rather than a mystery, and that nothing about
- * the environment leaks out in a response.
+ * credential is named in the Worker's log rather than a mystery, and that
+ * nothing about the environment leaks out in a response.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,8 +81,13 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
+/** Everything the route wrote to the Worker's log since the last test. */
+const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+const logged = () => errorLog.mock.calls.map((args) => args.join(" ")).join("\n");
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  errorLog.mockClear();
 });
 
 describe("the general-note endpoint", () => {
@@ -214,12 +219,13 @@ describe("the general-note endpoint", () => {
       const response = await handleFeedback(post({ text: "a note" }), env);
 
       expect(response.status).toBe(503);
-      expect(JSON.stringify(await response.json())).toMatch(/not configured/i);
+      expect(logged()).toMatch(/not configured/i);
+      expect(JSON.stringify(await response.json())).not.toMatch(/configured|credential/i);
       expect(calls).toEqual([]);
     }
   });
 
-  it("distinguishes a credential the tracker rejected from a general failure", async () => {
+  it("logs which refusal the tracker gave, and tells the caller none of it", async () => {
     const cases: [number, RegExp][] = [
       [401, /401/],
       [403, /403/],
@@ -232,7 +238,8 @@ describe("the general-note endpoint", () => {
       const response = await handleFeedback(post({ text: "a note" }), env);
 
       expect(response.status).toBe(502);
-      expect(JSON.stringify(await response.json())).toMatch(expected);
+      expect(logged()).toMatch(expected);
+      expect(JSON.stringify(await response.json())).not.toMatch(/\d{3}|credential|tracker/);
     }
   });
 
@@ -245,6 +252,7 @@ describe("the general-note endpoint", () => {
     expect(response.status).toBe(502);
     const body = JSON.stringify(await response.json());
     expect(body).not.toMatch(/deadbeef|Bearer|github_pat/);
+    expect(logged()).not.toMatch(/deadbeef|Bearer|github_pat/);
   });
 
   it("never puts the credential or the repository into a reply it did file", async () => {

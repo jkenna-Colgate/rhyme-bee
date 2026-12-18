@@ -45,25 +45,31 @@ const USER_AGENT = "rhyme-bee";
 const noGeneratedTitle = async (): Promise<null> => null;
 
 /**
- * Why the tracker said no, in terms that name the cause. An expired token is a
- * live possibility — #114 puts a deliberate expiry on it — and a note silently
- * failing to file for months is exactly the outcome this endpoint exists to
- * avoid, so the status is reported. GitHub's own response body is not, because
- * it is a raw error from a system that knows the repository and the credential.
+ * Why the tracker said no, in terms that name the cause, for the Worker's log
+ * (`wrangler tail`) and never for the reply. An expired token is a live
+ * possibility, since #114 puts a deliberate expiry on it, and the log is where
+ * the maintainer reads that. GitHub's own response body is logged nowhere,
+ * because it is a raw error from a system that knows the credential.
  */
-function refusalMessage(status: number): string {
+function refusalReason(status: number): string {
   switch (status) {
     case 401:
-      return "The tracker rejected the reporting credential (401): it is empty, invalid or expired.";
+      return "the tracker rejected the reporting credential (401): it is empty, invalid or expired";
     case 403:
-      return "The tracker refused the reporting credential (403): it is not allowed to file issues here.";
+      return "the tracker refused the reporting credential (403): it is not allowed to file issues here";
     case 404:
-      return "The tracker was not found (404): the reporting credential may no longer reach that repository.";
+      return "the tracker was not found (404): the reporting credential may no longer reach that repository";
     case 422:
-      return "The tracker refused this note as invalid (422).";
+      return "the tracker refused this note as invalid (422)";
     default:
-      return `The tracker refused this note (${status}).`;
+      return `the tracker refused this note (${status})`;
   }
+}
+
+/** The panel writes its own message for a failure, so the reply names none. */
+function notFiled(status: number, reason: string): Response {
+  console.error(`[rhyme-bee] feedback not filed: ${reason}`);
+  return json(status, { error: "The note was not filed." });
 }
 
 export async function handleFeedback(request: Request, env: Env): Promise<Response> {
@@ -73,9 +79,8 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
     method: "Send a note with POST.",
     tooLarge: "That note is too large.",
     notJson: "That note is not JSON.",
-    // The one refusal here a player reads: the panel shows `error` and keeps
-    // what they typed, so this has to say what to do rather than only what went
-    // wrong.
+    // The panel writes its own copy for this status (`failureMessage`); this
+    // one is for anyone calling the route directly.
     limited: "Too many notes just now. Wait a minute and send this one again.",
     // A refusal returns no note at all, so there is nothing partial to file
     // and the tracker is never called.
@@ -86,9 +91,9 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
 
   const token = env.GITHUB_ISSUE_TOKEN?.trim();
   if (!token) {
-    // Distinguishable on purpose: an empty secret uploads silently (#114,
-    // Step 7), and "not configured" is a different problem from "refused".
-    return json(503, { error: "Reporting is not configured: the tracker credential is unset." });
+    // Distinguishable in the log on purpose: an empty secret uploads silently
+    // (#114, Step 7), and "not configured" is a different problem from "refused".
+    return notFiled(503, "reporting is not configured: the tracker credential is unset");
   }
 
   const title = await resolveTitle(note.text, noGeneratedTitle);
@@ -113,19 +118,19 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
   } catch {
     // Whatever was thrown stays here. A fetch error can carry the request that
     // failed, and that request carries the token in a header.
-    return json(502, { error: "Could not reach the tracker." });
+    return notFiled(502, "could not reach the tracker");
   }
 
-  if (!response.ok) return json(502, { error: refusalMessage(response.status) });
+  if (!response.ok) return notFiled(502, refusalReason(response.status));
 
   let issue: { number?: unknown; html_url?: unknown };
   try {
     issue = (await response.json()) as { number?: unknown; html_url?: unknown };
   } catch {
-    return json(502, { error: "The tracker's reply could not be read." });
+    return notFiled(502, "the tracker's reply could not be read");
   }
   if (typeof issue.number !== "number" || typeof issue.html_url !== "string") {
-    return json(502, { error: "The tracker's reply could not be read." });
+    return notFiled(502, "the tracker's reply could not be read");
   }
 
   // The shape the button already expects: an issue number and somewhere to go

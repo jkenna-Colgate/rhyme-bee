@@ -22,7 +22,7 @@
 import { useRef, useState } from "react";
 import type { Session } from "../../../src/session.ts";
 import { FEEDBACK_PATH } from "../endpoints.ts";
-import type { FeedbackContext } from "./feedbackIssue.ts";
+import { failureMessage, type FeedbackContext } from "./feedbackIssue.ts";
 
 type Status =
   | { kind: "idle" }
@@ -66,16 +66,16 @@ export function FeedbackButton({ session }: { session: Session }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, context: snapshot(session) }),
       });
-      const payload = (await res.json()) as { number?: number; url?: string; error?: string };
+      const payload = (await res.json().catch(() => ({}))) as { number?: number; url?: string };
       if (!res.ok || payload.number === undefined || payload.url === undefined) {
         // Keep the typed text — a hiccup must never eat what you wrote.
-        setStatus({ kind: "error", message: payload.error ?? `Request failed (${res.status}).` });
+        setStatus({ kind: "error", message: failureMessage(res.status) });
         return;
       }
       setStatus({ kind: "filed", number: payload.number, url: payload.url });
       setText("");
-    } catch (error) {
-      setStatus({ kind: "error", message: error instanceof Error ? error.message : "Network error." });
+    } catch {
+      setStatus({ kind: "error", message: failureMessage(null) });
     }
   }
 

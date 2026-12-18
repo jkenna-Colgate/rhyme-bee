@@ -3,6 +3,7 @@ import {
   buildIssueBody,
   cleanGeneratedTitle,
   deriveTitle,
+  failureMessage,
   noteFromReport,
   resolveTitle,
   type FeedbackContext,
@@ -175,5 +176,17 @@ describe("noteFromReport", () => {
     expect(report.ok).toBe(false);
     if (!report.ok) expect(report.error).toBeTruthy();
     expect(report).not.toHaveProperty("note");
+  });
+});
+
+describe("failureMessage", () => {
+  it("tells a player over the rate limit to wait", () => {
+    expect(failureMessage(429)).toMatch(/wait a minute/i);
+  });
+
+  it("says the same friendly thing for every other failure, naming no cause", () => {
+    const messages = [401, 403, 404, 422, 500, 502, 503, null].map(failureMessage);
+    expect(new Set(messages).size).toBe(1);
+    expect(messages[0]).not.toMatch(/\d{3}|credential|tracker|token/i);
   });
 });
