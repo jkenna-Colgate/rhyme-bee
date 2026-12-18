@@ -115,6 +115,52 @@ describe("the line the bee draws", () => {
   });
 });
 
+describe("the bee setting off", () => {
+  describe.each(Object.entries(layouts))("on %s", (_, scene) => {
+    it.each(kinds)("leaves the start gate standing upright when it %s", (kind) => {
+      expect(poseAt(planFlight(kind, scene), 0).tilt).toBeCloseTo(0, 6);
+    });
+
+    it.each([
+      ["lands", 64],
+      ["underlines", 0],
+    ] as const)("is on its way when it %s, flying a pixel or more in the frame from %ims", (kind, fromMs) => {
+      const flight = planFlight(kind, scene);
+      expect(flight.alongAt(fromMs + 16) - flight.alongAt(fromMs)).toBeGreaterThanOrEqual(1);
+    });
+
+    it("never lands faster than half as fast again as its average", () => {
+      const flight = planFlight("lands", scene);
+      const average = flight.track.length / flight.durationMs;
+      let fastest = 0;
+      for (let ms = 0; ms < flight.durationMs; ms += 16) {
+        fastest = Math.max(fastest, (flight.alongAt(ms + 16) - flight.alongAt(ms)) / 16);
+      }
+      expect(fastest).toBeLessThan(1.5 * average);
+    });
+  });
+});
+
+describe("the underline", () => {
+  describe.each(Object.entries(layouts))("on %s", (_, scene) => {
+    it("is written at one steady speed from the start of the word to its end", () => {
+      const flight = planFlight("underlines", scene);
+      const nibX = (ms: number) => flight.track.at(flight.alongAt(ms)).x;
+      const firstMs = (reached: (ms: number) => boolean) => {
+        let ms = 0;
+        while (!reached(ms)) ms++;
+        return ms;
+      };
+      const writesFrom = firstMs((ms) => flight.ink!.at(ms).length > 0);
+      const writesTo = firstMs((ms) => nibX(ms) >= scene.word.x + scene.word.width);
+      const speeds: number[] = [];
+      for (let ms = writesFrom; ms + 16 < writesTo; ms += 16) speeds.push(flight.alongAt(ms + 16) - flight.alongAt(ms));
+      expect(speeds.length).toBeGreaterThan(10);
+      expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.01);
+    });
+  });
+});
+
 describe("a flight on a phone", () => {
   const { x, y, width, height } = BEE_FRAME;
   const frameCorners = [

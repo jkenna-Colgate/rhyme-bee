@@ -75,8 +75,8 @@ const TURN_MS = 260;
 const BEE_MIDDLE: Point = { x: -8, y: -38 };
 
 const DURATION_MS: Record<"phone" | "computer", Record<FlightKind, number>> = {
-  computer: { lands: 3400, underlines: 3600, crosses: 3200 },
-  phone: { lands: 2600, underlines: 2800, crosses: 2700 },
+  computer: { lands: 3400, underlines: 3440, crosses: 3200 },
+  phone: { lands: 2600, underlines: 2670, crosses: 2700 },
 };
 
 /** The phone's keyboard opens with the answer box, and takes about the bottom 45% of the screen. */
@@ -88,7 +88,7 @@ export function planFlight(kind: FlightKind, scene: Scene): Flight {
   const course = COURSES[kind](scene);
   const track = course.track();
   const durationMs = DURATION_MS[scene.phone ? "phone" : "computer"][kind];
-  const line = penLine(track, durationMs, PACES[kind](course, track.length));
+  const line = penLine(track, durationMs, PACES[kind](course, track.length, durationMs));
   const loop = loopOf(course);
   const motion: FlightMotion = {
     ...line,
@@ -141,39 +141,40 @@ function nibOnPerch({ perch, beeScale }: Scene): Point {
   return { x: perch.x - NIB_TIP.x * beeScale, y: perch.y + NIB_TIP.y * beeScale };
 }
 
-/** Under the word, round a loop beyond it, and back over the top to land. */
+/** A shallow climb to a loop beyond the word, round it, and a long level glide back onto the perch. */
 function landingLoop(scene: Scene): Course<Mark> {
   const { word, screen } = scene;
   const start = nibOverFeet(scene);
   const lead = nibFromMiddle(scene);
   const end = nibOnPerch(scene);
-  const left = word.x + lead.x;
-  const right = left + word.width;
-  const y = word.y + word.height * 0.98 + lead.y;
+  const y = word.y + word.height * 0.98 + lead.y + 34;
   const loopAt = Math.min(word.x + word.width + 120, screen.x + screen.width - 260) + lead.x;
   const radius = 64;
   return new Course<Mark>(start)
-    .curve({ x: start.x - 10, y: start.y - 70 }, { x: left + word.width * 0.3, y }, { x: left + word.width * 0.6, y })
-    .curve({ x: right, y }, { x: loopAt - 60, y: y + 34 }, { x: loopAt, y: y + 34 })
+    .curve({ x: start.x + 120, y: start.y - 26 }, { x: loopAt - 140, y }, { x: loopAt, y })
     .mark("loop")
     .loop(radius * 2, radius * 1.8, 12)
     .mark("after loop")
-    .curve({ x: loopAt + radius * 3.4, y: y + 34 }, { x: end.x + 210, y: end.y - 74 }, end);
+    .curve({ x: loopAt + radius * 3.4, y }, { x: end.x + 240, y: end.y - 22 }, end);
 }
 
-/** A phone has no room for a loop: one wide sweep under the word and back over it. */
+/** A phone has no room for a loop: a shallow climb under the word, up round the right of it, and a long level glide onto the perch. */
 function landingSweep(scene: Scene): Course<Mark> {
   const { word, screen } = scene;
   const start = nibOverFeet(scene);
   const lead = nibFromMiddle(scene);
   const end = nibOnPerch(scene);
-  const left = word.x + lead.x;
-  const right = left + word.width;
+  const right = word.x + lead.x + word.width;
   const edge = screen.x + screen.width;
-  const y = Math.min(word.y + word.height + 46, keyboardTop(scene) - 40) + lead.y;
+  const turn = { x: Math.min(right + 110, edge - 40), y: Math.min(start.y - 30, word.y + word.height + 30 + lead.y, keyboardTop(scene) - 60) };
+  const climb = { x: 0.5, y: -0.866 };
   return new Course<Mark>(start)
-    .curve({ x: start.x + 10, y: start.y - 20 }, { x: left + 50, y }, { x: Math.max(left + 90, right - 60), y })
-    .curve({ x: Math.min(right + 180, edge + 30), y }, { x: Math.min(end.x + 100, edge + 50), y: end.y - 50 }, end);
+    .curve({ x: start.x + 70, y: start.y - 16 }, towards(turn, climb, -50), turn)
+    .curve(towards(turn, climb, 90), { x: Math.min(end.x + 110, edge + 30), y: end.y - 16 }, end);
+}
+
+function towards(from: Point, direction: Point, by: number): Point {
+  return { x: from.x + direction.x * by, y: from.y + direction.y * by };
 }
 
 /** The nib's tip, in along the word, writing as it goes, and away off the right of the screen. */
@@ -185,7 +186,7 @@ function underline(scene: Scene): Course<Mark> {
   const edge = screen.x + screen.width;
   const humps = Math.max(2, Math.round(word.width / (phone ? 38 : 88)));
   const course = new Course<Mark>(start)
-    .curve({ x: start.x - (phone ? 32 : 24), y: start.y - (phone ? 45 : 44) }, { x: word.x - (phone ? 38 : 110), y }, { x: word.x, y })
+    .curve({ x: start.x - (phone ? 32 : 24), y: start.y - (phone ? 45 : 44) }, { x: word.x - (phone ? 30 : 80), y }, { x: word.x, y })
     .mark("word")
     .wave(right, humps, phone ? 7 : 11)
     .mark("past word");
@@ -230,41 +231,71 @@ function crossingOnPhone(scene: Scene): Course<Mark> {
     .curve({ x: loopAt + radius * 2.6, y }, { x: edge - 40, y: y - 130 }, { x: edge + 90, y: y - 250 });
 }
 
-const PACES: Record<FlightKind, (course: Course<Mark>, length: number) => (share: number) => number> = {
-  lands: () => (t) => (1 - (1 - t) ** 2.1) * (0.5 + 0.5 * smooth(clamp(t / 0.22, 0, 1))),
-  crosses: () => (t) => 0.35 * t + 0.65 * smooth(t),
-  underlines: (course, length) =>
-    smoothRun([
+const PACES: Record<FlightKind, (course: Course<Mark>, length: number, durationMs: number) => (share: number) => number> = {
+  lands: () =>
+    paceThrough([
       [0, 0],
-      [0.1, course.marked("word") / length],
-      [0.36, course.marked("past word") / length],
-      [1, 1],
+      [0.05, 1],
+      [0.45, 1],
+      [0.75, 0.42],
+      [0.88, 0.42],
+      [1, 0],
     ]),
+  crosses: () => (t) => 0.35 * t + 0.65 * smooth(t),
+  underlines: writingSteadily,
 };
 
-/** A monotone curve through the given stops, so that the pace never jerks or doubles back between them. */
-function smoothRun(stops: ReadonlyArray<readonly [number, number]>): (share: number) => number {
-  const slopes = stops.slice(1).map(([x, y], i) => (y - stops[i]![1]) / (x - stops[i]![0]));
-  const tangents = stops.map((_, i) => {
-    if (i === 0) return slopes[0]!;
-    if (i === stops.length - 1) return slopes.at(-1)!;
-    const [a, b] = [slopes[i - 1]!, slopes[i]!];
-    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-  });
-  return (t) => {
-    let i = 0;
-    while (i < stops.length - 2 && t > stops[i + 1]![0]) i++;
-    const [x0, y0] = stops[i]!;
-    const [x1, y1] = stops[i + 1]!;
-    const h = x1 - x0;
-    const u = clamp((t - x0) / h, 0, 1);
-    return (
-      (2 * u ** 3 - 3 * u ** 2 + 1) * y0 +
-      (u ** 3 - 2 * u ** 2 + u) * h * tangents[i]! +
-      (3 * u ** 2 - 2 * u ** 3) * y1 +
-      (u ** 3 - u ** 2) * h * tangents[i + 1]!
-    );
+/** A time and the speed at it, in any units the flight's knots share. */
+type Knot = readonly [time: number, speed: number];
+
+/** The share of the distance flown by each share of the time, with the speed eased from each knot to the next. */
+function paceThrough(knots: readonly Knot[]): (share: number) => number {
+  const flownBy = (time: number) => {
+    let flown = 0;
+    for (let i = 1; i < knots.length; i++) {
+      const [from, va] = knots[i - 1]!;
+      const [to, vb] = knots[i]!;
+      if (to === from) continue;
+      const u = clamp((time - from) / (to - from), 0, 1);
+      flown += (to - from) * (va * u + (vb - va) * (u ** 3 - u ** 4 / 2));
+    }
+    return flown;
   };
+  const [start] = knots[0]!;
+  const [end] = knots.at(-1)!;
+  const whole = flownBy(end);
+  return (share) => flownBy(start + share * (end - start)) / whole;
+}
+
+const PUSH_OFF = { startShare: 0.35, ms: 80 };
+const INTO_WRITING_MS = 130;
+const OUT_OF_WRITING_MS = 400;
+
+/**
+ * Pushes off already moving, cruises, and eases into one steady speed exactly as the nib reaches the word,
+ * writes at it, then eases to whatever speed takes it off the screen as the flight ends.
+ */
+function writingSteadily(course: Course<Mark>, length: number, durationMs: number): (share: number) => number {
+  const runIn = course.marked("word");
+  const pastWord = course.marked("past word");
+  const writesFrom = 0.142 * durationMs;
+  const writesTo = writesFrom + 0.228 * durationMs;
+  const writing = (pastWord - runIn) / (writesTo - writesFrom);
+  const cruisesTo = writesFrom - INTO_WRITING_MS;
+  const cruise =
+    (runIn - (writing * INTO_WRITING_MS) / 2) /
+    ((PUSH_OFF.ms * (1 + PUSH_OFF.startShare)) / 2 + cruisesTo - PUSH_OFF.ms + INTO_WRITING_MS / 2);
+  const leavesFrom = writesTo + OUT_OF_WRITING_MS;
+  const leaving = (length - pastWord - (writing * OUT_OF_WRITING_MS) / 2) / (OUT_OF_WRITING_MS / 2 + durationMs - leavesFrom);
+  return paceThrough([
+    [0, PUSH_OFF.startShare * cruise],
+    [PUSH_OFF.ms, cruise],
+    [cruisesTo, cruise],
+    [writesFrom, writing],
+    [writesTo, writing],
+    [leavesFrom, leaving],
+    [durationMs, leaving],
+  ]);
 }
 
 function penLine(track: Track, durationMs: number, progress: (share: number) => number): PenLine {
@@ -291,6 +322,11 @@ function horizontalScaleAt(flight: FlightMotion, ms: number): number {
   return 1 - 2 * smooth(clamp((ms - flight.turnsRoundMs) / TURN_MS, 0, 1));
 }
 
+/** Upright on the start gate, leaning into the flight over its first stretch of distance, so the body never turns about a nib that is still. */
+function leaningIn(flight: FlightMotion, distance: number): number {
+  return smooth(clamp(distance / (flight.scene.phone ? 85 : 130), 0, 1));
+}
+
 function tiltAt(flight: FlightMotion, distance: number, horizontalScale: number): number {
   const heading = flight.track.heading(distance, flight.kind === "underlines" ? 46 : 26);
   const level = flight.kind === "underlines" ? -8 + heading.y * 24 : horizontalScale * heading.y * 26;
@@ -310,7 +346,7 @@ export function poseAt(flight: FlightMotion, ms: number): Pose {
   return {
     at: flight.track.at(distance),
     holds: NIB_TIP,
-    tilt: tiltAt(flight, distance, horizontalScale) * (1 - settle),
+    tilt: tiltAt(flight, distance, horizontalScale) * leaningIn(flight, distance) * (1 - settle),
     horizontalScale,
     wingBeat: beating ? 13 * (1 - settle) * Math.sin((2 * Math.PI * 11 * ms) / 1000) : 0,
     legs: settle > 0.6 ? "standing" : "flying",
