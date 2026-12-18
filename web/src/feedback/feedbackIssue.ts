@@ -122,7 +122,7 @@ const CONTEXT_COUNTS = ["score", "foundAnswers", "totalAnswers", "foundBonus"] a
 const CONTEXT_FIELDS = new Set<string>([...CONTEXT_STRINGS, ...CONTEXT_COUNTS]);
 
 export const MAX_TEXT_LENGTH = 4000;
-/** The refusal for a note over `MAX_TEXT_LENGTH`; the panel matches it to say "shorten it". */
+/** `failureMessage` matches this exact string to tell a player to shorten the note. */
 export const NOTE_TOO_LONG = "That note is too long.";
 const MAX_CONTEXT_STRING_LENGTH = 300;
 const MAX_COUNT = 1_000_000;
@@ -228,15 +228,15 @@ function count(value: unknown): number | null {
 // --- What the panel says when a note does not go -----------------------------
 
 /**
- * The message a player reads when their note was not filed, by the reply's HTTP
- * status (`null` when no reply arrived) and its `error`. Written here rather than
- * taken from the reply: why the tracker refused is the maintainer's business, and
- * the endpoint logs it. A note too long or a rate limit is one a player can act on.
+ * `status` is `null` when no reply arrived. The message is written here rather
+ * than taken from the reply, because why the tracker refused is the maintainer's
+ * business and the endpoint logs it; only a long note or a rate limit is
+ * something a player can act on.
  */
 export function failureMessage(status: number | null, error?: unknown): string {
   if (status === 429) return "Too many notes just now. Wait a minute and send this one again.";
   // 413 is the Worker's byte cap, which a note under MAX_TEXT_LENGTH can still
-  // pass when it is mostly emoji or other multi-byte text.
+  // exceed when it is mostly emoji or other multi-byte text.
   if (status === 413 || (status === 400 && error === NOTE_TOO_LONG)) {
     return "That note is too long. Shorten it and send it again.";
   }

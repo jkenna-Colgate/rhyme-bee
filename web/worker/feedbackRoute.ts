@@ -45,12 +45,8 @@ const USER_AGENT = "rhyme-bee";
 const noGeneratedTitle = async (): Promise<null> => null;
 
 /**
- * Why the tracker said no, in terms that name the cause, for the Worker's log
- * (`wrangler tail`) and never for the reply. A 401 means GitHub did not
- * recognise the token the Worker sent, as after it was regenerated or revoked,
- * and the log is where the maintainer reads that. GitHub's own response body
- * is logged nowhere, because it is a raw error from a system that knows the
- * credential.
+ * For the Worker's log (`wrangler tail`), never the reply. GitHub's own response
+ * body is logged nowhere: it is a raw error from a system that knows the credential.
  */
 function refusalReason(status: number): string {
   switch (status) {

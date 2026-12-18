@@ -81,10 +81,7 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
-/**
- * Everything the route wrote to the Worker's log since this was last called. It
- * empties the log as it reads, so each round of a looped test checks its own.
- */
+/** Empties the log as it reads, so each round of a looped test checks only its own lines. */
 const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
 function logged(): string {
   const lines = errorLog.mock.calls.map((args) => args.join(" ")).join("\n");
