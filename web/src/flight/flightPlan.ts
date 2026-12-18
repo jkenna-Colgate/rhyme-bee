@@ -1,13 +1,14 @@
 import { NIB_TIP, type BeeLegs } from "../bee/Bee.tsx";
 import { type Drawing, dotted, inked, type InkSpot, type PenLine, type TrailDot } from "./drawing.ts";
 import { clamp, Course, type Point, smooth, Track } from "./track.ts";
+import { forcedFlight, motionVariant } from "./prototypeMotion.ts";
 
 const FLIGHTS = ["lands", "underlines", "crosses"] as const;
 
 export type FlightKind = (typeof FLIGHTS)[number];
 
 export function chooseFlight(random: () => number): FlightKind {
-  return FLIGHTS[Math.floor(random() * FLIGHTS.length)]!;
+  return forcedFlight() ?? FLIGHTS[Math.floor(random() * FLIGHTS.length)]!;
 }
 
 export interface Box {
@@ -72,9 +73,11 @@ export interface Pose {
 
 export const LETTER_RISE_MS = 490;
 const TURN_MS = 260;
+/** How long the bee takes to lean from standing upright on the start gate into its flight. */
+export const SETTING_OFF_MS = 240;
 const BEE_MIDDLE: Point = { x: -8, y: -38 };
 
-const DURATION_MS: Record<"phone" | "computer", Record<FlightKind, number>> = {
+export const DURATION_MS: Record<"phone" | "computer", Record<FlightKind, number>> = {
   computer: { lands: 3400, underlines: 3600, crosses: 3200 },
   phone: { lands: 2600, underlines: 2800, crosses: 2700 },
 };
@@ -85,10 +88,11 @@ export function keyboardTop(scene: Scene): number {
 }
 
 export function planFlight(kind: FlightKind, scene: Scene): Flight {
-  const course = COURSES[kind](scene);
+  const variant = motionVariant(kind);
+  const course = (variant?.course ?? COURSES[kind])(scene);
   const track = course.track();
-  const durationMs = DURATION_MS[scene.phone ? "phone" : "computer"][kind];
-  const line = penLine(track, durationMs, PACES[kind](course, track.length));
+  const durationMs = variant?.durationMs?.(scene) ?? DURATION_MS[scene.phone ? "phone" : "computer"][kind];
+  const line = penLine(track, durationMs, (variant?.pace ?? PACES[kind])(course, track.length));
   const loop = loopOf(course);
   const motion: FlightMotion = {
     ...line,
@@ -113,7 +117,7 @@ export function planFlight(kind: FlightKind, scene: Scene): Flight {
   };
 }
 
-type Mark = "loop" | "after loop" | "word" | "past word";
+export type Mark = "loop" | "after loop" | "word" | "past word";
 
 function loopOf(course: Course<Mark>): Stretch | null {
   const from = course.find("loop");
@@ -127,22 +131,22 @@ const COURSES: Record<FlightKind, (scene: Scene) => Course<Mark>> = {
   crosses: (scene) => (scene.phone ? crossingOnPhone(scene) : crossing(scene)),
 };
 
-function nibOverFeet({ takeoff, beeScale }: Scene): Point {
+export function nibOverFeet({ takeoff, beeScale }: Scene): Point {
   return { x: takeoff.x + NIB_TIP.x * beeScale, y: takeoff.y + NIB_TIP.y * beeScale };
 }
 
 /** The landing and crossing paths are laid out for the bee's middle; this moves them onto its nib. */
-function nibFromMiddle({ beeScale }: Scene): Point {
+export function nibFromMiddle({ beeScale }: Scene): Point {
   return { x: (NIB_TIP.x - BEE_MIDDLE.x) * beeScale, y: (NIB_TIP.y - BEE_MIDDLE.y) * beeScale };
 }
 
 /** Where the nib is with the bee standing on its letter. Every landing comes in heading left, so it faces left. */
-function nibOnPerch({ perch, beeScale }: Scene): Point {
+export function nibOnPerch({ perch, beeScale }: Scene): Point {
   return { x: perch.x - NIB_TIP.x * beeScale, y: perch.y + NIB_TIP.y * beeScale };
 }
 
 /** Under the word, round a loop beyond it, and back over the top to land. */
-function landingLoop(scene: Scene): Course<Mark> {
+export function landingLoop(scene: Scene): Course<Mark> {
   const { word, screen } = scene;
   const start = nibOverFeet(scene);
   const lead = nibFromMiddle(scene);
@@ -162,7 +166,7 @@ function landingLoop(scene: Scene): Course<Mark> {
 }
 
 /** A phone has no room for a loop: one wide sweep under the word and back over it. */
-function landingSweep(scene: Scene): Course<Mark> {
+export function landingSweep(scene: Scene): Course<Mark> {
   const { word, screen } = scene;
   const start = nibOverFeet(scene);
   const lead = nibFromMiddle(scene);
@@ -177,7 +181,7 @@ function landingSweep(scene: Scene): Course<Mark> {
 }
 
 /** The nib's tip, in along the word, writing as it goes, and away off the right of the screen. */
-function underline(scene: Scene): Course<Mark> {
+export function underline(scene: Scene): Course<Mark> {
   const { word, screen, phone } = scene;
   const start = nibOverFeet(scene);
   const y = scene.underlineY;
@@ -185,7 +189,7 @@ function underline(scene: Scene): Course<Mark> {
   const edge = screen.x + screen.width;
   const humps = Math.max(2, Math.round(word.width / (phone ? 38 : 88)));
   const course = new Course<Mark>(start)
-    .curve({ x: start.x - (phone ? 32 : 24), y: start.y - (phone ? 45 : 44) }, { x: word.x - (phone ? 38 : 110), y }, { x: word.x, y })
+    .curve({ x: start.x - (phone ? 32 : 24), y: start.y - (phone ? 45 : 44) }, { x: word.x - (phone ? 30 : 80), y }, { x: word.x, y })
     .mark("word")
     .wave(right, humps, phone ? 7 : 11)
     .mark("past word");
@@ -230,23 +234,35 @@ function crossingOnPhone(scene: Scene): Course<Mark> {
     .curve({ x: loopAt + radius * 2.6, y }, { x: edge - 40, y: y - 130 }, { x: edge + 90, y: y - 250 });
 }
 
-const PACES: Record<FlightKind, (course: Course<Mark>, length: number) => (share: number) => number> = {
-  lands: () => (t) => (1 - (1 - t) ** 2.1) * (0.5 + 0.5 * smooth(clamp(t / 0.22, 0, 1))),
+export const PACES: Record<FlightKind, (course: Course<Mark>, length: number) => (share: number) => number> = {
+  lands: () => cruise(0.18, 0.35),
   crosses: () => (t) => 0.35 * t + 0.65 * smooth(t),
   underlines: (course, length) =>
     smoothRun([
       [0, 0],
-      [0.1, course.marked("word") / length],
-      [0.36, course.marked("past word") / length],
+      [0.15, course.marked("word") / length],
+      [0.4, course.marked("past word") / length],
       [1, 1],
     ]),
 };
 
-/** A monotone curve through the given stops, so that the pace never jerks or doubles back between them. */
-function smoothRun(stops: ReadonlyArray<readonly [number, number]>): (share: number) => number {
+/** Speeds up from rest over the first share of the flight, holds its speed, and slows to rest over the last. */
+export function cruise(speedingUp: number, slowingDown: number): (share: number) => number {
+  const rampDistance = (u: number) => u ** 3 - u ** 4 / 2;
+  const whole = 1 - speedingUp / 2 - slowingDown / 2;
+  return (t) => {
+    const up = speedingUp * rampDistance(clamp(t / speedingUp, 0, 1));
+    const steady = clamp(t - speedingUp, 0, 1 - speedingUp - slowingDown);
+    const down = slowingDown * (0.5 - rampDistance(clamp((1 - t) / slowingDown, 0, 1)));
+    return (up + steady + down) / whole;
+  };
+}
+
+/** A monotone curve through the given stops, from rest, so that the pace never jerks or doubles back between them. */
+export function smoothRun(stops: ReadonlyArray<readonly [number, number]>): (share: number) => number {
   const slopes = stops.slice(1).map(([x, y], i) => (y - stops[i]![1]) / (x - stops[i]![0]));
   const tangents = stops.map((_, i) => {
-    if (i === 0) return slopes[0]!;
+    if (i === 0) return 0;
     if (i === stops.length - 1) return slopes.at(-1)!;
     const [a, b] = [slopes[i - 1]!, slopes[i]!];
     return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
@@ -301,6 +317,12 @@ function tiltAt(flight: FlightMotion, distance: number, horizontalScale: number)
   return level + (roll - level) * inside;
 }
 
+function leaned(flight: FlightMotion, tilt: number, ms: number): number {
+  const variant = motionVariant(flight.kind);
+  if (variant?.tilt) return variant.tilt(tilt, ms, flight);
+  return tilt * smooth(clamp(ms / SETTING_OFF_MS, 0, 1));
+}
+
 export function poseAt(flight: FlightMotion, ms: number): Pose {
   const distance = flight.alongAt(ms);
   const settle = settling(flight, distance);
@@ -310,7 +332,7 @@ export function poseAt(flight: FlightMotion, ms: number): Pose {
   return {
     at: flight.track.at(distance),
     holds: NIB_TIP,
-    tilt: tiltAt(flight, distance, horizontalScale) * (1 - settle),
+    tilt: leaned(flight, tiltAt(flight, distance, horizontalScale) * (1 - settle), ms),
     horizontalScale,
     wingBeat: beating ? 13 * (1 - settle) * Math.sin((2 * Math.PI * 11 * ms) / 1000) : 0,
     legs: settle > 0.6 ? "standing" : "flying",
@@ -347,7 +369,7 @@ function whenPassed(flight: FlightMotion, letter: Box): number {
 }
 
 /** The nib lifts off the paper a little past the last letter. */
-function inkLift(scene: Scene): number {
+export function inkLift(scene: Scene): number {
   return 34 * scene.beeScale;
 }
 

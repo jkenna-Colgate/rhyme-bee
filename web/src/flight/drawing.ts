@@ -61,22 +61,22 @@ export function inked(
   line: PenLine,
   { from, to, lift, thickness }: { from: number; to: number; lift: number; thickness: number },
 ): Drawing<InkSpot> {
+  const taperAt = (along: number) => Math.min(1, (along - from) / 10 + 0.35) * clamp((to + lift - along) / lift, 0, 1);
+  const spotAt = (at: Point, taper: number, ageMs: number): InkSpot => {
+    const remaining = 1 - smooth(clamp((ageMs / INK_LASTS_MS - 0.35) / 0.65, 0, 1));
+    return { ...at, halfThickness: (thickness / 2) * taper * (0.45 + 0.55 * remaining), opacity: remaining };
+  };
   const written: Array<{ at: Point; writtenMs: number; taper: number }> = [];
   for (let along = from; along <= to + lift; along += 4) {
-    written.push({
-      at: line.track.at(along),
-      writtenMs: whenAlong(line, along),
-      taper: Math.min(1, (along - from) / 10 + 0.35) * clamp((to + lift - along) / lift, 0, 1),
-    });
+    written.push({ at: line.track.at(along), writtenMs: whenAlong(line, along), taper: taperAt(along) });
   }
   return {
     endsMs: whenAlong(line, to + lift) + INK_LASTS_MS,
-    at: (ms) =>
-      written
-        .filter((spot) => spot.writtenMs <= ms)
-        .map(({ at, writtenMs, taper }) => {
-          const remaining = 1 - smooth(clamp(((ms - writtenMs) / INK_LASTS_MS - 0.35) / 0.65, 0, 1));
-          return { ...at, halfThickness: (thickness / 2) * taper * (0.45 + 0.55 * remaining), opacity: remaining };
-        }),
+    at(ms) {
+      const spots = written.filter((spot) => spot.writtenMs <= ms).map(({ at, writtenMs, taper }) => spotAt(at, taper, ms - writtenMs));
+      const nib = line.alongAt(ms);
+      if (nib >= from && nib <= to + lift) spots.push(spotAt(line.track.at(nib), taperAt(nib), 0));
+      return spots;
+    },
   };
 }

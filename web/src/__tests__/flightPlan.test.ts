@@ -115,6 +115,29 @@ describe("the line the bee draws", () => {
   });
 });
 
+describe("the bee setting off", () => {
+  describe.each(Object.entries(layouts))("on %s", (_, scene) => {
+    it.each(kinds)("leaves the start gate standing upright when it %s", (kind) => {
+      expect(poseAt(planFlight(kind, scene), 0).tilt).toBeCloseTo(0, 6);
+    });
+
+    it.each(["lands", "underlines"] as const)("speeds up from rest when it %s", (kind) => {
+      const flight = planFlight(kind, scene);
+      expect(flight.alongAt(16)).toBeLessThan(1);
+    });
+
+    it("never lands faster than half as fast again as its average", () => {
+      const flight = planFlight("lands", scene);
+      const average = flight.track.length / flight.durationMs;
+      let fastest = 0;
+      for (let ms = 0; ms < flight.durationMs; ms += 16) {
+        fastest = Math.max(fastest, (flight.alongAt(ms + 16) - flight.alongAt(ms)) / 16);
+      }
+      expect(fastest).toBeLessThan(1.5 * average);
+    });
+  });
+});
+
 describe("a flight on a phone", () => {
   const { x, y, width, height } = BEE_FRAME;
   const frameCorners = [
