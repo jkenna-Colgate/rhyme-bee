@@ -5,7 +5,7 @@
  * has moved has its band verdicts withdrawn rather than recomputed.
  */
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type {
   DayReadout,
   ScheduledDayReadout,
@@ -127,23 +127,6 @@ function UnscheduledDate({ readout }: { readout: UnscheduledDateReadout }) {
   );
 }
 
-/** The one write the day's word lists have in flight, whichever act it is; a second is refused until it settles. */
-export function useWordWrite(): {
-  writing: string | null;
-  write: (word: string, act: () => Promise<void>) => void;
-} {
-  const [writing, setWriting] = useState<string | null>(null);
-  const write = useCallback(
-    (word: string, act: () => Promise<void>) => {
-      if (writing !== null) return;
-      setWriting(word);
-      void act().finally(() => setWriting(null));
-    },
-    [writing],
-  );
-  return { writing, write };
-}
-
 function ScheduledDay({
   readout,
   picker,
@@ -176,17 +159,18 @@ function ScheduledDay({
   // stands the drift report down.
   const { answers, bonusWords, facts, moved } = correctedDay(readout, picker.state, demoter.state);
 
-  const { writing, write } = useWordWrite();
-
   const judge = (word: string, verdict: TierVerdict, locked?: boolean) => {
     setPicking(null);
-    write(word, () => picker.judge(word, verdict, locked));
+    void picker.judge(word, verdict, locked);
   };
 
   const demote = (word: string, reason: DemotionReason) => {
     setPicking(null);
-    write(word, () => demoter.demote(word, reason));
+    void demoter.demote(word, reason);
   };
+
+  // At most one is non-null, only because the word buttons are disabled while either write runs.
+  const writing = picker.writing ?? demoter.writing;
 
   return (
     <>
