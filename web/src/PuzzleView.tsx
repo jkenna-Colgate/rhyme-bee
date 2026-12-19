@@ -5,8 +5,7 @@
  * celebrated Bonus Word, or one of the six rejection reasons, each distinctly
  * (ADR-0005). Running Score, Rank, the Rank ladder, progress and the found list
  * are always on the page, read off the `Session` facade via its `score()` /
- * `rank()` / `ladder()` / `nextRank()` / `progress()` methods. It holds no game logic, so it is left untested, like
- * `scripts/play.ts`.
+ * `rank()` / `ladder()` / `nextRank()` / `progress()` methods. It holds no game logic.
  *
  * The Reveal (#62) is the same story: the view owns only the give-up gate — the
  * button, the confirmation, and dropping the entry control once the Session is
@@ -243,7 +242,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
             <EndedNotice
               gaveUp={session.outcome() === "given-up"}
               score={session.score()}
-              rankLabel={session.rank().label}
+              rank={<HeldRank session={session} />}
             >
               {freePlay("button")}
             </EndedNotice>
@@ -279,7 +278,11 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
               <div className="result">
                 {last && <Feedback key={`feedback-${seq}`} result={last} seed={session.seed} />}
                 {last?.rankChange && (
-                  <RankBanner key={`rank-${seq}`} label={last.rankChange.to.label} />
+                  <RankBanner
+                    key={`rank-${seq}`}
+                    label={last.rankChange.to.label}
+                    top={last.rankChange.to.index === topRankIndex(session)}
+                  />
                 )}
               </div>
             </>
@@ -322,7 +325,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
       {showComplete && (
         <CompletionOverlay
           score={session.score()}
-          rankLabel={session.rank().label}
+          rank={<HeldRank session={session} />}
           onDismiss={dismissComplete}
         />
       )}
@@ -482,11 +485,11 @@ function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => v
  */
 function CompletionOverlay({
   score,
-  rankLabel,
+  rank,
   onDismiss,
 }: {
   score: number;
-  rankLabel: string;
+  rank: ReactNode;
   onDismiss: () => void;
 }) {
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -512,7 +515,7 @@ function CompletionOverlay({
           Puzzle complete!
         </h2>
         <p className="dialog__body">
-          You found every Answer. Final Score <b>{score}</b>, Rank <b>{rankLabel}</b>.
+          Thou hast rhymed it all. Final Score <b>{score}</b>, Rank <b>{rank}</b>.
         </p>
         <div className="dialog__actions">
           <button ref={primaryRef} type="button" className="button" onClick={onDismiss}>
@@ -587,12 +590,12 @@ function GiveUpConfirm({
 function EndedNotice({
   gaveUp,
   score,
-  rankLabel,
+  rank,
   children,
 }: {
   gaveUp: boolean;
   score: number;
-  rankLabel: string;
+  rank: ReactNode;
   children: ReactNode;
 }) {
   // The control that ended the Session is at the foot of the page and goes when
@@ -608,7 +611,7 @@ function EndedNotice({
           {gaveUp ? "Session over. Answers revealed." : "Session over. Everything revealed."}
         </p>
         <p className="ended__detail">
-          Final Score <b>{score}</b>, Rank <b>{rankLabel}</b>. Start a new Puzzle to play again.
+          Final Score <b>{score}</b>, Rank <b>{rank}</b>. Start a new Puzzle to play again.
         </p>
       </div>
       {children}
@@ -678,31 +681,56 @@ function MissedGroup({
  * player finished.
  */
 function RankLine({ session, kind }: { session: Session; kind: PuzzleKind }) {
-  const next = session.nextRank();
+  const toGo = rankStillToGo(session);
   return (
     <div className="rank-line">
       <p className="rank-line__standing">
         <span>
-          <b>{session.rank().label}</b>, {session.score()} points
+          <b>
+            <HeldRank session={session} />
+          </b>
+          , {session.score()} points
         </span>
-        {!session.ended && (
-          <span>{next === null ? "Every Answer found" : `${next.pointsAway} to ${next.label}`}</span>
-        )}
+        {!session.ended && toGo !== null && <span>{toGo}</span>}
       </p>
       <ShareRank session={session} kind={kind} />
     </div>
   );
 }
 
+function rankStillToGo(session: Session): string | null {
+  const next = session.nextRank();
+  if (next === null) return "Every Answer found";
+  if (session.rank().index + 1 === topRankIndex(session)) return null; // see RankLadder
+  return `${next.pointsAway} to ${next.label}`;
+}
+
+function topRankIndex(session: Session): number {
+  return session.ladder().length - 1;
+}
+
+function HeldRank({ session }: { session: Session }) {
+  const { label, index } = session.rank();
+  return <RankName label={label} top={index === topRankIndex(session)} />;
+}
+
+function RankName({ label, top }: { label: string; top: boolean }) {
+  return <span className={top ? "rank-shakespeare" : undefined}>{label}</span>;
+}
+
 /**
- * Every Rank there is, highest first, with the Score that reaches it and the
- * player's own filled in.
+ * Every Rank the player can see, highest first, with the Score that reaches it
+ * and the player's own filled in.
  */
 function RankLadder({ session, kind }: { session: Session; kind: PuzzleKind }) {
   const held = session.rank().index;
-  const ranks = session.ladder().map(({ label, points }, index) => (
+  const top = topRankIndex(session);
+  // The top Rank is an easter egg, not a goal: a player aims for a good share of
+  // the Answers, so nothing names it until the Session holds it.
+  const shown = held === top ? session.ladder() : session.ladder().slice(0, top);
+  const ranks = shown.map(({ label, points }, index) => (
     <li key={label} className={ladderRankClass(index, held)} aria-current={index === held || undefined}>
-      <span>{label}</span>
+      <RankName label={label} top={index === top} />
       {index === held && <ShareRank session={session} kind={kind} />}
       <span className="ladder__points">{points}</span>
     </li>
@@ -997,7 +1025,7 @@ function ShouldCountButton({
 /** How long a Rank-change banner lingers before it dismisses itself (#47). */
 const RANK_BANNER_MS = 4000;
 
-function RankBanner({ label }: { label: string }) {
+function RankBanner({ label, top }: { label: string; top: boolean }) {
   // The banner is re-keyed `rank-${seq}` by the parent, so every Rank change
   // mounts a fresh one and restarts this timer; without the timeout it would hang
   // on screen until the next Submission (#47). The remount is only real while
@@ -1011,7 +1039,11 @@ function RankBanner({ label }: { label: string }) {
 
   return (
     <p className="rank-banner" role="status" aria-live="polite">
-      New Rank: <b>{label}</b>!
+      New Rank:{" "}
+      <b>
+        <RankName label={label} top={top} />
+      </b>
+      !
     </p>
   );
 }

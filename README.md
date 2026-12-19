@@ -49,7 +49,7 @@ nobody knows (`objurgate`, `tergiversate`), and is celebrated as a find without
 counting. Names are neither: `Kate` obviously rhymes with `ate`, and is refused
 with a reason of its own, because the space of names has no defensible edge.
 
-Rank runs from Beginner to Shakespeare as a percentage of the Puzzle's maximum
+Rank runs from Beginner to Laureate as a percentage of the Puzzle's maximum
 Score, so it means the same thing on a day with thirty Answers and a day with a
 hundred.
 

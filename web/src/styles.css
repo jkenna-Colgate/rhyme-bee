@@ -443,6 +443,22 @@ code {
   flex-basis: 100%;
 }
 
+/* Every stop holds 4.5:1 on the paper, the sky and the yolk banner. The held
+   row's background is ink, so it takes the light stops. */
+.rank-shakespeare {
+  color: #b3122e;
+  background-image: linear-gradient(90deg, #b3122e, #9a4200, #6e5400, #17622a, #1f4fb8, #4b2aa8, #8a1f8f, #b3122e);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ladder__rank--held .rank-shakespeare {
+  color: #ff8a8a;
+  background-image: linear-gradient(90deg, #ff8a8a, #ffb86b, #ffe066, #8fe38f, #8cc8ff, #b9a6ff, #f29cf5, #ff8a8a);
+}
+
 /* --- The board, and the words under it ------------------------------------ */
 
 .puzzle__words {
@@ -921,6 +937,16 @@ code {
   .feedback,
   .rank-banner {
     animation: arrive 0.18s ease-out;
+  }
+
+  .rank-shakespeare {
+    animation: rank-shakespeare-sweep 3s linear infinite;
+  }
+}
+
+@keyframes rank-shakespeare-sweep {
+  to {
+    background-position: 200% 0;
   }
 }
 
