@@ -15,3 +15,8 @@
 # Written by the Batch's ruling list, when a keep includes the reading an
 # appended one was made from and leaves the appended one out, and by hand.
 # Taking an exception back is a hand edit: delete the line and rebuild.
+hospital HH AA1 S P IH2 D L
+hospital HH AA1 S P AH0 T L
+question K W EH1 S CH N
+marveled M AA1 R V EH2 L D
+turret T ER1 T

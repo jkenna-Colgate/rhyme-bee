@@ -100,3 +100,15 @@ googol judge:claude-sonnet-5-5 missing-reading medium AA L
 isopropanol judge:claude-sonnet-5-5 missing-reading medium AA L
 sacramental judge:claude-sonnet-5-5 overrule high EH N T AH L
 coos judge:claude-sonnet-5-5 overrule high UW Z
+mowing judge:claude-sonnet-5-5 overrule high OW AH NG
+stowing judge:claude-sonnet-5-5 overrule high OW AH NG
+jocose judge:claude-sonnet-5-5 overrule high OW S
+uplift judge:claude-sonnet-5-5 overrule high IH F T
+vegetarian judge:claude-sonnet-5-5 overrule high EH R IY AH N
+librarian judge:claude-sonnet-5-5 overrule high EH R IY AH N
+libertarian judge:claude-sonnet-5-5 overrule high EH R IY AH N
+ovarian judge:claude-sonnet-5-5 overrule high EH R IY AH N
+expert judge:claude-sonnet-5-5 overrule high ER T
+esplanade judge:claude-sonnet-5-5 overrule high EY D
+panache judge:claude-sonnet-5-5 overrule high AE SH
+caesarean judge:claude-sonnet-5-5 overrule high EH R IY AH N

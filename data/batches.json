@@ -4,11 +4,17 @@
     "act": [
       {"date":"2026-11-13","rhymeKey":"AE K T","trust":"pass","failuresPerLook":[5,2,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "adapt": [
+      {"date":"2026-12-18","rhymeKey":"AE P T","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "adopt": [
       {"date":"2026-11-12","rhymeKey":"AA P T","trust":"pass","failuresPerLook":[2,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "ambition": [
       {"date":"2026-11-13","rhymeKey":"IH SH AH N","trust":"pass","failuresPerLook":[0,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "arcade": [
+      {"date":"2026-12-18","rhymeKey":"EY D","trust":"pass","failuresPerLook":[0,6,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":19,"listed":1,"unruled":[],"stillScored":[]}}
     ],
     "arouse": [
       {"date":"2026-11-01","rhymeKey":"AW Z","trust":"untested","failuresPerLook":[2,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}},
@@ -63,7 +69,8 @@
       {"date":"2026-11-12","rhymeKey":"AH SH","trust":"pass","failuresPerLook":[2,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "butter": [
-      {"date":"2026-11-12","rhymeKey":"AH D ER","trust":"pass","failuresPerLook":[6,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"AH D ER","trust":"pass","failuresPerLook":[6,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"AH D ER","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "cape": [
       {"date":"2026-11-12","rhymeKey":"EY P","trust":"pass","failuresPerLook":[3,2,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
@@ -79,11 +86,17 @@
     "chance": [
       {"date":"2026-11-12","rhymeKey":"AE N S","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":4,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "chronic": [
+      {"date":"2026-12-18","rhymeKey":"AA N AH K","trust":"fail","failuresPerLook":[0,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "clever": [
       {"date":"2026-11-12","rhymeKey":"EH V ER","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":4,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "compressor": [
       {"date":"2026-11-01","rhymeKey":"EH S ER","trust":"pass","failuresPerLook":[6,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "constitution": [
+      {"date":"2026-12-18","rhymeKey":"UW SH AH N","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "contraction": [
       {"date":"2026-11-16","rhymeKey":"AE K SH AH N","trust":"pass","failuresPerLook":[4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
@@ -106,11 +119,20 @@
     "deluxe": [
       {"date":"2026-11-16","rhymeKey":"AH K S","trust":"pass","failuresPerLook":[7,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "depend": [
+      {"date":"2026-12-18","rhymeKey":"EH N D","trust":"pass","failuresPerLook":[0,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "diagnose": [
+      {"date":"2026-12-18","rhymeKey":"OW S","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":7,"listed":1,"unruled":[],"stillScored":[]}}
+    ],
     "diner": [
       {"date":"2026-11-16","rhymeKey":"AY N ER","trust":"pass","failuresPerLook":[5,3,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":1,"unruled":[],"stillScored":[]}}
     ],
     "dollar": [
       {"date":"2026-11-16","rhymeKey":"AA L ER","trust":"fail","failuresPerLook":[2,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":1,"unruled":[],"stillScored":[]}}
+    ],
+    "drift": [
+      {"date":"2026-12-18","rhymeKey":"IH F T","trust":"fail","failuresPerLook":[0,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "eclipse": [
       {"date":"2026-11-13","rhymeKey":"IH P S","trust":"pass","failuresPerLook":[4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
@@ -128,7 +150,8 @@
       {"date":"2026-11-16","rhymeKey":"AE D AH K","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "feast": [
-      {"date":"2026-11-12","rhymeKey":"IY S T","trust":"pass","failuresPerLook":[2,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"IY S T","trust":"pass","failuresPerLook":[2,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"IY S T","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "feet": [
       {"date":"2026-11-01","rhymeKey":"IY T","trust":"pass","failuresPerLook":[4,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":11,"listed":0,"unruled":[],"stillScored":[]}}
@@ -139,14 +162,22 @@
     "flap": [
       {"date":"2026-11-13","rhymeKey":"AE P","trust":"pass","failuresPerLook":[5,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "flash": [
+      {"date":"2026-12-18","rhymeKey":"AE SH","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":9,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "flex": [
       {"date":"2026-11-13","rhymeKey":"EH K S","trust":"pass","failuresPerLook":[4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":6,"listed":6,"unruled":[],"stillScored":[]}}
     ],
     "flicker": [
-      {"date":"2026-11-12","rhymeKey":"IH K ER","trust":"fail","failuresPerLook":[2,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"IH K ER","trust":"fail","failuresPerLook":[2,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"IH K ER","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "float": [
+      {"date":"2026-12-18","rhymeKey":"OW T","trust":"pass","failuresPerLook":[0,2,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "font": [
-      {"date":"2026-11-12","rhymeKey":"AA N T","trust":"pass","failuresPerLook":[2,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":1,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"AA N T","trust":"pass","failuresPerLook":[2,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":1,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"AA N T","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "gang": [
       {"date":"2026-11-12","rhymeKey":"AE NG","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":7,"listed":0,"unruled":[],"stillScored":[]}}
@@ -167,6 +198,12 @@
     "guitar": [
       {"date":"2026-11-01","rhymeKey":"AA R","trust":"pass","failuresPerLook":[9,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":14,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "highflying": [
+      {"date":"2026-12-18","rhymeKey":"AY AH NG","trust":"pass","failuresPerLook":[0,4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "hoax": [
+      {"date":"2026-12-18","rhymeKey":"OW K S","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "hog": [
       {"date":"2026-11-13","rhymeKey":"AA G","trust":"fail","failuresPerLook":[4,3,3],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
     ],
@@ -178,6 +215,9 @@
     ],
     "hospitality": [
       {"date":"2026-11-16","rhymeKey":"AE L AH D IY","trust":"pass","failuresPerLook":[4,4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "humanitarian": [
+      {"date":"2026-12-18","rhymeKey":"EH R IY AH N","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "impressive": [
       {"date":"2026-11-12","rhymeKey":"EH S AH V","trust":"pass","failuresPerLook":[4,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
@@ -241,6 +281,9 @@
     "momentarily": [
       {"date":"2026-11-12","rhymeKey":"EH R AH L IY","trust":"fail","failuresPerLook":[1,3,4],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":1,"unruled":[],"stillScored":[]}}
     ],
+    "motel": [
+      {"date":"2026-12-18","rhymeKey":"EH L","trust":"pass","failuresPerLook":[1,2,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":10,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "nod": [
       {"date":"2026-11-01","rhymeKey":"AA D","trust":"fail","failuresPerLook":[3,3,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":7,"listed":0,"unruled":[],"stillScored":[]}}
     ],
@@ -252,6 +295,9 @@
     ],
     "one": [
       {"date":"2026-11-01","rhymeKey":"AH N","trust":"pass","failuresPerLook":[0,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":10,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "ongoing": [
+      {"date":"2026-12-18","rhymeKey":"OW AH NG","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "over": [
       {"date":"2026-11-12","rhymeKey":"OW V ER","trust":"pass","failuresPerLook":[3,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
@@ -272,7 +318,8 @@
       {"date":"2026-11-01","rhymeKey":"AA T","trust":"fail","failuresPerLook":[3,2,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":7,"listed":1,"unruled":[],"stillScored":[]}}
     ],
     "point": [
-      {"date":"2026-11-12","rhymeKey":"OY N T","trust":"pass","failuresPerLook":[0,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"OY N T","trust":"pass","failuresPerLook":[0,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"OY N T","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "police": [
       {"date":"2026-11-13","rhymeKey":"IY S","trust":"pass","failuresPerLook":[3,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":5,"listed":3,"unruled":[],"stillScored":[]}}
@@ -284,7 +331,8 @@
       {"date":"2026-11-16","rhymeKey":"IH V AH D IY","trust":"pass","failuresPerLook":[4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "proof": [
-      {"date":"2026-11-12","rhymeKey":"UW F","trust":"fail","failuresPerLook":[6,4,3],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"UW F","trust":"fail","failuresPerLook":[6,4,3],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"UW F","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "proud": [
       {"date":"2026-11-13","rhymeKey":"AW D","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
@@ -293,14 +341,21 @@
       {"date":"2026-11-12","rhymeKey":"AH B","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":4,"listed":0,"unruled":[],"stillScored":[]}},
       {"date":"2026-11-13","rhymeKey":"AH B","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":4,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "quarter": [
+      {"date":"2026-12-18","rhymeKey":"AO R D ER","trust":"pass","failuresPerLook":[1,2,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "quite": [
       {"date":"2026-11-13","rhymeKey":"AY T","trust":"pass","failuresPerLook":[5,2,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":14,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "rag": [
       {"date":"2026-11-13","rhymeKey":"AE G","trust":"fail","failuresPerLook":[8,5,2],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "rejection": [
+      {"date":"2026-12-18","rhymeKey":"EH K SH AH N","trust":"pass","failuresPerLook":[0,3,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "riddle": [
-      {"date":"2026-11-12","rhymeKey":"IH D AH L","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":1,"unruled":[],"stillScored":[]}}
+      {"date":"2026-11-12","rhymeKey":"IH D AH L","trust":"pass","failuresPerLook":[1,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":1,"unruled":[],"stillScored":[]}},
+      {"date":"2026-12-18","rhymeKey":"IH D AH L","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":2,"listed":1,"unruled":[],"stillScored":[]}}
     ],
     "schilling": [
       {"date":"2026-11-01","rhymeKey":"IH L AH NG","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
@@ -308,17 +363,26 @@
     "script": [
       {"date":"2026-11-16","rhymeKey":"IH P T","trust":"pass","failuresPerLook":[2,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":3,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "session": [
+      {"date":"2026-12-18","rhymeKey":"EH SH AH N","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":1,"unruled":[],"stillScored":[]}}
+    ],
     "ship": [
       {"date":"2026-10-30","rhymeKey":"IH P","trust":"pass","failuresPerLook":[4,2,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-10-30.batch.2026-10-30..2026-11-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":25,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "shortsighted": [
       {"date":"2026-11-01","rhymeKey":"AY T AH D","trust":"fail","failuresPerLook":[9,2,4],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "skirt": [
+      {"date":"2026-12-18","rhymeKey":"ER T","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":5,"listed":1,"unruled":[],"stillScored":[]}}
+    ],
     "sleep": [
       {"date":"2026-11-01","rhymeKey":"IY P","trust":"pass","failuresPerLook":[2,0],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "snob": [
       {"date":"2026-11-13","rhymeKey":"AA B","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":5,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "soap": [
+      {"date":"2026-12-18","rhymeKey":"OW P","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":4,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "sordid": [
       {"date":"2026-11-01","rhymeKey":"AO R D AH D","trust":"pass","failuresPerLook":[4,1],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-01.batch.2026-11-02..2026-12-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
@@ -335,11 +399,17 @@
     "steam": [
       {"date":"2026-10-30","rhymeKey":"IY M","trust":"fail","failuresPerLook":[2,4,2],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-10-30.batch.2026-10-30..2026-11-01.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":10,"listed":1,"unruled":[],"stillScored":[]}}
     ],
+    "storm": [
+      {"date":"2026-12-18","rhymeKey":"AO R M","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
     "succeed": [
       {"date":"2026-11-13","rhymeKey":"IY D","trust":"pass","failuresPerLook":[3,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":8,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "technological": [
       {"date":"2026-11-16","rhymeKey":"AA JH AH K AH L","trust":"pass","failuresPerLook":[2,7,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-16.batch.2027-01-02..2027-01-31.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "tender": [
+      {"date":"2026-12-18","rhymeKey":"EH N D ER","trust":"pass","failuresPerLook":[1,4,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":6,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "thirst": [
       {"date":"2026-11-13","rhymeKey":"ER S T","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
@@ -360,12 +430,18 @@
     "tutorial": [
       {"date":"2026-11-13","rhymeKey":"AO R IY AH L","trust":"fail","failuresPerLook":[3,2,4],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
+    "upheld": [
+      {"date":"2026-12-18","rhymeKey":"EH L D","trust":"pass","failuresPerLook":[1,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":1,"unruled":[],"stillScored":[]}}
+    ],
     "vast": [
       {"date":"2026-11-13","rhymeKey":"AE S T","trust":"pass","failuresPerLook":[4,2,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":1,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "viable": [
       {"date":"2026-11-12","rhymeKey":"AY AH B AH L","trust":"untested","failuresPerLook":[6],"gate":{"k":1,"n":3},"playerModel":"claude-sonnet-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-12.batch.seeds.match-squeeze-body-chance-productive-breach-jump-blunt-cape-.claude-sonnet-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}},
       {"date":"2026-11-13","rhymeKey":"AY AH B AH L","trust":"pass","failuresPerLook":[5,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.seeds.arouse-traffic-viable-guard-cause-inspector-would-cat.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
+    ],
+    "vicious": [
+      {"date":"2026-12-18","rhymeKey":"IH SH AH S","trust":"pass","failuresPerLook":[0,0],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-12-18.batch.2027-02-01..2027-03-02.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":0,"listed":0,"unruled":[],"stillScored":[]}}
     ],
     "wax": [
       {"date":"2026-11-13","rhymeKey":"AE K S","trust":"pass","failuresPerLook":[14,1],"gate":{"k":1,"n":3},"playerModel":"claude-opus-5-5","judgeModel":"claude-sonnet-5-5","report":"data/judge-runs/2026-11-13.batch.2026-12-03..2027-01-01.claude-opus-5-5.run-1.json","noFalseAccepts":{"result":"pass","hunted":7,"listed":1,"unruled":[],"stillScored":[]}}
