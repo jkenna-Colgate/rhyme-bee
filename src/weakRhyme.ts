@@ -1,22 +1,9 @@
 /**
- * The **Weak Rhyme** test (GLOSSARY.md, ADR-0020 as amended on #232): the one
- * place the line between "accepted without Points" and "rejected" is drawn.
- *
- * Two words are a Weak Rhyme when, on some reading of each, their last
- * syllables have the same rime, that syllable is stressed in one word and
- * unstressed in the other, and the shared rime is a vowel actually said plus at
- * least one consonant after it. The adjudicator asks this only of a word that is
- * already no Rhyme, so this test never has to tell the two apart.
- *
- * **The line is provisional.** Three lines were tried on #232 and each put words
- * on both sides of the maintainer's ear. Nothing else reads where it falls:
- * Score, Rank and Difficulty do not move, no Judge is asked, and the verdict is
- * worked out at submission. So moving it is a change to this file alone.
- *
- * It reads the weak vowel **as the dictionary wrote it**, from
- * `RhymeIndex.unmergedReadingsOf`, and not through the Normalisation that reads
- * weak "ih" and weak "uh" as one sound (#260). That keeps a fault #232 accepted:
- * `aspirin` for `win` is a Weak Rhyme and `muffin` for `win` is not.
+ * The Weak Rhyme test (ADR-0020), asked only of a word already no Rhyme. The line
+ * is provisional: none tried matched the maintainer's ear, and nothing else reads
+ * where it falls, so moving it is a change to this file alone. It reads weak
+ * vowels as the dictionary wrote them, not through the weak-vowel merge, which
+ * keeps an accepted fault: `aspirin` for `win` is a Weak Rhyme, `muffin` is not.
  */
 
 import { bareSound, isStressed, isVowel, stressOf, type Pronunciation } from "./phonology.ts";
@@ -54,11 +41,8 @@ function lastSyllable(reading: Pronunciation): LastSyllable | null {
 }
 
 /**
- * True if some reading of the Seed Word and some reading of the Submission are
- * a Weak Rhyme. Symmetric: the arguments may be given in either order.
- *
- * `seedReadings` must be the Seed Word's pinned readings only, since a Seed
- * Word is heard one way; `submissionReadings` may be every reading the word has.
+ * Symmetric. `seedReadings` must be only the Seed Word's pinned readings, since a
+ * Seed Word is heard one way; `submissionReadings` may be all the word's readings.
  */
 export function isWeakRhyme(
   seedReadings: readonly Pronunciation[],

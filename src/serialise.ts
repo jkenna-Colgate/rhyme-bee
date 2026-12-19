@@ -1,9 +1,4 @@
-/**
- * Serialise a built index to a plain JSON artifact and back. The pipeline builds
- * this artifact once from pinned raw data; at runtime the index loads from the
- * local artifact with no network call (story 42). Maps and Sets do not survive
- * JSON, so they are stored as arrays and rehydrated here.
- */
+/** A built index to a plain JSON artifact and back; Maps and Sets are stored as arrays and rehydrated here. */
 
 import type { Pronunciation, RhymeKey } from "./phonology.ts";
 import {
@@ -13,15 +8,15 @@ import {
 } from "./rhymeIndex.ts";
 
 export interface SerialisedIndex {
-  /** Pinned source versions, for reproducibility (story 35). */
+  /** Pinned source versions, for reproducibility. */
   sources: Record<string, string>;
   pronunciations: [string, Pronunciation[]][];
-  /** Absent from an artifact built before #260, which reads every word as written. */
+  /** Optional, so an older artifact still loads; it reads every word as written. */
   unmergedReadings?: [string, Pronunciation[]][];
   words: string[];
   names: string[];
   prevalence: [string, number][];
-  /** Absent from an artifact built before #259, which lists no Unconfirmed Rhyme. */
+  /** Optional, so an older artifact still loads; it lists no Unconfirmed Rhyme. */
   unconfirmedRhymes?: [string, RhymeKey[]][];
   config: RhymeIndexConfig;
 }

@@ -1,25 +1,9 @@
 /**
- * Plausible inflectional relatives of a word — the search set a supplement judge
- * looks up in CMUdict when a bare lemma is absent but an inflection carries a
- * usable reading (ADR-0009's derivation seam). It runs both directions:
- *
- *   - forms built *on* the word, treating it as a lemma (`overjoy` → `overjoyed`,
- *     `overjoys`, `overjoying`), so a missing lemma can borrow a present
- *     inflection's reading;
- *   - the base forms *under* the word (`overjoyed` → `overjoy`), reusing the very
- *     rule the engine reduces by.
- *
- * The two directions are asymmetric on purpose. A forward guess invents a form
- * that may not exist, so there is no reading to gate it against and it stays
- * orthographic — a wide, cheap net, and the caller keeps only what the
- * dictionary holds. The backward guess is a claim about a word that *does*
- * exist, and the engine now settles those by sound: a short plural reaches its
- * lemma only when the reading agrees, which is why `ups`, `ins` and `els`
- * stopped propping up their families (#97). So it goes through `Derivation`,
- * and the judge's evidence and the engine's verdict come from one rule rather
- * than two that can disagree about the same word (#105).
- *
- * It never returns the word itself.
+ * Plausible inflectional relatives of a word, for a supplement ruling (ADR-0009):
+ * forms built on it (`overjoy` to `overjoyed`), a cheap orthographic net the
+ * caller filters by the dictionary, and bases under it (`overjoyed` to
+ * `overjoy`), which go through `Derivation` so the evidence and the engine's
+ * verdict come from one rule. Never the word itself.
  */
 
 import type { Derivation } from "./derivation.ts";

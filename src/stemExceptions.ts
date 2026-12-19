@@ -1,17 +1,9 @@
 /**
- * Stem exceptions: a word and the stem its knownness is read from, for the few
- * words whose best-known candidate stem is the wrong one (#313).
- *
- * A word with no prevalence row of its own reads as its best-known candidate
- * stem (`knownStem` in `lemmatise.ts`). That is right almost everywhere, and
- * wrong where a short, common word happens to be a spelling of the stem with a
- * letter dropped: `hissed` would read as `his`, `severed` as `severe`. Each line
- * here was read by a person off the list of words the rule moves, so the list
- * is bounded by that measurement and is never generated.
- *
- * An exception, not a Tier verdict, because a verdict sets a Tier rather than a
- * knownness and would go stale when the Answer line moves; and the Tier override
- * file is written by the Editor's Pass, never by hand.
+ * The stem a word's knownness is read from, for the few words whose best-known
+ * candidate stem is wrong: a common word that is the stem's spelling less a letter
+ * (`hissed` is not `his`). Each line was read by a person off the words the rule
+ * moves; never generated. Not a Tier verdict, which would go stale when the
+ * Answer line moves.
  */
 export const STEM_EXCEPTIONS: ReadonlyMap<string, string> = new Map([
   ["butts", "butt"], // not `but`
@@ -26,8 +18,7 @@ export const STEM_EXCEPTIONS: ReadonlyMap<string, string> = new Map([
   ["mattes", "matte"], // not `mat`
   ["steppes", "steppe"], // not `step`
   ["canvassed", "canvass"], // not `canvas`
-  // Read off the moved-word list after the rule landed, beyond the twelve
-  // measured before it.
+  // Read off the moved-word list after the rule landed.
   ["canvasses", "canvass"], // not `canvas`, as `canvassed`
   ["canvassing", "canvass"], // not `canvas`, as `canvassed`
   ["enveloped", "envelop"], // the verb, not `envelope`

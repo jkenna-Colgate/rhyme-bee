@@ -1,10 +1,6 @@
 /**
- * Turn an ARPABET pronunciation into a plain-English respelling a player can
- * read without training (story 20), with the stressed syllable upper-cased so
- * the stress rule is visible rather than merely asserted (story 21).
- *
- * This is a readability aid, not a phonetic transcription — it is intentionally
- * approximate. It is deterministic and never contains phonetic symbols.
+ * ARPABET to a plain-English respelling a player can read cold, the primary
+ * stressed syllable upper-cased. Approximate by intent, and never phonetic symbols.
  */
 
 import { bareSound, isVowel, stressOf, type Pronunciation } from "./phonology.ts";
@@ -25,11 +21,7 @@ function graphemeFor(phoneme: string): string {
   return SOUND[bareSound(phoneme)] ?? bareSound(phoneme).toLowerCase();
 }
 
-/**
- * A vowel and the `r` after it, spelled as one unit (#240), so `beard` reads
- * "BEER-d" and not "BIH-rd" (read cold, "bird"), and one vowel shows one way.
- * A vowel missing here keeps its own spelling with the `r` after it.
- */
+/** A vowel and its `r` spelled as one unit, so `beard` reads "BEER-d", not "BIH-rd" ("bird"). */
 const BEFORE_R: Record<string, string> = {
   IH: "eer", IY: "eer", EH: "air", EY: "air", AA: "ar",
   AO: "or", OW: "or", UH: "oor", UW: "oor", AY: "ire", AW: "our",
