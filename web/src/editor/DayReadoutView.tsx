@@ -21,7 +21,7 @@
  * Difficulty is the Puzzle's, both properties of the day rather than of a player.
  */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type {
   DayReadout,
   ScheduledDayReadout,
@@ -184,6 +184,23 @@ function UnscheduledDate({ readout }: { readout: UnscheduledDateReadout }) {
   );
 }
 
+/** The one write the day's word lists have in flight, whichever act it is; a second is refused until it settles. */
+export function useWordWrite(): {
+  writing: string | null;
+  write: (word: string, act: () => Promise<void>) => void;
+} {
+  const [writing, setWriting] = useState<string | null>(null);
+  const write = useCallback(
+    (word: string, act: () => Promise<void>) => {
+      if (writing !== null) return;
+      setWriting(word);
+      void act().finally(() => setWriting(null));
+    },
+    [writing],
+  );
+  return { writing, write };
+}
+
 function ScheduledDay({
   readout,
   picker,
@@ -221,23 +238,17 @@ function ScheduledDay({
   // that says why, and stands the drift report down.
   const { answers, bonusWords, facts, moved } = correctedDay(readout, picker.state, demoter.state);
 
+  const { writing, write } = useWordWrite();
+
   const judge = (word: string, verdict: TierVerdict, locked?: boolean) => {
     setPicking(null);
-    void picker.judge(word, verdict, locked);
+    write(word, () => picker.judge(word, verdict, locked));
   };
 
   const demote = (word: string, reason: DemotionReason) => {
     setPicking(null);
-    void demoter.demote(word, reason);
+    write(word, () => demoter.demote(word, reason));
   };
-
-  // Exactly one of these is ever non-null: `WordList` disables every word
-  // button in both lists the instant either write starts (`disabled={writing
-  // !== null}`), so a second write cannot begin until the first has cleared
-  // its own `writing` back to null. The merge is safe for that reason rather
-  // than by construction, which is why it is named and explained once here
-  // instead of repeated inline at each of the two `<WordList>`s below.
-  const writing = picker.writing ?? demoter.writing;
 
   return (
     <>
