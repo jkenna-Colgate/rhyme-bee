@@ -1,17 +1,8 @@
 /**
- * The two wayfinder chores every session used to script by hand (#244).
- * `--help` prints the usage; for PowerShell, see `docs/powershell.md`.
- *
- * Frontier lists a map's takeable children in map order, then the blocked and
- * claimed ones with the reason each waits. Decide adds one line to the end of a
- * named section of the map's body, prints the diff, and writes the body back
- * with LF endings; it writes nothing when the heading is missing or appears
- * twice. The same invocation runs from PowerShell and Git Bash: it calls `gh`
- * directly with no shell in between, and passes the body to `gh` on stdin, so
- * no temp file path is ever involved.
- *
- * The logic lives in `wayfinderMap.ts` and is tested there; this file is only
- * the `gh` adapter. `{owner}/{repo}` is filled in by `gh` from the checkout.
+ * The two wayfinder chores, as a `gh` adapter over `wayfinderMap.ts`. `--help`
+ * prints the usage; for PowerShell, see `docs/powershell.md`. Decide writes the
+ * map's body on GitHub. It calls `gh` with no shell between and passes the body
+ * on stdin, so it runs the same from PowerShell and Git Bash with no temp file.
  */
 import { spawnSync } from "node:child_process";
 import {

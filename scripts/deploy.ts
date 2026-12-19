@@ -1,26 +1,11 @@
 /**
- * The deploy, and the one decision it makes for itself:
+ * The deploy: rebuild the Rhyme Index if it is stale, build the web bundle, upload.
  *
  *   npm run deploy
  *
- * Rebuild the Rhyme Index, build the web bundle, upload. Timed on the
- * maintainer's machine on 2026-11-04 (#152): `npm run build:index` is about 30
- * seconds, of which writing the artifact is 3 and the Continuity check over the
- * Schedule (#256) is the other 27 or so; `npm run --prefix web build` is 2
- * seconds. The upload (`wrangler deploy`, which carries the 15 MB index) was not
- * timed, because timing it means deploying. A great many deploys do not need
- * the rebuild: a Seed Word swap changes `data/schedule.json`, which the Index
- * never reads, so the bundle is the only thing that has to change.
- *
- * **There is exactly one deploy command and no fast-path flag.** The editor
- * should not have to be right about which kind of change they just made, at
- * speed, at night; `indexStaleness` decides, and errs toward rebuilding, so the
- * worst case is a wasted half-minute rather than a bundle shipping a judge that
- * predates the fix it was made for.
- *
- * A shell with no logic of its own: the predicate is in `indexArtifact.ts` and
- * tested there, and this runs the same three npm scripts in the same order the
- * one-liner did.
+ * One command and no fast-path flag: the editor should not have to judge, at
+ * night, which kind of change they made. `indexStaleness` decides and errs toward
+ * rebuilding, so the worst case is a wasted half-minute, not a stale judge.
  */
 
 import { spawnSync } from "node:child_process";

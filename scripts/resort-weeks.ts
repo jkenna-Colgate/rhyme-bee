@@ -1,16 +1,12 @@
 /**
- * Re-sort each week of the Schedule by the built index's Difficulty (#312).
+ * Re-sort each week of the Schedule by the built index's Difficulty.
  *
  *   npm run schedule:resort                         # say what would move
  *   npm run schedule:resort -- --write              # and write data/schedule.json
  *   npm run schedule:resort -- --today 2026-11-10   # the week held still, by default today's
  *
- * Read off the built Rhyme Index, so run `npm run build:index` first. Difficulty
- * is measured as the Tier sitting measures it (`consequencesAt`), at the lines
- * the index ships with. ADR-0012 (amended 2026-11-10) records the run made when
- * the lines moved as a one-off exception to "a place keeps its weekday"; the
- * re-sort is `resortWeeks` (`src/scheduleResort.ts`), and this file only reads,
- * prints and writes.
+ * Run after `npm run build:index`. ADR-0012 (amended 2026-11-10) records the run
+ * made when the lines moved as a one-off exception to "a place keeps its weekday".
  */
 
 import { placeCollisions } from "../src/continuity.ts";
@@ -53,10 +49,9 @@ for (const d of moved) {
   console.log(`  ${d.date} ${d.weekday}  ${was.seed} -> ${d.seed} (from ${from.date} ${from.weekday}, Difficulty ${d.difficulty})`);
 }
 
-// Each played week of the lap, Monday first, measured afresh off the re-sorted days.
-// Not `consequencesAt`'s `weeksOutOfRamp`, which groups by the listed `week`
-// number in date order: the week that opens each lap is played as the last
-// listed Monday then the lap's first six days, which no listed week holds.
+// Each played week of the lap, Monday first, measured afresh. Not `weeksOutOfRamp`,
+// which groups by listed `week`: the week opening each lap is the last listed
+// Monday then the lap's first six days, which no listed week holds.
 const remeasured = consequencesAt(lines, { days: sittingDays(index, after.days), pool: [] }).days;
 const played = new Map<number, { weekday: string; difficulty: number }[]>();
 for (const d of remeasured.filter((d) => d.date >= after.lapStart!)) {

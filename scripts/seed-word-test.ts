@@ -1,20 +1,15 @@
 /**
- * Run the Seed Word test over every place in the Schedule (#264), and repair
- * the days whose Seed Word fails it.
+ * Run the Seed Word test over every place in the Schedule, and repair the days
+ * whose Seed Word fails it.
  *
- *   npm run seeds:test                       # say what would change
- *   npm run seeds:test -- --write            # and write the repairs to data/schedule.json
- *   npm run seeds:test -- --re-rank [--write]  # also re-rank passing days, as #264 did once
+ *   npm run seeds:test                         # say what would change
+ *   npm run seeds:test -- --write              # and write the repairs to data/schedule.json
+ *   npm run seeds:test -- --re-rank [--write]  # also re-rank passing days
  *
- * Read off the built Rhyme Index, so run `npm run build:index` first. The test
- * is not run at every build (ADR-0012, amended 2026-10-14): it was run once over
- * the Schedule, and is run again after a reading lands on a scheduled Seed
- * Word, which the Editor's Pass says when it happens. A run repairs a failing
- * day and never moves one that passes. The ranking ran once, in #264, and some
- * of its picks were then corrected by hand, so `--re-rank`, which would undo
- * them, has to be named. The run is `runSeedWordTest` (`src/seedWordRun.ts`);
- * this file only reads, prints and writes. It ends with the Echo check (#315)
- * over the whole Schedule, which reports and never fails the run.
+ * Run after `npm run build:index`, and after a reading lands on a scheduled Seed
+ * Word (ADR-0012, amended 2026-10-14). A failing day is repaired; a passing one
+ * never moves. `--re-rank` would undo hand corrections to the one past re-rank,
+ * so it must be named. The Echo check at the end reports and never fails the run.
  */
 
 import { echoLines, scheduleEchoes } from "../src/echo.ts";
@@ -41,8 +36,7 @@ for (const { date, seed, rhymeKey, detail } of run.freePlay) {
   console.log(`  Free Play ${date}: ${seed} on ${rhymeKey}. ${detail}`);
 }
 
-// The Echo check (#315) over the whole Schedule as the run leaves it, naming
-// the days a change swapped in. It reports and changes nothing.
+// The Echo check over the Schedule as the run leaves it. It reports and changes nothing.
 const joining = run.changes.map((c) => c.date);
 const before = joining.length > 0 ? scheduleEchoes(schedule.days, index, schedule.lapStart) : [];
 for (const line of echoLines(scheduleEchoes(run.days, index, schedule.lapStart), { joining, before })) {

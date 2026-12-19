@@ -1,37 +1,20 @@
 /**
- * Enumerate what the syllabic-consonant rule (ADR-0010, #74) actually moves, and
- * draw a sample of it for judging (#211).
+ * Enumerate what the syllabic-consonant rule (ADR-0010) moves, and draw a sample
+ * of it for judging.
  *
  *   tsx scripts/measure-syllabic-reach.ts [--sample N] [--seed S] [--out FILE]
  *
- * The population is **words the rule gives a new Rhyme partner**, not words it
- * rewrites: most words that gain a schwa-less reading gain it alongside their
- * whole family, so both keys hold the same members and no verdict moves. The two
- * figures differ by about a factor of five, and only the smaller one is a claim
- * about rhyme. #209 measured its own proposed fix and nobody re-ran it, which is
- * how its figures went stale (#152) — hence a script rather than a probe.
+ * The population is words the rule gives a new Rhyme partner, not words it
+ * rewrites: most gain the reading with their whole family, and no verdict moves.
  *
- * ## How a rule-produced reading is identified
+ * A reading is identified by its effect, not by restating the rule: present
+ * after Normalisation, absent before, and another finished reading less the
+ * unstressed schwa before a final `L`/`N`/`M`. Nothing else deletes a phoneme.
+ * The pre-normalisation build repeats `manufacture.ts`'s stage order, so it is
+ * checked to reproduce the shipped readings. Literal Rhyme Keys only: the Schwa
+ * Twin fallback restates this rule and would report that nothing moved.
  *
- * By its *effect*, never by restating the rule's conditions. The build is run
- * twice over the same pinned inputs: once through `manufactureIndexData`, and
- * once stopping short of normalisation. A reading is the syllabic rule's work
- * when it is in the finished readings, absent before normalisation, and is
- * another finished reading with the unstressed schwa before the final `L`/`N`/`M`
- * removed. Nothing else in normalisation deletes a phoneme, so the shape is
- * unambiguous — and a condition added to or dropped from the rule changes what
- * this script counts without the script needing to be told.
- *
- * The pre-normalisation build repeats `manufacture.ts`'s stage order, which is
- * the one thing here that could drift from the real build. So it is checked
- * rather than trusted: normalising it must reproduce the manufactured readings
- * exactly, and the script fails if it does not.
- *
- * Reachability is computed on literal Rhyme Keys, with no Schwa Twin fallback.
- * `schwaTwins.ts` restates this same rule against the key string, so consulting
- * it would fold the rule's own output back in and report that nothing moved.
- *
- * Requires `data/`; does not read the built artifact.
+ * Reads `data/`, not the built artifact.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -98,8 +81,7 @@ function buildBeforeNormalisation(): Map<string, Pronunciation[]> {
 
 const before = buildBeforeNormalisation();
 
-// The stage replication is the only thing here that can silently go stale, so
-// it is verified: normalising it must land on the readings the build shipped.
+// The stage replication can silently go stale, so normalising it must land on the shipped readings.
 const check = new Map([...before].map(([w, rs]) => [w, rs.map((r) => [...r])]));
 applyNormalisation({ pronunciations: check });
 const serialise = (map: Map<string, Pronunciation[]>) =>
@@ -112,10 +94,7 @@ if (serialise(check) !== serialise(data.pronunciations)) {
   process.exit(1);
 }
 
-/**
- * The game's own wordhood gate: the word list alone. A word that is in the
- * names data as well (`rider`, `petal`, `kitty`) is still playable (#262).
- */
+/** The game's wordhood gate, the word list alone: a word also in the names data (`rider`, `petal`) still plays. */
 const playable = (word: string) => data.words.has(word);
 
 /** Every playable word's Rhyme Keys, and every key's members. */
@@ -184,9 +163,8 @@ console.log(`playable words the rule rewrites: ${rewritten.size}`);
 console.log(`...of which gain a rhyme partner: ${population.length}`);
 console.log(`new rhyme pairs, counted from the rewritten side: ${pairs.size}`);
 
-// How concentrated the population is. A rule whose reach is one transcription
-// repeated 900 times is not sampled meaningfully at 100 uniform draws, and a
-// reader of the error rate has to be told which it is.
+// How concentrated the population is: one transcription repeated hundreds of times
+// is not sampled meaningfully by uniform draws, and the reader must be told.
 const byPartner = new Map<string, number>();
 for (const word of population) {
   const all = new Set(moved.filter((m) => m.word === word).flatMap((m) => m.partners));
@@ -198,7 +176,7 @@ for (const [partner, count] of top) {
   console.log(`  ${partner}: ${count} (${((count / population.length) * 100).toFixed(1)}%)`);
 }
 
-// A deterministic sample, so the same seed always draws the same 100 words.
+// A deterministic sample, so the same seed always draws the same words.
 let state = SEED >>> 0;
 const random = () => {
   state = (state + 0x6d2b79f5) >>> 0;
@@ -214,8 +192,8 @@ for (let i = shuffled.length - 1; i > 0; i--) {
 }
 const drawn = shuffled.slice(0, Math.min(SAMPLE, shuffled.length));
 
-// The partner shown is the best-known one available, so the row tests the
-// sampled word's schwa rather than the judge's acquaintance with the partner.
+// The best-known partner, so the row tests the sampled word's schwa, not the
+// judge's acquaintance with the partner.
 const index = new RhymeIndex(data, { knownnessThreshold: 0 });
 const knownness = (word: string) => index.tierOf(word).knownness ?? 0;
 const partnerFor = (word: string) => {

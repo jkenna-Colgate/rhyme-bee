@@ -1,10 +1,6 @@
 /**
- * One run of the Tier moves from Session Records (#270, ADR-0015 amended), with
- * none of the file IO: the records and the files' text in, the rows to append
- * and the run report out. `scripts/tier-moves.ts` is the command around it.
- *
- * The rules are `src/tierMoves.ts`'s and the precedence is `tierOverride.ts`'s.
- * This is where a replayed Session becomes the evidence those rules read.
+ * One run of the Tier moves from Session Records (ADR-0015 amended), with no
+ * file IO. The rules are `src/tierMoves.ts`'s and the precedence `tierOverride.ts`'s.
  */
 
 import type { RhymeIndex } from "../src/rhymeIndex.ts";

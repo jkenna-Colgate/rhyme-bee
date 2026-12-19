@@ -1,30 +1,12 @@
 /**
- * Pull the day's Appealed words down into the candidate queue.
+ * Pull the Appealed words from R2 into `data/supplement-candidates.jsonl`.
  *
  *   npm run appeals:pull
  *
- * The first step of the play-test refine loop: pull, judge the Candidate Queue in
- * the Editor's Pass, deploy. A player tapped "should count" on a rejection they
- * were sure about, the deployed endpoint wrote that report to R2 as one object
- * (#119), and this brings the batch home.
- *
- * It appends to the queue the Editor's Pass already reads,
- * `data/supplement-candidates.jsonl`, in the format that flow already produces —
- * each object body *is* a JSON Lines record, so the append is a concatenation and
- * nothing is transcribed or reassembled. The Candidate Queue is unchanged and
- * cannot tell a pulled record from one the dev button jotted.
- *
- * Run it as often as you like. A record's object key is derived from the record,
- * so the queue itself already says which objects have been pulled; a second run
- * lists the bucket, recognises everything in it, and appends nothing. That also
- * means it never fetches an object twice — the listing alone settles it, so a
- * repeat run costs one request.
- *
- * This is a maintainer script. It runs here, never in the browser, and is no part
- * of the deployed bundle. It reads the bucket with the scoped read-only R2 API
- * token from #114 Step 8 (see `appealPull.ts` for why the account login will not
- * do), and it only ever reads: the local queue is append-only, and nothing is
- * deleted from the bucket.
+ * Run it as often as you like: a record's object key is derived from the record,
+ * so a second run lists the bucket, fetches nothing and appends nothing. Reads
+ * with the scoped read-only R2 token (see `appealPull.ts`), and never deletes
+ * from the bucket.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -49,11 +31,7 @@ function readIfPresent(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-/**
- * Environment first, then the git-ignored `credentials.env`. Exporting a variable
- * for one run should not mean editing a file, and the file should not silently
- * override what was exported deliberately.
- */
+/** Environment first, then the gitignored `credentials.env`, so the file never overrides a deliberate export. */
 const settings: Record<string, string | undefined> = {
   ...parseEnvFile(readIfPresent(credentialsPath)),
   ...process.env,
@@ -70,10 +48,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  // The queue holds every record ever pulled — it is append-only and judging it
-  // in the Editor's Pass never empties it — and a key is derived from its
-  // record, so this one file is enough to skip fetching an object we already
-  // have, rather than fetching it and discarding it after.
+  // The append-only queue holds every record ever pulled, so it alone says which objects to skip.
   const held = candidateKeysIn(readIfPresent(queuePath));
   const fresh = keys.filter((key) => !held.has(key));
 

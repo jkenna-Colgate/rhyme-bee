@@ -3,15 +3,9 @@
  *
  *   npm run build:schedule -- 2026-08-03
  *
- * Writes `data/schedule.json` — date to Seed Word for the whole run — and prints
- * a review summary. This is a **one-time** artifact (ADR-0012): it is generated
- * once, read by a person, corrected by hand, and thereafter fixed. Rerunning it
- * after the review would discard those corrections, so it refuses to overwrite
- * an existing file without `--force`.
- *
- * The Seed pool it deals from is the ordinary curation path (`playableSeeds`),
- * so ADR-0004's size band and ADR-0008's Shadow Key filter still produce the
- * list. What ADR-0012 retires is the *next* automated gate, not these.
+ * Writes `data/schedule.json` and prints a review summary. A one-time artifact
+ * (ADR-0012), corrected by hand after review, so it refuses to overwrite an
+ * existing file without `--force`.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -58,16 +52,12 @@ writeFileSync(
     {
       generated: new Date().toISOString().slice(0, 10),
       startDate,
-      // The loop is the whole weeks counted back from the deal's last day, its
-      // short week included; the first days of week 1 in front of it are spares
-      // (ADR-0012, amended 2026-10-11).
+      // The lap is the whole weeks counted back from the deal's last day; the days
+      // of week 1 in front of it are spares (ADR-0012, amended 2026-10-11).
       lapStart: lapStartOf(deal),
       band: DEFAULT_PLAYABLE_BAND,
-      // Every day's Difficulty is a share of a Puzzle's maximum achievable
-      // Score, so it means nothing without the configuration that scored it
-      // (ADR-0007): retune the rare bonus or the rarity cutoff and every figure
-      // below silently describes a different ramp. Recorded as it was passed to
-      // curation, whole, so a reviewer can tell which ramp they approved.
+      // Difficulty means nothing without the scoring that produced it (ADR-0007),
+      // so the config is recorded whole and a reviewer can tell which ramp they approved.
       scoring: DEFAULT_SCORING_CONFIG,
       sources: artifact.sources,
       note: "Reviewed artifact (ADR-0012). Edit by hand; do not regenerate.",
@@ -87,10 +77,8 @@ writeFileSync(
 );
 
 // --- Review summary -------------------------------------------------------
-// The schedule only works if someone reads it, so print what a reviewer needs to
-// decide, not just a success line. The judgement — the ramp, the short final
-// week, which days to read first — is `reviewSchedule`, so it is tested; this
-// formats what it is handed and does no filtering or arithmetic of its own.
+// The schedule only works if someone reads it. The judgement is `reviewSchedule`,
+// which is tested; this only formats it.
 
 const review = reviewSchedule(deal);
 
@@ -112,8 +100,8 @@ for (const { weekday, min, max } of review.ramp) {
   console.log(`  ${weekday}  ${min.toFixed(3)} – ${max.toFixed(3)}`);
 }
 
-// A Seed is shown *and spoken* to the player (ADR-0002), so a representative
-// that is not a recognisable word is the failure the review exists to catch.
+// A Seed is shown and spoken to the player (ADR-0002), so an unrecognisable one is
+// the failure the review exists to catch.
 console.log(`\nReview first — ${review.flagged.length} of ${review.totalDays} days:`);
 for (const day of review.flagged) {
   console.log(

@@ -1,22 +1,12 @@
 /**
- * Build the pinned Wiktionary extract (#268) from Kaikki's Wiktextract dump of
- * the English Wiktionary.
+ * Build the pinned Wiktionary extract from Kaikki's Wiktextract dump.
  *
  *   npx tsx scripts/extract-wiktionary.ts <kaikki.org-dictionary-English.jsonl.gz> --dated <YYYY-MM-DD>
  *
- * The dump is https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz
- * (about 530 MB). Download it into a directory of its own (`data/kaikki/` is
- * git-ignored with the rest of `data/`) and pass its path; `--dated` is the
- * dump's date, from Kaikki's page or the file's Last-Modified header, and is
- * written into the extract's header.
- *
- * It writes `data/wiktionary.tsv`: every General American and US transcription
- * of a lower-case English headword (`src/wiktionary.ts`, `extractLines`). Then
- * pin it like any other source:
- *
- *   npm run sources:upload -- wiktionary.tsv
- *
- * which uploads it to the mirror and rewrites its line in `data/sources.sha256`.
+ * The dump is https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz.
+ * Download it into a directory of its own (`data/kaikki/` is gitignored); `--dated`
+ * is the dump's date, from Kaikki's page or the Last-Modified header. Writes
+ * `data/wiktionary.tsv`; then pin it with `npm run sources:upload -- wiktionary.tsv`.
  * The dump is read as data and never run.
  */
 

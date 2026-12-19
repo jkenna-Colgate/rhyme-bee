@@ -1,15 +1,14 @@
 /**
- * The Tier sitting (#309, under #307): two commands over `src/tierSitting.ts`.
+ * The Tier sitting: two commands over `src/tierSitting.ts`. Neither changes the
+ * built index or the Schedule.
  *
  *   npm run tier:draw -- [--set tier-1] [--labeller jkenna] [--out dist/tier-sitting.html]
- *     Draws the sample from the scheduled days' Puzzles in the built index and
- *     writes the marking page. The same build draws the same sample.
+ *     Draws the sample from the scheduled days' Puzzles and writes the marking
+ *     page. The same build draws the same sample.
  *
  *   npm run tier:place -- [--set tier-1] [--labeller jkenna] [--file <marks.json>]
- *     Reads `data/judge-labels/<set>.json` (or `--file`), places both lines, compares the
- *     signals and reports what the placed lines would do to the Schedule.
- *
- * Both only read: nothing in the built index or the Schedule changes.
+ *     Reads `data/judge-labels/<set>.json` (or `--file`), places both lines,
+ *     compares the signals and reports what the lines would do to the Schedule.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

@@ -1,10 +1,8 @@
 /**
- * The trial of the Judge on Answers that only Normalisation puts on the Rhyme
- * Key (#296; ADR-0021, 2026-11-02 amendment), as pure functions: the sample the
- * maintainer rules on, the rulings given before it, and the score. The Answers
- * themselves are selected in `src/appendedReadings.ts`, which the hunt reads;
- * this is the maintainer's one-off trial and nothing in the game reads it.
- * `scripts/appendedReadingsTrial.ts` calls the model and writes the report.
+ * The maintainer's one-off trial of the Judge on Answers only Normalisation puts
+ * on the Rhyme Key (ADR-0021, 2026-11-02 amendment), as pure functions: the
+ * sample, the rulings given before it, and the score. Nothing in the game reads
+ * it; `scripts/appendedReadingsTrial.ts` calls the model.
  */
 
 import { agreementOver, type Agreed, type Agreement, type RhymeRuling } from "../src/judge.ts";
@@ -28,11 +26,9 @@ export interface TrialPair {
 }
 
 /**
- * The sample the maintainer is asked about: one word from each of `n` days
- * spread evenly, in date order, across the days that have any, leaving out the
- * Seed Words in `ruled` (the days the maintainer's given rulings already
- * cover). From each day it takes the middle word of the day's alphabetical
- * list, so the same index always draws the same sample.
+ * One word from each of `n` days spread evenly in date order, skipping Seed Words
+ * in `ruled`. The middle of each day's alphabetical list, so the same index
+ * always draws the same sample.
  */
 export function sampleAcrossDays(days: readonly TrialDay[], n: number, ruled: ReadonlySet<string>): TrialPair[] {
   const eligible = days.filter((d) => d.words.length > 0 && !ruled.has(d.seedWord)).sort((a, b) => a.date.localeCompare(b.date));
@@ -77,9 +73,8 @@ export interface GivenRuling {
 }
 
 /**
- * The rulings the maintainer had already given on these words (#288, #296):
- * stress promotion's weak endings on `chess` and `event` are no Rhyme, and
- * `shoot`'s, `lawn`'s and `hire`'s words are Rhymes.
+ * Rulings the maintainer had already given: stress promotion's weak endings on
+ * `chess` and `event` are no Rhyme, and `shoot`'s, `lawn`'s and `hire`'s words are Rhymes.
  */
 export const GIVEN_RULINGS: readonly GivenRuling[] = [
   { word: "gutless", seedWord: "chess", maintainer: "no-rhyme" },

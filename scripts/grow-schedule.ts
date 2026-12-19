@@ -1,23 +1,13 @@
 /**
- * Grow the Schedule by whole weeks (#271, ADR-0012 amended 2026-10-11).
+ * Grow the Schedule by whole weeks (ADR-0012 amended 2026-10-11).
  *
  *   npm run schedule:grow -- [word ...] [--band MIN,MAX]           # say what would change
  *   npm run schedule:grow -- [word ...] [--band MIN,MAX] --write   # and write data/schedule.json
  *
- * Takes the Seed Words named, and every Seed Word `data/batches.json` says
- * passed Trust in its last Batch and holds no place (the spares an earlier
- * growth left). Its last Batch must have passed No False Accepts too, and a
- * word given its Batch with `batch --seeds` is how one that holds no place gets
- * one. Each must pin on the Rhyme Key its Batch played, pass the Seed Word
- * test, land in the size band (the Schedule's own, or `--band`, which is then
- * recorded), and hold no place another day holds. Those that do are dealt into
- * whole weeks and placed after the week in progress; the rest of a week waits.
- * Then the Echo check (#315) runs over the grown Schedule and names any Echo
- * the new weeks made, without refusing a word for it.
- *
- * The maintainer runs it, present: nothing calls it unattended. Read off the
- * built Rhyme Index, so run `npm run build:index` first. The rules are
- * `growSchedule` (`src/scheduleGrowth.ts`); this file reads, prints and writes.
+ * Takes the words named and the spares `data/batches.json` says passed their
+ * last Batch; `batch --seeds` gives a word with no place its Batch. Run by the
+ * maintainer, present, after `npm run build:index`. The rules are `growSchedule`
+ * (`src/scheduleGrowth.ts`). The Echo check reports and refuses nothing.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -73,10 +63,8 @@ if (growth.grown === null) {
   console.log(`The Schedule is unchanged: ${why}.`);
   process.exit(refusedNamed ? 1 : 0);
 }
-// The Echo check (#315) over the whole grown Schedule, naming the new days: a
-// newcomer that echoes, and a scheduled day a newcomer makes into an Echo. It
-// reports and blocks nothing; which day keeps its place is the maintainer's
-// call, made in the same change.
+// The Echo check over the grown Schedule. It blocks nothing: which day keeps its
+// place is the maintainer's call, made in the same change.
 const { lapStart: grownLap, days: grownDays } = growth.grown;
 const change = { joining: growth.added.map((d) => d.date), before: scheduleEchoes(schedule.days, index, schedule.lapStart) };
 for (const line of echoLines(scheduleEchoes(grownDays, index, grownLap), change)) {

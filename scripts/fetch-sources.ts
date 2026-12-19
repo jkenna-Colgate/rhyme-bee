@@ -1,24 +1,17 @@
 /**
- * Download the four index sources from the private mirror into `data/`, and the
- * Wiktionary extract a Batch reads (#268) when it is asked for.
+ * Download the index sources from the private mirror into `data/`.
  *
- *   npm run sources:fetch                          # the four the build reads
+ *   npm run sources:fetch                          # the sources the build reads
  *   npm run sources:fetch -- wiktionary.tsv        # only the files named
- *   npm run sources:fetch -- --with-wiktionary     # the four and the extract
+ *   npm run sources:fetch -- --with-wiktionary     # the build's and the Batch's extract
  *
- * What a fresh clone, or CI (#273), runs before `npm run build:index`. CI runs
- * it bare, so it never needs the extract the build does not read. Each file
- * is checked against `data/sources.sha256`, the committed checksums, and if any
- * one fails the fetch refuses and writes nothing. A local copy that already
- * matches is kept, so a repeat run downloads nothing.
+ * Run by a fresh clone, and bare by CI, before `npm run build:index`. Refuses and
+ * writes nothing if any file fails its checksum. Reads with the scoped read-only
+ * R2 token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) from the
+ * environment or the gitignored `credentials.env`, and never prompts.
  *
- * It reads the bucket with the same scoped read-only R2 token as
- * `npm run appeals:pull`: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and
- * `R2_SECRET_ACCESS_KEY` from the environment (how CI passes them) or from the
- * git-ignored `credentials.env`. It never prompts, so it runs unattended.
- *
- * It prints file names and nothing else about the files: the prevalence norms
- * are licensed for academic use and a CI log is public.
+ * Prints file names and nothing else about the files: the prevalence norms are
+ * licensed for academic use, and a CI log is public.
  */
 
 import { existsSync, readFileSync } from "node:fs";

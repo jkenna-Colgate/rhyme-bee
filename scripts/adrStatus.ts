@@ -1,7 +1,7 @@
 /**
- * An amended ADR states what is true now in a Status line under its title
- * (#247), because amendments are appended at the bottom and the opening an
- * agent reads first can contradict them.
+ * An amended ADR states what is true now in a Status line under its title,
+ * because amendments are appended at the bottom and the opening an agent reads
+ * first can contradict them.
  */
 
 const AMENDMENT_HEADING = /^#{2,}\s+Amendment\b.*?(\d{4}-\d{2}-\d{2})/;

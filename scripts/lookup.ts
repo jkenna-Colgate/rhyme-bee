@@ -1,10 +1,6 @@
 /**
- * Look up words or a Rhyme Key in the built Rhyme Index, so nobody writes a
- * throwaway script to ask what the index thinks of `tear` (#245). `--help`
- * prints its usage; for PowerShell, see `docs/powershell.md`.
- *
- * The imperative shell: it loads the index and what the build knew about where
- * readings came from, then hands both to `indexLookup.ts`, which is tested.
+ * Look up words or a Rhyme Key in the built Rhyme Index. `--help` prints its
+ * usage; for PowerShell, see `docs/powershell.md`. The logic is `indexLookup.ts`.
  */
 
 import { existsSync, readFileSync } from "node:fs";

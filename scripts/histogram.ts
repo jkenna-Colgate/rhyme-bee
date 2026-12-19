@@ -1,16 +1,10 @@
 /**
- * Answer ADR-0004's open question: how many playable Rhyme Keys does English
- * contain? Runs the production `buildPuzzle` path over every distinct Rhyme Key
- * and prints the family-size histogram plus the candidate Seed Word count.
+ * ADR-0004's question: how many playable Rhyme Keys does English contain? Prints
+ * the family-size histogram over every Rhyme Key and the candidate Seed Word count.
  *
  *   npm run histogram
  *
- * The candidate size band is set by the BAND_MIN / BAND_MAX env vars, defaulting
- * to the shared `DEFAULT_PLAYABLE_BAND` rather than a second copy of the numbers;
- * a Rhyme Key counts as a candidate when its Answer count falls in
- * [BAND_MIN, BAND_MAX].
- *
- * Requires the built artifact from `npm run build:index`.
+ * `BAND_MIN` / `BAND_MAX` set the size band. Needs `npm run build:index` first.
  */
 
 import { readFileSync } from "node:fs";
