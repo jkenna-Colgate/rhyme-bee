@@ -16,7 +16,7 @@
 import { describe, expect, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
-import type { Pronunciation, RhymeKey } from "../phonology.ts";
+import { withStress, type Pronunciation, type RhymeKey } from "../phonology.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
 import { isAccepted } from "../verdict.ts";
 
@@ -274,5 +274,15 @@ describe("a normalised index adjudicates against the Seed Word `cool`", () => {
 
   it("still accepts `pool`, whose final vowel was stressed all along", () => {
     expect(index.adjudicate(cool, "pool").outcome).toBe("answer");
+  });
+});
+
+describe("withStress", () => {
+  it("rewrites a vowel's stress digit and keeps its sound", () => {
+    expect(withStress("UW0", 2)).toBe("UW2");
+  });
+
+  it("refuses a consonant, which has no stress to rewrite", () => {
+    expect(() => withStress("T", 2)).toThrow(/consonant/);
   });
 });
