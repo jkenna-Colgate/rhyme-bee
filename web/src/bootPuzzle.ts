@@ -1,17 +1,7 @@
 /**
- * Boot policy: which Puzzle a player opens, and why (#124). A player meets the
- * Daily Puzzle scheduled for their own local calendar date — or, when the
- * schedule has nothing for that date (an early visit before the run starts, one
- * after it ends, or a schedule/index disagreement), Free Play: a random draw
- * from the shared in-band Seed pool. The same draw is also what a player reaches
- * for on purpose, once, via the "Free play" control — Free Play is both the
- * automatic fallback and something chosen.
- *
- * A first ever visit would get the Tutorial ahead of either, but the Tutorial is
- * switched off for the playtest (#130) — see `TUTORIAL_ENABLED` below.
- *
- * Every Seed is resolved to a pinned `SeedWord` here, at this one boundary,
- * rather than carried onward as a bare string for a caller to pin later.
+ * Which Puzzle a player opens: the Daily Puzzle for their local date, or Free
+ * Play when the schedule has nothing for it. Every Seed is pinned to a
+ * `SeedWord` here, at this one boundary.
  */
 
 import type { FamilyEntry } from "../../src/curation.ts";
@@ -19,24 +9,12 @@ import type { RhymeIndex, SeedWord } from "../../src/rhymeIndex.ts";
 import { parseSchedule, seedForDate, type Schedule } from "../../src/schedule.ts";
 import scheduleArtifact from "../../data/schedule.json";
 
-/**
- * Which of the three kinds of Puzzle this is. They are genuinely three and not
- * two: the Tutorial and Free Play are both dateless, so a date alone cannot
- * tell them apart, and telling a first-time player they are in Free Play is a
- * lie the view was previously forced into.
- */
+/** Three kinds, not two: the Tutorial and Free Play are both dateless, so a date cannot tell them apart. */
 export type PuzzleKind = "daily" | "tutorial" | "free";
 
-/** The Puzzle to open: which kind, and its Seed — always a pinned `SeedWord`,
- * resolved here rather than threaded as a bare string for a later caller to
- * pin. */
 export interface OpeningPuzzle {
   kind: PuzzleKind;
-  /**
-   * The calendar date this Puzzle is filed under, and the key `usePuzzleSession`
-   * saves its Session beneath. Only a `daily` Puzzle has one; the other two
-   * kinds carry null and are deliberately not saved.
-   */
+  /** The date the Session is saved under. Only a `daily` Puzzle has one; the others are never saved. */
   date: string | null;
   seed: SeedWord;
 }
@@ -45,23 +23,14 @@ export interface OpeningPuzzle {
 const TUTORIAL_SEED = "ate";
 
 /**
- * Whether a first ever visit opens the Tutorial (#130). Off for the playtest:
- * testers are handed the game with context, so a warm-up Puzzle standing
- * between them and the real one costs more than it teaches. Its one lesson —
- * that the game is about sound and not spelling — has moved into the ordinary
- * start-gate copy, where every player reads it every visit.
- *
- * A named constant rather than a deleted branch, deliberately. `tutorialPuzzle`,
- * the first-visit flag and the `tutorial` `PuzzleKind` all stay live and
- * dormant, so bringing the Tutorial back after the playtest is this one word.
- * Do not "tidy up" what then looks like an unreachable path.
+ * Whether a first visit opens the Tutorial; off for the playtest. A constant
+ * rather than a deleted branch, so the dormant Tutorial path is not dead code
+ * to tidy away. Turning it on brings back a known contradiction: the Tutorial
+ * shows Score and Rank, though GLOSSARY.md calls it unscored.
  */
 export const TUTORIAL_ENABLED = false;
 
-/**
- * The reviewed schedule, read once at module load. It is committed data that
- * ships inside the bundle, so there is no fetch and no waiting for it.
- */
+/** The reviewed schedule, which ships inside the bundle, so there is no fetch. */
 export const SCHEDULE: Schedule | null = parseSchedule(scheduleArtifact);
 
 /** The Tutorial: seeded with `ate`, no date, not persisted (GLOSSARY.md). */
@@ -70,10 +39,8 @@ export function tutorialPuzzle(index: RhymeIndex): OpeningPuzzle {
 }
 
 /**
- * A free-play draw from the shared in-band Seed pool (#33): a family's
- * representative, pinned to the family's own Rhyme Key so an ambiguous
- * representative cannot misfire. An empty pool falls back to the Tutorial
- * Seed rather than leaving Free Play with nothing to open.
+ * A free-play draw, pinned to the family's own Rhyme Key so an ambiguous
+ * representative cannot misfire. An empty pool falls back to the Tutorial Seed.
  */
 function drawFreeSeed(index: RhymeIndex, pool: readonly FamilyEntry[]): SeedWord {
   if (pool.length === 0) return index.pinSeed(TUTORIAL_SEED);
@@ -86,11 +53,7 @@ export function freePlayPuzzle(index: RhymeIndex, pool: readonly FamilyEntry[]):
   return { kind: "free", date: null, seed: drawFreeSeed(index, pool) };
 }
 
-/**
- * The Daily Puzzle for the player's own local calendar date, or null when
- * there is not one to open — the date falls outside the run, or the built
- * index no longer carries the Seed the schedule names.
- */
+/** The Daily Puzzle for the local date, or null before the Schedule begins or when the index lacks its Seed. */
 export function dailyPuzzle(
   index: RhymeIndex,
   schedule: Schedule | null,
@@ -101,9 +64,8 @@ export function dailyPuzzle(
   try {
     return { kind: "daily", date, seed: index.pinSeed(scheduled.word, scheduled.rhymeKey) };
   } catch (err) {
-    // Silent in production — one free-play Puzzle beats a white screen. But in
-    // development this means the schedule and the built index disagree, which
-    // is a bug in the pair and not something to discover from a player.
+    // Silent in production, since free play beats a white screen; in
+    // development it is a schedule and index out of step.
     if (import.meta.env.DEV) {
       console.warn(
         `[rhyme-bee] schedule/index mismatch for ${date}: the index does not carry ` +
@@ -118,16 +80,8 @@ export function dailyPuzzle(
 }
 
 /**
- * The Puzzle a player lands on: today's Daily Puzzle, and Free Play when there
- * is no Daily Puzzle to open — an early visit before the start date, a visit
- * after the run's days are up, or a schedule the index has fallen out of step
- * with. An early click is not a dead end. A first ever visit takes the Tutorial
- * ahead of both, when `TUTORIAL_ENABLED` says so.
- *
- * Takes `daily` already resolved rather than recomputing it, because the
- * caller needs that same answer a second time — for the control that leaves
- * the Tutorial or Free Play for today's Puzzle — and resolving it here too
- * would pin the schedule's Seed twice on every render for nothing.
+ * The Puzzle a player lands on. Takes `daily` already resolved because the
+ * caller needs it again for the control back to today's Puzzle.
  */
 export function openingPuzzle(
   index: RhymeIndex,
@@ -135,15 +89,6 @@ export function openingPuzzle(
   daily: OpeningPuzzle | null,
   firstVisit: boolean,
 ): OpeningPuzzle {
-  // A first ever visit gets the Tutorial whatever the schedule says: it exists
-  // to teach that the game is about sound and not spelling, and that lesson
-  // has to land before the first real Puzzle. It carries no date, so it is
-  // *unpersisted* — never filed under the day, and the player still meets
-  // today's Puzzle after it. Not unscored: Score and Rank render on the
-  // Tutorial exactly as they do on a scheduled Puzzle, though GLOSSARY.md calls
-  // the Tutorial unscored. Whether the code or the glossary should give way is
-  // #125 — dormant while the constant is off, since this branch cannot be
-  // taken.
   if (TUTORIAL_ENABLED && firstVisit) return tutorialPuzzle(index);
   return daily ?? freePlayPuzzle(index, pool);
 }

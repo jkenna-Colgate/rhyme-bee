@@ -1,11 +1,7 @@
 /**
- * The state the shell shows when the Rhyme Index did not load, worded for
- * whoever is reading it (#330).
- *
- * In the built game that is a player, who is told what to do next. The error
- * itself talks about an index and an HTTP status, so it goes to the console (see
- * `useRhymeIndex.ts`) and not to them. Under `npm run dev` the index is most
- * likely not built yet, so both the error and the command are on screen.
+ * The state shown when the Rhyme Index did not load. A player is told what to
+ * do next and the error goes to the console; under `npm run dev`, where the index
+ * is most likely unbuilt, the error and the command are both on screen.
  */
 
 export function LoadError({ message }: { message: string }) {

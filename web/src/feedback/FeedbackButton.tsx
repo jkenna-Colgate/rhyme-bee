@@ -1,22 +1,9 @@
 /**
- * The feedback affordance: a link in the masthead that opens a non-modal panel
- * with a single textarea. Submitting POSTs the note, plus the live session
- * context read at submit time, to the feedback endpoint, which files it as an
- * issue on the tracker — a dev-server Vite plugin during `npm run dev`, a route
- * on the Worker once deployed (#118).
- *
- * It ships in production. A playtester's only channel back is what they can say
- * from inside the game, and reporting is out of band: if the endpoint is down or
- * unreachable the failure is shown and the Puzzle carries on, because judging
- * happens in the browser (ADR-0013). A failed submit keeps the typed text, so a
- * hiccup never eats what someone wrote.
- *
- * The panel has no backdrop and no focus trap, and it never covers the answer
- * box: a phone unfolds it in the masthead and moves the game down, and a computer
- * lays it over the ladder's column (`styles.css`). So the game stays fully
- * interactive, and you can keep submitting words to reproduce a pattern and jot
- * them all into one note. It holds no game logic and is left untested, like the
- * rest of the shell; the interesting decisions live in `feedbackIssue.ts`.
+ * The feedback link and its non-modal panel, which posts a note and the live
+ * session context to the feedback endpoint. A failure is shown and play goes on,
+ * since judging happens in the browser (ADR-0013). The panel has no backdrop or
+ * focus trap and never covers the answer box, so a player can keep submitting
+ * words while jotting one note.
  */
 
 import { useRef, useState } from "react";

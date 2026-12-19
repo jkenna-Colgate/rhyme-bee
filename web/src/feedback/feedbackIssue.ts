@@ -1,14 +1,7 @@
 /**
- * The pure core of the feedback button: what a jotted note is allowed to be, and
- * how one becomes a GitHub issue's title and body. No I/O lives here — the
- * impure shells around these functions are `../../feedbackPlugin.ts` in
- * development, which spawns `gh` and `claude`, and `../../worker/feedbackRoute.ts`
- * when deployed, which calls the GitHub API directly. Both file the same issue
- * from the same decisions, and both refuse the same notes, because the decisions
- * and the refusals are here.
- *
- * Nothing here adjudicates. A note is a report about a game already played in
- * the browser, never a request for a verdict (ADR-0013).
+ * The pure core of the feedback button: what a note may be, and how it becomes
+ * a GitHub issue's title and body. The dev plugin and the deployed Worker both
+ * file from here, so they refuse the same notes.
  */
 
 import { hasOnlyFields, refuse, type Validated } from "../../../src/report.ts";
@@ -27,12 +20,7 @@ export interface FeedbackContext {
 
 const TITLE_MAX = 72;
 
-/**
- * A fallback issue title derived from the feedback text itself: its first
- * non-empty line, whitespace-collapsed and truncated. Used whenever Haiku title
- * generation is unavailable or fails, so an issue is always filed rather than a
- * jotted thought being lost to an LLM hiccup.
- */
+/** A fallback title from the note's first line, so an issue is filed even when title generation fails. */
 export function deriveTitle(text: string): string {
   const firstLine =
     text
@@ -45,12 +33,7 @@ export function deriveTitle(text: string): string {
   return collapsed.slice(0, TITLE_MAX - 1).trimEnd() + "…";
 }
 
-/**
- * The issue body: the raw feedback, followed by an auto-stamped Context section
- * when the session context is available. The context is what you'd otherwise
- * forget to write down — which Puzzle and state a note like "this should have
- * been accepted" was about.
- */
+/** The issue body: the note, then the session context stamped on when available. */
 export function buildIssueBody(text: string, context: FeedbackContext | null): string {
   const feedback = text.trim();
   if (context === null) return feedback;
@@ -69,13 +52,7 @@ export function buildIssueBody(text: string, context: FeedbackContext | null): s
   ].join("\n");
 }
 
-/**
- * Normalise a raw title as an LLM returned it: take its first non-empty line and
- * strip any surrounding quotes or backticks the model wrapped it in. May return
- * "" (e.g. empty output) — `resolveTitle` treats that as "no title" and falls
- * back. Lives here, beside `deriveTitle`, so the title decisions stay in one
- * tested place rather than leaking into the impure endpoint.
- */
+/** The generated title's first line, unquoted. May be "", which `resolveTitle` treats as none. */
 export function cleanGeneratedTitle(raw: string): string {
   const firstLine =
     raw
@@ -85,11 +62,7 @@ export function cleanGeneratedTitle(raw: string): string {
   return firstLine.replace(/^["'`]+|["'`]+$/g, "").trim();
 }
 
-/**
- * Resolve the issue title: prefer the generated (Haiku) title, but fall back to
- * `deriveTitle` on any failure or empty result, so filing never depends on the
- * LLM. `generate` is injected so this orchestration stays pure and testable.
- */
+/** The generated title, or `deriveTitle` on any failure, so filing never depends on the LLM. */
 export async function resolveTitle(
   text: string,
   generate: () => Promise<string | null>,
@@ -98,19 +71,14 @@ export async function resolveTitle(
     const generated = (await generate())?.trim();
     if (generated) return generated;
   } catch {
-    // Fall through to the derived title — a title is a nicety, never a gate.
+    // A title is a nicety, never a gate.
   }
   return deriveTitle(text);
 }
 
 // --- Untrusted notes ---------------------------------------------------------
 
-/**
- * The largest note body the deployed endpoint will read, in bytes. A note is
- * prose plus a fixed handful of stamped context fields; eight kilobytes is far
- * more than anyone types into a four-row textarea, and small enough that an
- * oversize body is cheap to refuse.
- */
+/** The largest note body the deployed endpoint reads, in bytes. */
 export const MAX_NOTE_BYTES = 8192;
 
 /** The fields a note may carry. Anything else is a refusal, not a shrug. */
@@ -136,28 +104,14 @@ export interface FeedbackNote {
   context: FeedbackContext | null;
 }
 
-/**
- * The outcome of reading an untrusted note: either a whole note or a refusal.
- * There is deliberately no third state — a caller cannot get half a note out of
- * this, so a refused one can never be half-filed. Shares its shape with
- * `CandidateReport` (`src/supplementCandidate.ts`) via `Validated`
- * (`src/report.ts`); only the fields of a note are specific to this module.
- */
+/** A whole note or a refusal, never half a note. */
 export type NoteReport = Validated<"note", FeedbackNote>;
 
 /**
- * Coerce an untrusted request body into a note, or refuse it.
- *
- * The body is whatever a public endpoint was sent, so every field is checked
- * rather than trusted. The prose is capped but otherwise left alone — it is the
- * whole point of the note, and it goes into an issue body, not a command line.
- * The context around it is not prose: it is a fixed set of values the game
- * stamped on, so each one is held to its type, its length and its single line,
- * and a field nobody recognises means the sender is not the game — so the whole
- * note goes, rather than being quietly trimmed to the parts we liked.
- *
- * A note with no context is legitimate and files as bare prose; a note with a
- * *malformed* context is not, because the game would never send one.
+ * Coerce an untrusted request body into a note, or refuse it. The prose is only
+ * capped: it goes into an issue body, not a command line. Each context field is
+ * held to its type, length and single line, and an unknown field refuses the
+ * whole note, since the game would never send one. No context at all is fine.
  */
 export function noteFromReport(body: unknown): NoteReport {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -228,10 +182,8 @@ function count(value: unknown): number | null {
 // --- What the panel says when a note does not go -----------------------------
 
 /**
- * `status` is `null` when no reply arrived. The message is written here rather
- * than taken from the reply, because why the tracker refused is the maintainer's
- * business and the endpoint logs it; only a long note or a rate limit is
- * something a player can act on.
+ * `status` is `null` when no reply arrived. The message is written here, not
+ * taken from the reply: only a long note or a rate limit is the player's to act on.
  */
 export function failureMessage(status: number | null, error?: unknown): string {
   if (status === 429) return "Too many notes just now. Wait a minute and send this one again.";

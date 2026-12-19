@@ -140,10 +140,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // The Puzzle does not begin until the player taps. This is the audio unlock,
-  // not decoration: without a gesture the Seed Word is never spoken on a phone,
-  // and a game adjudicated against a pronunciation the player never heard is a
-  // game whose premise is discovered through rejection.
+  // The Puzzle waits for the tap: without that gesture the Seed Word is never
+  // spoken on a phone.
   if (!started) return <StartGate kind={kind} date={date} onStart={start} panelRef={gateRef} />;
 
   // Where a Session goes next. At the foot of the page while one is in play, and
