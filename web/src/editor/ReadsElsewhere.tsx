@@ -1,11 +1,8 @@
 /**
- * A word the index already holds on another Rhyme Key, each reading shown with
- * the key it yields, and one click that records the editor's disagreement as a
- * Candidate. A reading with no stressed vowel yields no key and says so in
- * words, because a blank beside a key reads as a rendering fault. The queue is
- * write-only from here, so the screen says "this pass": a reload puts the button
- * back though the Candidate stands. With no Seed Word there is nothing to record
- * against, which gets a sentence rather than a missing button.
+ * A word the index holds on another Rhyme Key, and one click recording the
+ * editor's disagreement as a Candidate. A reading with no stressed vowel says it
+ * has no key in words, since a blank reads as a rendering fault. The queue is write-only from here, so the
+ * screen says "this pass": a reload puts the button back though the Candidate stands.
  */
 
 import type { AddTarget, ReadsOnAnotherKeyOutcome } from "./addOutcome.ts";

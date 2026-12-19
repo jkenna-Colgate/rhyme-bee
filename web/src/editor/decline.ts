@@ -41,7 +41,7 @@ const WRITES: Record<DeclineChoice, DeclineWrite> = {
   "reason-is-correct": "decline",
 };
 
-/** Which file this ruling is written to — the demotion list, or the Declines. */
+/** Which file this ruling is written to: the demotion list, or the Declines. */
 export function declineWrites(choice: DeclineChoice): DeclineWrite {
   return WRITES[choice];
 }

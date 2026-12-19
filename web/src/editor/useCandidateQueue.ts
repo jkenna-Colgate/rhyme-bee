@@ -1,7 +1,7 @@
 /**
  * The Candidate Queue's data layer: one fetch of the whole readout, states
  * already resolved. Not keyed to the day, since most Candidates belong to none.
- * Refetched after every write, because any write can retire a Candidate. A
+ * Refetched after the writes that can retire a Candidate (see EditorApp). A
  * failure is quiet: the queue is pulled from R2 by hand, and an unpulled queue
  * must not break the day.
  */

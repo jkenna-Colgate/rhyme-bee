@@ -41,7 +41,7 @@ export const DEMOTION_TITLE: Record<DemotionReason, string> = {
   "not-a-known-word": "Rejected as not a known word — no claim that it is anybody’s name",
 };
 
-/** The demoted words, by name — all a day needs of the standing list. */
+/** The demoted words, by name: all a day needs of the standing list. */
 export function demotedWords(standing: readonly Demotion[]): ReadonlySet<string> {
   return new Set(standing.map((entry) => entry.word));
 }

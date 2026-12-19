@@ -95,7 +95,7 @@ export const NOTE_TOO_LONG = "That note is too long.";
 const MAX_CONTEXT_STRING_LENGTH = 300;
 const MAX_COUNT = 1_000_000;
 
-/** No newline and no other control character — every context field is one line. */
+/** No newline and no other control character: every context field is one line. */
 const SINGLE_LINE = /^[^\p{Cc}]*$/u;
 
 /** A note as the endpoint will file it: the player's prose, and their context. */

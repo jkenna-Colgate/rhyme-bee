@@ -59,7 +59,7 @@ export interface NothingToCorrect {
   word: string;
   target: RhymeKey;
   current: ReadingEvidence[];
-  /** True when the word already reads on the target — the resolved case. */
+  /** True when the word already reads on the target: the resolved case. */
   rhymesDirectly: boolean;
 }
 

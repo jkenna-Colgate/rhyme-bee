@@ -91,7 +91,7 @@ export type WordOutcome =
 export interface AddOutcome {
   target: RhymeKey;
   provenance: string;
-  /** The aim's Seed Word, carried through unchanged — see `AddTarget.seed`. */
+  /** The aim's Seed Word, carried through unchanged; see `AddTarget.seed`. */
   seed?: string;
   words: WordOutcome[];
 }

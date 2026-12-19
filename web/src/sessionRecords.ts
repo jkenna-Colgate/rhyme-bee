@@ -5,7 +5,8 @@
  * swallowed.
  *
  * Its ledger sits under its own key, so the snapshot format and its `VERSION`
- * stay untouched. A Session's id is made before the first send, so a response
+ * stay untouched: a bump would discard every stored Session, history and
+ * in-progress alike. A Session's id is made before the first send, so a response
  * lost to the page closing cannot make one Session two records, and it is marked
  * sent only on acceptance.
  */

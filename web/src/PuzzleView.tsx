@@ -365,7 +365,6 @@ function Seed({ session, perched }: { session: Session; perched: boolean }) {
 
 // --- Modal dialogs: the completion overlay and the give-up gate ----------------
 
-/** Focus moves to the way out as a dialog opens, and Escape takes it, for both dialogs. */
 function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => void): void {
   useEffect(() => {
     focusRef.current?.focus();
@@ -542,7 +541,7 @@ function MissedGroup({
       <ul className="words__list words__list--missed">
         {entries.map((entry) => (
           <li key={entry.word} className="words__item words__item--missed">
-            {/* The respelling shows why the word rhymed — the whole point of
+            {/* The respelling shows why the word rhymed, the whole point of
                 seeing it, in a game adjudicated on sound (ADR-0001). */}
             <span>
               {bonus && "★ "}
@@ -667,7 +666,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
 
   // The confirmation is a flash rather than a state the board sits in: left
   // standing it would still be there beside a Rank the player has since passed.
-  // The control itself is permanent — it is the message that is timed.
+  // The control itself is permanent; it is the message that is timed.
   useEffect(() => {
     if (outcome === null) return;
     const timer = setTimeout(() => setOutcome(null), SHARE_NOTICE_MS);
@@ -705,7 +704,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
         Share
       </button>
       {/* Rendered whether or not it has anything to say, so the live region is
-          on the page before the text arrives — one inserted along with its
+          on the page before the text arrives: one inserted along with its
           message is announced unreliably. */}
       <span className="share-notice" role="status" aria-live="polite">
         {outcome === null ? "" : SHARE_NOTICE[outcome]}
@@ -729,7 +728,7 @@ function browserShareCapabilities(): Pick<ShareContext, "share" | "copy"> {
 // Keep a glyph only where it encodes a verdict: the star is all that separates a
 // Bonus Word from an Answer. A glyph that decorates a label reads as machine-made.
 
-/** Plain-English messages for the closed rejection set — one distinct line each. */
+/** Plain-English messages for the closed rejection set, one distinct line each. */
 function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }) {
   const { verdict, word, scoreDelta } = result;
 

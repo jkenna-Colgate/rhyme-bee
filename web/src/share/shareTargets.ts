@@ -20,7 +20,7 @@ export const SHARE_PATH_PREFIX = `/${SHARE_DIR}/`;
 
 /** The leading slash is added here, once, between `pageFile` and `pagePath`. */
 export interface ShareTarget {
-  /** The Rank's identifier in a URL — unique across the ladder, and URL-safe. */
+  /** The Rank's identifier in a URL: unique across the ladder, and URL-safe. */
   slug: string;
   /** The label, passed through exactly as the ladder spells it. */
   label: string;

@@ -59,7 +59,7 @@ export function FeedbackButton({ session }: { session: Session }) {
         error?: unknown;
       };
       if (!res.ok || payload.number === undefined || payload.url === undefined) {
-        // Keep the typed text — a hiccup must never eat what you wrote.
+        // Keep the typed text: a hiccup must never eat what you wrote.
         setStatus({ kind: "error", message: failureMessage(res.status, payload.error) });
         return;
       }

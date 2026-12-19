@@ -60,7 +60,7 @@ async function ensureLabel(): Promise<void> {
   try {
     await run("gh", ["api", "repos/{owner}/{repo}/labels", "--method", "POST", "--input", "-"], body);
   } catch {
-    // Already exists, or gh is unavailable — creation of the issue will report
+    // Already exists, or gh is unavailable: creation of the issue will report
     // any real problem when it runs.
   }
 }

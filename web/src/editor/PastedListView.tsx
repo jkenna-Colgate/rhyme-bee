@@ -1,11 +1,8 @@
 /**
- * The pasted rhyme list panel: what the day already covers collapses to a
- * count, and the residue splits on wordhood, best known first. The index
- * rejects a word it cannot pronounce and a word it has never heard of alike, as
- * `not-a-known-word`, so the split is what tells them apart. There is no Tier
- * control: Tier follows knownness (ADR-0003, ADR-0015). It works against the
- * day's one Rhyme Key, as the list was queried and as composition aims
- * (ADR-0014).
+ * The pasted rhyme list panel, against the day's one Rhyme Key (ADR-0014). The
+ * residue splits on wordhood because the index rejects an unpronounceable word
+ * and an unknown one alike, as `not-a-known-word`. No Tier control: Tier
+ * follows knownness (ADR-0003, ADR-0015).
  */
 
 import { DEMOTION_REASONS, type DemotionReason } from "../../../src/demotions.ts";

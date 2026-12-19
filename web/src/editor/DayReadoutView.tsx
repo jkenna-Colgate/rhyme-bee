@@ -41,7 +41,6 @@ export function DayReadoutView({
   picker: TierPicker;
   demoter: Demoter;
   adder: Adder;
-  /** Forwarded to `AddQueueView`, like `adder`. */
   disagreer: Disagreer;
   /** The add and the Decline the day's Candidate cards offer, built in `EditorApp` beside the hooks they reach. */
   candidateActs: CandidateActs;
@@ -141,13 +140,10 @@ function ScheduledDay({
   picker: TierPicker;
   demoter: Demoter;
   adder: Adder;
-  /** Forwarded to `AddQueueView`. */
   disagreer: Disagreer;
-  /** Forwarded to `AddQueueView`. */
   status: EditorStatus | null;
   /** The whole queue, narrowed to this day's Rhyme Key by `DayCandidatesView`. */
   candidates: CandidateQueueReadout | null;
-  /** The acts the panel's cards offer, forwarded. */
   candidateActs: CandidateActs;
 }) {
   const { drift } = readout;
@@ -555,7 +551,9 @@ function LockToggle({
  * The demote gesture's second click: the word opened this menu and the reason
  * is chosen here, so no misclick takes a word's wordhood and none takes it
  * without saying why. The reason is never defaulted, since it is the rejection
- * the player receives. Undoing a demotion is a hand edit of `data/demotions.txt`.
+ * the player receives. There is deliberately no un-demote: undoing one is a hand
+ * edit of `data/demotions.txt`, since a button putting wordhood back is a click
+ * from serving a name again.
  */
 function DemoteMenu({
   entry,

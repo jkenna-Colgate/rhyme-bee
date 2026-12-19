@@ -236,7 +236,6 @@ button {
   font-size: 1.3rem;
 }
 
-/* A row of dots walking along, for a wait of some seconds. */
 .loading__trail {
   width: 8rem;
   height: 6px;
@@ -701,7 +700,6 @@ code {
     margin: 0.75rem 0 0.5rem;
   }
 
-  /* Full width, out through the page's margins. Its text keeps the margin. */
   .panel {
     margin: 0.75rem calc(-1 * var(--gutter)) 0;
     padding: 1.6rem var(--gutter) 1.9rem;
@@ -851,7 +849,6 @@ code {
   position: relative;
 }
 
-/* A point to stand the bee's feet on. */
 .perch {
   position: absolute;
   pointer-events: none;
@@ -903,7 +900,7 @@ code {
   transform-origin: 0 0;
 }
 
-/* The blue panel, drawn by the flight as it changes shape, behind the page's own words. */
+/* The flight draws the panel's changing box on ::before; isolation keeps it behind the panel's own words. */
 .panel--arriving {
   position: relative;
   isolation: isolate;

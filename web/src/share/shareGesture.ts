@@ -44,13 +44,13 @@ export async function shareRank(
     try {
       // The bare URL alone. A title and a description belong to the page's own
       // Open Graph metadata, and text accompanying a link can stop a destination
-      // unfurling it at all — which would send the claim without the badge.
+      // unfurling it at all, which would send the claim without the badge.
       await share({ url: target.url });
       return "shared";
     } catch (error) {
       // A cancelled sheet rejects like a failure and is not one.
       if (isAbort(error)) return "dismissed";
-      // Anything else — a share sheet the browser advertised and then refused —
+      // Anything else (a share sheet the browser advertised and then refused)
       // still leaves the clipboard worth trying, so the player is left with the
       // link rather than with nothing.
     }

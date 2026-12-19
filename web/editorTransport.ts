@@ -53,7 +53,7 @@ export function readCappedBody(
     });
     req.on("end", () => settle(size > cap ? null : Buffer.concat(chunks).toString("utf8")));
     // A connection that broke mid-body is not a request to answer, and the
-    // response went with it — settle so nothing is left pending.
+    // response went with it: settle so nothing is left pending.
     req.on("error", () => settle(null));
   });
 }

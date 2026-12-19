@@ -178,7 +178,7 @@ body {
   color: #857e70;
 }
 
-/* Advisory. Warm, not red — drift never blocks anything. */
+/* Advisory. Warm, not red: drift never blocks anything. */
 .editor-warning {
   margin: 1rem 0 0;
   padding: 0.7rem 0.9rem;
@@ -370,7 +370,7 @@ code {
   font-weight: 600;
 }
 
-/* A knownness that is not the word's own — the lemma-family reach, standing. */
+/* A knownness that is not the word's own: the lemma-family reach, standing. */
 .editor-inherited {
   background: #f3efe6;
   color: #857e70;
@@ -1204,7 +1204,6 @@ code {
   border-color: #bfa982;
 }
 
-/* The pasted rhyme list. */
 .editor-paste-aim {
   margin: 0 0 0.6rem;
   font-size: 0.85rem;

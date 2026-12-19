@@ -20,7 +20,7 @@ import {
 
 /** One day's slice of the queue. */
 export interface DayCandidates {
-  /** The key selected on — the day's own, never a key the panel chose. */
+  /** The key selected on: the day's own, never a key the panel chose. */
   rhymeKey: RhymeKey;
   /** Every Candidate aimed at this key, settled ones included. */
   all: ReadCandidate[];

@@ -48,9 +48,9 @@ export function EditorApp() {
   const demoted = useMemo(() => demotedWords(demoter.state?.standing ?? []), [demoter.state]);
   const paste = usePastedList(readout, adder.result, demoted);
 
-  // The status and the queue refresh by observing the write results below,
-  // each a fresh object only on a write the file accepted. A new write route
-  // must add its result here.
+  // The status and the queue refresh on these write results, each a fresh object only
+  // on an accepted write. A new write route adds its result here unless, like the
+  // disagreement recorder, it writes a gitignored file that nothing on screen reports.
   const refreshQueue = candidates.refresh;
   useEffect(() => {
     if (
@@ -91,7 +91,7 @@ export function EditorApp() {
       adder.queueWord(candidate.word, { kind: "key", rhymeKey: candidate.candidate.seedRhymeKey }, true),
     onDecline: declineCandidate,
     onDeclineUnconfirmed: (line, choice) => declinePair(line.word, line.rhymeKey, choice),
-    // Flagged as raised from a Candidate only when one stands behind the line.
+    // A bare line may be a Batch's, which nobody Appealed.
     onConfirmByAdd: (listed, appealed) =>
       adder.queueWord(listed.line.word, { kind: "key", rhymeKey: listed.line.rhymeKey }, appealed),
     writing: decliner.writing ?? demoter.writing,

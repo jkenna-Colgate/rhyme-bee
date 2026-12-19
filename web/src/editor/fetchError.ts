@@ -13,9 +13,8 @@ export function errorIn(body: unknown): string | null {
 }
 
 /**
- * What to show when a route could not be reached at all. The default aftermath
- * is true only of a write route that validates the whole request before writing;
- * a read passes `null`.
+ * What to show when a route could not be reached at all. The default suits a
+ * write route that validates the whole request before writing.
  */
 export function endpointFailure(cause: unknown, endpoint: string, aftermath: string | null = "Nothing was written."): string {
   const tail = aftermath === null ? "" : ` ${aftermath}`;

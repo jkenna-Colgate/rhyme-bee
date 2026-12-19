@@ -24,7 +24,7 @@ export interface PuzzleSession {
   seq: number;
   /** Increments each time a different Puzzle is opened, and never per Submission. */
   puzzleSeq: number;
-  /** Which kind of Puzzle is being played — what the view labels it as. */
+  /** Which kind of Puzzle is being played, which is what the view labels it as. */
   kind: PuzzleKind;
   submit: (raw: string) => void;
   /** The ending is persisted, so a reload cannot un-end it and hand over the answer sheet. */
@@ -105,7 +105,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
       if (applied.result === null) return;
       // The Submission is logged whether it landed or not. A refusal changes no
       // state, but it is exactly what has to be replayed for a corrected judge to
-      // reach it later — that is the whole of healing.
+      // reach it later; that is the whole of healing.
       const next: Play = {
         ...play,
         session: applied.session,

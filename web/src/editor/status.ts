@@ -26,7 +26,7 @@ export interface IndexStatus {
 export type WrittenFileState = "clean" | "uncommitted" | "ignored" | "absent" | "unknown";
 
 export interface WrittenFileStatus {
-  /** Repo-relative, forward slashes — the spelling `git status` prints. */
+  /** Repo-relative, forward slashes, the spelling `git status` prints. */
   path: string;
   state: WrittenFileState;
 }

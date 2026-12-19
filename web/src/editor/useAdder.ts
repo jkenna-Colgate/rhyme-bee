@@ -1,11 +1,9 @@
 /**
- * The add queue's state, around the pure rules in `add.ts`. Queueing touches no
- * server, so a queued word stays removable until Submit. Submit's fresh readout
- * goes straight to `onDay` rather than being held or refetched, so the screen
- * has one model of the day and no window showing it from before the pass.
- * `elapsedMs` ticks so a Submit spending minutes on agent waits looks running,
- * not hung. Never post one word per request: the batch is judged against one
- * evidence context, and splitting it would make the typing order significant.
+ * The add queue's state. Never post one word per request: the batch is judged
+ * against one evidence context, and splitting it would make the typing order
+ * significant. Submit's readout goes straight to `onDay`, so the screen never
+ * shows the day from before the pass, and `elapsedMs` ticks so minutes of agent
+ * waits look running, not hung.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";

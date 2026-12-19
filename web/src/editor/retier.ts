@@ -1,12 +1,9 @@
 /**
  * The day as the Tier picker sees it: every standing verdict applied and the
- * figures re-measured. The one place the browser computes (an exception to
- * ADR-0016), because a verdict reaches the index only at the next rebuild and
- * the editor must watch the day move meanwhile. The figures are exact: the line
- * is `tierFor` and the figures are `measureAnswers`, the engine's own, and each
- * word arrives with the knownness candidates Node's `Derivation` computed.
- * `retier.test.ts` rebuilds the index to check the result. There is no local
- * edit buffer: every verdict is on disk before it is on screen (ADR-0015).
+ * figures re-measured. The deliberate exception to ADR-0016's rule that the
+ * browser computes nothing, because a verdict reaches the index only at the next
+ * rebuild and the editor must watch the day move meanwhile. The figures are exact:
+ * they use the engine's own `tierFor` and `measureAnswers` on knownness Node computed.
  */
 
 import { measureAnswers } from "../../../src/curation.ts";
@@ -55,7 +52,10 @@ export interface TierPickerState {
   /** The day this state was built for, so a stale reply can be discarded. */
   date: string;
   standing: StandingVerdict[];
-  /** Every word `data/tier-moves.csv` moves to Answer, read under a locked verdict as the build does. */
+  /**
+   * Every word `data/tier-moves.csv` moves to Answer, read under a locked verdict as the
+   * build does. Optional, so a state from before the moves file reads as nothing moved.
+   */
   moved?: string[];
   lookups: KnownnessLookup[];
   /** Measured prevalence, for every candidate above that has a row of its own. */
@@ -68,7 +68,7 @@ export interface TierPickerState {
 export interface TierWriteResult {
   /** The file's own state, re-read after the row landed. */
   state: TierPickerState;
-  /** The row as written — the audit trail's record, shown rather than described. */
+  /** The row as written, the audit trail's record, shown rather than described. */
   appended: TierOverrideRow;
   /** Every other word this judgement now governs through its lemma family, reported so it is no surprise. */
   reach: string[];

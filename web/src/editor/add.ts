@@ -25,9 +25,10 @@ function sameAim(a: AddAim, b: AddAim): boolean {
 
 /**
  * How many words the editor may type into one queue: a guard on the entry field
- * against a paste into the wrong box or a stuck key, not a cost bound. The
- * route enforces only {@link MAX_SUBMITTED_WORDS}, because it cannot tell a
- * typed batch from a pasted one and must not be told.
+ * against a paste into the wrong box or a stuck key. Not a cost bound, since a
+ * paste sends up to {@link MAX_SUBMITTED_WORDS} through the same agent time. The
+ * route enforces only that cap, because it cannot tell a typed batch from a
+ * pasted one and must not be told.
  */
 export const MAX_QUEUED_WORDS = 50;
 
@@ -81,7 +82,6 @@ export function queueAdd(queue: readonly string[], typed: string): QueueResult {
   return { ok: true, queue: [...queue, word] };
 }
 
-/** Take a word back out. */
 export function unqueueAdd(queue: readonly string[], word: string): string[] {
   return queue.filter((queued) => queued !== word);
 }
