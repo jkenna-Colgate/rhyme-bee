@@ -207,6 +207,11 @@ export interface AddDeps {
    * standard for readings.
    */
   appealed?: readonly string[];
+  /**
+   * The evidence to judge against. `pinnedEvidenceContext()`, read afresh on
+   * every live add because the previous add may have written to the supplement.
+   */
+  context?: EvidenceContext;
 }
 
 /**
@@ -225,14 +230,14 @@ export interface AddDeps {
  * consumer of `AddOutcome` gets a value the write has already happened for.
  *
  * `deps` defaults to nothing at all, so a caller that wants the real add keeps
- * writing `add(words, aim)`. See `AddDeps` for why the three are injectable.
+ * writing `add(words, aim)`. See `AddDeps` for why each is injectable.
  */
 export async function add(
   words: readonly string[],
   aim: AddTarget,
   deps: AddDeps = {},
 ): Promise<AddOutcome> {
-  const outcome = await resolveAddOutcome(words, aim, pinnedEvidenceContext(), deps.author);
+  const outcome = await resolveAddOutcome(words, aim, deps.context ?? pinnedEvidenceContext(), deps.author);
   appendToSupplement(
     writtenReadings(outcome, deps.appealed ?? []),
     deps.supplementPath ?? resolve(root, "data", SUPPLEMENT),

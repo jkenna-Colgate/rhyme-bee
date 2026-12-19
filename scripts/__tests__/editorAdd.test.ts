@@ -17,13 +17,13 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Derivation, IndexDataSource } from "../../src/derivation.ts";
 import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
 import type { EvidenceContext, WordEvidence } from "../../src/supplementEvidence.ts";
 import type { AddTarget } from "../../web/src/editor/addOutcome.ts";
 import { parseSchedule } from "../../src/schedule.ts";
-import { add, printAddOutcome, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
+import { add, pinnedEvidenceContext, printAddOutcome, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
 import { parseDeferredReadings } from "../editorDeferred.ts";
 
 function context(overrides: {
@@ -282,6 +282,12 @@ describe("add, over a temp dir with a stubbed agent", () => {
   let dir: string;
   let supplementPath: string;
   let deferredPath: string;
+  // Parsing the pinned sources costs most of a second, and no test here writes to them.
+  let pinned: EvidenceContext;
+
+  beforeAll(() => {
+    pinned = pinnedEvidenceContext();
+  });
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-"));
@@ -310,6 +316,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
     });
 
     expect(outcome.words).toEqual([
@@ -334,6 +341,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
       appealed: ["gleeb"],
     });
 
@@ -349,6 +357,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
     });
 
     expect(readFileSync(supplementPath, "utf8")).not.toContain("Appealed");
@@ -364,6 +373,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"], zorp: ["Z", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
       appealed: ["zorp"],
     });
 
@@ -385,6 +395,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
       appealed: ["  Gleeb "],
     });
 
@@ -396,6 +407,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({}),
       supplementPath,
       deferredPath,
+      context: pinned,
       appealed: ["zorp"],
     });
 
@@ -407,6 +419,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({}),
       supplementPath,
       deferredPath,
+      context: pinned,
     });
 
     expect(outcome.words).toEqual([
@@ -431,6 +444,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ zorp: missed }),
       supplementPath,
       deferredPath,
+      context: pinned,
     });
 
     expect(parseDeferredReadings(readFileSync(deferredPath, "utf8"))).toEqual([
@@ -450,6 +464,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
+      context: pinned,
     });
 
     expect(outcome.words.map((w) => [w.word, w.outcome])).toEqual([
