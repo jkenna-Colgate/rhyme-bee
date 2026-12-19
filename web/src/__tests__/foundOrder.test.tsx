@@ -70,7 +70,9 @@ afterEach(() => {
 });
 
 const shownBonus = () =>
-  [...document.querySelectorAll('[aria-label="Bonus Words you have found"] .words__item')].map((el) => el.textContent);
+  [...document.querySelectorAll('[aria-label="Bonus Words you have found"] .words__item span:first-child')].map(
+    (el) => el.textContent,
+  );
 
 describe("the found-word order", () => {
   it("lets one toggle reorder the Bonus Words a real Session found", () => {

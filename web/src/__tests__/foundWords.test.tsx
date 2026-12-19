@@ -9,16 +9,10 @@ import { FoundWords } from "../FoundWords.tsx";
 let root: Root;
 let container: HTMLElement;
 
-function render(answers: string[], bonus: string[] = []) {
+function render(answers: string[], bonus: string[] = [], ended = false) {
   act(() =>
     root.render(
-      <FoundWords
-        answersHeading="Answers"
-        answers={answers}
-        bonus={bonus}
-        pointsFor={(w) => w.length}
-        empty="None yet."
-      />,
+      <FoundWords answers={answers} bonus={bonus} totalAnswers={9} pointsFor={(w) => w.length} ended={ended} />,
     ),
   );
 }
@@ -84,6 +78,17 @@ describe("the found words", () => {
   it("offers no toggle while there is nothing to sort", () => {
     render([]);
     expect(toggle()).toBeNull();
-    expect(container.textContent).toContain("None yet.");
+    expect(container.textContent).toContain("No Answers yet. Type one above.");
+  });
+
+  it("counts each group in its heading", () => {
+    render(["late", "eight"], ["skate"]);
+    const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent);
+    expect(headings).toEqual(["Answers, 2 of 9", "Bonus Words, 1"]);
+  });
+
+  it("stops pointing at the entry box once the Session has ended", () => {
+    render([], [], true);
+    expect(container.textContent).toContain("You found no Answers this time.");
   });
 });

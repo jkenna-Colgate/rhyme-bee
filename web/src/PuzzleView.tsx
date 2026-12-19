@@ -1019,15 +1019,13 @@ function RankBanner({ label }: { label: string }) {
 // --- The found lists -----------------------------------------------------------
 
 function FoundSessionWords({ session }: { session: Session }) {
-  const { found, totalAnswers } = session.progress();
   return (
     <FoundWords
-      answersHeading={`Answers, ${found} of ${totalAnswers}`}
       answers={session.foundAnswers}
       bonus={session.foundBonus}
+      totalAnswers={session.progress().totalAnswers}
       pointsFor={(word) => session.pointsFor(word)}
-      // Once the Session is over there is no entry control to point at.
-      empty={session.ended ? "You found no Answers this time." : "No Answers yet. Type one above."}
+      ended={session.ended}
     />
   );
 }
