@@ -1,7 +1,9 @@
 /**
- * The built Rhyme Index, loaded once on first use and shared by the editor
- * routes. It parses the artifact itself because `loadRhymeIndex` discards the
- * config, and the Tier picker needs the threshold the index was built with.
+ * The built Rhyme Index, shared by every editor route: a plugin holding its own
+ * copy would escape `forget()` and serve the superseded index after a rebuild.
+ * Loaded on first use, never at plugin construction, so `npm run dev` still
+ * starts with no index built. It parses the artifact itself because
+ * `loadRhymeIndex` discards the config, and the Tier picker needs its threshold.
  */
 
 import { readFileSync } from "node:fs";

@@ -1,7 +1,7 @@
 /**
  * The transport the Editor's Pass routes share: a JSON reply, and a body read
- * under a cap. Each route declares its own cap, sized to what it carries, so
- * changing one route's ceiling never changes another's.
+ * under a cap. Each route declares its own cap, sized to what it carries, and
+ * its own word shape, so changing what one route accepts never changes another.
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";

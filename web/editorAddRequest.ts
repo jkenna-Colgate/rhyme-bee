@@ -1,9 +1,9 @@
 /**
  * Parses an add Submit without the transport, so it can be tested without a dev
  * server. A batch names its target by date or, when raised from the Candidate
- * Queue, by Rhyme Key. The endpoint resolves a date to its key from
- * `data/schedule.json` rather than trusting a key from the browser, so a screen
- * that has drifted from the schedule cannot aim words at the wrong family.
+ * Queue, by Rhyme Key. For a date, the endpoint resolves the key from
+ * `data/schedule.json` rather than taking the browser's copy, so a screen that
+ * has drifted from the schedule cannot aim words at the wrong family.
  */
 
 import { normaliseWord } from "../src/cmudict.ts";

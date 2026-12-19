@@ -71,8 +71,9 @@ export default defineConfig(({ command }) => {
   return {
     root: rootDir,
     // `feedbackPlugin`, `supplementPlugin` and every `editor*` plugin are
-    // dev-only (`apply: "serve"`); the rest are build-only. The rasteriser
-    // `shareAssetPlugin` uses is a devDependency, so no request renders anything.
+    // dev-only (`apply: "serve"`); the others after `react()` are build-only.
+    // Pictures are made at build time, so the rasteriser is a devDependency and
+    // no request renders anything.
     plugins: [
       react(),
       deployHeadersPlugin(),

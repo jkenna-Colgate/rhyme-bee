@@ -30,8 +30,8 @@ export interface EditorStatusDeps {
 
 /**
  * The `try` covers the staleness read only, so a `null` from git stays a
- * rendered case. Unlike the other routes, no cause reaches the response: git's
- * failures and `indexStaleness` both quote absolute paths.
+ * rendered case. No cause reaches the response, as on the add route's staleness
+ * read: git's failures and `indexStaleness` both quote absolute paths.
  */
 export function editorStatusHandler(deps: EditorStatusDeps) {
   return async (_req: IncomingMessage, res: ServerResponse): Promise<void> => {

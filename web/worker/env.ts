@@ -1,6 +1,7 @@
 /**
  * Every binding here is declared in the committed `wrangler.jsonc`: a dashboard
- * binding is silently clobbered by a deploy from a config that lacks it. The
+ * binding is silently clobbered by a deploy from a config that lacks it. No
+ * access keys: a binding leaves no credential on the write path. The
  * shapes are written out rather than taken from `@cloudflare/workers-types`,
  * whose `Request` and `Response` collide with the DOM lib.
  */
@@ -32,7 +33,8 @@ export interface Env {
   ASSETS: AssetsBinding;
   /** The `rhyme-bee-flags` bucket. */
   APPEAL_QUEUE: AppealBucket;
-  /** Its own budget: a junk note files a public issue under the maintainer's token, so neither may starve the other. */
+  // Separate budgets: a junk Appeal costs an R2 object, a junk note a public issue
+  // under the maintainer's token, and neither may starve the other.
   APPEAL_LIMITER: RateLimiter;
   FEEDBACK_LIMITER: RateLimiter;
   /** Its own budget, so a burst of records cannot use up a player's Appeals. */

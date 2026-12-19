@@ -60,7 +60,8 @@ export function editorDeclineHandler(deps: EditorDeclineDeps) {
       const appended: Decline = { word: asked.word, rhymeKey: asked.rhymeKey };
       appendDecline(path, appended);
       // Takes the pair off the Unconfirmed Rhyme list (ADR-0017). Written after the
-      // Decline, so a failure here still leaves the ruling made.
+      // Decline, so a failure here still leaves the ruling made and the Judge
+      // does not send the pair again.
       const listed = withoutUnconfirmed(readOptional(unconfirmedPath), asked.word, asked.rhymeKey);
       if (listed.removed > 0) writeFileSync(unconfirmedPath, listed.text);
       const result: DeclineWriteResult = { appended, unlisted: listed.removed > 0 };

@@ -52,6 +52,7 @@ export function editorAddHandler(deps: EditorAddDeps) {
 
     let outcome: AddOutcome | null = null;
     if (asked.words.length === 0) {
+      // An empty Submit never reaches runAdds, so it cannot write to data/.
       let stale: boolean;
       try {
         stale = deps.staleness().stale;
@@ -102,7 +103,7 @@ export function editorAddHandler(deps: EditorAddDeps) {
     const result: AddSubmitResult = {
       outcome,
       rebuilt,
-        // `null` when the batch named no date: there is no day on screen to hand back.
+      // `null` when the batch named no date: there is no day on screen to hand back.
       readout: rebuilt.ok && asked.date !== null ? readDay(deps, asked.date) : null,
       seedWords: testSeedWords(deps, outcome, rebuilt.ok),
     };

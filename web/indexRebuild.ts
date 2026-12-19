@@ -5,7 +5,8 @@
  *
  * `shell: true` is what finds `npm`'s `.cmd` shim on Windows, so the child held
  * here is the shell, and an abandoned build must be ended with `killTree`.
- * `spawn` and `kill` are injected because `killTree` fires a real `taskkill`.
+ * `spawn` and `kill` are separate deps, because `killTree` fires a real
+ * `taskkill` that a test's fabricated child would aim at a fabricated pid.
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
