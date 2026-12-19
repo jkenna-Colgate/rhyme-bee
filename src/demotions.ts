@@ -13,7 +13,7 @@
 
 import { normaliseWord } from "./cmudict.ts";
 
-/** The rejection a demoted word will earn — the file's second column. */
+/** The rejection a demoted word will earn: the file's second column. */
 export type DemotionReason = "proper-noun" | "not-a-known-word";
 
 /** In the demote gesture's order; the parser, the write route and the day view's buttons all check against it. */

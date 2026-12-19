@@ -189,10 +189,10 @@ export function parseWordhoodReply(raw: string, words: readonly string[]): Wordh
 // ---- the Tier question ---------------------------------------------------------
 
 /**
- * Asked only of a written-in word with no knownness, and only the maintainer's
- * default (ADR-0021, amended 2026-11-02). It asks about Retrieval because a model
- * asked whether a word is known answers recognition and over-promotes transparent
- * compounds (ADR-0015).
+ * Asked only of a word a Batch wrote in with no knownness, and its answer never
+ * lands: it is only the maintainer's default on the ruling list (ADR-0021, amended
+ * 2026-11-02). It asks about Retrieval because a model asked whether a word is
+ * known answers recognition and over-promotes transparent compounds (ADR-0015).
  */
 const TIER_QUESTION = `You are helping Tier words for Rhyming Bee, a daily word game. The player is given a Seed Word and types as many words that rhyme with it as they can think of. A word that rhymes scores as an Answer when an ordinary player could be expected to come up with it, and is a Bonus Word, accepted without scoring, when almost nobody would. Each word below rhymes with the Seed Word it is listed with, and is a word, so do not rule on either. Rule on one thing: would an ordinary player think of this word, unprompted, when hunting rhymes for that Seed Word?
 

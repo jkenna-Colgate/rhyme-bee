@@ -35,7 +35,7 @@ export interface PinnedInputs {
   cmudict: string;
   /** The wordhood word list, one per line. */
   words: string;
-  /** The names list, one per line — used only to label a Proper Noun rejection. */
+  /** The names list, one per line, used only to label a Proper Noun rejection. */
   names: string;
   /** The word-prevalence norms, as CSV (ADR-0003). */
   prevalence: string;

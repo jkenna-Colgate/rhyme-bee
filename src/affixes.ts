@@ -127,7 +127,7 @@ export const SUFFIXES: readonly Suffix[] = [
 /** So a suffix can refuse a participle base that its `ed`-prefixed variant owns. */
 const SUFFIX_SPELLINGS = new Set(SUFFIXES.map((suffix) => suffix.spelling));
 
-/** True when the two phonemes are the same consonant — a geminate at the seam. */
+/** True when the two phonemes are the same consonant: a geminate at the seam. */
 function geminates(stemEnd: Phoneme | undefined, suffixStart: Phoneme): boolean {
   return stemEnd === suffixStart && !isVowel(suffixStart);
 }

@@ -29,7 +29,7 @@ export interface WordEvidence {
   target: RhymeKey;
   isWord: boolean;
   isName: boolean;
-  /** Its own CMUdict readings — the pronunciation-correction case, when non-empty. */
+  /** Its own CMUdict readings: the pronunciation-correction case, when non-empty. */
   direct: ReadingEvidence[];
   /** True if any direct reading's Rhyme Key already equals the target. */
   rhymesDirectly: boolean;
@@ -53,7 +53,7 @@ export interface ComposedReading {
   tail: WordReading;
 }
 
-/** The pinned inputs `gatherEvidence` reads against — one Rhyme Index's worth. */
+/** The pinned inputs `gatherEvidence` reads against: one Rhyme Index's worth. */
 export interface EvidenceContext {
   pronunciations: ReadonlyMap<string, Pronunciation[]>;
   words: ReadonlySet<string>;

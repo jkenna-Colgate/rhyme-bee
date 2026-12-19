@@ -19,7 +19,7 @@ import {
 export interface CurationOptions {
   /** Inclusive Answer-count band a shippable Puzzle must fall in. */
   sizeBand: { min: number; max: number };
-  /** Rhyme Keys whose pronunciation is unstable across accents — excluded. */
+  /** Rhyme Keys whose pronunciation is unstable across accents, excluded. */
   accentUnstable?: ReadonlySet<RhymeKey>;
   /** Representative word -> note explaining why the Seed is blocked. */
   blocked?: ReadonlyMap<string, string>;
@@ -78,7 +78,7 @@ export interface CurationReport {
  * inflections (`breathtaking`) is better named by its native word. Shortest never
  * leads: abbreviations that hold wordhood are always shorter than their words.
  *
- * Ahead of all of it, a word that is an Unconfirmed Rhyme on any key ranks last
+ * Before any of these, a word that is an Unconfirmed Rhyme on any key is ranked last
  * (ADR-0012 amended). It is not removed, because every family needs a name in the
  * report; a family so named is never a candidate nor a repair's Seed Word.
  */

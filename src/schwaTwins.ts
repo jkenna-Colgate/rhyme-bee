@@ -7,8 +7,8 @@
  * does not twin with `storm`. Without them `mine` would twin with `lion`.
  *
  * The five constants below restate `normalise.ts`'s private ones, since reading
- * manufacture is frozen (ADR-0011) and offers no seam. If that rule is ever
- * amended, these need the same change.
+ * manufacture is frozen (ADR-0011) and offers no seam: a limit changed in either
+ * file must change in both.
  */
 
 import { isVowelSound, type RhymeKey } from "./phonology.ts";

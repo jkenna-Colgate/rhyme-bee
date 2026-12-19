@@ -18,9 +18,9 @@ import type { Pronunciation } from "./phonology.ts";
 export interface CoverageTarget {
   /** Surface form -> its pronunciations (mutated in place). */
   pronunciations: Map<string, Pronunciation[]>;
-  /** The wordhood gate — read only; derivation never adds to it. */
+  /** The wordhood gate, read only; derivation never adds to it. */
   words: ReadonlySet<string>;
-  /** Proper nouns — read only; a name is never given a reading. */
+  /** Proper nouns, read only; a name is never given a reading. */
   names: ReadonlySet<string>;
   /** Lemma -> knownness. Bounds the candidate set to attested vocabulary. */
   prevalence: ReadonlyMap<string, number>;

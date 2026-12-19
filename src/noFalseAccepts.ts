@@ -9,9 +9,7 @@
  * Nothing the hunt finds lands on the Judge's word: a correction here would be an
  * Overrule, and once the maintainer has left nothing undoes a wrong Demotion. So
  * high-confidence doubts go on the ruling list, and below that the Answer stays
- * scored. The day passes when every listed Answer is ruled and none corrected or
- * demoted still scores after the rebuild. Leaving or keeping is a ruling; a skip
- * is not, and fails the day, since the Answer stays scored on nobody's word.
+ * scored. A skip fails the day, since the Answer then stays scored on nobody's word.
  */
 
 import { reachesKeyOnlyByAppended, type MarkedReading } from "./appendedReadings.ts";

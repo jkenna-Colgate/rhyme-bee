@@ -267,8 +267,8 @@ export function nextDateOf(
 
 /**
  * The Seed Word for a date, pinned to its recorded Rhyme Key so an ambiguous
- * representative cannot misfire into another Puzzle. A Puzzle come round again on
- * a later lap is not announced. Null means no Daily Puzzle: play Free Play.
+ * representative cannot misfire into another Puzzle. A Puzzle that comes round
+ * again on a later lap is not announced. Null means no Daily Puzzle: play Free Play.
  */
 export function seedForDate(schedule: Schedule | null, isoDate: string): SeedWord | null {
   if (schedule === null) return null;

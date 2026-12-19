@@ -10,7 +10,8 @@
  * reading from a transcribed one only by its shape (`isGeneratedVariantOf` in
  * src/rhymeIndex.ts), so a replacing rule that runs after an appending one must
  * rewrite the variant as it rewrites its source, or that recogniser must be
- * taught the difference, or a Seed Word can be pinned to the variant.
+ * taught the difference, or a Seed Word can be pinned to the variant. An
+ * appending rule must also stay where its reach was measured (ADR-0010, appendix).
  */
 
 import {
@@ -40,7 +41,7 @@ export interface NormalisationTarget {
 }
 
 export interface NormalisationRule {
-  /** Stable identifier, also stated in the Judge's prompt. */
+  /** Stable identifier; it keys the rule's line in the Judge's prompt (`NORMALISATION_LINES`). */
   name: string;
   /**
    * True for a rule that decides a Rhyme but must not reach the reading a Weak
@@ -75,6 +76,8 @@ function mergeCotCaught(reading: Pronunciation): Pronunciation {
   );
 }
 
+// `schwaTwins.ts` restates these five; a limit changed here must change there.
+
 /** The schwa, and the sonorants that can carry a syllable without one. */
 const SCHWA = "AH";
 const SYLLABIFIABLE_SONORANTS = new Set(["L", "N", "M"]);
@@ -106,9 +109,9 @@ const LIQUIDS = new Set(["L", "R"]);
  *     hold their own syllable (`museum` must not rhyme with `dream`).
  *   - Never after a liquid (`forum` must not join `storm`).
  *
- * The last two limits stand provisional (ADR-0018). `UW2` still absorbs, so
- * `spiritual` and its like stay off `cool` only because the supplement writes
- * their "oo" unstressed.
+ * The `ER` and `EY` limit and the liquid limit stand provisional (ADR-0018).
+ * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
+ * the supplement writes their "oo" unstressed.
  *
  * A word it reaches has two Rhyme Keys, so it cannot be a Seed Word without an
  * explicit key.
@@ -299,7 +302,8 @@ const SYLLABIC_N_VOWELS = new Set([SCHWA, WEAK_IH]);
  *
  * It replaces, so `water` respells "WAH-dur". The syllabic consonant's variant
  * keeps its t (`metal` read "met-l"), harmless since the full reading carries the
- * join. The tap opens the syllable after it, so a Weak Rhyme never sees it.
+ * join. Not `scoringOnly`, harmlessly: the tap opens the syllable after it, so it
+ * is never in the last-syllable rime a Weak Rhyme compares.
  */
 const tap: NormalisationRule = {
   name: "tap",
@@ -387,6 +391,7 @@ const BEFORE_R_VOWEL_MERGES = new Map([["AE", "EH"]]);
  *
  * It replaces, so `here` and `beer` respell alike. `cure` and `core` stay two
  * Puzzles: "uu" before r against "or" is split word by word in General American.
+ * Not `scoringOnly`: the contrast is no more audible to a Weak Rhyme than to a Rhyme.
  */
 const vowelBeforeR: NormalisationRule = {
   name: "vowel-before-r",

@@ -52,7 +52,7 @@ export interface TieredVerdict {
   pronunciation: Pronunciation;
   /** Plain-English respelling of that pronunciation, stress marked. */
   respelling: string;
-  /** Letter count of the surface form — exposed so scoring can be built later. */
+  /** Letter count of the surface form, exposed so scoring can be built later. */
   length: number;
   /** Word-prevalence score, or null when the word is absent from the data. */
   knownness: number | null;

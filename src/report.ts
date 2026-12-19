@@ -10,7 +10,7 @@ export interface Refused {
   error: string;
 }
 
-/** Build a refusal. Assignable to any `Validated<Key, T>` — it never needs `T`. */
+/** Build a refusal. Assignable to any `Validated<Key, T>`: it never needs `T`. */
 export function refuse(error: string): Refused {
   return { ok: false, error };
 }

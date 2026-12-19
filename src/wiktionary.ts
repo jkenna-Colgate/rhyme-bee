@@ -7,9 +7,8 @@
  * A transcription is read into ARPABET with CMUdict's habits, so notation is not
  * taken for sound (`sphere` /sfɪɚ/ is `S F IH1 R`, a tap is `T`), then normalised.
  * The reading is approximate; a word it misreads is only sent to the Judge, who
- * sees none of it. What cannot be read is dropped, not half read. An unmarked
- * transcription stresses its first vowel, right for the monosyllables Wiktionary
- * leaves unmarked and most of the rest. Alternatives are each a reading.
+ * sees none of it. An unmarked transcription stresses its first vowel, right for
+ * the monosyllables Wiktionary leaves unmarked and most of the rest.
  */
 
 import { applyNormalisation } from "./normalise.ts";

@@ -88,7 +88,7 @@ export interface SubmissionResult {
   rankChange?: RankChange;
 }
 
-/** The durable record of a finished game — a snapshot, so retuning never rewrites it. */
+/** The durable record of a finished game: a snapshot, so retuning never rewrites it. */
 export interface PuzzleResult {
   date: string;
   seed: string;
@@ -348,12 +348,12 @@ export class Session {
     return outcome(this.context, this.state);
   }
 
-  /** The Answers not yet found, in the Puzzle's order — half of the Reveal. */
+  /** The Answers not yet found, in the Puzzle's order: half of the Reveal. */
   missedAnswers(): PuzzleEntry[] {
     return missedAnswers(this.context, this.state);
   }
 
-  /** The Bonus Words never collected, in the Puzzle's order — the other half. */
+  /** The Bonus Words never collected, in the Puzzle's order: the other half. */
   missedBonusWords(): PuzzleEntry[] {
     return missedBonusWords(this.context, this.state);
   }

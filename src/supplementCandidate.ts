@@ -13,7 +13,7 @@ import { isAppealedVerdict, type AppealedVerdict } from "./verdict.ts";
 export interface SupplementCandidate {
   /** A player's Submission on an Appeal, or an editor's add: the word being ruled on. */
   word: string;
-  /** The Seed Word it was held against — what it must rhyme with. */
+  /** The Seed Word it was held against: what it must rhyme with. */
   seedWord: string;
   /** The Seed's pinned Rhyme Key: the target a corrected reading must reach. */
   seedRhymeKey: string;
@@ -61,7 +61,7 @@ const REPORT_FIELDS = new Set([
   "engineRespelling",
 ]);
 
-/** The accepted Submission shape — the engine's own, letters only. */
+/** The accepted Submission shape: the engine's own, letters only. */
 const SUBMISSION_SHAPE = /^[a-z]+$/;
 /** Space-separated ARPABET with the stress digits stripped, as `rhymeKeyOf` emits. */
 const RHYME_KEY_SHAPE = /^[A-Z]+( [A-Z]+)*$/;

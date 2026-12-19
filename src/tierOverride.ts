@@ -74,8 +74,9 @@ export interface WordLayers {
  * editor's verdicts, the job's moves, a locked editor verdict (ADR-0015 amended).
  * A move over an editor's Answer verdict keeps the editor's rarity; otherwise it
  * keeps a measured value that already makes an Answer and takes the rare-Answer
- * sentinel where it does not. Every reader goes through this, so the screen
- * cannot drift from the next rebuild.
+ * sentinel where it does not: a word players produce and few recognise is still
+ * rare by the measure the rare bonus is drawn on. Every reader goes through this,
+ * so the screen cannot drift from the next rebuild.
  */
 export function layeredValue(
   layers: WordLayers,
@@ -272,7 +273,7 @@ export interface TierOverrideTarget {
 export interface AppliedTierOverride {
   word: string;
   verdict: TierVerdict;
-  /** The value written, or null for a `none` — which withdraws rather than sets. */
+  /** The value written, or null for a `none`, which withdraws rather than sets. */
   patched: number | null;
   /** How many rows the word carries; more than one is a reversal. */
   rows: number;
@@ -388,7 +389,7 @@ export function checkTierSentinels(knobs: TierKnobs): SentinelFault[] {
   return faults;
 }
 
-/** What a sentinel produces: which Tier, and — for an Answer — whether it is rare. */
+/** What a sentinel produces: which Tier, and (for an Answer) whether it is rare. */
 interface Outcome {
   tier: Tier;
   rare: boolean;

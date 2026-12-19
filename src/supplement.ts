@@ -13,7 +13,7 @@ export interface SupplementTarget {
   pronunciations: Map<string, Pronunciation[]>;
   /** The wordhood gate (mutated in place); added words are granted wordhood. */
   words: Set<string>;
-  /** Proper nouns — read only; the supplement never overrides name-hood. */
+  /** Proper nouns, read only; the supplement never overrides name-hood. */
   names: ReadonlySet<string>;
 }
 

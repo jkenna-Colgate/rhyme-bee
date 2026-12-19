@@ -201,7 +201,7 @@ const KNEW: Record<UndecidedRhyme["knew"], (key: RhymeKey) => string> = {
 };
 
 /**
- * A reading confirming may write: one that reaches the key once Normalisation has
+ * The reading confirming may write: one that reaches the key once Normalisation has
  * read it, as the Judge's own must to land. One that misses would leave the word no
  * Rhyme on the key it was confirmed for.
  */
@@ -317,8 +317,8 @@ export function parseTier(input: string, judge?: TierRuling): Decision | null {
 // ---- a written-in word that scores ---------------------------------------------
 
 /**
- * That it scores with nobody having looked, and the Retrieval question. Enter keeps
- * the Tier it holds and writes nothing. The Judge is not asked: over the
+ * Shows that the word scores with nobody having looked, then the Retrieval question.
+ * Enter keeps the Tier it holds and writes nothing. The Judge is not asked: over the
  * maintainer's blind marks it called half the marked Answers Bonus Words.
  */
 export function writtenInAnswerPrompt(written: WrittenInAnswer, answerLine: number): string[] {

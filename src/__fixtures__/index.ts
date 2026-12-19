@@ -1,12 +1,12 @@
 /**
  * Builds a RhymeIndex over the mini fixtures. This fixture IS the pinned data
- * for the test suite, so it is the source of truth for the verdicts below — the
+ * for the test suite, so it is the source of truth for the verdicts below: the
  * tests assert verdicts, never the mechanism that produces them.
  *
  * It builds them the way the shipped build does: one call to
  * `manufactureIndexData`, which runs all four stages in the committed order
  * (#106). The alternative was a helper that ran only the tail, which left two
- * compositions of the stage order in the repo — and the one the tests exercised
+ * compositions of the stage order in the repo, and the one the tests exercised
  * was not the one that ships.
  */
 
@@ -22,7 +22,7 @@ import { buildSlice, type FixtureSlice } from "./build.ts";
 // address when a test runs in a browser-like environment.
 const cmudictText = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "mini.cmudict"), "utf8");
 
-/** Common English words (lower-cased). Wordhood gate — excludes names. */
+/** Common English words (lower-cased). Wordhood gate; excludes names. */
 const words = new Set<string>([
   "ate", "eight", "late", "collate", "impregnate", "adjudicate",
   "defenestrate", "objurgate", "chocolate", "commensurate", "hat",
@@ -34,7 +34,7 @@ const words = new Set<string>([
   "docked", "talked", "walked", "balked", "stalked", "hawked",
   "ball", "doll", "for", "far", "born", "barn", "cord", "card",
   // The syllabic-consonant variant and the two vowels it must not touch: a
-  // stressed one (`pool`) and a full unstressed one (`crayon`) — issue #74.
+  // stressed one (`pool`) and a full unstressed one (`crayon`), issue #74.
   "cool", "pool", "gruel", "duel", "crewel", "renewal", "crane", "crayon",
   // The ADR-0003 anchor the Tier sitting named (#310): `docility` for `facility`.
   "facility", "docility", "servility",
@@ -44,15 +44,15 @@ const words = new Set<string>([
   // `grates` is a real word we deliberately leave out of CMUdict: it passes
   // the wordhood gate but has no pronunciation, exercising the truthful
   // no-pronunciation verdict (a player hears it rhyming with `plates`, but the
-  // engine has nothing to rhyme-test) — issue #28.
+  // engine has nothing to rhyme-test), issue #28.
   "grates",
   // Stress promotion (issue #73): `module` gains a promoted reading; the rest
-  // are what the rule must not reach — a word-final vowel and a lone
+  // are what the rule must not reach: a word-final vowel and a lone
   // inflectional coda.
   "module", "happy", "smelly", "high", "buy", "eye", "arrows", "nose",
   // Coverage derivation (issue #76): both are real words with wordhood and a
   // prevalence score but no CMUdict reading, so the build composes one from a
-  // stem it already reads — `docked` and `walked`. They sit in the `AA K T`
+  // stem it already reads, `docked` and `walked`. They sit in the `AA K T`
   // family on purpose, which no other suite counts.
   "undocked", "outwalked",
   // Suffix derivation (issue #77). Each stem carries a reading; each suffixed
@@ -60,7 +60,7 @@ const words = new Set<string>([
   // composed reading has something to be adjudicated against: `-er` on
   // `abolish`/`polish`, `-ness` on `youthful`/`truthful`, `-ly` on
   // `zestful`/`restful` (the degemination case) and `abashed`/`unabashed`, and
-  // `-er` on `yodel` through both its spellings — `yodeller` is the undoubling
+  // `-er` on `yodel` through both its spellings; `yodeller` is the undoubling
   // stem candidate. Each pair is its own Rhyme Key family, which no other suite
   // counts.
   "abolish", "abolisher", "polish", "polisher",
@@ -106,14 +106,14 @@ const prevalence = new Map<string, number>([
   // still rejects as not a known word.
   ["unwalked", 2.0],
   ["cool", 2.5], ["pool", 2.5], ["gruel", 1.6], ["duel", 2.0],
-  // `crewel` is a kind of yarn almost nobody knows — a Bonus Word, so the
+  // `crewel` is a kind of yarn almost nobody knows, a Bonus Word, so the
   // syllabic variant is exercised on both sides of the knownness threshold.
   ["crewel", 0.4], ["renewal", 2.3], ["crane", 2.4], ["crayon", 2.4],
   // Suffix derivation (issue #77). Every derived word needs a knownness of its
   // own: `-er` and `-ly` forms are not lemmas the prevalence data would carry,
   // so the derivation target set requires them here. `yodeler` and `yodeller`
   // sit below the threshold, so the pair tiers as Bonus Words on the ordinary
-  // rule — the same split #76 exercised, on this slice's suffixes.
+  // rule, the same split #76 exercised, on this slice's suffixes.
   ["abolish", 2.0], ["abolisher", 1.4], ["polish", 2.3], ["polisher", 1.5],
   ["youthful", 2.2], ["youthfulness", 1.8], ["truthful", 2.3], ["truthfulness", 1.9],
   ["zestful", 1.5], ["zestfully", 1.3], ["restful", 2.0], ["restfully", 1.7],
@@ -139,7 +139,7 @@ export const KNOWNNESS_THRESHOLD = 1.0;
  *
  * The fixture keeps its data as maps and sets because that is how it is legible,
  * and everything here is folded into those and then serialised back to the
- * upstream text formats — because the build parses its own inputs (#100), and a
+ * upstream text formats, because the build parses its own inputs (#100), and a
  * caller that handed over parsed structures would be back to holding the stages
  * in the right order itself. A reading given here *replaces* the fixture's, the
  * way `set` did when tests assembled the data by hand.
@@ -187,7 +187,7 @@ function testSlice(inputs: TestInputs): FixtureSlice {
 
 /**
  * A test index, built by the same call `npm run build:index` makes: all four
- * stages — demotions, supplement, coverage, normalisation — in the committed
+ * stages (demotions, supplement, coverage, normalisation) in the committed
  * order, over this fixture's inputs (#106). Tests go through here rather than
  * calling `new RhymeIndex` so the verdicts they assert are the verdicts a real
  * build would produce, including the guardrail table, which every stage has to
@@ -207,7 +207,7 @@ export function makeTestIndex(inputs: TestInputs = {}): RhymeIndex {
 }
 
 /**
- * The raw inputs *parsed but unbuilt*, as a stage sees them before it runs —
+ * The raw inputs *parsed but unbuilt*, as a stage sees them before it runs,
  * for a test that exercises one stage directly and asserts on what that stage
  * did to the data. A test that wants the verdicts of a finished index wants
  * `buildTestIndex` instead. Copies throughout, so a stage's mutations stay in
