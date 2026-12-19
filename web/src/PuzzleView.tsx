@@ -5,8 +5,7 @@
  * celebrated Bonus Word, or one of the six rejection reasons, each distinctly
  * (ADR-0005). Running Score, Rank, the Rank ladder, progress and the found list
  * are always on the page, read off the `Session` facade via its `score()` /
- * `rank()` / `ladder()` / `nextRank()` / `progress()` methods. It holds no game logic, so it is left untested, like
- * `scripts/play.ts`.
+ * `rank()` / `ladder()` / `nextRank()` / `progress()` methods. It holds no game logic.
  *
  * The Reveal (#62) is the same story: the view owns only the give-up gate — the
  * button, the confirmation, and dropping the entry control once the Session is
@@ -282,7 +281,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
                   <RankBanner
                     key={`rank-${seq}`}
                     label={last.rankChange.to.label}
-                    top={last.rankChange.to.index === topRank(session)}
+                    top={last.rankChange.to.index === topRankIndex(session)}
                   />
                 )}
               </div>
@@ -702,21 +701,17 @@ function RankLine({ session, kind }: { session: Session; kind: PuzzleKind }) {
 function rankStillToGo(session: Session): string | null {
   const next = session.nextRank();
   if (next === null) return "Every Answer found";
-  if (session.rank().index + 1 === topRank(session)) return null;
+  if (session.rank().index + 1 === topRankIndex(session)) return null; // see RankLadder
   return `${next.pointsAway} to ${next.label}`;
 }
 
-/**
- * The top Rank is an easter egg and not a goal (#349): nothing names it until the
- * Session holds it, so a player aims for a good haul rather than every Answer.
- */
-function topRank(session: Session): number {
+function topRankIndex(session: Session): number {
   return session.ladder().length - 1;
 }
 
 function HeldRank({ session }: { session: Session }) {
   const { label, index } = session.rank();
-  return <RankName label={label} top={index === topRank(session)} />;
+  return <RankName label={label} top={index === topRankIndex(session)} />;
 }
 
 function RankName({ label, top }: { label: string; top: boolean }) {
@@ -729,7 +724,9 @@ function RankName({ label, top }: { label: string; top: boolean }) {
  */
 function RankLadder({ session, kind }: { session: Session; kind: PuzzleKind }) {
   const held = session.rank().index;
-  const top = topRank(session);
+  const top = topRankIndex(session);
+  // The top Rank is an easter egg, not a goal: a player aims for a good share of
+  // the Answers, so nothing names it until the Session holds it.
   const shown = held === top ? session.ladder() : session.ladder().slice(0, top);
   const ranks = shown.map(({ label, points }, index) => (
     <li key={label} className={ladderRankClass(index, held)} aria-current={index === held || undefined}>
