@@ -69,18 +69,31 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the answer order", () => {
-  it("goes back to the order found when a new Puzzle opens", () => {
+const shownBonus = () =>
+  [...document.querySelectorAll('[aria-label="Bonus Words you have found"] .words__item span:first-child')].map(
+    (el) => el.textContent,
+  );
+
+describe("the found-word order", () => {
+  it("lets one toggle reorder the Bonus Words a real Session found", () => {
+    type("sate");
+    type("objurgate");
+    expect(shownBonus()).toEqual(["★ objurgate", "★ sate"]);
+    click(sortToggle()!);
+    expect(shownBonus()).toEqual(["★ sate", "★ objurgate"]);
+  });
+
+  it("goes back to alphabetical when a new Puzzle opens", () => {
     expect(seedWord()).toBe("ate");
     type("late");
     click(sortToggle()!);
-    expect(sortToggle()!.getAttribute("aria-pressed")).toBe("true");
+    expect(sortToggle()!.getAttribute("aria-pressed")).toBe("false");
 
     click(buttonNamed("Free play"));
     expect(seedWord()).toBe("ate");
     expect(sortToggle()).toBeNull();
     type("late");
 
-    expect(sortToggle()!.getAttribute("aria-pressed")).toBe("false");
+    expect(sortToggle()!.getAttribute("aria-pressed")).toBe("true");
   });
 });
