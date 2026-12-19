@@ -13,10 +13,10 @@
  * drift between two copies.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
-import { withStress, type Pronunciation, type RhymeKey } from "../phonology.ts";
+import { withStress, type Pronunciation, type RhymeKey, type Vowel } from "../phonology.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
 import { isAccepted } from "../verdict.ts";
 
@@ -282,7 +282,9 @@ describe("withStress", () => {
     expect(withStress("UW0", 2)).toBe("UW2");
   });
 
-  it("refuses a consonant, which has no stress to rewrite", () => {
-    expect(() => withStress("T", 2)).toThrow(/consonant/);
+  it("takes only a vowel, which has a stress to rewrite", () => {
+    expectTypeOf(withStress).parameter(0).toEqualTypeOf<Vowel>();
+    // @ts-expect-error a consonant has no stress digit
+    expectTypeOf(withStress).toBeCallableWith("T", 2);
   });
 });

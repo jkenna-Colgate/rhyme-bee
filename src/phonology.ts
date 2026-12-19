@@ -47,9 +47,8 @@ export function withSound(phoneme: Phoneme, sound: Phoneme): Phoneme {
 export type Vowel = `${string}${0 | 1 | 2}`;
 
 /** Swap a vowel's stress while keeping its sound: `withStress("UW0", 2)` is `"UW2"`. */
-export function withStress(phoneme: Phoneme, stress: 0 | 1 | 2): Vowel {
-  if (!isVowel(phoneme)) throw new Error(`withStress: ${phoneme} is a consonant and has no stress`);
-  return `${bareSound(phoneme)}${stress}`;
+export function withStress(vowel: Vowel, stress: 0 | 1 | 2): Vowel {
+  return `${bareSound(vowel)}${stress}`;
 }
 
 /** True for a vowel carrying primary or secondary stress, either of which can open a Rhyme Key. */

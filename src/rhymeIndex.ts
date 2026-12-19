@@ -12,6 +12,7 @@
 
 import {
   bareSound,
+  isVowel,
   rhymeKeyOf,
   stressOf,
   withSound,
@@ -174,7 +175,7 @@ function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronuncia
   }
   if (diffIndex === -1) return false; // identical readings, not a variant
   const original = earlier[diffIndex]!;
-  if (stressOf(original) !== 0) return false;
+  if (!isVowel(original) || stressOf(original) !== 0) return false;
   const promoted = withStress(original, 2);
   if (candidate[diffIndex] === promoted) return true;
   // The `vowel-before-r` rule runs after promotion and respells a vowel it has

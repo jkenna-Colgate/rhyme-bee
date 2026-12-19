@@ -505,7 +505,7 @@ function promotedVariantsOf(reading: Pronunciation): Pronunciation[] {
   if (vowelIndex === null) return [];
 
   const vowel = reading[vowelIndex]!;
-  if (stressOf(vowel) !== 0) return [];
+  if (!isVowel(vowel) || stressOf(vowel) !== 0) return [];
   if (REDUCED_VOWELS.has(bareSound(vowel))) return [];
 
   // A word-final vowel sits in the reduction position, and a lone `Z` or `D` is
