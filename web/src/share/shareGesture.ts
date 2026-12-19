@@ -1,62 +1,19 @@
 /**
- * The act of sharing a Rank, with no view attached: a Rank in, the outcome of
- * sharing it out (#196, #204).
- *
- * Two browsers, two gestures. Where there is a native share sheet the URL goes
- * into it and the player picks a destination; where there is not — most desktop
- * browsers — it goes onto the clipboard instead, because sharing that worked
- * only on a phone would be sharing that half the players cannot do. The caller
- * is told which happened, since the two need different confirmations: a share
- * sheet is its own feedback and a silent clipboard write is not.
- *
- * ## Why the browser arrives as arguments
- *
- * `navigator.share` and `navigator.clipboard` are the branch condition, and code
- * that reads them for itself can only be tested in whichever browser the suite
- * happens to run in — which would leave the fallback path, the one that exists
- * *because* environments differ, covered in exactly one environment. They arrive
- * as parameters instead. That is also why this is a module and not a handler
- * inside `PuzzleView`: the view is untested by convention, and these branches
- * are the feature.
- *
- * ## What this cannot do
- *
- * Nothing here can touch a Session. It is handed a Rank's label and a ladder,
- * and has no access to the Session, the Answers, or anything that could end or
- * alter a Puzzle — sharing is not a Reveal, and a player who shares mid-Puzzle
- * plays on. It cannot disclose anything either: the URL it sends names a Rank
- * and nothing else, so no date, Seed Word or Score leaves the tab.
- *
- * The URL itself is neither built nor looked up here. Both are `shareTargets`'
- * work, the same projection the build maps over to decide which files to write,
- * so a link this module sends is a link some file exists for.
+ * Shares a Rank: into the native share sheet where there is one, onto the
+ * clipboard otherwise, and says which. The browser's capabilities arrive as
+ * arguments so both paths are testable. It sees only a Rank's label and the
+ * ladder, so sharing can neither alter a Session nor disclose an Answer.
  */
 
 import type { LadderRank } from "../../../src/scoring.ts";
 import { shareTargetFor } from "./shareTargets.ts";
 
-/**
- * The only thing about the player's Rank that sharing needs: what it is called.
- *
- * Deliberately narrower than the engine's `Rank`, which a caller may pass
- * unchanged. The Score behind the Rank, and how much of the Puzzle it leaves
- * unfound, are not this module's business and are not in its reach.
- */
+/** Narrower than the engine's `Rank` on purpose: the Score is out of reach. */
 export interface ShareableRank {
   label: string;
 }
 
-/**
- * Everything sharing needs from outside itself.
- *
- * Two of these describe the deployment and two describe the browser, and they
- * are one bag rather than two because a caller has to supply all four in the
- * same breath and no case wants a subset. The browser's two are optional
- * because both are genuinely absent somewhere: a desktop browser may have no
- * share sheet, and a page served over plain HTTP has no clipboard. A caller
- * passes `navigator.share` and `navigator.clipboard.writeText`, each bound, and
- * leaves out whichever this browser lacks.
- */
+/** Pass `navigator.share` and `navigator.clipboard.writeText` bound, leaving out whichever is missing. */
 export interface ShareContext {
   /** Where this build is served from, for the absolute URL the card needs. */
   origin: string;
@@ -69,22 +26,12 @@ export interface ShareContext {
 }
 
 /**
- * What happened, in the four forms a control has to confirm differently.
- *
- * `dismissed` is distinct from `failed` because a player who opened the sheet
- * and backed out chose that, and telling them something went wrong would be
- * wrong. `failed` is the only one that needs an apology, and it stays a value
- * rather than a thrown error: a control that explodes mid-Puzzle over a refused
- * clipboard would be a worse bug than the one it is reporting.
+ * `dismissed` is not `failed`: backing out of the sheet was the player's choice.
+ * A failure is a value, not a throw, so a refused clipboard cannot crash a Puzzle.
  */
 export type ShareOutcome = "shared" | "copied" | "dismissed" | "failed";
 
-/**
- * Share the URL for a Rank, however this browser can.
- *
- * A Rank the ladder does not hold is a Rank the build wrote no page for, so
- * nothing is sent at all rather than a link that resolves to nothing.
- */
+/** A Rank the ladder does not hold has no page, so nothing is sent. */
 export async function shareRank(
   rank: ShareableRank,
   context: ShareContext,
@@ -119,14 +66,8 @@ export async function shareRank(
 }
 
 /**
- * Whether a rejection is the player closing the share sheet.
- *
- * `AbortError` is the Web Share API's own convention rather than anything this
- * module can enforce, which is the one place the injected capability is assumed
- * to behave like the browser's. A share sheet that signalled a cancel some other
- * way would fall through to the clipboard and report `copied` — the player would
- * be handed a link they did not ask for, which is the harmless direction to be
- * wrong in.
+ * `AbortError` is the Web Share API's convention. A cancel signalled any other
+ * way falls through to the clipboard, the harmless direction to be wrong in.
  */
 function isAbort(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
