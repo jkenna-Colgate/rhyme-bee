@@ -65,23 +65,27 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
-      # Also runs the Continuity check and repair (#256).
-      - name: Build the Rhyme Index
-        run: npm run build:index
+      # The checks never read the built index, so the build runs beside them,
+      # its log held back until they finish. The step fails if either half does.
+      # The build also runs the Continuity check and repair (#256).
+      - name: Build the Rhyme Index alongside the checks
+        run: |
+          npm run build:index > "$RUNNER_TEMP/build-index.log" 2>&1 < /dev/null &
+          build=$!
+          checks=0
+          { npm test && npm run typecheck && npx tsc --noEmit -p web/tsconfig.json; } || checks=$?
+          built=0
+          wait "$build" || built=$?
+          echo "::group::Build the Rhyme Index (exit $built)"
+          cat "$RUNNER_TEMP/build-index.log"
+          echo "::endgroup::"
+          [ "$built" -eq 0 ] || echo "::error::The Rhyme Index build failed; its log is in the group above."
+          [ "$built" -eq 0 ] && [ "$checks" -eq 0 ]
 
       # The CI half of the setup check: the commit and the index filename,
       # which holds the content hash.
       - name: Name the commit and the index built from it
         run: echo "$(git rev-parse HEAD) $(ls dist-data | grep -E '^index-[0-9a-f]+\.json$')" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Test
-        run: npm test
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Typecheck the web shell
-        run: npx tsc --noEmit -p web/tsconfig.json
 
       - name: Build the web shell
         run: npm run --prefix web build
