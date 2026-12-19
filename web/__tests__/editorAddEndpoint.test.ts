@@ -623,7 +623,8 @@ describe("what Submit does not write", () => {
     expect(snapshot(verdicts)).toEqual(before);
   });
 
-  it("leaves them untouched across a real add, which is the call that could write", async () => {
+  // A real add parses cmudict, and in CI it shares the runner with the index build.
+  it("leaves them untouched across a real add, which is the call that could write", { timeout: 15000 }, async () => {
     const watched = [...verdicts, ...addsOwn];
     const before = snapshot(watched);
     // `rebuild` and `openIndex` stay recorders: a real rebuild is a subprocess
