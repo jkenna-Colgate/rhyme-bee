@@ -1,42 +1,10 @@
 /**
- * The correction gesture's data layer: the two calls the one correction route
- * answers, and the proposal held between them.
- *
- * Modelled on `useDecliner` and `useDemoter`, and differing where the act does.
- *
- * ## Why the proposal is held here and nowhere else
- *
- * It is the one piece of state in the tool that exists **only** in the browser,
- * and deliberately: asking an agent for a reading writes nothing, so there is no
- * file for the readout to derive it from and nothing on disk to disagree with. A
- * proposal the editor walks away from is meant to leave no trace, which is what
- * makes asking for one free (ADR-0017). Holding it on the server between the two
- * requests would be the opposite — a second copy of a fact, whose being wrong
- * writes an approval the editor never saw.
- *
- * **One at a time.** The hook holds the last proposal asked for, and a card
- * shows it only when it names that card's own word and Rhyme Key. Judging one
- * correction is reading two readings side by side, and a screen holding four of
- * those at once is a screen nobody is judging from — the second click is the
- * point of the first, which is `DECLINE_CHOICES`'s argument on the card beside
- * this one.
- *
- * ## Why there is no local edit buffer
- *
- * `approve` removes nothing itself and changes no figure on screen. It posts the
- * reading and waits for the endpoint to write it, rebuild the index and recheck
- * the days — which is seconds rather than milliseconds, and is why `busy` names
- * the word rather than being a bare flag. What actually takes the Candidate off
- * the queue is the readout being asked again; `EditorApp` refreshes it on this
- * hook's `result`, exactly as it does on a Decline.
- *
- * ## Why a failed correction is loud
- *
- * Unlike a Decline, which changes nothing whatever when it fails, a correction
- * that did not land leaves the engine reading a word the way the editor has just
- * decided is wrong — and, if it failed *after* the write, leaves the reading on
- * disk with the index not yet holding it. So the error stays on screen next to
- * the proposal that produced it rather than being reported and forgotten.
+ * The correction gesture's data layer: the two calls the correction route
+ * answers, and the proposal held between them. The proposal lives only in the
+ * browser, since asking writes nothing (ADR-0017) and a server copy could
+ * approve a reading the editor never saw. One at a time: a card shows it only
+ * for its own word and Rhyme Key. A failure stays beside its proposal, because
+ * a write that failed after landing leaves the reading on disk and not in the index.
  */
 
 import { useCallback, useState } from "react";
