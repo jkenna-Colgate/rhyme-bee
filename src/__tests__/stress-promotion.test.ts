@@ -8,15 +8,13 @@
  * every reading the index had before is still there, still first.
  *
  * These tests assert a reading or a verdict, never the rule's internals. Each
- * limit pinned below is stated in full, with its measurement, in the rule's
- * docblock in `src/normalise.ts` — that is where the figures live, so they cannot
- * drift between two copies.
+ * limit pinned below is measured in ADR-0010's appendix, the figures' one home.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
-import type { Pronunciation, RhymeKey } from "../phonology.ts";
+import { withStress, type Pronunciation, type RhymeKey, type Vowel } from "../phonology.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
 import { isAccepted } from "../verdict.ts";
 
@@ -274,5 +272,17 @@ describe("a normalised index adjudicates against the Seed Word `cool`", () => {
 
   it("still accepts `pool`, whose final vowel was stressed all along", () => {
     expect(index.adjudicate(cool, "pool").outcome).toBe("answer");
+  });
+});
+
+describe("withStress", () => {
+  it("rewrites a vowel's stress digit and keeps its sound", () => {
+    expect(withStress("UW0", 2)).toBe("UW2");
+  });
+
+  it("takes only a vowel, which has a stress to rewrite", () => {
+    expectTypeOf(withStress).parameter(0).toEqualTypeOf<Vowel>();
+    // @ts-expect-error a consonant has no stress digit
+    expectTypeOf(withStress).toBeCallableWith("T", 2);
   });
 });

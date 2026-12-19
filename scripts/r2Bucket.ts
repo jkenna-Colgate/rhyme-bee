@@ -1,19 +1,7 @@
 /**
  * Just enough of R2's S3-compatible API to list a prefix and read the objects
- * under it — signing, listing, fetching. Read-only by construction: there is no
- * PUT or DELETE here, matching the scoped read-only token the pull is given.
- *
- * Hand-rolled rather than pulled from an SDK. The whole surface is two GETs, the
- * signing is a documented recipe, and this repository's four dev dependencies are
- * not worth trading for it — the same reasoning that has `playArgs.ts` and
- * `editorArgs.ts` parsing their own flags.
- *
- * Wrangler is not an option even though it is already here: `wrangler r2 object`
- * can get, put and delete a *named* object but cannot list a bucket, and the pull
- * has to enumerate a batch it does not know the keys of.
- *
- * The signing and the listing parse are pure and tested; only `listObjects`,
- * `getObject` and `getObjectBytes` touch the network.
+ * under it. Read-only by construction, matching the scoped read-only token. Not
+ * Wrangler, which cannot list a bucket; not an SDK, for two signed GETs.
  */
 
 import { createHash, createHmac } from "node:crypto";
@@ -50,7 +38,7 @@ export function uriEncode(value: string, encodeSlash: boolean): string {
   return out;
 }
 
-/** `20260805T190000Z` — the instant, stripped to what SigV4 wants. */
+/** `20260805T190000Z`: the instant, stripped to what SigV4 wants. */
 function amzDate(now: Date): string {
   return now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
@@ -136,7 +124,7 @@ function decodeEntities(text: string): string {
 }
 
 export interface Listing {
-  /** The keys in this page, in the order S3 returned them — lexicographic. */
+  /** The keys in this page, in the order S3 returned them, which is lexicographic. */
   keys: string[];
   /** The token for the next page, or null when this was the last one. */
   nextToken: string | null;
@@ -169,12 +157,9 @@ function errorCode(body: string): string {
 }
 
 /**
- * `redirect: "manual"` because this client has exactly one correct destination
- * and follows nothing to a second one. A SigV4 signature covers the host, so a
- * redirect could not be followed usefully anyway — the re-sent request would
- * arrive signed for somewhere it isn't — and following one would carry a
- * credentialed `Authorization` header to a host the signing never named. A 3xx
- * here is a misconfiguration to report, not a hop to take.
+ * `redirect: "manual"`: a SigV4 signature covers the host, and following a
+ * redirect would carry a credentialed `Authorization` header to a host the
+ * signing never named. A 3xx is a misconfiguration to report.
  */
 async function get(request: SignedRequest, what: string): Promise<Response> {
   let response: Response;
@@ -199,11 +184,7 @@ async function get(request: SignedRequest, what: string): Promise<Response> {
   return response;
 }
 
-/**
- * Every key under `prefix`, following continuation tokens to the end. The keys
- * come back in the order R2 lists them, which is lexicographic — and because the
- * timestamp leads each key, that is also chronological.
- */
+/** Following continuation tokens to the end. R2 lists lexicographically, and the timestamp leads each key, so this is chronological. */
 export async function listObjects(
   credentials: R2Credentials,
   prefix: string,

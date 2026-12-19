@@ -1,18 +1,12 @@
 /**
- * Pull the Session Records down from the bucket (ADR-0019, #230).
+ * Pull the Session Records down from the bucket (ADR-0019).
  *
  *   npm run records:pull
  *
- * Each object under `sessions/` is one Daily Puzzle Session, written by the
- * deployed Worker and overwritten as that Session grows. This brings them home
- * to `data/session-records/<date>/<id>.json`, which is gitignored: Session
- * Records are never committed. Read them with `npm run records:replay`.
- *
- * Run it as often as you like. A record already held is fetched again only while
- * its date may still be in play somewhere, so a repeat run costs one listing and
- * a handful of reads. It reads the bucket with the same scoped read-only R2 API
- * token as `npm run appeals:pull` (see `appealPull.ts`), and it only ever
- * reads: nothing is deleted from the bucket.
+ * Writes `data/session-records/<date>/<id>.json`, which is gitignored: Session
+ * Records are never committed. Run it as often as you like; a held record is
+ * fetched again only while its date may still be in play. Reads with the scoped
+ * read-only R2 token (see `appealPull.ts`) and deletes nothing.
  */
 
 import { existsSync, readFileSync } from "node:fs";

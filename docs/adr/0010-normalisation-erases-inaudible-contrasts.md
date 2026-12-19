@@ -97,7 +97,8 @@ second puts 652 words in one key. A merge's claim is self-limiting: it reaches
 exactly the `AO` tokens and no others. An appending rule's claim tells you it is
 right about *something* and nothing about where it stops, so the stopping point is
 set by measurement and may be non-perceptual. Both appending rules found their
-final limit exactly this way, and both say so in their docblocks.
+final limit exactly this way, and the appendix below records what each was
+measured on.
 
 ### Why not "the data is defective"
 
@@ -145,3 +146,74 @@ uncommitted (ADR-0003), so this cannot be a test in the suite.
 - **The title of this ADR now under-describes it.** It is kept, because renaming
   the file would break every inbound link; the file is the accent specification,
   of which erasing inaudible contrasts is one half.
+
+## Appendix: what the appending rules' limits were measured on
+
+These figures stood in `src/normalise.ts` until 2026-12-19. The stress
+promotion figures are over the playable lexicon as [the measurement](#the-measurement)
+above defines it, after coverage derivation, the cot–caught merger and the
+syllabic consonant; the syllabic consonant's are as each commit cited took them. Mean rhyme-family size is the size of the family
+the average word sees. Reproduce by dropping a limit from the rule and
+rebuilding; the raw data is uncommitted (ADR-0003), so none of this can be a test
+in the suite.
+
+### The syllabic consonant
+
+The commits that set its limits hold their measurements: bcee74e (the 99 words
+the unconstrained rule reached, about half of them wrong; excluding `IY` took it
+to 53) and 8822e82 (of what remained after a vowel, all 18 words before a nasal
+wrong and all 33 before `L` right, leaving 33). #209 holds the `ER`, `EY` and liquid limits and the words they
+keep out. Its reach, gross and net of data errors, is in ADR-0018 and
+`docs/measurements/syllabic-consonant.md`.
+
+The widest claim the vowel branch makes is `trial` rhyming with `mile` and
+`withdrawal` with `wall`. That branch's size was last measured before #209 added
+its limits, so no figure for it is stated.
+
+### Stress promotion
+
+**These figures predate the 2026-11-02 amendment to ADR-0011,** which stopped
+promotion at a vowel the syllabic consonant exposed. That change took 71 words
+off a family on 19 keys, 36 of them `-ual` words leaving `cool` (#290). The
+figures were not re-measured after it.
+
+- **Shipped, all three limits.** 729 words gain a new Rhyme Key, across 211
+  keys. Mean rhyme-family size is 71.3, against a baseline of 69.3 with no
+  promotion, and the largest key grows by one member, from 872 to 873. No word
+  gains its *first* Rhyme Key, because a reading with no stressed vowel at all is
+  a function word whose final vowel is a schwa. That is measured, not enforced:
+  the rule carries no guard for it.
+- **Without the word-final limit.** Mean family size 348.2, the largest key 4,325
+  members (the bare key `IY`: `bury` rhyming with `smelly`, `deadly` with
+  `illegality`), and 5,241 words gaining a key.
+- **Without the reduced-vowel limit.** 19,926 words reached, and mean family size
+  537.8.
+- **Without the coda limit** (a lone `Z` or `D`). 1,719 words reached, about 945
+  of them wrong: `cities` rhyming with `bees` (652 words in that one key),
+  `married` with `deed` (84), `values` with `shoes` (19). The limit excludes 991
+  words, about 45 of which would have been right (`thyroid` for `void`,
+  `victimize` for `size`, `chloride` for `side`, `forehead` for `bed`); #353
+  tracks them.
+
+Where the 729 went: `-ate` words joining `ate` (+61: `candidate`, `phosphate`,
+`template`, `vibrate`), `-ule` joining `cool` (+42, before the amendment took the
+`-ual` words), `-on` joining `on` (+35: `python`, `decathlon`), `-man` and `-men`
+compounds joining `man` and `men` (+27: `frenchman`, `craftsmen`), and a long tail
+of compounds the data under-marked: `mushroom` for `room`, `earpiece` for
+`peace`, `zigzag` for `bag`, `metaphor` for `four`, `provolone` for `bone`,
+`morphine` for `green`, `termite` for `bite`, `vortex` for `flex`.
+
+Promotion put about 19 words closed by a lone `S` into the `dose` family
+(`OW S`). The list behind that count was not recorded. #85 found eleven wrong,
+`-os` plurals CMUdict writes with `S` where the sound is `Z` (`bimbos`,
+`burritos`), and eight right, because they really end in /s/ (`sucrose`,
+`lactose`, `kudos`); eleven and eight make 19, but that is arithmetic, not a
+record. `data/supplement.dict` corrects the eleven, and two more (`altos`,
+`centavos`) that reach `OW S` with no promotion at all. A lone `S` is not
+blocked, because it closes genuine syllables that should promote:
+`earpiece`, `mongoose`, `birdhouse`, `invoice`, `biomass`, `sucrose`, `duress`.
+
+The originating issue (#73) quoted smaller figures (mean family size 54.6 rising
+to 485.6), taken over a lexicon scoped before the supplement, coverage derivation
+and the first two rules. The figures above are the ones the implementation
+reproduced.

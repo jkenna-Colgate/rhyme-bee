@@ -1,29 +1,8 @@
 /**
- * The reviewed schedule artifact, as the dev server's editor routes read it.
- *
- * Byte-identical in three plugins before this — `editorDayPlugin.ts`,
- * `editorTierPlugin.ts` and `editorAddPlugin.ts` — each carrying its own doc
- * comment explaining that it was a copy, and each explaining the same two
- * things. They are worth stating once.
- *
- * ## Read per request, rather than held
- *
- * `data/schedule.json` is a small hand-edited file, and the Editor's Pass edits
- * it: an editor who has just corrected a day should see the correction on the
- * next reload rather than after restarting the dev server. Nothing else here is
- * re-read per request — the Rhyme Index is fifteen megabytes and is cached
- * (`web/builtIndex.ts`), the prevalence norms are 62k pinned rows and are
- * cached — and the difference is that this is the one artifact a maintainer
- * changes while the server is running.
- *
- * ## Why not `scripts/editorShell.ts`'s `loadSchedule`
- *
- * Because it answers an unreadable artifact with `process.exit(1)`. That is the
- * right answer for a command, whose caller is a terminal and whose whole job
- * was the schedule — and the wrong one for a dev server, which would take the
- * player's shell down with it over a file the player's shell never asked for.
- * Throwing instead leaves the failure where the route can turn it into a 500,
- * with the path named, which is `relayCause`'s case exactly.
+ * The schedule artifact as the editor routes read it: per request, because the
+ * Editor's Pass edits it while the server runs. It throws rather than using
+ * `scripts/editorShell.ts`'s `loadSchedule`, whose `process.exit(1)` would take
+ * the dev server down with it.
  */
 
 import { readFileSync } from "node:fs";

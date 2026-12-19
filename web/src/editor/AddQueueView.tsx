@@ -1,30 +1,7 @@
 /**
- * The add queue and Submit, rendered to a screen — the half of the Editor's Pass
- * that *corrects* the day rather than reads it (#161).
- *
- * Its own file rather than another section of `DayReadoutView.tsx`, which is
- * already the longest module on this screen: what is drawn here is not a view of
- * the day at all. It is a list the browser is holding, and it happens to sit
- * beside a day because the day is what supplies the Rhyme Key.
- *
- * It renders above the two word lists on purpose. The pass is conducted by
- * running the day's Answers and Bonus Words against a third-party rhyme list in
- * another window, and a day can hold hundreds of words — a queue below them
- * would be off the bottom of the screen at exactly the moment the editor spots
- * the gap and wants to type it.
- *
- * The key is shown but never typed. A word typed here is aimed at the day's own
- * Rhyme Key, resolved from `data/schedule.json` by the endpoint; showing it is
- * how the editor can *check* the aim, and there is deliberately no control that
- * changes it. A queue raised from the Candidate Queue is aimed at the key the
- * Candidate carries instead (#178) — still not a key anyone typed, and the
- * heading names whichever of the two the standing queue actually holds.
- *
- * The one gesture here that is not an add is `ReadsElsewhere`, which has its own
- * file: a word the index turns out to hold on another key, reported with the
- * keys it is held on, and offered a single click that records the disagreement
- * as a Candidate (#163). It writes no reading and proposes none — see that
- * module for why the two acts are kept apart.
+ * The add queue and Submit. The Rhyme Key is shown and never typed: the
+ * endpoint resolves a day's key, and a queue raised from a Candidate carries
+ * the Candidate's.
  */
 
 import type { AddTarget, DeferredOutcome, WordOutcome } from "./addOutcome.ts";
@@ -59,50 +36,32 @@ export function AddQueueView({
   adder: Adder;
   /** Recording a disagreement over a word the index holds on another key. */
   disagreer: Disagreer;
-  /**
-   * Approving a proposal the agent made and verification refused — the word's
-   * **honest reading** (#180). It reaches this file rather than only the
-   * Candidate Queue's because a failed-verification proposal is produced *here*,
-   * by a Submit, and it is the same branch of the same outcome union: one card,
-   * offered wherever the proposal turns up.
-   */
+  /** Approving the agent's refused proposal as the word's honest reading, offered here because a Submit produces it. */
   corrector?: Corrector;
   /** The repository's state, for the half of Submit's rule that is not the queue. */
   status: EditorStatus | null;
 }) {
   const { queue, typed, setTyped } = adder;
-  // Two different questions of the same field. `busy` is whether *any* batch is
-  // running, this panel's or the paste panel's, and it is what shuts every
-  // button — both write the same file and run the same rebuild. `running` is
-  // whether the batch in flight is this one, and it is what may speak in the
-  // first person about a word count only this panel knows.
+  // `busy` is any batch running, which shuts every button because both panels
+  // write the same file; `running` is this panel's batch, whose count it knows.
   const busy = adder.inFlight !== null;
   const running = adder.inFlight === "typed";
-  // Two questions, and they part company on a queue raised from the Candidate
-  // Queue. `takes` is whether a word typed *here* could join the standing queue
-  // at all — false for a queue aimed at another day and for one aimed at a Rhyme
-  // Key — and it is what shuts the entry and says why. `held` is the narrower
-  // one: whether Submit would replace the screen with a day the editor is not
-  // looking at. A key-aimed queue is held by neither day, which is what makes it
-  // submittable from wherever the editor happens to be standing.
+  // `takes` is whether a word typed here could join the standing queue, and
+  // shuts the entry; `held` is whether Submit would replace the screen with
+  // another day. A key-aimed queue refuses typed words and submits from any day.
   const takes = aimClash(adder.aim, { kind: "day", date });
   const held = aimHeldFor(adder.aim, date);
 
   const queueTyped = () => {
     adder.queueWord(typed, { kind: "day", date });
-    // Cleared unconditionally, including on a refusal. The refusal names the
-    // word it refused, so the field is not where the editor reads what went
-    // wrong, and leaving a rejected word in it means the next word is typed
-    // onto the end of it.
+    // Cleared even on a refusal, which names the word, so the next word is not
+    // typed onto the end of it.
     setTyped("");
   };
 
   return (
     <section className="editor-add">
-      {/* The key the heading names is the queue's own when it has one, and the
-          day's otherwise. They differ only for a queue raised from the Candidate
-          Queue, and that is exactly when a heading reading "aimed at" the day's
-          key would be saying something untrue about the words underneath it. */}
+      {/* The queue's own key when it has one: a Candidate-raised queue is not aimed at the day's. */}
       <h3>
         Add missing words{" "}
         <span className="editor-muted">
@@ -133,10 +92,8 @@ export function AddQueueView({
             value={typed}
             autoComplete="off"
             spellCheck={false}
-            // Shut while a queue aimed elsewhere is standing, so the one
-            // sentence explaining that is the only thing on screen saying it —
-            // typing into a field that refuses every word with the same message
-            // is the same message twice. `queueWord` refuses anyway.
+            // Shut while a queue aimed elsewhere stands, so the held sentence is
+            // said once. `queueWord` refuses anyway.
             disabled={busy || takes !== null}
             onChange={(event) => setTyped(event.target.value)}
           />
@@ -150,17 +107,11 @@ export function AddQueueView({
         </button>
       </form>
 
-      {/* Superseded by the held sentence rather than shown beside it. A refusal
-          is about the last word typed, and the entry is shut while a queue is
-          held — so anything still standing here is from the day the editor has
-          just left, and reads as a second complaint about the day they are on. */}
+      {/* Hidden while the queue is held: a refusal still standing then is from the day just left. */}
       {adder.error !== null && takes === null && (
         <p className="editor-add-refused">{adder.error}</p>
       )}
 
-      {/* Above the queue, not below it: this sentence is the reason no word
-          typed here can join the words under it, and a reader who meets the
-          list first has already reached for the field. */}
       {takes !== null && <p className="editor-add-held">{takes}</p>}
 
       <Queued adder={adder} />
@@ -169,30 +120,10 @@ export function AddQueueView({
         <button
           type="button"
           className="editor-submit"
-          // Enabled whenever anything is pending — a queued add, *or* rows
-          // written to disk since the last rebuild (#162). The second half is
-          // the widening: a night of Tier verdicts is real work waiting on a
-          // rebuild, and before this it could only be folded in by queueing a
-          // word the day did not need. What the old rule was protecting — an
-          // empty Submit paying for a rebuild that folds in nothing — is still
-          // protected: with nothing queued, `pendingWork` is true only when the
-          // index's own staleness reason is `input-newer` — rows written since
-          // the last rebuild, the one case this button's click actually folds
-          // in — and false when the index holds everything, when no status has
-          // arrived, and also when it is stale for a reason a rebuild cannot
-          // answer (`no-artifact`, `missing-input`), which is what keeps this
-          // button agreeing with what `StatusView` says about those two above
-          // it. The endpoint asks `indexStaleness` itself rather than trusting
-          // this: a rule only a button enforces is not a rule.
-          //
-          // Disabled too on a queue typed against another day — `held`, not
-          // `takes`: a queue raised from the Candidate Queue carries its own
-          // Rhyme Key and is submittable from wherever the editor is standing,
-          // which is the whole point of naming the key outright. That rule is
-          // not enforced at the endpoint, because the endpoint cannot see it:
-          // a Submit from the wrong day is a perfectly well-formed request.
-          // `submit` checks it again instead, so it is not a rule only a button
-          // enforces.
+          // Enabled by a queued add or by rows written since the last rebuild
+          // (`input-newer`). A staleness a rebuild cannot fix keeps it off, as
+          // `StatusView` says. `held` stops a day-aimed queue from another day,
+          // which the endpoint cannot see, so `submit` checks it again.
           disabled={!pendingWork(queue.length, status) || busy || held !== null}
           onClick={() => void adder.submit(date)}
         >
@@ -214,31 +145,13 @@ export function AddQueueView({
   );
 }
 
-/**
- * What the button says it will do.
- *
- * An empty queue no longer means a button that cannot be pressed, so "Submit"
- * on its own is no longer a safe label for it: the act it performs then is a
- * rebuild and a re-read, with nothing written, and a button reading "Submit"
- * over an empty list invites the reasonable guess that it is about to submit
- * something. It names the act instead. When the index is also current the
- * button is disabled anyway, and the label is what says why the disabled state
- * is not a bug.
- */
+/** Names the act: over an empty queue Submit only rebuilds and re-reads, which "Submit" would misstate. */
 function submitLabel(queued: number): string {
   if (queued === 0) return "Rebuild and re-read";
   return queued === 1 ? "Submit 1 word" : `Submit ${queued} words`;
 }
 
-/**
- * The queue itself. Every word is its own remove button, because taking a
- * mistyped word back out is the gesture that makes queueing cheap, and it should
- * cost the same one click on the word that queueing it did.
- *
- * In the order typed rather than alphabetical, unlike the day's word lists: this
- * list is short and the editor is looking for the word they just entered, which
- * is the last one.
- */
+/** The queue, in the order typed. Each word is its own remove button, so removing costs the one click queueing did. */
 function Queued({ adder }: { adder: Adder }) {
   if (adder.queue.length === 0) {
     return (
@@ -273,16 +186,7 @@ function Queued({ adder }: { adder: Adder }) {
   );
 }
 
-/**
- * What a Submit shows while it runs: the shared shell, with this gesture's own
- * two clauses.
- *
- * The queue is a handful of words the editor typed and can see above the button,
- * so this one names no count — "the words" is unambiguous when they are all on
- * screen — and promises only that nothing is lost, which is the question a
- * minutes-long wait raises. `InFlight.tsx` argues why the clock and the bound
- * are not written twice.
- */
+/** What a Submit shows while it runs. It names no count: the words are on screen above the button. */
 function SubmitInFlight({ count, elapsedMs }: { count: number; elapsedMs: number }) {
   return (
     <InFlight
@@ -300,19 +204,9 @@ function SubmitInFlight({ count, elapsedMs }: { count: number; elapsedMs: number
 }
 
 /**
- * What became of the batch: the counts first, then every word with its own
- * outcome, in the order they were typed.
- *
- * The counts are the ticket's own two — written and deferred — and they are read
- * off the outcome rather than tracked while it ran, because the outcome is the
- * record of what reached the disk and a count kept anywhere else would be a
- * second opinion about a write.
- *
- * Every word gets a line, including the ones that were neither written nor
- * deferred. A word refused as a name and a word that already reads correctly are
- * both *answers* rather than failures, and a batch that reported only its
- * writes would leave the editor to work out which of the words they typed had
- * simply vanished.
+ * What became of the batch: the counts, read off the outcome, then every word
+ * in the order typed, names and already-read words included, so no typed word
+ * simply vanishes.
  */
 function Submitted({
   result,
@@ -326,26 +220,14 @@ function Submitted({
   const { outcome, rebuilt, readout } = result;
   const written = outcome?.words.filter((w) => w.outcome === "written").length ?? 0;
   const deferred = outcome?.words.filter((w) => w.outcome === "deferred").length ?? 0;
-  // Named once and read four times below, rather than repeating `outcome ===
-  // null` at each site: the four sites are kept separate on purpose — a
-  // summary paragraph, a qualifying clause inside the reload message, a whole
-  // second sentence for a failed rebuild, and whether the per-word list
-  // renders at all — and merging them into one branch would mean interleaving
-  // four unrelated pieces of markup under one `if`. What they share is only
-  // the test, which this is.
   const nothingQueued = outcome === null;
-  // A standing failure belongs to the Puzzle it was posted against, and this
-  // readout names the one on screen. An empty Submit aimed at nothing has no
-  // Seed Word, and no disagreement can have been posted from it either.
+  // A standing failure belongs to the Puzzle it was posted against. An empty
+  // Submit has no Seed Word, so none can have been posted from it.
   const standingFailure = failureFor(disagreer.failure, outcome?.seed ?? null);
 
   return (
     <section className="editor-written">
-      {/* An empty Submit says what it did rather than counting to zero twice.
-          "0 readings written, 0 words deferred" is true of it and answers a
-          question nobody asked: the button that ran it said *rebuild*, and
-          what happened is that the verdicts and demotions already on disk
-          became the artifact this day is now read off. */}
+      {/* A rebuild-only Submit says what it did rather than counting to zero twice. */}
       {nothingQueued ? (
         <p>
           No words were queued, so nothing was written. What was already on disk — Tier verdicts,
@@ -390,14 +272,8 @@ function Submitted({
         </p>
       )}
 
-      {/* One banner for the whole readout rather than one per word: a failed
-          post is a fact about the endpoint, and every button on the list is
-          about to fail the same way.
-
-          Shown only while the readout under it is still the one the failed post
-          was made from. A failure held as a bare sentence outlived what it was
-          about — record on one day, fail, submit a batch on another, and the
-          banner was still standing over a readout it had nothing to do with. */}
+      {/* One banner for the readout, since every button would fail the same way,
+          and only while the readout is the one the failed post came from. */}
       {standingFailure !== null && (
         <p className="editor-write-failed">
           {standingFailure} <strong>Nothing was recorded</strong> — the disagreement is still only
@@ -427,13 +303,8 @@ function Submitted({
 }
 
 /**
- * One word's outcome in a sentence.
- *
- * The five cases are the ones `scripts/editorAdd.ts` distinguishes, and each is
- * said in the terms that module argues for: a name is *refused* rather than
- * deferred, because deferring says "later" and a name is never coming back; a
- * word that already reads on the key is confirmation and a word that reads on
- * another key is a correction, which is why the two are not one sentence about
+ * One word's outcome in a sentence. A word reading on the key is confirmation
+ * and one reading on another key wants a correction, so they are not one
  * "already known".
  */
 function WordOutcomeLine({
@@ -443,14 +314,7 @@ function WordOutcomeLine({
   corrector,
 }: {
   word: WordOutcome;
-  /**
-   * What the batch was aimed at — the Rhyme Key and, when a scheduled day
-   * supplied it, the Seed Word — taken from the outcome itself rather than from
-   * the day on screen. The two part company the moment an editor checks a
-   * neighbouring day with a Submit's readout still standing, and a Candidate
-   * naming the wrong Puzzle would look exactly as correct as one naming the
-   * right one.
-   */
+  /** The batch's aim, from the outcome rather than the day on screen, which may have moved since. */
   aim: AddTarget;
   disagreer: Disagreer;
   corrector?: Corrector;
@@ -495,14 +359,8 @@ function WordOutcomeLine({
 }
 
 /**
- * Why one word was deferred.
- *
- * Each deferral names its own reason, which is the ticket's requirement and not
- * a nicety: a missing agent and a reading that failed verification are the same
- * "no reading written" to the file and completely different facts to the editor.
- * The first is a tooling problem to fix and retry; the second is a word the
- * composition genuinely cannot reach, and the proposal is shown so the miss is
- * inspectable rather than merely counted.
+ * Why one word was deferred. A missing agent is a tooling fault to retry, and a
+ * failed proposal is a real miss, shown so it can be inspected.
  */
 function Deferral({
   word,
@@ -526,11 +384,9 @@ function Deferral({
       deferred: no compound split reached <code>{target}</code>, and the agent proposed{" "}
       <code>{word.proposed?.join(" ")}</code>, which does not. Recorded in{" "}
       <code>data/deferred-readings.jsonl</code> for a later pass.
-      {/* And offered, because a proposal that failed verification is not only a
-          miss: it may be the word's **honest reading**, and writing it is what
-          makes the player be told "not on our rhyme list" rather than "not a word we
-          know" (#176). The same card the Candidate Queue's correction draws,
-          with nothing to join to — the engine reads this word not at all. */}
+      {/* A proposal that failed verification may be the word's honest reading,
+          and approving it is what tells a player "not on our rhyme list" rather
+          than "not a word we know". */}
       {corrector !== undefined && word.proposed !== null && (
         <CorrectionPanel
           word={word.word}

@@ -1,12 +1,4 @@
-/**
- * Browser-side index loader: the shell's replacement for the Node `loader.ts`,
- * which reads the file with `readFileSync` and cannot run in a browser. A thin
- * adapter of `fetch(url) → JSON.parse → deserialise(...)` yielding a `RhymeIndex`
- * from the already-tested `deserialise`.
- *
- * Left untested by the same principle that leaves the Node `loader.ts` untested:
- * it is thin I/O over `deserialise`, which the engine suite already covers.
- */
+/** The browser's index loader: `fetch`, `JSON.parse`, then the tested `deserialise`. */
 
 import { deserialise, type SerialisedIndex } from "../../src/serialise.ts";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";

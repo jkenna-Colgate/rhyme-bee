@@ -1,11 +1,7 @@
 /**
- * The write to `data/normalisation-exceptions.txt` (#323): one line appended
- * for a Normalisation Exception the Batch's ruling list makes. The format is
- * `src/normalisationExceptions.ts`'s; this file only touches the path.
- *
- * Append and never rewrite, for `web/demotionFile.ts`'s reason: the file is
- * committed and hand-edited, with comments a rewrite from parsed lines would
- * drop. Taking an exception back is a hand edit, so nothing here removes one.
+ * Appends to `data/normalisation-exceptions.txt` and never rewrites it: the file
+ * is committed and hand-edited, and a rewrite from parsed lines would drop its
+ * comments. Taking an exception back is a hand edit.
  */
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";

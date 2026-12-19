@@ -1,21 +1,9 @@
 /**
- * The Seed Word test (#264): what a word must be to hold a place in the
- * Schedule, decided across #238, #252 and #259 and held in GLOSSARY.md's Seed
- * Word entry. A word can be a Seed Word on a Rhyme Key only if
- *
- *  1. it is **heard one way**: none of its other readings rhymes with a word
- *     its pinned reading does not (ADR-0012, amended 2026-10-14), so a player
- *     who knows the other reading is not turned away for hunting on it;
- *  2. it is **an Answer**: a word almost nobody knows cannot establish the
- *     sound a day is played on;
- *  3. it is **not an Unconfirmed Rhyme** on any Rhyme Key, so nothing swaps a
- *     Seed Word on the Judge's word alone.
- *
- * It is a gate on a word joining the Schedule, run once over every place and
- * then on each Seed Word that joins, and not at every build: the readings it
- * reads change only when a Normalisation or a hand-written reading lands.
- * Pinning is a separate question (`RhymeIndex#pinSeed`) and the Continuity
- * check asks it at every build.
+ * The Seed Word test. A word can be a Seed Word on a Rhyme Key only if it is heard
+ * one way (no other reading rhymes with a word the pinned one misses, ADR-0012
+ * amended 2026-10-14), it is an Answer, and it is not an Unconfirmed Rhyme on any
+ * key. It gates a word joining the Schedule and is not run at every build: the
+ * readings it reads change only when a Normalisation or hand-written reading lands.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -56,12 +44,7 @@ export function seedWordFor(words: string[], index: RhymeIndex, rhymeKey: RhymeK
   return rankSeedWords(words, index, rhymeKey).find((w) => testSeedWord(index, w, rhymeKey).passes) ?? null;
 }
 
-/**
- * Every other reading's rhymes the pinned one misses. Where a reading came from
- * does not matter (a Normalisation's appended reading counts like the
- * dictionary's), and a reading on the pinned key's Schwa Twin holds the same
- * words, so it takes nothing away: `fiction` passes.
- */
+/** Other readings' rhymes the pinned one misses, wherever the reading came from; a Schwa Twin reading takes nothing away (`fiction`). */
 function strayRhymes(index: RhymeIndex, word: string, rhymeKey: RhymeKey): StrayRhymes[] {
   const strays: StrayRhymes[] = [];
   const asked = new Set<RhymeKey>([rhymeKey]);
@@ -81,12 +64,7 @@ function strayRhymes(index: RhymeIndex, word: string, rhymeKey: RhymeKey): Stray
   return strays;
 }
 
-/**
- * The test on one scheduled day, as the Editor's Pass shows it after a reading
- * lands on that day's Seed Word: the verdict as a sentence, and the word the
- * day would go to if it failed (null when it passes, or when no word of the
- * family passes and the day would be Free Play).
- */
+/** One scheduled day's verdict as a sentence, and the word it would go to on failing (null when it passes or would be Free Play). */
 export interface ScheduledSeedWordCheck {
   date: string;
   seed: string;
@@ -103,12 +81,9 @@ export function daysSeededBy(days: readonly ScheduleDay[], words: readonly strin
 }
 
 /**
- * Run the test on every scheduled day whose Seed Word is one of `words`. The
- * Editor's Pass calls it after an add's or a correction's rebuild, because a
- * reading given to a scheduled Seed Word is one of the three times the test
- * runs (#264). It says what the day would become and writes nothing: the
- * Schedule is changed by the Seed Word run (`npm run seeds:test -- --write`),
- * on the same repair path as every other day.
+ * After a reading lands on a scheduled Seed Word, what each such day would become.
+ * Writes nothing: the Seed Word run (`npm run seeds:test -- --write`) changes the
+ * Schedule, on the repair path every day takes.
  */
 export function checkScheduledSeedWords(
   days: readonly ScheduleDay[],
@@ -130,12 +105,9 @@ export function checkScheduledSeedWords(
 }
 
 /**
- * The test after readings were written for `written`, as the add path and the
- * correction path both report it: off the index the rebuild wrote, opened only
- * when a written word is a scheduled Seed Word. Empty when none is. **Null when
- * one is and the test could not run** (the rebuild failed, or the index would
- * not open): a verdict read off the index from before the reading would be
- * about a word that no longer exists.
+ * The test after readings were written for `written`, off the rebuilt index. Empty
+ * when no written word is a scheduled Seed Word. Null when one is and the test
+ * could not run: a verdict from the old index would be about a word that is gone.
  */
 export function seedWordChecksAfterWrite(
   days: readonly ScheduleDay[],
@@ -152,11 +124,7 @@ export function seedWordChecksAfterWrite(
   }
 }
 
-/**
- * `seedWordChecksAfterWrite`'s result as lines for a terminal, saying what the
- * Editor's Pass panel says: each day's verdict, where a failing day would go,
- * and the command that writes it. None when no scheduled Seed Word was written.
- */
+/** As terminal lines, matching the Editor's Pass panel: each verdict, where a failing day would go, and the command. */
 export function seedWordCheckLines(checks: readonly ScheduledSeedWordCheck[] | null): string[] {
   if (checks === null) {
     return ["A reading was written to a scheduled Seed Word, but the Seed Word test could not run on the rebuilt index. Run npm run build:index, then npm run seeds:test."];

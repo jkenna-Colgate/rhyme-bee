@@ -1,83 +1,18 @@
 /**
- * A Batch, from the command line (#267, ADR-0021): the maintainer's sitting that
- * checks a block of Seed Words for Trust before their dates. It is run by a
- * person and never by a scheduled job.
+ * A Batch, from the command line (ADR-0021): the maintainer's sitting that checks
+ * a block of Seed Words for Trust and No False Accepts before their dates.
  *
  *   npx tsx scripts/batch.ts --from <date> --to <date> [settings] [--yes]
  *   npx tsx scripts/batch.ts --seeds <word>[=<Rhyme Key>] ... [settings] [--yes]
  *
  *   settings: [--model <id>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]
  *
- * The Seed Words are those the Schedule plays from `--from` to `--to`, in date
- * order with the ones already played last (`batchBlock`), or those named after
- * `--seeds`, which need hold no place: that is how a word gets the Batch that
- * growing the Schedule asks of it (#271). A named word is played on the Rhyme
- * Key given after `=` (`--seeds "tear=IH R"`), or else on its only key, or the
- * one whose family holds the most Answers (`namedBlock`). About 30 make a
- * sitting. Without `--yes` the command states the calls it will make on each
- * model, which is the run's cost, and stops there: every call is on the
- * maintainer's subscription. A run on an Opus model is refused without it.
- *
- * Each **look** is one Synthetic Player run per Seed Word, on `--model` (an
- * exact id, Sonnet by default), shown the respelling and one example rhyme. A
- * run whose words fall more than `--off-key-ratio` to one on another Rhyme Key
- * misheard the word and is played again once; a second off-key run makes the
- * day untested, and the Batch moves on. Every Candidate is ruled by the Judge on
- * its pinned model, once (a Candidate ruled before is not sent again), and what
- * each ruling earns lands as `judge` lands it (#266). The index is rebuilt with
- * what landed before the next look. A day passes on the first look after the
- * first that finds at most `--k` Trust failures, and fails if `--n` looks go by
- * without one. A day that fails ships anyway.
- *
- * Then the **No False Accepts** half (#268, `scripts/batchHunt.ts`): every scored
- * Answer whose Wiktionary readings (`data/wiktionary.tsv`, fetched by name with
- * `npm run sources:fetch -- wiktionary.tsv`, and checked before anything is
- * called) all miss the Seed Word's Rhyme Key, or that the names data holds, or
- * that reaches the key only through readings Normalisation appended (#297), is
- * put to the Judge, rhyme and wordhood apart. Nothing it rules lands by itself:
- * a high-confidence ruling that an Answer is no Rhyme, a name or not a word goes
- * on a ruling list, and the maintainer rules on each in the sitting (a
- * correction, a Demotion, or leave it). On a day the Judge holds one Answer
- * sent as appended only, every such Answer that day goes on the list as one
- * group, the held ones marked. The gate passes a day when no listed Answer is
- * left unruled and none corrected or demoted is still scored.
- *
- * The same list then puts every ruling the looks made or met that said Rhyme
- * and landed nothing, whatever its confidence (#293; ADR-0021, 2026-11-02
- * amendment): the maintainer confirms it, which writes the reading beside the
- * word's others, declines it, which records a Decline for the word and the
- * Rhyme Key, or skips it, which writes nothing and is listed in the run report.
- * Last come the words the looks wrote in that have no knownness, each once with
- * the Rhyme Key it was found on (#294): the maintainer Tiers it as an Answer or
- * a Bonus Word, which writes a Tier verdict to `data/tier-overrides.csv` as the
- * Editor's Pass does, or skips it, which writes nothing and is reported. The
- * Judge's answer to its Tier question (would a player think of the word when
- * hunting rhymes for the Seed Word: Retrieval, ADR-0015) is filled in as the
- * default, which Enter accepts and nothing writes by itself (#295); the run
- * report records it beside the ruling, and how often the two agreed.
- * After them, grouped by Seed Word, come the words the looks wrote in whose
- * knownness is at or above the Answer line, which would otherwise score with
- * nobody having looked (#319). The Judge is not asked of these: Enter keeps each an Answer
- * and writes nothing, and `b` writes an unlocked Bonus Word verdict. A word
- * written in below the line is not listed: it does not score, and Session
- * Records move it up if players find it. The run report keeps them apart from
- * the Judge's agreement figures, since the Judge gave no answer on them.
- * The whole list is put after the Batch's last model call, the Tier question's.
- *
- * It writes the run report to `data/judge-runs/` and the result per Seed Word
- * to `data/batches.json`, both to be committed with what landed.
- *
- * **At the usage limit** (#286) the Batch stops cleanly. Once a call reports
- * either usage window at 90% or over (`USAGE_STOP_AT` in `modelCall.ts`), or a
- * call is refused for the limit, no new call starts, the calls in flight finish
- * and are cached, and the command exits non-zero having written neither the run
- * report nor `data/batches.json`. That leaves the run number unused, and the
- * cache is keyed by it, so the same command run again after the reset replays
- * every call that finished for free and goes on from there. What already landed
- * stays in `data/` and is not sent to the Judge again. To resume, leave every
- * file as it is, commit nothing, and run the command it prints. It cannot stop
- * during the ruling list: the hunt makes all its calls before the list is put.
- * The `--max-judge-calls` stop is a different path, and writes a report.
+ * Every call is on the maintainer's subscription: without `--yes` it prints the
+ * plan and the calls and stops, and an Opus `--model` is refused without it. The
+ * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
+ * and `data/batches.json` with what landed. At the usage limit it writes neither,
+ * so the run number stays unused: commit nothing, and after the reset rerun the
+ * command it prints.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -261,10 +196,7 @@ const run = nextRun(stem);
 
 /** The command that resumes this run, as typed: the same one, whose run number nothing has used yet. */
 const resume = `npx tsx scripts/batch.ts ${argv.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)).join(" ")}`;
-/**
- * Await calls to the model, and at the usage stop end the sitting with nothing
- * written that would use up the run number (#286): no report and no record.
- */
+/** At the usage stop, end the sitting with nothing written that would use up the run number. */
 async function orUsageStop<T>(calls: Promise<T>): Promise<T> {
   try {
     return await calls;
@@ -307,9 +239,9 @@ const days: Day[] = block.map((seed) => ({ seed, rhymeKey: seed.rhymeKey, looks:
 const calls = { player: 0, rhyme: 0, wordhood: 0, tier: 0, fromCache: 0 };
 const answeredBy = new Set<string>();
 const allRulings: (ReturnType<typeof reportRuling> & { look: number; landed: string | null })[] = [];
-/** Every ruling the looks made or met, from its record: where the Judge's undecided rhymes are picked from (#293). */
+/** Every ruling the looks made or met: where the Judge's undecided rhymes are picked from. */
 const lookRulings: JudgeRulingRecord[] = [];
-/** The rulings this Batch's looks made, not met: where the written-in words to Tier are picked from (#294). */
+/** The rulings this Batch's looks made, not met: where the written-in words to Tier are picked from. */
 const writtenIn: JudgeRulingRecord[] = [];
 const readDeclines = () => parseDeclines(existsSync(DECLINES) ? readFileSync(DECLINES, "utf8") : "");
 const writes = noWrites();
@@ -457,10 +389,8 @@ if (!stopped) {
 
 // ---- the Tier question ---------------------------------------------------------
 //
-// Asked of each word the looks wrote in that has no knownness, before the ruling
-// list starts, so it is the Batch's last model call (#295). Its answer lands
-// nothing: it is the maintainer's default on the list. A Batch stopped at the
-// call cap asks nothing more, and its words are put to the maintainer without one.
+// The Batch's last model call. Its answer is only the maintainer's default on the
+// list. A Batch stopped at the call cap asks nothing more.
 
 const untiered = untieredWrittenIn(writtenIn, (word) => index.tierOf(word).knownness);
 const answersWrittenIn = writtenInAnswers(writtenIn, (word) => index.tierOf(word).knownness, index.knownnessThreshold);
@@ -474,12 +404,8 @@ if (!stopped && untiered.length) {
 
 // ---- the ruling list -----------------------------------------------------------
 //
-// Put only now, after the Batch's last model call, so a usage stop never lands
-// while the maintainer is typing (#293): the hunted Answers the Judge doubts,
-// then each day's group of Answers only Normalisation puts on the key (#297),
-// then the rhymes it ruled in the looks and left undecided, then the words the
-// looks wrote in that have no knownness, to Tier (#294) with the Judge's answer
-// filled in (#295), then the words they wrote in that score, by Seed Word (#319).
+// Put only after the last model call, so a usage stop never lands while the
+// maintainer is typing.
 
 const undecided = undecidedRhymes(lookRulings, readDeclines());
 const listing = huntAsked ? huntListing(huntAsked.leg.rulings) : { answers: [], groups: [] };
@@ -494,8 +420,7 @@ const rulingItems: RulingItem[] = [
   ...answersWrittenIn.map((written): RulingItem => ({ kind: "written-in-answer", written })),
 ];
 const settled = await settleRulingList(rulingItems, { index: () => index, extract: wiktionary, today: date, loadIndex });
-// The sitting's one rebuild (#322): every reading, Demotion and Tier verdict it wrote, then the
-// Seed Word test for a reading given to a scheduled Seed Word.
+// The sitting's one rebuild, then the Seed Word test for a reading given to a scheduled Seed Word.
 const sittingEnd = rebuildAfterSitting(settled, { rebuild, loadIndex, schedule });
 for (const line of sittingEnd.seedWordLines) console.error(`  ${line}`);
 if (sittingEnd.rebuilt && !sittingEnd.rebuilt.ok) {

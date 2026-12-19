@@ -1,30 +1,17 @@
 /**
- * The one way the Judge and the Synthetic Player call a model (#250): the
- * `claude` CLI in headless print mode on the maintainer's subscription, with an
- * exact model id and never an alias, so every run report can say which model
- * answered.
+ * The one way the Judge and the Synthetic Player call a model: `claude -p` on the
+ * maintainer's subscription, with an exact model id so every run report can say
+ * which model answered.
  *
- * Raw output is cached in `.model-cache/` (gitignored), keyed by model, prompt
- * and run number. The run number comes from the run reports already committed,
- * so the cache only resumes an interrupted run and never answers a deliberate
- * re-run: a finished run has a report, and the next one gets the next number.
+ * Raw output is cached in `.model-cache/`, keyed by model, prompt and run number.
+ * The run number is one past the committed run reports, so the cache resumes an
+ * interrupted run and never answers a deliberate re-run. Only a success is
+ * cached: a cached usage-limit message would be read back as the model's words.
  *
- * Only a reply the CLI calls a success is cached (#286). A non-zero exit, a
- * result line marked `is_error` or with a subtype other than `success`, or no
- * result line at all rejects, and nothing is written: a usage-limit message
- * cached as a reply would be read back as the model's words on every resume.
- *
- * **The usage limit** (#286). The CLI is run with `--output-format stream-json
- * --verbose`, whose stream reports how much of the five-hour and seven-day
- * usage windows the subscription has spent. Once a reply puts either window at
- * `USAGE_STOP_AT` or over, or a call is refused for the limit, the usage stop is
- * flagged and no new uncached call starts: `callModel` rejects with a
- * `UsageStopError`, and `inParallel` hands out no more jobs, lets the calls in
- * flight finish (each is cached, so nothing paid for is lost) and only then
- * rejects. A cached call is still served, since it costs nothing. To resume,
- * the caller writes nothing that consumes the run number, which is to say no
- * run report, and the same command is run again after the reset: it gets the
- * same run number, and every call that finished replays from the cache.
+ * Once a reply puts either usage window at `USAGE_STOP_AT` or over, or a call is
+ * refused for the limit, no new uncached call starts; calls in flight finish and
+ * are cached. To resume, the caller writes no run report, and the same command
+ * run after the reset gets the same run number and replays from the cache.
  */
 
 import { spawn } from "node:child_process";
@@ -53,7 +40,7 @@ export function nextRun(stem: string): number {
 
 // ---- the usage limit -----------------------------------------------------------
 
-/** The share of either usage window at which no new call starts (#286). */
+/** The share of either usage window at which no new call starts. */
 export const USAGE_STOP_AT = 0.9;
 
 export type UsageWindowName = "five_hour" | "seven_day";
@@ -160,10 +147,9 @@ export interface UsageStop {
 const LIMIT_TEXT = /usage limit|rate limit|hit your limit|limit reached/i;
 
 /**
- * Whether this call's stream stops the run (#286). It stops on a window at
- * `threshold` or over, or on a call refused for the limit: a usage event whose
- * status is `rejected`, or, on a failed call, a 429 or a result that says so.
- * A missing window or utilization is unknown, and never a stop.
+ * Stops on a window at `threshold` or over, or a call refused for the limit (a
+ * `rejected` usage event, or on a failed call a 429 or a result saying so). A
+ * missing figure is unknown, and never a stop.
  */
 export function usageStopOf(stream: ClaudeStream, failed: boolean, threshold = USAGE_STOP_AT): UsageStop | null {
   const usage = stream.usage;

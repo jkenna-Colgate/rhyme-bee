@@ -1,30 +1,14 @@
 /**
- * Sends a **Session Record** for every Daily Puzzle Session (ADR-0019, #230).
+ * Sends a Session Record for every stored Daily Puzzle Session that is new or
+ * has grown, on load and when the page is hidden (ADR-0019). It never touches
+ * play: load sends wait for the index and idle time, and every failure is
+ * swallowed.
  *
- * One rule, called from two places: **on load and when the page is hidden, send
- * every stored Daily Puzzle Session that is new or has grown since it was last
- * sent.** That covers today's Session, a visitor who never returns, a refresh,
- * and the history every playtester's browser has held since 2026-08-06.
- *
- * It reads the snapshots `usePuzzleSession` writes and nothing else of the
- * game's, so it never touches play: the game never waits on it, the load's sends
- * wait for the Rhyme Index and idle time instead of competing with them, it holds
- * no React state, and every failure (storage blocked, the route down, the
- * limiter saying no) is swallowed. A Free Play or Tutorial Session is never
- * stored, so it is never found here to send.
- *
- * What it keeps of its own lives under one key, `RECORD_LEDGER_KEY`, beside the
- * snapshots rather than inside them, so the snapshot's stored format and its
- * `VERSION` are untouched (a reader that discarded old snapshots would throw away
- * both the history this exists to send and a player's Session in progress). Per
- * date it holds the Session's random id, made before the first send so a
- * response lost to the page closing cannot turn one Session into two records,
- * and what was last accepted. A Session is marked sent only when the route
- * accepted it, so whatever the limiter refuses goes on a later visit by itself.
- *
- * The rule is `createSessionRecordSender`, tested with a stand-in store and
- * route. `startSessionRecords` is the thin wiring to `localStorage`, `fetch` and
- * the page's events, untested on the principle `usePuzzleSession.ts` states.
+ * Its ledger sits under its own key, so the snapshot format and its `VERSION`
+ * stay untouched: a bump would discard every stored Session, history and
+ * in-progress alike. A Session's id is made before the first send, so a response
+ * lost to the page closing cannot make one Session two records, and it is marked
+ * sent only on acceptance.
  */
 
 import { localCalendarDate } from "../../src/schedule.ts";
@@ -60,10 +44,8 @@ export interface SenderOptions {
 
 export interface SessionRecordSender {
   /**
-   * Send every stored Session that is new or has grown. `load` sends one at a
-   * time and stops at the first refusal, so a history arrives at the limiter's
-   * pace; `hide` sends everything at once, because nothing after the page goes
-   * away can wait on a response.
+   * `load` sends one at a time and stops at the first refusal, at the limiter's
+   * pace; `hide` sends everything at once, since nothing can wait after it.
    */
   flush(moment: "load" | "hide"): Promise<void>;
 }
@@ -214,11 +196,7 @@ const browserStorage: RecordStorage = {
   set: (key, value) => window.localStorage.setItem(key, value),
 };
 
-/**
- * `fetch`, with `keepalive` on the hide's sends so a send started as the page is
- * hidden outlives the page. Not `sendBeacon`, which reports no response, and a Session is marked
- * sent only on one.
- */
+/** `keepalive` lets a hide's send outlive the page. Not `sendBeacon`, which reports no response. */
 const postRecord: PostRecord = async (body, { keepalive }) => {
   const response = await fetch(SESSION_RECORD_PATH, {
     method: "POST",
@@ -234,12 +212,7 @@ function randomId(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/**
- * Settles once the Rhyme Index has loaded, or failed to, and the page is next
- * idle: when the load's sends can start without competing with play for the
- * network or the main thread. Reading every stored snapshot is not free, and
- * "sending must never block, delay or change play" (#230).
- */
+/** Settles once the index has loaded or failed and the page is next idle, so sends never compete with play. */
 export async function afterIndexLoad(
   indexLoad: Promise<unknown>,
   idle: (run: () => void) => void,
@@ -257,12 +230,6 @@ function browserIdle(run: () => void): void {
   }
 }
 
-/**
- * Send what is owed once play is under way, and again whenever the page is
- * hidden. Called once, from `main.tsx`, after the game first renders, with the
- * Rhyme Index load the game started: the load's sends wait for it, so nothing
- * here runs ahead of the game.
- */
 export function startSessionRecords(indexLoad: Promise<unknown>): void {
   // A dev build is where the maintainer plays after reading the day's Answers,
   // and those Sessions would inflate the figure with no way to pick them out.

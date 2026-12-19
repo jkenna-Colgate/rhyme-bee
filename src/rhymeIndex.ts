@@ -1,17 +1,13 @@
 /**
- * The Rhyme Index: a single seam over pronunciation, wordhood and knownness
- * data, exposing two operations — `adjudicate` and `buildPuzzle`. Everything the
- * design settled lives behind here (the stress rule, variant handling,
- * proper-noun exclusion, the Answer/Bonus split); nothing above it needs to know
- * what a phoneme is (ADR-0001..0005).
- *
- * It is data, not a service: a pure function over static inputs, with no notion
- * of players, sessions, scores, days, or ranks. "Already submitted" state is
- * passed in by the caller, never held here.
+ * The Rhyme Index: one seam over pronunciation, wordhood and knownness data,
+ * exposing `adjudicate` and `buildPuzzle`, so nothing above it needs to know what
+ * a phoneme is. It is a pure function of static data: "already submitted" state
+ * is passed in by the caller, never held here.
  */
 
 import {
   bareSound,
+  isVowel,
   rhymeKeyOf,
   stressOf,
   withSound,
@@ -51,10 +47,8 @@ export interface PuzzleEntry {
 }
 
 /**
- * One member of a Rhyme Key's family: a wordhood-valid word that rhymes on the
- * key, the reading that put it there, and the tier it holds. It is a
- * `PuzzleEntry` without the respelling — respelling is how a Puzzle *presents* a
- * member, and curation, which only counts, should not pay for it 133,000 times.
+ * One member of a Rhyme Key's family: a `PuzzleEntry` without the respelling,
+ * which curation, counting every family, should not pay for.
  */
 export interface FamilyMember {
   word: string;
@@ -66,35 +60,23 @@ export interface FamilyMember {
 }
 
 /**
- * Every wordhood-valid word that rhymes on one Rhyme Key, tiered — the shared
- * answer to the question `buildPuzzle` and curation were each answering for
- * themselves. Members are sorted by word, so anything built from a family is
- * deterministic.
- *
- * No Seed Word has been excluded yet: which member is the Seed is a decision
- * made *about* a family, not a property of it, and curation picks a
- * representative only after seeing the whole membership. `splitFamily` is where
- * exclusion happens, once, for both callers.
+ * Every wordhood-valid word that rhymes on one Rhyme Key, tiered and sorted by
+ * word. The Seed Word is not yet excluded: `splitFamily` does that, once, for
+ * both callers.
  */
 export interface RhymeFamily {
   rhymeKey: RhymeKey;
   members: FamilyMember[];
   /**
-   * Other Rhyme Keys folded into this one because they are its Schwa Twin —
-   * differing only by the optional schwa before a word-final syllabic `L`,
-   * `N` or `M` (`schwaTwins.ts`, issue #110). `members` already holds the
-   * union; this is provenance, so a caller like curation can report which
-   * keys merged rather than the merge happening invisibly. Empty when this
-   * family absorbed nothing.
+   * The Schwa Twin keys folded into this one (`schwaTwins.ts`). `members` already
+   * holds theirs; this says which keys merged.
    */
   mergedKeys: RhymeKey[];
 }
 
 /**
- * Split a family into disjoint Answers and Bonus Words for a given Seed Word.
- * The Seed Word is excluded from its own Puzzle — the single definition of that
- * rule, which `buildPuzzle` and curation used to each state separately and keep
- * in agreement by a comment. Member order (by word) is preserved.
+ * Split a family into Answers and Bonus Words for a Seed Word, excluding the Seed
+ * Word itself: the one definition of that rule. Member order is preserved.
  */
 export function splitFamily(
   family: RhymeFamily,
@@ -112,11 +94,7 @@ export function splitFamily(
 
 export interface Puzzle {
   seed: SeedWord;
-  /**
-   * Plain-English respelling of the Seed Word, read in its pinned Rhyme Key — the
-   * "establish the pronunciation first" promise, so a client can show how the
-   * Seed is meant to sound before play begins.
-   */
+  /** The Seed Word respelled in its pinned Rhyme Key, shown before play begins. */
   seedRespelling: string;
   answers: PuzzleEntry[];
   bonusWords: PuzzleEntry[];
@@ -126,10 +104,9 @@ export interface RhymeIndexData {
   /** Surface form -> its pronunciations (from CMUdict). */
   pronunciations: Map<string, Pronunciation[]>;
   /**
-   * Surface form -> its readings with the weak vowels the dictionary wrote, for
-   * each word a scoring-only Normalisation changed (`src/normalise.ts`). The
-   * reading a Weak Rhyme is worked out from; absent, a word reads the same both
-   * ways. Optional, so data built without it reads every word as unchanged.
+   * Each word a scoring-only Normalisation changed -> its readings without it,
+   * which a Weak Rhyme is worked out from. Optional: absent, every word reads the
+   * same both ways.
    */
   unmergedReadings?: Map<string, Pronunciation[]>;
   /** Common English words, lower-cased. The wordhood gate; excludes names. */
@@ -139,9 +116,8 @@ export interface RhymeIndexData {
   /** Lemma -> word-prevalence score (knownness). */
   prevalence: Map<string, number>;
   /**
-   * Word -> the Rhyme Keys it is an Unconfirmed Rhyme on, from
-   * `data/unconfirmed-rhymes.txt` (`src/unconfirmedRhymes.ts`). Optional, so
-   * data built without it lists nothing.
+   * Word -> the Rhyme Keys it is an Unconfirmed Rhyme on (`src/unconfirmedRhymes.ts`).
+   * Optional, so data built without it lists nothing.
    */
   unconfirmedRhymes?: Map<string, RhymeKey[]>;
 }
@@ -156,13 +132,9 @@ const VALID_SUBMISSION = /^[a-z]+$/;
 const byMemberWord = (a: FamilyMember, b: FamilyMember) => a.word.localeCompare(b.word);
 
 /**
- * True if `candidate` is exactly `earlier` with one unstressed vowel promoted
- * to secondary stress and nothing else changed — the shape `src/normalise.ts`'s
- * `stress-promotion` rule appends (`module`'s `M AA1 JH UW0 L` gains
- * `M AA1 JH UW2 L`). A promoted vowel before `r` may also be respelled by the
- * `vowel-before-r` rule (`graybeard`'s `IY0 R D` gains `IH2 R D`). See
- * `isSyllabicConsonantVariantOf` in src/normalise.ts for why shape, not a
- * schema field, is what pinning reads.
+ * True if `candidate` is `earlier` with one unstressed vowel promoted to secondary
+ * stress, the shape stress promotion appends, or with that vowel then respelled by
+ * the vowel-before-r rule (`graybeard`'s `IY0 R D` gains `IH2 R D`).
  */
 function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
   if (candidate.length !== earlier.length) return false;
@@ -174,12 +146,11 @@ function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronuncia
   }
   if (diffIndex === -1) return false; // identical readings, not a variant
   const original = earlier[diffIndex]!;
-  if (stressOf(original) !== 0) return false;
+  if (!isVowel(original) || stressOf(original) !== 0) return false;
   const promoted = withStress(original, 2);
   if (candidate[diffIndex] === promoted) return true;
-  // The `vowel-before-r` rule runs after promotion and respells a vowel it has
-  // just stressed before `r` (#263). Its "a" never applies here: promotion
-  // stresses only the last vowel, and "a" merges only before `r` and a vowel.
+  // Vowel-before-r runs after promotion. Its "a" cannot apply: promotion stresses
+  // only the last vowel, and "a" merges only before `r` and a vowel.
   const respelled = BEFORE_R_MERGES.get(bareSound(original));
   return (
     respelled !== undefined &&
@@ -189,13 +160,10 @@ function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronuncia
 }
 
 /**
- * True if `candidate` is exactly `earlier` with the "er" (`ER0`) straight after
- * an `AY`, `AW` or `OY` read as plain `R`, or that `R` read as `ER0`, and
- * nothing else changed: the shape `src/normalise.ts`'s `glide-r` rule appends
- * (`power`'s `P AW1 ER0` gains `P AW1 R`). Looser than the rule, like the
- * syllabic check: a word the dictionary writes both ways (`fire`) has
- * its second reading taken for generated, which refuses a pin the data would
- * have allowed and never permits one it would have refused.
+ * True if `candidate` is `earlier` with the `ER0` after `AY`, `AW` or `OY` read as
+ * `R`, or that `R` as `ER0`: the shape the glide-r rule appends. Looser than the
+ * rule, so a word written both ways (`fire`) has its second reading taken for
+ * generated, which refuses a pin and never allows one.
  */
 function isGlideRVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
   if (candidate.length !== earlier.length) return false;
@@ -209,14 +177,10 @@ function isGlideRVariantOf(candidate: Pronunciation, earlier: Pronunciation): bo
 }
 
 /**
- * True if `candidate` is a generated variant of `earlier` — a reading
- * normalisation appended alongside it, rather than one the pinned data ever
- * transcribed. These three shapes are the whole of the frozen rule set that
- * appends (ADR-0011); the rules that replace (the cot-caught merger, the weak-
- * vowel merge, the tap, the vowel before `r`) never grow a word's reading count,
- * so they need no shape here, only an allowance in a shape above where one runs
- * after an appending rule and rewrites its variant differently (see `RULES` in
- * src/normalise.ts).
+ * True if `candidate` is a reading Normalisation appended to `earlier`, not one
+ * the data transcribed. These three shapes are every appending rule (ADR-0011);
+ * a replacing rule needs only an allowance in one of them where it rewrites a
+ * variant differently from its source (see `RULES` in src/normalise.ts).
  */
 export function isGeneratedVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
   return (
@@ -227,20 +191,11 @@ export function isGeneratedVariantOf(candidate: Pronunciation, earlier: Pronunci
 }
 
 /**
- * Fold every Schwa Twin pair in a freshly-built family map into one entry
- * under the schwa-ful key, with the union of both keys' members (issue #110).
- * `families()`'s own pass files a word under each of its *own* readings'
- * literal keys, so a pair like `EH K SH AH N` / `EH K SH N` still lands as two
- * separate map entries there — this is the second half that makes it agree
- * with `#matchingPronunciation`'s twin fallback, which a single word's own
- * per-reading traversal cannot express (a word with no reading at all on the
- * schwa-ful key, like `subsection`, never asks to be filed under it there).
- *
- * The schwa-ful key is always the survivor: it is the one the pinned data
- * actually transcribes, the schwa-less key exists only because normalisation
- * appended it (ADR-0010), and curation picks Seeds from survivors. Told apart
- * by token count — a Schwa Twin pair differs by exactly the one `AH` token,
- * so whichever of the two keys is longer is the schwa-ful one.
+ * Fold every Schwa Twin pair in a family map into one entry under the schwa-ful
+ * key, with both keys' members. `families()` files a word under its own readings'
+ * keys, so without this it would disagree with `#matchingPronunciation`'s twin
+ * fallback. The schwa-ful key survives, and curation picks Seed Words from it,
+ * because it is the one the data transcribes; it is longer by one `AH`.
  */
 function mergeSchwaTwins(raw: Map<RhymeKey, RhymeFamily>): Map<RhymeKey, RhymeFamily> {
   const schwalessOf = new Map<RhymeKey, RhymeKey>(); // schwa-ful key -> schwa-less key
@@ -277,10 +232,9 @@ function mergeSchwaTwins(raw: Map<RhymeKey, RhymeFamily>): Map<RhymeKey, RhymeFa
 }
 
 /**
- * The reading of `prons` that rhymes on `seedKey`, or null: the rule behind
- * `RhymeIndex#matchingPronunciation`, which documents it. Exported so the build
- * can ask whether an Unconfirmed Rhyme has come to rhyme by itself
- * (`src/manufacture.ts`) on the very rule adjudication applies.
+ * The reading of `prons` that rhymes on `seedKey`, or null. Exported so the build
+ * asks whether an Unconfirmed Rhyme now rhymes by itself on the very rule
+ * adjudication applies.
  */
 export function matchingPronunciation(seedKey: RhymeKey, prons: Pronunciation[]): Pronunciation | null {
   for (const pron of prons) {
@@ -299,12 +253,7 @@ export class RhymeIndex {
   readonly #data: RhymeIndexData;
   readonly #config: RhymeIndexConfig;
 
-  /**
-   * Derivation questions — is this word derived, what lemmas could it reduce to
-   * — answered against this index's own data (ADR-0008). Reached as a property
-   * so a caller never assembles the lookups itself, and the index's own tier
-   * judgement uses this same instance rather than a second closure over itself.
-   */
+  /** Derivation questions, answered against this index's own data (ADR-0008). */
   readonly derivation: Derivation;
 
   constructor(data: RhymeIndexData, config: RhymeIndexConfig) {
@@ -330,9 +279,8 @@ export class RhymeIndex {
   }
 
   /**
-   * True if the surface form is in the wordhood word list. Exposed so curation
-   * can test a member's derivation (ADR-0008) against the very word set the
-   * wordhood gate uses — a word is *derived* only relative to other real words.
+   * True if the surface form is in the wordhood word list. Curation tests
+   * derivation against it: a word is derived only relative to other real words.
    */
   hasWord(word: string): boolean {
     return this.#data.words.has(normaliseWord(word));
@@ -343,11 +291,7 @@ export class RhymeIndex {
     return this.#data.names.has(normaliseWord(word));
   }
 
-  /**
-   * Every reading the index holds for a surface form, in order, each marked if
-   * normalisation appended it rather than any source transcribing it. Pinning
-   * reads the same mark (`#requireBaseKey`).
-   */
+  /** Every reading of a surface form, in order, each marked if Normalisation appended it. */
   readingsOf(word: string): { pronunciation: Pronunciation; generated: boolean }[] {
     const prons = this.#data.pronunciations.get(normaliseWord(word)) ?? [];
     return prons.map((pronunciation, i) => ({
@@ -358,10 +302,8 @@ export class RhymeIndex {
 
   /**
    * Every reading of a surface form with each weak vowel as the dictionary wrote
-   * it, before the Normalisation that reads weak "ih" and weak "uh" as one sound
-   * (#260). A Rhyme is decided on `readingsOf`; a Weak Rhyme (ADR-0020) is worked
-   * out from these, so `aspirin` for `win` keeps its written "ih". Every other
-   * rule has run on them, so they differ from `readingsOf` only where that one did.
+   * it. A Rhyme is decided on `readingsOf`; a Weak Rhyme (ADR-0020) is worked out
+   * from these, so `aspirin` for `win` keeps its written "ih".
    */
   unmergedReadingsOf(word: string): Pronunciation[] {
     const w = normaliseWord(word);
@@ -369,9 +311,8 @@ export class RhymeIndex {
   }
 
   /**
-   * Every wordhood-valid surface form with its pronunciations — the words that
-   * can appear in a Puzzle (names and non-words excluded). The single traversal
-   * both `buildPuzzle` and curation are built on.
+   * Every wordhood-valid surface form with its pronunciations: the one traversal
+   * `buildPuzzle` and curation share.
    */
   *wordhoodEntries(): Generator<readonly [string, Pronunciation[]]> {
     for (const [word, prons] of this.#data.pronunciations) {
@@ -380,17 +321,11 @@ export class RhymeIndex {
   }
 
   /**
-   * Pin a Seed Word to exactly one Rhyme Key. If the word has a single Rhyme
-   * Key, it is chosen automatically; if it has several (a word like `bass`), the
-   * caller must pass `rhymeKey` to disambiguate. An explicit key must be one of
-   * the word's own Rhyme Keys, or a mistyped key would silently yield an
-   * incoherent Puzzle.
-   *
-   * Either way, the key must be backed by a *base* reading — one the pinned
-   * data actually transcribed, never one normalisation manufactured alongside
-   * it (`#requireBaseKey`). ADR-0002 makes the Seed's spoken audio and
-   * respelling load-bearing, so a Seed can never be pinned to a pronunciation
-   * no dictionary source ever asserted (#75).
+   * Pin a Seed Word to one Rhyme Key: its only one, or `rhymeKey` when it has
+   * several (`bass`). An explicit key must be the word's own, or a typo would
+   * build an incoherent Puzzle. The key must come from a reading the data
+   * transcribed, never one Normalisation appended, because the Seed Word is
+   * spoken and respelled in it (ADR-0002).
    */
   pinSeed(word: string, rhymeKey?: RhymeKey): SeedWord {
     const keys = this.rhymeKeysOf(word);
@@ -416,15 +351,10 @@ export class RhymeIndex {
   }
 
   /**
-   * Refuse a Rhyme Key no base reading of the word carries — one reachable only
-   * through a reading normalisation generated. A word's first reading is always
-   * a base reading (a generated variant is always appended after at least one
-   * reading already exists), so this only ever bites a *later* reading that
-   * turns out to be wholly a generated variant's doing — currently only
-   * possible via an explicit `rhymeKey`, since an automatically-picked single
-   * key already traces to the first reading. Guarded here too, defensively:
-   * `src/normalise.ts` itself notes stress promotion carries no *structural*
-   * guard against ever minting a word's first Rhyme Key, only an empirical one.
+   * Refuse a Rhyme Key only an appended reading carries. A word's first reading
+   * is always transcribed, so this bites only an explicit `rhymeKey`; it guards
+   * the inferred key too, because nothing stops stress promotion giving a word
+   * its first Rhyme Key.
    */
   #requireBaseKey(word: string, rhymeKey: RhymeKey): void {
     const hasBaseReading = this.readingsOf(word).some(
@@ -459,12 +389,9 @@ export class RhymeIndex {
       return { outcome: "rejected", reason: "already-submitted" };
     }
 
-    // Two things turn a rejection into an acceptance without Points, and a
-    // word that rhymes here by itself keeps its Tier either way. An Unconfirmed
-    // Rhyme turns two: a word the Judge ruled a Rhyme on this key, whose
-    // reading misses it (an Overrule) or which has none (a Missing Reading). A
-    // Weak Rhyme turns one, a word with readings that is no Rhyme. A Proper
-    // Noun stays one.
+    // An Unconfirmed Rhyme lifts a word whose reading misses the key (an
+    // Overrule) or that has none (a Missing Reading); a Weak Rhyme lifts only a
+    // word that does not rhyme. A Proper Noun stays rejected.
     const verdict = this.#adjudicateWord(seed, word);
     if (verdict.outcome !== "rejected") return verdict;
     if (
@@ -480,10 +407,9 @@ export class RhymeIndex {
   }
 
   /**
-   * The Weak Rhyme test (`src/weakRhyme.ts`), over the readings with each weak
-   * vowel as the dictionary wrote it. The Seed Word is heard one way, so only
-   * its readings on the pinned Rhyme Key take part: an unmerged reading is one
-   * of those when the weak-vowel Normalisation would put it there.
+   * The Weak Rhyme test over the readings as the dictionary wrote them. The Seed
+   * Word is heard one way, so only its unmerged readings that the weak-vowel merge
+   * would put on its pinned Rhyme Key take part.
    */
   #isWeakRhyme(seed: SeedWord, word: string): boolean {
     const pinned = this.unmergedReadingsOf(seed.word).filter(
@@ -493,9 +419,9 @@ export class RhymeIndex {
   }
 
   /**
-   * True if the word is listed as an Unconfirmed Rhyme on `rhymeKey`, or on any
-   * Rhyme Key when none is given: curation asks the second, so that a listed
-   * word never becomes a Seed Word (ADR-0012 amended).
+   * True if the word is an Unconfirmed Rhyme on `rhymeKey`, or on any Rhyme Key
+   * when none is given, which curation asks so a listed word never becomes a Seed
+   * Word.
    */
   isUnconfirmedRhyme(word: string, rhymeKey?: RhymeKey): boolean {
     const keys = this.#data.unconfirmedRhymes?.get(normaliseWord(word));
@@ -505,8 +431,7 @@ export class RhymeIndex {
 
   /** The verdict on a well-formed new Submission, by wordhood and sound alone. */
   #adjudicateWord(seed: SeedWord, word: string): Verdict {
-    // Wordhood and names are decided independently of rhyme: a name is never
-    // valid however well it rhymes (GLOSSARY.md), and a non-word is a typo.
+    // A name is never valid however well it rhymes, and a non-word is a typo.
     if (!this.#data.words.has(word)) {
       if (this.#data.names.has(word)) {
         return { outcome: "rejected", reason: "proper-noun" };
@@ -514,12 +439,8 @@ export class RhymeIndex {
       return { outcome: "rejected", reason: "not-a-known-word" };
     }
 
-    // A word can pass the wordhood gate yet be absent from the pronunciation
-    // data (e.g. `founds`, `nightgowns` — in the word list, missing from
-    // CMUdict). Without a pronunciation there is nothing to rhyme-test, so
-    // `does-not-rhyme` would be untruthful — the word never got a rhyme test.
-    // Reject as `not-a-known-word`: without a reading, the engine cannot treat
-    // it as a fully known word (reusing the closed reason set, ADR-0005).
+    // A word in the word list may have no reading (`founds`). It never got a
+    // rhyme test, so it is `not-a-known-word`, not `does-not-rhyme`.
     const prons = this.#data.pronunciations.get(word) ?? [];
     if (prons.length === 0) {
       return { outcome: "rejected", reason: "not-a-known-word" };
@@ -545,20 +466,12 @@ export class RhymeIndex {
   }
 
   /**
-   * The family of one Rhyme Key: one scan of the word list, for one key. What
-   * `buildPuzzle` needs, and nothing more — a caller that wants every key should
-   * ask `families()` rather than call this in a loop, which is the O(keys ×
-   * words) trap curation used to hand-inline its way around.
+   * The family of one Rhyme Key, in one scan of the word list. A caller wanting
+   * every key should ask `families()`, not loop over this.
    *
-   * Membership already includes a Schwa Twin's members: `#memberOf` matches a
-   * word through `#matchingPronunciation`, which falls back to the twin key
-   * (issue #110), so a word like `subsection` — no reading of its own ever
-   * lands on `EH K SH AH N` — still turns up here for that key, through the
-   * `EH K SH N` reading it does have. `mergedKeys` says so, on the same terms
-   * `#matchingPronunciation` does: whenever `rhymeKey` has a twin at all, not
-   * only when a member happened to need it this time, because the fallback is
-   * always live for this key, and a caller reading `mergedKeys` should be told
-   * the truth about the matching rule in force, not just today's result.
+   * Membership includes the Schwa Twin's members through `#matchingPronunciation`
+   * (`subsection` arrives through `EH K SH N`), so `mergedKeys` names the twin
+   * whenever one exists, not only when a member needed it.
    */
   familyOf(rhymeKey: RhymeKey): RhymeFamily {
     const members: FamilyMember[] = [];
@@ -572,18 +485,11 @@ export class RhymeIndex {
   }
 
   /**
-   * A family per Rhyme Key, in a *single* pass over the word list — the traversal
-   * curation is built on. Building a Puzzle per key would re-scan every wordhood
-   * word each time; this visits each word once and files it under every key it
-   * rhymes on (a word with two readings joins two families).
-   *
-   * Unlike `familyOf`, this pass files each word under its *own* readings'
-   * literal keys, so a Schwa Twin pair still comes out as two separate map
-   * entries here — `mergeSchwaTwins` folds them together afterwards, unioning
-   * membership under the schwa-ful key (issue #110). Both paths agree because
-   * `#matchingPronunciation`'s twin fallback and this merge encode the same
-   * equivalence from two directions: fixing one without the other would leave
-   * curation and adjudication answering differently for the same Seed.
+   * A family per Rhyme Key, in a single pass over the word list. Each word is
+   * filed under its own readings' keys, so a Schwa Twin pair comes out as two
+   * entries until `mergeSchwaTwins` folds them. That merge and the twin fallback in
+   * `#matchingPronunciation` state one equivalence from two sides: change one
+   * without the other and curation and adjudication disagree on the same Seed Word.
    */
   families(): Map<RhymeKey, RhymeFamily> {
     const families = new Map<RhymeKey, RhymeFamily>();
@@ -605,14 +511,9 @@ export class RhymeIndex {
   }
 
   /**
-   * Build the complete Puzzle for a Seed Word: every wordhood-valid rhyming word,
-   * split into disjoint Answers and Bonus Words, each carrying length and
-   * knownness. Deterministic — members are sorted, so the same Seed Word always
-   * yields an identical Puzzle.
-   *
-   * Membership, tier and Seed exclusion all come from the shared family; the
-   * only thing added here is the respelling, which is how a Puzzle presents a
-   * member rather than part of deciding who its members are.
+   * Build the Puzzle for a Seed Word: every wordhood-valid rhyming word, split into
+   * Answers and Bonus Words. Deterministic, since members are sorted. Only the
+   * respelling is added to the shared family.
    */
   buildPuzzle(seed: SeedWord): Puzzle {
     const { answers, bonusWords } = splitFamily(this.familyOf(seed.rhymeKey), seed.word);
@@ -624,9 +525,8 @@ export class RhymeIndex {
       respelling: respell(member.pronunciation),
     });
 
-    // Respell the Seed Word in its own pinned reading, so the Puzzle can announce
-    // how the Seed sounds before play (a homograph like `bass` is spoken in the
-    // one reading its Rhyme Key fixes, never the other).
+    // Respell the Seed Word in its pinned reading, so a homograph like `bass` is
+    // shown in the one reading its Rhyme Key fixes.
     const seedProns = this.#data.pronunciations.get(normaliseWord(seed.word)) ?? [];
     const seedMatch = this.#matchingPronunciation(seed.rhymeKey, seedProns);
     const seedRespelling = seedMatch ? respell(seedMatch) : "";
@@ -640,20 +540,17 @@ export class RhymeIndex {
   }
 
   /**
-   * The tier and knownness of a wordhood-valid word — the same judgement
-   * `buildPuzzle` and `adjudicate` apply. Public so curation can rank a
-   * representative on knownness without going back through a family.
+   * The Tier and knownness of a wordhood-valid word, as `buildPuzzle` and
+   * `adjudicate` judge it. Public so curation ranks without going through a family.
    */
   tierOf(word: string): { tier: Tier; knownness: number | null } {
     return this.#tier(normaliseWord(word));
   }
 
   /**
-   * The word `tierOf` read the knownness from: the word itself when it has a
-   * row, otherwise the stem `knownStem` chose over the built values (verdicts
-   * layered in), or null when nothing has a row. Public so another signal from
-   * the same prevalence data (word frequency, at the Tier sitting) can be read
-   * through the very word knownness was, rather than a stem chosen again.
+   * The word `tierOf` read the knownness from: the word itself, the stem
+   * `knownStem` chose, or null. Public so another signal from the prevalence data
+   * is read through the same word rather than a stem chosen again.
    */
   knownStemOf(word: string): string | null {
     return this.#knownStem(normaliseWord(word))?.stem ?? null;
@@ -664,11 +561,7 @@ export class RhymeIndex {
     return this.#config.knownnessThreshold;
   }
 
-  /**
-   * The one definition of family membership: does this word rhyme on the key,
-   * and if so, what does it bring? Both traversals go through here, so
-   * `buildPuzzle` and curation cannot drift on who belongs or how they tier.
-   */
+  /** The one definition of family membership, so `buildPuzzle` and curation cannot drift. */
   #memberOf(
     word: string,
     prons: Pronunciation[],
@@ -681,16 +574,9 @@ export class RhymeIndex {
   }
 
   /**
-   * A literal match always wins first — every reading the data ever asserted
-   * or a rule generated is checked before anything else is consulted, so a
-   * Submission that already rhymed keeps rhyming on exactly the reading it
-   * always matched (never the Schwa Twin fallback below), no verdict this
-   * index has ever returned changes.
-   *
-   * Only when no reading matches literally do we ask whether `seedKey` has a
-   * Schwa Twin (issue #110) and try that instead — the same "append, never
-   * replace" shape ADR-0010's own rule uses: this can only turn a past
-   * rejection into an acceptance, never the reverse.
+   * A literal match always wins, so a Submission keeps rhyming on the reading it
+   * always matched. Only when none matches is the Seed key's Schwa Twin tried,
+   * which can turn a rejection into an acceptance and never the reverse.
    */
   #matchingPronunciation(
     seedKey: RhymeKey,
@@ -700,15 +586,11 @@ export class RhymeIndex {
   }
 
   /**
-   * Tier a rhyming, wordhood-valid word by knownness. Lemmatise before the
-   * lookup (never before rhyme matching). A word absent from the prevalence data
-   * defaults to Bonus, so a coverage gap never refuses a real word (ADR-0003).
-   * A word with no row of its own reads as its best-known stem (`knownStem`).
-   *
-   * Lemmatised through the readings, not the spelling alone: `ups` tiers on `up`
-   * because it sounds like `up` + S, and `has` keeps its own standing because it
-   * does not sound like `ha` + Z. Through `this.derivation`, so the tier a word
-   * gets here and the derivation verdict curation reads are one rule.
+   * Tier a rhyming word by knownness, lemmatised for the lookup and never before
+   * rhyme matching. A word missing from the prevalence data is a Bonus Word, so a
+   * coverage gap never refuses a real word (ADR-0003); one with no row reads as its
+   * best-known stem. Lemmatised through the readings: `ups` tiers on `up`, and
+   * `has` does not tier on `ha`.
    */
   #tier(word: string): { tier: Tier; knownness: number | null } {
     const known = this.#knownStem(word);

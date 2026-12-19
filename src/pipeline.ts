@@ -1,8 +1,4 @@
-/**
- * Parsing helpers for the offline build pipeline. Each turns a pinned raw input
- * into the shape the index needs. Kept separate from file IO so they are
- * testable without the (uncommitted, large) data files.
- */
+/** Parsers for the pinned raw inputs, apart from file IO so they test without the large uncommitted data files. */
 
 import { normaliseWord } from "./cmudict.ts";
 
@@ -22,13 +18,9 @@ const WORD_COLUMN = "Word";
 const PREVALENCE_COLUMN = "Prevalence";
 
 /**
- * Parse the word-prevalence norms as CSV with a header naming a word column and
- * a prevalence column. Returns lemma -> score. Rows with an unparseable score
- * are skipped rather than defaulted, so a bad row never masquerades as data.
- *
- * `column` reads another numeric column of the same rows instead: the Tier
- * sitting (#309) reads word frequency, `FreqZipfUS`, to compare it with
- * knownness. The build reads only the prevalence column.
+ * Lemma to score. A row with an unparseable score is skipped, never defaulted, so
+ * a bad row cannot pass as data. `column` reads another numeric column instead,
+ * as the Tier sitting reads `FreqZipfUS`.
  */
 export function parsePrevalenceCsv(text: string, column: string = PREVALENCE_COLUMN): Map<string, number> {
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
@@ -54,12 +46,7 @@ export function parsePrevalenceCsv(text: string, column: string = PREVALENCE_COL
   return out;
 }
 
-/**
- * Minimal CSV row splitter: handles double-quoted fields with commas. Exported
- * because the Retrieval override layer (`tierOverride.ts`) is CSV too, and one
- * splitter that both the pinned prevalence norms and the layer written over them
- * are read with is one fewer place for a quoting rule to differ.
- */
+/** Handles double-quoted fields with commas; shared with `tierOverride.ts`, so both CSVs follow one quoting rule. */
 export function splitCsvRow(line: string): string[] {
   const fields: string[] = [];
   let field = "";

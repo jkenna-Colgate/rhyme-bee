@@ -1,24 +1,15 @@
 /**
- * The Appeals step of the monthly workflow (#274, ADR-0021 amended): give each
- * new Candidate in the Appeal queue to the Judge, and land what each ruling
- * earns through the landing step (#266).
+ * The Appeals step of the monthly workflow (ADR-0021 amended): give each new
+ * Candidate in the Appeal queue to the Judge, and land what each ruling earns.
  *
  *   npm run appeals:pull
  *   npm run appeals:judge -- --limit 40
  *
- * It reads the queue `npm run appeals:pull` writes,
- * `data/supplement-candidates.jsonl`, and sends at most `--limit` Candidates,
- * oldest Appeal first: anyone can send an Appeal, and each one judged spends
- * the maintainer's plan. A Candidate is never sent twice. One already in
- * `data/judge-rulings.jsonl` or Declined is passed over, and one the limit
- * holds back is first in line next run. Each ruling lands as `judge.ts` lands
- * it. The index is not rebuilt here.
- *
- * What it judged is left in `data/monthly-run/appeals.json` (gitignored) for
- * `npm run monthly:report`, which writes the run report. Every call is on the
- * pinned model, on the maintainer's subscription, and the command prints how
- * many calls it will make before it makes them. A call that fails fails the
- * command, so the workflow marks the run failed and GitHub emails its owner.
+ * Oldest Appeal first, at most `--limit`: anyone can send an Appeal, and each one
+ * judged spends the maintainer's plan. Writes `data/` as `judge.ts` does, and
+ * `data/monthly-run/appeals.json` for `npm run monthly:report`. Does not rebuild.
+ * A failed call fails the command, so the workflow run fails and GitHub emails
+ * its owner.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

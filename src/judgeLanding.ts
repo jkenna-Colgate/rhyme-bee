@@ -1,34 +1,14 @@
 /**
- * The Judge's landing step (#266): what a ruling writes, once per Candidate. It
- * is ADR-0017's table made to act, and one module serves every caller that
- * lands a ruling: the `judge` command now, a Batch and the Appeals job later
- * (ADR-0021). Like `judge.ts` it calls no model and writes no file. It says
- * what to write, and the caller in `scripts/` writes it.
+ * The Judge's landing step: ADR-0017's table made to act. It says what to write
+ * and the caller in `scripts/` writes it: a reading for a high-confidence Missing
+ * Reading (ADR-0011, amended 2026-10-14), an Unconfirmed Rhyme for a medium one or
+ * a high Overrule unless the word is a scheduled Seed Word, and a ruling record
+ * for every ruling. A suggested Demotion writes only its record: making it is the
+ * editor's act.
  *
- * ## What lands
- *
- * `classifyRuling` decides what a ruling earns, and this module turns that into
- * text for three committed files:
- *
- *   - a reading in `data/supplement.dict`, for a Missing Reading ruled a Rhyme
- *     at high confidence (ADR-0011, amended 2026-10-14);
- *   - an Unconfirmed Rhyme in `data/unconfirmed-rhymes.txt`, for a Missing
- *     Reading at medium confidence or an Overrule at high, unless the word is a
- *     scheduled Seed Word, which is never listed (ADR-0012 amended);
- *   - a ruling record in `data/judge-rulings.jsonl`, for every Candidate the
- *     Judge ruled on, whatever it earned.
- *
- * A suggested Demotion writes nothing but its record: making the Demotion is the
- * editor's act (ADR-0017 amended), and the record is where the Editor's Pass
- * reads the reason from.
- *
- * ## Once per Candidate
- *
- * The record is what keeps a Candidate from being sent twice. The Judge's ruling
- * on a pair is steady and not fixed, so a pair re-sent would in time be written
- * on a ruling that came up once: `mow` for `eyebrow` is no Rhyme, and one run of
- * five ruled it one. One run decides. What could not be read is no ruling, so it
- * is not recorded and is sent again.
+ * The record keeps a pair from being sent twice: the Judge is steady but not
+ * fixed (one run of five ruled `mow` for `eyebrow` a Rhyme), so one run decides.
+ * A reply that could not be read is no ruling, and is sent again.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -90,10 +70,8 @@ export function ruledPairs(records: readonly JudgeRulingRecord[]): Map<string, J
 }
 
 /**
- * Which Candidates go to the Judge: each pair once, none already ruled on, and
- * none the editor has Declined, because the editor rules after the Judge and a
- * Decline is a ruling already made (#269). A Candidate the Judge would not be
- * asked about stays in `send`, so the caller can report it set aside.
+ * Each pair once, none already ruled and none Declined, since the editor rules
+ * after the Judge. A Candidate set aside stays in `send` for the caller to report.
  */
 export function planJudging<T extends { word: string; rhymeKey: RhymeKey }>(
   candidates: readonly T[],
@@ -215,12 +193,7 @@ export function serialiseRulingRecord(record: JudgeRulingRecord): string {
 
 const LANDED = new Set<string>(["reading", "unconfirmed-rhyme", "suggested-demotion", "nothing"]);
 
-/**
- * Read the record back. A line that does not read is dropped and reported, as
- * `data/unconfirmed-rhymes.txt` drops one: the file is written by an unattended
- * job, and a run that refused over one bad line would stay broken. A dropped
- * line costs one Candidate a second ruling, nothing more.
- */
+/** A bad line is dropped and reported: an unattended job writes the file, and a dropped line costs only a second ruling. */
 export function parseRulingRecords(text: string): { records: JudgeRulingRecord[]; malformed: string[] } {
   const records: JudgeRulingRecord[] = [];
   const malformed: string[] = [];

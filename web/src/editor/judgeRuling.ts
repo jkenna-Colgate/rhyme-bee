@@ -1,14 +1,7 @@
 /**
- * What the Judge left, in the editor's terms (#269): the sentence beside a
- * Candidate it ruled on, and the proposal a Confirm approves.
- *
- * The record is the one the landing step writes (`src/judgeLanding.ts`, #266),
- * read server-side onto the Candidate Queue readout. Nothing here decides
- * anything: the Judge *judged*, and the screen is where the editor *rules*, so
- * these sentences say what the Judge did and never what the editor should.
- *
- * The sentences are tables over closed unions, for `STATE_SENTENCE`'s reason:
- * a new way a ruling can land cannot be added without them refusing to compile.
+ * What the Judge left, in the editor's terms: the sentence beside a Candidate it
+ * ruled on, and the proposal a Confirm approves. The sentences say what the
+ * Judge did, never what the editor should; they are tables over closed unions.
  */
 
 import type { ReadUnconfirmedRhyme } from "../../../scripts/editorCandidates.ts";
@@ -56,21 +49,9 @@ export function judgeRulingSentence(r: JudgeRulingRecord): string {
 }
 
 /**
- * How an Unconfirmed Rhyme is confirmed, which depends on what there is to
- * confirm it with:
- *
- * - **approve**: the Judge's reading is in hand, so the Confirm is the
- *   correction gesture offered it as a standing proposal (`confirmProposal`).
- * - **ask**: there is no proposal, and the engine holds a reading of its own
- *   that misses the key (an Overrule). Asking an agent for a correction is the
- *   correction route's own case, and it answers.
- * - **add**: there is no proposal and the engine holds no reading at all (a
- *   Missing Reading). The correction route answers `nothing-to-correct` for a
- *   word with no reading without asking anyone (`proposeCorrection`), so an
- *   ask there would leave the line with no way to be confirmed. What a word
- *   with no reading wants is an add, aimed at the line's Rhyme Key: the add
- *   path asks its agent for a reading on that key and writes it, after which
- *   the word rhymes by itself and the line is stale.
+ * How an Unconfirmed Rhyme is confirmed: `approve` the Judge's reading in hand,
+ * `ask` for a correction on an Overrule, or `add` on a Missing Reading, since
+ * the correction route answers `nothing-to-correct` for a word with no reading.
  */
 export type ConfirmGesture = "approve" | "ask" | "add";
 

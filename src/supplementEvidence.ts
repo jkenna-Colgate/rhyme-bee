@@ -1,14 +1,7 @@
 /**
- * The evidence a supplement judge needs for one word against one target Rhyme
- * Key (ADR-0009): wordhood, name status, any direct reading the word already
- * carries (the *pronunciation correction* case), and — only when it has no
- * direct reading — its inflectional relatives' readings (the *derivation*
- * case). Pulled out of the queue-driven report so a maintainer's supplied word
- * list gets identical evidence, one word at a time, without a captured
- * candidate to drive it (#70).
- *
- * This module answers "what is true of this word", nothing more: it decides no
- * add/correct/derive/defer call, matching the report's own rule.
+ * What is true of one word against one target Rhyme Key, for ruling on it
+ * (ADR-0009): wordhood, name status, its own readings, and only when it has none,
+ * its relatives' readings and a composed one. It decides nothing.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -36,41 +29,23 @@ export interface WordEvidence {
   target: RhymeKey;
   isWord: boolean;
   isName: boolean;
-  /** Its own CMUdict readings — the pronunciation-correction case, when non-empty. */
+  /** Its own CMUdict readings: the pronunciation-correction case, when non-empty. */
   direct: ReadingEvidence[];
   /** True if any direct reading's Rhyme Key already equals the target. */
   rhymesDirectly: boolean;
-  /**
-   * Inflectional relatives CMUdict holds — the derivation case. Only searched
-   * when `direct` is empty: a word with its own reading is a pronunciation
-   * correction, never a derivation, so relatives are not offered as a
-   * distraction from it.
-   */
+  /** Inflectional relatives CMUdict holds. Searched only when `direct` is empty: a word with a reading is a correction, not a derivation. */
   relatives: RelativeEvidence[];
-  /**
-   * A reading composed from a compound split, when one reaches the target.
-   * Null when no split does, and — like `relatives` — never searched for a word
-   * that already has a direct reading, which is a pronunciation correction
-   * rather than an add.
-   */
+  /** A reading composed from a compound split that reaches the target; null when none does, and never sought for a word with a reading. */
   composed: ComposedReading | null;
 }
 
-/**
- * A word and one reading of it — the pair `data/supplement.dict` records a line
- * at a time. It names a part of a compound split below, and it names an
- * accepted add wherever one is being carried to that file.
- */
+/** A word and one reading of it, the pair `data/supplement.dict` records a line at a time. */
 export interface WordReading {
   word: string;
   phonemes: Pronunciation;
 }
 
-/**
- * A reading composed for a word the editor named, with the parts it came from
- * so the proposal is inspectable rather than opaque. Its `key` equals the
- * target by construction — nothing that fails `verifyReading` is ever returned.
- */
+/** A composed reading with the parts it came from, so the proposal can be inspected. Its `key` is the target by construction. */
 export interface ComposedReading {
   phonemes: Pronunciation;
   key: RhymeKey;
@@ -78,7 +53,7 @@ export interface ComposedReading {
   tail: WordReading;
 }
 
-/** The pinned inputs `gatherEvidence` reads against — one Rhyme Index's worth. */
+/** The pinned inputs `gatherEvidence` reads against: one Rhyme Index's worth. */
 export interface EvidenceContext {
   pronunciations: ReadonlyMap<string, Pronunciation[]>;
   words: ReadonlySet<string>;
@@ -94,24 +69,11 @@ export interface EvidenceInputs {
 }
 
 /**
- * Assemble a context from inputs read straight off `data/`, applying
- * Normalisation exactly as the index build applies it (`src/manufacture.ts`,
- * step 4) — so evidence gathered here and a Rhyme Key taken from the built
- * artifact are computed under one phonology rather than two.
- *
- * That divergence is not a rounding difference. `cot-caught-merger` *replaces*
- * a reading, so a raw `AO` computes a Rhyme Key a merged target can never
- * equal; `syllabic-consonant` and `stress-promotion` *append*, so raw inputs
- * are simply missing readings the Index holds. Either way the evidence is short
- * of what the game will read.
- *
- * It widens what is *seen*, never what is *accepted*: `verifyReading` below is
- * unchanged and stays exact equality against the target (ADR-0014). Every
- * divergence it closes was a false negative, and a false negative here is a
- * word recorded in the deferred queue as a composition failure it never was.
- *
- * `pronunciations` is rewritten in place, as the build's own stage does — the
- * caller hands its inputs over rather than keeping the raw readings alongside.
+ * A context from inputs read off `data/`, normalised as the build normalises them,
+ * so evidence here and a key from the built index share one phonology: raw `AO`
+ * can never equal a merged target, and raw inputs lack the readings appending
+ * rules add. It widens what is seen, never what is accepted (`verifyReading`
+ * stays exact, ADR-0014). `pronunciations` is rewritten in place.
  */
 export function evidenceContextFrom(inputs: EvidenceInputs): EvidenceContext {
   const { pronunciations, words, names } = inputs;
@@ -132,19 +94,10 @@ function rhymesOnTarget(readings: ReadingEvidence[], target: RhymeKey): boolean 
 }
 
 /**
- * The one accept-or-reject test for a proposed reading: it is accepted only
- * when its computed Rhyme Key equals the Rhyme Key it is being added to.
- *
- * **Author-blind, and the single such predicate** (ADR-0014). The composition
- * below goes through it, an agent asked to author an awkward word goes through
- * it, and so does a human — which is what makes it a stronger guarantee than
- * hand-authoring, where nothing checks the author at all.
- *
- * Its known limit is accepted rather than mitigated: a Rhyme Key runs from the
- * last stressed vowel, so this constrains the tail of a reading and can say
- * nothing about its head. A wrong head cannot change a verdict — adjudication
- * compares only Rhyme Keys — but it would be audible if the word were later
- * drawn as a Seed Word, which is spoken (ADR-0002).
+ * The one accept-or-reject test for a proposed reading: its Rhyme Key must equal
+ * the target. Author-blind, and the single such predicate (ADR-0014), so machine,
+ * agent and human readings all pass through it. It checks only the tail of a
+ * reading; a wrong head cannot change a verdict but would be heard in a Seed Word.
  */
 export function verifyReading(phonemes: Pronunciation, target: RhymeKey): boolean {
   return rhymeKeyOf(phonemes) === target;
@@ -156,24 +109,12 @@ function demote(phonemes: Pronunciation): Pronunciation {
 }
 
 /**
- * Compose a reading for a word the pinned sources do not read, from a compound
- * split: a head and a tail that are themselves words with readings, the tail
- * taking secondary stress.
- *
- * This encodes the rule the existing supplement entries were authored under by
- * hand — `airburst` is recorded there as "air (EH1 R) + burst (B ER1 S T), the
- * compound taking secondary". The machine's `placeholder` is identical to the
- * hand derivation.
- *
- * Every split is tried, and every reading of both parts, because the accept
- * test is exact equality against the target: a wider search cannot admit a
- * wrong reading, only stop losing a good one to a part whose first reading
- * happened to be the wrong one. Returns null when no split reaches the target,
- * which is a word for the deferred queue rather than a failure.
- *
- * This is not reading manufacture (ADR-0014): it produces one verified reading
- * for one word the editor named, never a rule that reaches words nobody asked
- * about.
+ * A reading for a word the sources do not read, from a head and a tail that have
+ * readings, the tail taking secondary stress: the rule the hand-written
+ * supplement entries follow (`airburst`). Every split and every reading of both
+ * parts is tried, which cannot admit a wrong reading since acceptance is exact
+ * equality. Null sends the word to the deferred queue. Not reading manufacture
+ * (ADR-0014): one verified reading for one word the editor named.
  */
 export function composeReading(
   word: string,
@@ -222,11 +163,8 @@ export function gatherEvidence(word: string, target: RhymeKey, ctx: EvidenceCont
     direct,
     rhymesDirectly: rhymesOnTarget(direct, target),
     relatives,
-    // Scoped to a word with no direct reading, like the relatives above and for
-    // the same reason: a word that already reads, wrongly, is a *pronunciation
-    // correction*, and overriding an upstream pronunciation by machine is a
-    // bigger claim than filling a gap. That stays the deliberate hand-edit it
-    // is today.
+    // Only for a word with no reading: overriding a wrong upstream reading by
+    // machine is a bigger claim than filling a gap, and stays a hand edit.
     composed: direct.length > 0 ? null : composeReading(w, target, ctx),
   };
 }

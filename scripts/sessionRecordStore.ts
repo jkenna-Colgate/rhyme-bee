@@ -1,15 +1,9 @@
 /**
- * Pulled Session Records on the maintainer's machine (ADR-0019, #230): which of
- * the bucket's objects a pull fetches, where each lands, and reading them back.
+ * Pulled Session Records on the maintainer's machine (ADR-0019): which objects
+ * a pull fetches, where each lands, and reading them back.
  *
- * Records land in `data/session-records/<date>/<id>.json`, mirroring their
- * object keys. That path is gitignored with the rest of `data/` and must stay
- * so: Session Records are never committed. Nothing is ever deleted, here or in
- * the bucket, because nobody will be there to prune them.
- *
- * `readPulledRecords` is the reader every consumer shares: `npm run
- * records:replay` today, and the Tier moves that read Retrieval off real play
- * (#270) next.
+ * `data/session-records/` is gitignored and must stay so: Session Records are
+ * never committed. Nothing is deleted, here or in the bucket.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,12 +29,9 @@ function parseKey(key: string): { date: string; id: string } | null {
 }
 
 /**
- * The keys to fetch: every Session Record key not yet pulled, and a pulled one
- * again only while its date may still be in play. A player plays a date only
- * while it is their own calendar date, so once that date is over in every time
- * zone (`today` and the day before cover the spread) the Session cannot grow,
- * and the copy already held is the last one. Keys in any other shape are passed
- * over, so a stray object cannot steer a write outside the records directory.
+ * Every key not yet pulled, and a pulled one again while its date may still be
+ * in play: `today` and the day before cover every time zone. Keys of any other
+ * shape are passed over, so a stray object cannot steer a write outside the directory.
  */
 export function keysToFetch(
   keys: readonly string[],

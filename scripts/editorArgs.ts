@@ -1,6 +1,5 @@
 /**
- * Pure parser for the Editor's Pass commands — the one piece of the pass worth
- * testing, so it lives apart from the imperative shell that prints and writes.
+ * Pure parser for the Editor's Pass commands.
  *
  *   npm run editor:read                                     # tomorrow's Daily Puzzle
  *   npx tsx scripts/editor.ts read --date 2026-08-20        # a named day
@@ -8,24 +7,11 @@
  *   npx tsx scripts/editor.ts add --words "placeholder,toothache"
  *   npx tsx scripts/editor.ts add --words earache --rhymeKey "EY K"
  *
- * Flags take either spelling, `--date 2026-08-20` or `--date=2026-08-20`; both
- * are parsed identically here. Neither spelling rescues a `npm run … --` on
- * Windows PowerShell, where the separator is eaten before npm sees it — see
- * `editor.ts` for the invocations that survive.
- *
- * A bare positional token is accepted too — an ISO date reads that day,
- * anything else auditions that Seed Word, and on `add` it is a word — which is
- * the short thing to type when invoking `tsx` directly.
- *
- * That positional path is also why a mangled PowerShell invocation can look
- * like it worked, and is the reason to care about the paragraph above.
- * `npm run editor:read -- --date 2026-08-20` loses the separator and the flag
- * name both, and arrives here as the lone positional `2026-08-20`: the right
- * day, by luck. The same mangling of `--words=earache --rhymeKey="EY K"`
- * arrives as `earache`, `EY`, `K` — three positionals, which on `add` are three
- * words aimed at tomorrow's Rhyme Key rather than the one that was named.
- *
- * Throws on any invalid input; the script turns the throw into a clean exit.
+ * Flags take `--flag value` or `--flag=value`. A bare token is accepted too: an
+ * ISO date reads that day, anything else auditions a Seed, and on `add` it is a
+ * word. That is why a PowerShell `npm run ... --` can look as if it worked
+ * (`docs/powershell.md`): `--words=earache --rhymeKey="EY K"` arrives as three
+ * words aimed at tomorrow's key. Throws on invalid input.
  */
 
 /** ISO `YYYY-MM-DD`, the spelling the schedule artifact uses. */
@@ -57,8 +43,7 @@ export function parseEditorArgs(argv: string[]): EditorArgs {
   for (let i = 0; i < rest.length; i++) {
     const token = rest[i]!;
     const eq = token.indexOf("=");
-    // Equals form carries the value in the same token; the space form takes the
-    // next one. `inline` distinguishes them so an empty `--date=` still errors.
+    // `inline` tells the two forms apart, so an empty `--date=` still errors.
     const flag = eq === -1 ? token : token.slice(0, eq);
     const inline = eq === -1 ? undefined : token.slice(eq + 1);
 
@@ -75,17 +60,13 @@ export function parseEditorArgs(argv: string[]): EditorArgs {
     } else if (ISO_DATE.test(token)) {
       args.date = requireDate(token);
     } else if (args.command === "add") {
-      // Bare words are the thing `add` is for, so they need no flag when the
-      // shell lets them through.
       args.words = [...(args.words ?? []), ...requireWords(token)];
     } else {
       args.seed = requireSeed(token);
     }
   }
 
-  // Reading a scheduled day and auditioning an unscheduled Seed are different
-  // questions with different readouts, and there is no sensible way to answer
-  // both at once — a Seed Word does not have a date.
+  // A Seed Word has no date, so reading a day and auditioning a Seed cannot both be answered.
   if (args.date !== undefined && args.seed !== undefined) {
     throw new Error("Pass a date or a Seed Word, not both: a Seed audition has no date.");
   }
@@ -93,8 +74,7 @@ export function parseEditorArgs(argv: string[]): EditorArgs {
     if (args.words === undefined) {
       throw new Error("Name at least one word, e.g. --words=placeholder,toothache");
     }
-    // A day *is* a Rhyme Key here, resolved from the schedule. Two ways of
-    // naming the same target can only disagree.
+    // A day names a Rhyme Key here, so naming both can only disagree.
     if (args.date !== undefined && args.rhymeKey !== undefined) {
       throw new Error("Pass a date or a Rhyme Key, not both: the date resolves to a key.");
     }
@@ -130,11 +110,7 @@ function requireWords(value: string | undefined): string[] {
   return words;
 }
 
-/**
- * A Rhyme Key as the readout prints it — ARPAbet phonemes without stress
- * digits, space-separated. The editor copies it rather than composing it, which
- * is exactly why the readout prints it (story 5).
- */
+/** ARPAbet without stress digits, space-separated, as the readout prints it for the editor to copy. */
 function requireRhymeKey(value: string | undefined): string {
   const key = value?.trim().toUpperCase();
   if (key === undefined || !/^[A-Z]+( [A-Z]+)*$/.test(key)) {
@@ -144,12 +120,8 @@ function requireRhymeKey(value: string | undefined): string {
 }
 
 /**
- * The day the pass defaults to. The editor runs it the night before, so nothing
- * they find is ever urgent — which only works if "tomorrow" is what they get
- * for typing nothing.
- *
- * Tomorrow is computed from the *local* calendar date, the same date the player
- * will be asking for (ADR-0013), rather than from UTC.
+ * The pass is run the night before, so typing nothing gets tomorrow. From the
+ * local calendar date the player will ask for (ADR-0013), not UTC.
  */
 export function tomorrow(today: string): string {
   const [year, month, day] = today.split("-").map(Number) as [number, number, number];

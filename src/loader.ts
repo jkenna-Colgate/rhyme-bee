@@ -1,8 +1,4 @@
-/**
- * Load a built Rhyme Index from a local JSON artifact. Synchronous file read,
- * no network dependency (story 42) — adjudication is a pure function over what
- * this returns.
- */
+/** Load a built Rhyme Index from a local JSON artifact, with no network call. */
 
 import { readFileSync } from "node:fs";
 import { deserialise, type SerialisedIndex } from "./serialise.ts";

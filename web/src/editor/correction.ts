@@ -1,40 +1,12 @@
 /**
- * The **correction** judgement: what an agent proposed for a word whose engine
- * reading is wrong, what approving it writes, and the sentences the editor reads
- * before approving (#180).
- *
- * ## Why the shapes are declared here
- *
- * For the reason `addOutcome.ts`, `decline.ts` and `DemotionWriteResult` are:
- * the browser cannot import the module that assembles them — it opens files,
- * shells out to an agent and rebuilds the Rhyme Index — and two declarations of
- * one wire shape is exactly the pair that drifts. `scripts/editorCorrection.ts`
- * imports them back, the direction every other editor route already uses.
- *
- * ## Two acts, one route, and nothing written between them
- *
- * A correction is **proposed** and then **approved**, and the gap between the
- * two is the whole point: a proposal the editor disagrees with costs nothing,
- * because asking for one writes nothing anywhere (ADR-0017). So the proposal is
- * a value with the engine's current readings on it — the thing the editor is
- * comparing against — and the approval is a second request that names the
- * reading it approves rather than a token referring to one held on a server.
- *
- * ## Replace and join
- *
- * A supplement entry replaces every upstream reading for its word, which is
- * right for an upstream stress that is simply wrong and wrong for a word with
- * two legitimate pronunciations (ADR-0009's superseded point, ADR-0017). A
- * correction that **joins** writes the engine's readings and the new one as
- * alternate-pronunciation entries, which `parseCmudict` already merges into one
- * set and which adjudication already honours, since a Submission rhymes if *any*
- * of its Rhyme Keys matches. **The merge is not modified and no new syntax is
- * introduced.**
- *
- * Making the supplement append by default is rejected and is not re-proposed
- * here: an appended wrong reading goes on making words rhyme that should not,
- * silently and forever. The choice is the editor's because only the editor knows
- * which of the two situations they are in.
+ * The correction: what an agent proposed for a word whose engine reading is
+ * wrong, what approving it writes, and what the editor reads first. The wire
+ * shapes live here because the browser cannot import the script that builds
+ * them. Proposing writes nothing (ADR-0017), so the approval names the reading
+ * it approves rather than a token for one held on a server. A join writes the
+ * old and new readings as alternate entries, which `parseCmudict` already merges.
+ * Never make the supplement append by default: a wrong appended reading goes on
+ * making words rhyme, silently.
  */
 
 import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "../../../src/phonology.ts";
@@ -50,19 +22,11 @@ export type CorrectionMode = "replace" | "join";
 /** The two, in the order the card offers them. */
 export const CORRECTION_MODES: readonly CorrectionMode[] = ["replace", "join"];
 
-/**
- * A reading an agent authored, shown and **written nowhere**.
- *
- * It carries the engine's current readings beside it, because that is what makes
- * the approval a judgement rather than a rubber stamp: the editor is approving a
- * change they can see, not a change they are told about. And it carries the
- * proposal's own Rhyme Key and respelling, so whether it lands where the
- * Candidate needs it to is on the screen rather than in the editor's head.
- */
+/** A reading an agent authored, written nowhere, shown beside the engine's current readings. */
 export interface CorrectionProposal {
   outcome: "proposed";
   word: string;
-  /** The Rhyme Key the Candidate is aimed at — what the proposal is measured against. */
+  /** The Rhyme Key the Candidate is aimed at. */
   target: RhymeKey;
   /** Every reading the engine holds for this word today. Empty for an honest reading. */
   current: ReadingEvidence[];
@@ -72,23 +36,13 @@ export interface CorrectionProposal {
   /** The proposal, respelled, so it can be read rather than decoded. */
   respelling: string;
   /**
-   * Whether the proposal reaches the target.
-   *
-   * **Reported, never enforced.** A proposal that reaches the target is the
-   * correction the Candidate asked for. One that does not is the word's *honest
-   * reading* — the player was wrong, and writing it is what makes the engine say
-   * "not on our rhyme list" instead of "not a word we know" (#176). Both are approved
-   * through this one value and this one act; refusing the second here would be
-   * the second code path the ticket rules out.
+   * Reported, never enforced: a proposal that misses is the word's honest
+   * reading, approved through this same act.
    */
   reaches: boolean;
 }
 
-/**
- * The agent did not answer. A missing CLI, a non-zero exit, unparseable output
- * and a process that hung are all this to the editor, exactly as they are on the
- * add path — the word waits, and nothing was written.
- */
+/** The agent did not answer, for any reason. The word waits, and nothing was written. */
 export interface CorrectionUnavailable {
   outcome: "agent-unavailable";
   word: string;
@@ -97,34 +51,21 @@ export interface CorrectionUnavailable {
 }
 
 /**
- * There is no correction to make: either the word already reaches the target —
- * which is a resolved Candidate, and nothing is being rejected — or the engine
- * holds no reading at all for it, which is an **add** rather than a correction
- * and is offered as one on the card beside this.
- *
- * Its own case rather than an error, because neither is a failure: both are the
- * queue telling the editor which act this word actually wants. Nothing is
- * written and no agent is asked.
+ * No correction to make: the word already reaches the target (resolved), or the
+ * engine reads it not at all, which wants an add. Nothing is written or asked.
  */
 export interface NothingToCorrect {
   outcome: "nothing-to-correct";
   word: string;
   target: RhymeKey;
   current: ReadingEvidence[];
-  /** True when the word already reads on the target — the resolved case. */
+  /** True when the word already reads on the target: the resolved case. */
   rhymesDirectly: boolean;
 }
 
 export type CorrectionOutcome = CorrectionProposal | CorrectionUnavailable | NothingToCorrect;
 
-/**
- * One day the correction reached, as it read before and as it reads now.
- *
- * `before` and `after` are null for a day the index could not build, which is
- * `readScheduledDay`'s own two other outcomes and not this module's to flatten.
- * `moved` is the question the editor actually has — a day whose figures and
- * lists are unchanged is a day they can stop thinking about.
- */
+/** One day the correction reached. `before` and `after` are null for a day the index could not build. */
 export interface DayMovement {
   date: string;
   seed: string;
@@ -139,14 +80,8 @@ export interface DayMovement {
 }
 
 /**
- * What an approved correction came to: what was written, which Rhyme Keys the
- * word held before and after, and what moved on the days those keys reach.
- *
- * `rechecked` is the **union** of `keysBefore` and `keysAfter`, which is what
- * covers replace and join without the screen needing to know which happened: a
- * join leaves the word on its old key and adds a new one, a replace moves it,
- * and the union is right for both. The run holds 260 days over 260 distinct
- * Rhyme Keys, so a key reaches at most one day and the recheck stays small.
+ * What an approved correction came to. `rechecked` is the union of the keys
+ * before and after, which covers both replace and join.
  */
 export interface CorrectionWriteResult {
   word: string;
@@ -159,24 +94,11 @@ export interface CorrectionWriteResult {
   rebuilt: RebuildResult;
   /** Every scheduled day on a rechecked key. Days with nothing on them included. */
   days: DayMovement[];
-  /**
-   * The Seed Word test on every scheduled day whose Seed Word is the corrected
-   * word (#264), as the add path reports it (`AddSubmitResult.seedWords`):
-   * empty when no day holds it, null when one does and the test could not run.
-   */
+  /** The Seed Word test on each day whose Seed Word is this word: empty for none, null when it could not run. */
   seedWords: ScheduledSeedWordCheck[] | null;
 }
 
-/**
- * Which modes this correction can offer.
- *
- * **Join needs something to join to.** A word the engine holds no reading for —
- * the honest reading, approved off a failed-verification proposal — has no
- * second pronunciation to stand alongside, so offering the choice would be
- * offering two buttons that write the same line. A function rather than a
- * condition at the call site, so the panel that draws the buttons and the test
- * that holds the rule to account read the same rule.
- */
+/** Join needs something to join to, so a word with no reading is offered replace only. */
 export function correctionModes(current: readonly ReadingEvidence[]): readonly CorrectionMode[] {
   return current.length === 0 ? ["replace"] : CORRECTION_MODES;
 }
@@ -187,15 +109,7 @@ export const CORRECTION_MODE_LABEL: Record<CorrectionMode, string> = {
   join: "Join it, keeping both",
 };
 
-/**
- * What each choice will do, shown **beside the button and before it is clicked**.
- *
- * The two are not symmetrical and the asymmetry is the decision: replacing a
- * reading that was in fact legitimate takes a pronunciation away from the player
- * who has it, and joining a reading that was in fact wrong leaves the wrong one
- * making words rhyme that should not. Only the editor knows which situation they
- * are in, so both costs are named before either button is available.
- */
+/** What each choice costs, shown before either button is available, since only the editor knows which case applies. */
 export const CORRECTION_MODE_CONSEQUENCE: Record<CorrectionMode, string> = {
   replace:
     "Writes one reading to data/supplement.dict, standing in place of every reading the engine " +
@@ -208,16 +122,7 @@ export const CORRECTION_MODE_CONSEQUENCE: Record<CorrectionMode, string> = {
     "words rhyme that should not.",
 };
 
-/**
- * The reach of a correction, said before it is approved.
- *
- * It is the sentence that distinguishes a correction from an add. An add fills a
- * gap on the day being read and does nothing anywhere else; a correction changes
- * what the word *is*, on every day that ever holds it, in the same way a
- * demotion does. An editor who learns that from the result rather than from the
- * button has already done it — which is `DECLINE_CONSEQUENCE`'s argument
- * (`decline.ts`) for the same kind of sentence.
- */
+/** The reach of a correction, said before approval: it changes the word on every day, like a demotion. */
 export const CORRECTION_REACH =
   "A correction changes this word on every day, not just this one — every Puzzle that holds " +
   "it is re-read against the new pronunciation. That is what makes it different from an add, " +
@@ -230,27 +135,10 @@ export function movedDays(result: CorrectionWriteResult): DayMovement[] {
 }
 
 /**
- * A proposal the add path **already made**, as the approve card reads it.
- *
- * `agent-reading-failed-verification` (`addOutcome.ts`) is a word an agent
- * authored a reading for and `verifyReading` refused, because the reading does
- * not reach the target. That is the *same value* the correction card approves,
- * arriving from the other direction — so it is turned into one here rather than
- * asked for again. Asking again would spend another minute of agent time to get
- * a different reading, and would throw away the one the editor is being invited
- * to judge.
- *
- * This is the **one branch**, and the reason the honest-reading Decline is not a
- * second feature: a proposal that misses its target is either a correction the
- * editor declines or the word's honest reading, and approving it writes the
- * reading either way (#176). `reaches` is false by construction — it is what
- * "failed verification" means — and it is recomputed rather than hard-coded, so
- * a caller that hands this a proposal that *does* reach the key gets the truth
- * rather than a lie inherited from the name of the outcome.
- *
- * `rhymeKeyOf` and `respell` are pure phoneme functions and need no Rhyme Index:
- * this computes what the reading *says*, not what any Puzzle makes of it, which
- * is the line ADR-0016 draws (`dayCandidates.ts` argues it for the queue).
+ * A proposal the add path already made (`agent-reading-failed-verification`),
+ * turned into one the approve card reads rather than asked for again, which
+ * would cost agent time and throw away the reading being judged. `reaches` is
+ * recomputed, not assumed false from the outcome's name.
  */
 export function honestReading(
   word: string,
@@ -261,7 +149,6 @@ export function honestReading(
     outcome: "proposed",
     word,
     target,
-    // The engine reads this word not at all — that is why it went to an agent.
     current: [],
     phonemes: proposed,
     key: rhymeKeyOf(proposed),

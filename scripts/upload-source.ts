@@ -1,25 +1,17 @@
 /**
- * Upload index sources to the private mirror and pin their checksums.
+ * Upload sources to the private mirror and pin their checksums.
  *
  *   npm run sources:upload -- prevalence.csv
  *   npm run sources:upload -- cmudict.dict words.txt names.txt prevalence.csv wiktionary.tsv
  *
- * `wiktionary.tsv` is the Batch's Wiktionary extract (#268), built by
- * `scripts/extract-wiktionary.ts`; the build does not read it.
+ * To change a source: replace it in `data/`, run this, commit `data/sources.sha256`,
+ * push. A checksum line is rewritten only after its upload succeeds, so the
+ * committed checksum never names bytes the mirror lacks.
  *
- * Changing a source is: replace the file in `data/`, run this, commit
- * `data/sources.sha256`, push. Each file is uploaded first and its line in the
- * checksum file rewritten only once the upload has succeeded, so the committed
- * checksum never names bytes the mirror does not hold.
- *
- * The upload goes through `wrangler r2 object put --remote`, on the maintainer's
- * `wrangler login` (or a `CLOUDFLARE_API_TOKEN` that can write R2). It is the
- * one write here, and it is deliberately not in `r2Bucket.ts`, which stays
- * read-only to match the read-only token the fetch and the Appeal pull use.
- *
- * The bucket is the private one the Appeals land in, under its own `sources/`
- * prefix, or `R2_BUCKET` when set: the same resolution the fetch makes, so the
- * two cannot address different buckets.
+ * Writes R2 through `wrangler r2 object put --remote` on the maintainer's login
+ * (or a `CLOUDFLARE_API_TOKEN` that can write R2). Kept out of `r2Bucket.ts`,
+ * which stays read-only like the token the fetch uses. The bucket resolves as
+ * the fetch's does, so the two cannot address different buckets.
  */
 
 import { spawnSync } from "node:child_process";

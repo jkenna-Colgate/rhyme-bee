@@ -1,28 +1,8 @@
 /**
- * Holds one Session — the facade that bundles the immutable context and the
- * current play-state — so the view reads Score, Rank, progress and the found
- * lists off `session` via its methods rather than threading `(context, state)`
- * through selectors. Every Submission is driven through `session.submit`, which
- * delegates to the engine's `applySubmission`; the shell adds no game logic and
- * introduces no seam below `session.ts`. Because a Session is a value (submit
- * returns a fresh one), a single `useState` cell drives re-renders — nothing is
- * denormalised here.
- *
- * It also holds the daily Puzzle's persistence. Two other places touch
- * `localStorage`: `firstVisit.ts`, for a single boolean flag, and
- * `sessionRecords.ts`, which reads the snapshots written here (never writing
- * them) to send each as a Session Record, keeping its own ids under a key of
- * its own (ADR-0019). The format
- * here is the engine's (`sessionSnapshot.ts`); the transport is this file's,
- * and it stays thin, untested I/O — the same principle under which the
- * browser index loader is left untested. What is written is the raw
- * Submissions in order, never the verdicts, so a resume replays them through
- * whatever judge shipped today and a word wrongly refused last week starts
- * counting on its own.
- *
- * Only the Daily Puzzle persists. A Free Play Seed is drawn at random and the
- * Tutorial is shown once ever; neither has a stable date to key on, so neither
- * Session is saved.
+ * Holds one Session and the Daily Puzzle's persistence. What is stored is the
+ * raw Submissions in order, never the verdicts, so a resume replays them
+ * through today's judge and a word wrongly refused last week counts on its own.
+ * Only the Daily Puzzle is saved: Free Play and the Tutorial have no date to key on.
  */
 
 import { useCallback, useState } from "react";
@@ -38,42 +18,22 @@ export interface PuzzleSession {
   /** The transient "what just happened" of the most recent Submission. */
   last: SubmissionResult | null;
   /**
-   * Increments per Submission, so the view can re-key its per-Submission
-   * flashes. Each gets its own prefix over this counter: they are siblings, and
-   * sharing a bare `seq` orphaned one of them out of React's tree (#60).
-   *
-   * A resume does not advance it and produces no `last`: replay reconstructs
-   * state through `resume`, which returns no `SubmissionResult` at all, so a
-   * returning player is not shown a burst of stale verdicts.
+   * Increments per Submission, so the view can re-key its flashes. A resume does
+   * not advance it, so a returning player sees no burst of stale verdicts.
    */
   seq: number;
   /** Increments each time a different Puzzle is opened, and never per Submission. */
   puzzleSeq: number;
-  /** Which kind of Puzzle is being played — what the view labels it as. */
+  /** Which kind of Puzzle is being played, which is what the view labels it as. */
   kind: PuzzleKind;
   submit: (raw: string) => void;
-  /**
-   * Take the Reveal: end the Session, freezing Score and Rank. The view gates
-   * this behind a confirmation; the engine decides what ending means. The ending
-   * is persisted, so a reload cannot un-end it and hand over the answer sheet.
-   */
+  /** The ending is persisted, so a reload cannot un-end it and hand over the answer sheet. */
   reveal: () => void;
-  /**
-   * Leave the current Puzzle for another one, clearing the found words, Score and
-   * Rank. It takes a whole `OpeningPuzzle` rather than a bare Seed because the
-   * kind and the date are what decide whether the Session that follows is saved:
-   * a Free Play draw is not, and the Daily Puzzle is — and resumes, if the player
-   * has already played some of it today.
-   */
+  /** Takes a whole `OpeningPuzzle`, since its kind and date decide whether the next Session is saved. */
   newPuzzle: (opening: OpeningPuzzle) => void;
 }
 
-/**
- * The Session as this hook holds it: the engine's Session, the raw Submission
- * log the Session deliberately does not keep, and the schedule date the pair is
- * filed under. They move together so the log can never drift from the Session it
- * describes.
- */
+/** The Submission log moves with the Session, so it can never drift from it. */
 interface Play {
   session: Session;
   submissions: readonly string[];
@@ -81,12 +41,7 @@ interface Play {
   date: string | null;
 }
 
-/**
- * Guarded because a locked-down Safari makes `localStorage` throw on access
- * rather than returning null or failing silently — `firstVisit.ts` wraps its
- * own read/write the same way, for the same reason. Here, a blocked or full
- * store costs the resume, never the Puzzle.
- */
+/** A locked-down Safari throws on `localStorage` access; a blocked store costs the resume, never the Puzzle. */
 function read(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
@@ -150,7 +105,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
       if (applied.result === null) return;
       // The Submission is logged whether it landed or not. A refusal changes no
       // state, but it is exactly what has to be replayed for a corrected judge to
-      // reach it later — that is the whole of healing.
+      // reach it later; that is the whole of healing.
       const next: Play = {
         ...play,
         session: applied.session,
@@ -165,11 +120,6 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
   );
 
   const reveal = useCallback(() => {
-    // The ended Session is a new value; Score and Rank freeze because they were
-    // never stored, and the missed lists come off the same Session. The ending is
-    // written down: without it a player reads every missed Answer, reloads, and
-    // carries on with the answer sheet, which is what the give-up gate exists to
-    // prevent.
     const next: Play = { ...play, session: play.session.end() };
     setPlay(next);
     save(next);
@@ -179,12 +129,7 @@ export function usePuzzleSession(index: RhymeIndex, opening: OpeningPuzzle): Puz
 
   const newPuzzle = useCallback(
     (next: OpeningPuzzle) => {
-      // A fresh Session replaces the whole context; Score / Rank fall out because
-      // they are derived from the Session, never stored. `open` decides from the
-      // date alone whether that Session is a resume or an empty one: a dateless
-      // Free Play draw starts empty and is never written down, leaving the saved
-      // daily Session exactly where it was, while opening the Daily Puzzle picks
-      // up whatever the player has already found today.
+      // `open` resumes the Daily Puzzle and leaves the saved Session alone on a Free Play draw.
       setPlay(open(index, next));
       setLast(null);
       setSeq((n) => n + 1);

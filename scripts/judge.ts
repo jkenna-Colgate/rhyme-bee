@@ -1,27 +1,19 @@
 /**
- * The Judge, from the command line (#250, #266). It rules, lands what each
- * ruling earns, and writes a run report in `data/judge-runs/` listing every
- * write.
+ * The Judge, from the command line. Calls the pinned model on the maintainer's
+ * subscription, printing the call count first.
  *
  *   npx tsx scripts/judge.ts <candidates.json>
  *   npx tsx scripts/judge.ts --score <set> [<set> ...] [--with-taken-back]
  *
- * The first form rules on a list of Candidates, a JSON array of
- * `{ "word", "seedWord", "rhymeKey"? }` (the key is needed only for a Seed Word
- * read more than one way). A Candidate is ruled on once: one already in
- * `data/judge-rulings.jsonl` is not sent again. Each ruling lands as ADR-0017's
- * table says, as a reading in `data/supplement.dict`, an Unconfirmed Rhyme in
- * `data/unconfirmed-rhymes.txt`, or nothing, and every ruling is recorded. The
- * index is not rebuilt: run `npm run build:index` after.
+ * The first form rules on a JSON array of `{ "word", "seedWord", "rhymeKey"? }`
+ * (the key only for a Seed Word read more than one way), skipping pairs already
+ * in `data/judge-rulings.jsonl`. It writes what each ruling earns to
+ * `data/supplement.dict` or `data/unconfirmed-rhymes.txt` (ADR-0017) and a run
+ * report to `data/judge-runs/`, and does not rebuild: run `npm run build:index`.
  *
- * `--score` rules on every pair of the named label sets in `data/judge-labels/`
- * and states the Judge's agreement with each labeller in them, on their blind
- * verdicts unless `--with-taken-back` is given. The pairs nobody ruled are
- * labelled by the rules of #232 as they stand now. It asks no wordhood question,
- * except on a wordhood set, and writes nothing to the game's data.
- *
- * Every call is on the pinned model, on the maintainer's subscription. The
- * command prints how many calls it will make before it makes them.
+ * `--score` scores the Judge against label sets in `data/judge-labels/`, on blind
+ * verdicts unless `--with-taken-back`; unlabelled pairs are labelled by the
+ * game's rules as they stand. It writes nothing to the game's data.
  */
 
 import { readFileSync } from "node:fs";
@@ -110,7 +102,7 @@ function readSet(name: string): LabelSet {
 async function score(names: string[], withTakenBack: boolean) {
   if (!names.length) throw new Error("name at least one label set");
   const sets = names.map(readSet);
-  // A tier set holds the Tier sitting's marks (#309), a question the Judge is never asked.
+  // A tier set holds the Tier sitting's marks, a question the Judge is never asked.
   for (const set of sets) if (set.question === "tier") throw new Error(`${set.set} is a Tier sitting's marks; place the lines with npm run tier:place`);
   const opts = { blindOnly: !withTakenBack };
   const stem = `judge-score.${names.join("+")}.${model}`;

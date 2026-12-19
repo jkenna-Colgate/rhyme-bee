@@ -1,18 +1,10 @@
 /**
- * Label sets, and the Judge's score against them (#250).
- *
- * A label set is the maintainer's verdicts on pairs, committed like the
- * Demotions, one file per set in `data/judge-labels/` so a set is swapped or
- * added by adding a file. Its header says who labelled it, when, whether blind,
- * and under which rules. Every verdict names its labeller, so one set can hold
- * several people's verdicts on one pair, and every figure here is stated per
- * labeller: whose ear wins when people disagree is not decided.
- *
- * Only a person's verdicts are stored. The pairs the rules decide on their own
- * are labelled at scoring time from the rules as they stand (`judgeRules.ts`), so
- * those labels never go stale when a Normalisation lands. A verdict changed after
- * seeing the Judge's ruling is kept and marked non-blind, and the blind figure is
- * the default.
+ * Label sets, and the Judge's score against them. One file per set in
+ * `data/judge-labels/`, its header saying who labelled it, when, whether blind,
+ * and under which rules. Every verdict names its labeller and every figure is per
+ * labeller: whose ear wins when people disagree is not decided. Only a person's
+ * verdicts are stored. One changed after seeing the Judge's ruling is marked
+ * non-blind, and the blind figure is the default.
  */
 
 import { classifyRuling, readingReachesKey, type Confidence, type JudgeQuestion, type RhymeRuling, type WordhoodRuling } from "./judge.ts";
@@ -21,18 +13,10 @@ import type { RhymeKey } from "./phonology.ts";
 
 // ---- the file ------------------------------------------------------------------
 
-/**
- * `tier` is the Tier sitting's question (#309): would a player hunting rhymes
- * come up with the word? The Judge is never asked it; the set records the
- * maintainer's marks the Answer and rare lines are placed from.
- */
+/** The Tier sitting's question, whether a player hunting rhymes would come up with the word. The Judge is never asked it. */
 export type Question = "rhyme" | "wordhood" | "tier";
 
-/**
- * The Tier sitting's three marks, as the marks file spells them: E (easy), H
- * (hard find) and B (Bonus). The one list the parser, the sitting's `Mark` type
- * and the marking page all read.
- */
+/** The Tier sitting's marks as the file spells them; the parser, `Mark` and the marking page all read this list. */
 export const TIER_MARKS = ["easy", "hard-find", "bonus"] as const;
 
 /** The verdicts a person may give, by the question the set asks. `out` is a pair shown and left unruled. */
@@ -143,11 +127,7 @@ export interface ScoringOptions {
   blindOnly: boolean;
 }
 
-/**
- * A labeller's verdict on a pair as it stands: the latest one nothing has
- * superseded, and, by default, only a blind one. The file lists verdicts in the
- * order they were given.
- */
+/** A labeller's latest unsuperseded verdict on a pair, by default only a blind one. */
 export function standingVerdict(pair: { verdicts: readonly LabelVerdict[] }, labeller: string, opts: ScoringOptions): LabelVerdict | null {
   const standing = pair.verdicts.filter((v) => v.labeller === labeller && !v.superseded && (v.blind || !opts.blindOnly));
   return standing[standing.length - 1] ?? null;
@@ -206,11 +186,9 @@ const bump = (t: Record<string, Tally>, k: string, agreed: boolean) => {
 };
 
 /**
- * The Judge's agreement with one labeller. A pair's label is the labeller's
- * standing verdict on it; where they gave none, the rules' Rhyme or no Rhyme.
- * A pair the labeller was shown and left out (`out`) is not scored, whatever
- * the rules say, and nor is one the rules put to a person or keep out. A ruling
- * of Rhyme counts only when its reading reaches the key.
+ * The Judge's agreement with one labeller: their standing verdict, else the rules'
+ * Rhyme or no Rhyme. Not scored: a pair the labeller left out, or one the rules put
+ * to a person or keep out. A Rhyme ruling counts only when its reading reaches the key.
  */
 export function scoreRhymes(pairs: readonly RuledPair[], labeller: string, opts: ScoringOptions): RhymeScore {
   const score: RhymeScore = {

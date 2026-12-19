@@ -1,22 +1,7 @@
 /**
- * The status panel: whether the built Rhyme Index is stale, and whether the
- * files the pass writes are committed (#162).
- *
- * It is drawn above the day rather than beside it or below it. Both facts are
- * about the whole repository and not about the date on screen — they do not
- * change when the editor jumps to Tuesday — and both are things to *notice on
- * arrival*: "last night's verdicts are still uncommitted" is worth meeting
- * before the first click of tonight's pass, not after scrolling past two
- * hundred words.
- *
- * **There is no button in here.** Not a commit, not a deploy, not a rebuild.
- * The rebuild has one already — Submit, one section down, which #162 widens to
- * fire on a stale index alone — and a second control that did the same thing
- * from a different place would be two answers to "how do I make this real".
- * Commit and deploy are absent because the sequence #162 protects is *judge,
- * read the diff, commit, deploy*: the diff is read outside this tool, in the
- * maintainer's own terminal, and a button here would be an invitation to skip
- * the step the whole ordering exists for.
+ * The status panel, drawn above the day because both facts are about the
+ * repository and worth meeting on arrival. No button: Submit already rebuilds,
+ * and the editor commits after reading the diff in their own terminal.
  */
 
 import {
@@ -52,18 +37,9 @@ export function StatusView({ status, error }: { status: EditorStatus | null; err
 }
 
 /**
- * Whether the artifact the day was read off still answers for what is on disk.
- *
- * The three stale reasons are said differently because they are different
- * situations with different remedies, and one sentence covering all of them
- * would be vague in the only case that is not routine. `input-newer` is the
- * ordinary end of an evening — verdicts written, index not yet rebuilt — and
- * names the file that settled it so the editor can tell "my own work" from "a
- * source I pulled". `no-artifact` is a repository with no Rhyme Index at all,
- * which is not staleness so much as absence, and Submit cannot fix it by
- * re-reading a day that will not read. `missing-input` is a setup step not yet
- * run, and the rebuild Submit fires will fail — so it says so rather than
- * offering the rebuild as the answer.
+ * Each stale reason is said differently because each has a different remedy:
+ * `input-newer` names the file that settled it, and Submit's rebuild cannot fix
+ * `no-artifact` or `missing-input`.
  */
 function IndexLine({ status }: { status: EditorStatus }) {
   const { stale, reason, input } = status.index;
@@ -99,17 +75,7 @@ function IndexLine({ status }: { status: EditorStatus }) {
   );
 }
 
-/**
- * One group of written files, and what git says about each.
- *
- * The heading is the *act* — a Retrieval override, a demotion, a reading — and
- * the paths under it are what that act writes. The supplement's group holds two
- * of them because an add lands in exactly one: a reading in
- * `data/supplement.dict`, or the record of a miss in
- * `data/deferred-readings.jsonl`. They are one thing to commit and are shown as
- * one thing, with both paths visible so the editor knows what `git add` is
- * about to take.
- */
+/** One group of written files: the heading is the act, the paths what it writes. */
 function WrittenFiles({ group, files }: { group: WrittenGroup; files: WrittenFileStatus[] }) {
   return (
     <div className="editor-status-group">
@@ -126,16 +92,7 @@ function WrittenFiles({ group, files }: { group: WrittenGroup; files: WrittenFil
   );
 }
 
-/**
- * One file's state in a sentence.
- *
- * `unknown` is the case worth reading twice. It is git declining to answer —
- * not installed, not a repository, or killed on a timeout — and the tempting
- * shorthand of treating silence as "nothing to commit" would report a night of
- * unsaved Retrieval judgements as safely committed. So it says what it does not
- * know, which is the only honest thing a status panel can do with a question it
- * could not ask.
- */
+/** One file's state. `unknown` says what it does not know, never "nothing to commit". */
 function FileState({ state }: { state: WrittenFileStatus["state"] }) {
   switch (state) {
     case "clean":

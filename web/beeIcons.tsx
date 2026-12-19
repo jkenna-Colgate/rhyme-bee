@@ -1,7 +1,4 @@
-/**
- * The bee as icons (#331): the browser tab's, and the one a phone puts on its
- * home screen. Both are made at build time from the one drawing.
- */
+/** The bee as the browser tab's icon and the phone's home screen icon, made at build time. */
 
 import type { ReactNode } from "react";
 import { Resvg } from "@resvg/resvg-js";

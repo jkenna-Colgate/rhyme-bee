@@ -1,23 +1,11 @@
 /**
- * The Seed Word test over every place in the Schedule (#264). It waited for
- * the Normalisations and the hand-written readings, because all of them change
- * readings and nothing re-runs the test after they land.
- *
- *  1. **The test is a gate.** A day whose Seed Word fails it goes through the
- *     Continuity repair (`checkContinuity`, with the test switched on), which
- *     keeps its Rhyme Key and gives it the family's best-ranked word that
- *     passes, or makes it Free Play and counts it. There is no second path.
- *     This is all a run does unless the re-rank is asked for.
- *  2. **The ranking is not a gate, and ran once.** #264 re-seeded every day
- *     whose Seed Word passes but carries its Rhyme Key on a secondary stress
- *     when the family's best-ranked passing word carries it on the main stress
- *     (`makeup` to `cup`), keeping its Rhyme Key, place and weekday, and some
- *     of those picks were then corrected by hand. A later run that re-ranked
- *     would undo the corrections, so the re-rank runs only when it is named
- *     (`reRank`). When the ranking still picks a secondary-stress word, because
- *     the family's main-stress words are inflections (`breathtaking`), the day
- *     keeps its Seed Word. A word another day holds as its Seed Word is passed
- *     over, so a re-seed adds no collision to the one-place check.
+ * The Seed Word test over every place in the Schedule. A failing day goes through
+ * the Continuity repair with the test on; there is no second path. The re-rank
+ * (`reRank`) is not a gate and ran once: it moved passing days on a secondary
+ * stress to the family's main-stress word (`makeup` to `cup`), and some picks were
+ * then corrected by hand, so a later re-rank would undo them. A day whose family
+ * has only inflections on the main stress (`breathtaking`) keeps its Seed Word,
+ * and a word another day holds is passed over.
  */
 
 import { checkContinuity, pinFailure, rePin, type FreePlayDay } from "./continuity.ts";
@@ -50,7 +38,7 @@ export interface SeedWordRun {
 }
 
 export interface SeedWordRunOptions {
-  /** Also re-seed a passing day on a secondary stress, as #264's one run did. Off unless named. */
+  /** Also re-seed a passing day on a secondary stress, as the one re-rank did. Off unless named. */
   reRank?: boolean;
 }
 

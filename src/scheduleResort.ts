@@ -1,25 +1,10 @@
 /**
- * Re-sorting each week of the Schedule by Difficulty (#312, ADR-0012 amended
- * 2026-11-10).
- *
- * The banded deal made every week ramp Monday easiest to Sunday hardest, and
- * a place keeps its weekday. When the Answer and rare lines moved (#307), the
- * Difficulty of nearly every day moved with them and the ramp broke in every
- * week, so each week was re-sorted once. This is that re-sort: every Seed Word
- * stays in the week it was in, and only the order within the week changes.
- *
- * A week here is a week as it is played, Monday to Sunday, round the loop. The
- * committed lap begins on a Tuesday, so the week that opens each later lap is
- * the last listed day (a Monday) followed by the first six of the lap.
- *
- * The week holding today keeps its order: a player part way through it must
- * not meet a Seed Word they have already played this week. Only its figures are
- * recorded afresh, so every day of the lap reads at the same lines. Weeks
- * already played this lap are re-sorted too, and come round in ramp order on
- * the next lap. Days listed before the lap begins are played once and gone, so
- * they are left alone.
- *
- * Nothing here reads or writes a file: `scripts/resort-weeks.ts` does both.
+ * Re-sorting each played week of the Schedule by Difficulty (ADR-0012 amended
+ * 2026-11-10): each Seed Word stays in its week and only the order changes. A week
+ * is Monday to Sunday round the loop; the lap begins on a Tuesday, so the week
+ * opening each later lap is the last listed Monday and the lap's first six days.
+ * The week holding today keeps its order, so a player never meets a Seed Word
+ * twice in one week, and takes fresh figures. Days before the lap are left alone.
  */
 
 import { daysBetween, DAYS_PER_WEEK, weekdayOf, WEEKDAYS, type Schedule, type ScheduleDay } from "./schedule.ts";
@@ -30,12 +15,7 @@ export interface Measured {
   difficulty: number;
 }
 
-/**
- * The loop's listed days, and where a date falls in the played weeks of the
- * lap: its slot, counted Monday first from the played week the lap begins in
- * and wrapping both ways, so the week that opens a lap (the last listed
- * Monday, then the lap's first days) is seven slots like any other.
- */
+/** Where a date falls in the played weeks of the lap, counted Monday first and wrapping both ways. */
 function loopOf(schedule: Schedule) {
   const { lapStart } = schedule;
   if (lapStart === undefined) throw new Error("the Schedule records no lap start, so it has no weeks to re-sort");
@@ -55,13 +35,9 @@ export function playedWeekOf(schedule: Schedule, date: string): number {
 }
 
 /**
- * The Schedule with every played week but the one holding `today` in ramp
- * order by `measured` (keyed by each listed day's date). Ties keep their
- * current relative order, so the result is deterministic. Every day of a
- * re-sorted week takes the figures it was sorted on, recorded to the precision
- * the Schedule was dealt with, so the file reads in ramp order by its own
- * figures; the week holding `today` takes its figures in the order it has.
- * Each date keeps its weekday and week.
+ * Every played week but today's in ramp order by `measured`, ties keeping their
+ * order. A re-sorted week takes the figures it was sorted on, so the file reads in
+ * ramp order by its own figures. Each date keeps its weekday and week.
  */
 export function resortWeeks(schedule: Schedule, measured: ReadonlyMap<string, Measured>, today: string): Schedule {
   const { first, loop, slotOf } = loopOf(schedule);
