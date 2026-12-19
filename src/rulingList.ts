@@ -1,14 +1,8 @@
 /**
- * The Batch's **ruling list** (#268, #292 to #295, #319): every item a Batch
- * puts to the maintainer after its last model call, what the maintainer is shown
- * for each, and how what they type is read. There are five kinds of item: a
- * hunted Answer the Judge doubts and a day's group of Answers only Normalisation
- * puts on the key (both chosen by `noFalseAccepts.ts`, which gates the day on
- * the rulings), a rhyme the Judge left undecided, a written-in word with no
- * knownness to Tier, and a written-in word whose knownness makes it an Answer,
- * to keep or make a Bonus Word. Each kind has its own prompt and parser, and a
- * parser returns only the Decisions its kind can make. This module calls no
- * model, reads no file and writes none; `scripts/batchHunt.ts` asks and writes.
+ * The Batch's ruling list: every item a Batch puts to the maintainer after its
+ * last model call, what is shown for each, and how what they type is read. Each
+ * kind of item has its own prompt and parser, and a parser returns only the
+ * Decisions its kind can make. Nothing here calls a model or touches a file.
  */
 
 import type { UndecidedRhyme, UntieredWord, WrittenInAnswer } from "./batch.ts";
@@ -21,16 +15,11 @@ import { isGeneratedVariantOf } from "./rhymeIndex.ts";
 // ---- the maintainer's ruling ---------------------------------------------------
 
 /**
- * A reading the maintainer is shown when ruling on a word: one the game holds
- * (`game`), one Normalisation appended to a reading the game holds
- * (`normalisation`), or one Wiktionary has and the game does not, offered as an
- * addition (`wiktionary`). Wiktionary's are ARPAbet before Normalisation, which
- * the build applies to whatever is written. Every one is numbered, by its place
- * in the list. An appended reading carries the readings it was made from
- * (`madeFrom`), told by its shape as the index tells it: it is never written
- * as a source line, because the build makes it again while one of those is
- * kept, and leaving it out of a keep that holds one of them takes a
- * Normalisation Exception (#323).
+ * A reading shown when ruling on a word: one the game holds, one Normalisation
+ * appended, or one only Wiktionary has (ARPABET before Normalisation, which the
+ * build applies to whatever is written). An appended reading is never written as
+ * a source line, because the build makes it again while a reading in `madeFrom` is
+ * kept; leaving it out of such a keep takes a Normalisation Exception.
  */
 export interface ShownReading {
   reading: Pronunciation;
@@ -39,11 +28,7 @@ export interface ShownReading {
   madeFrom?: Pronunciation[];
 }
 
-/**
- * The readings to show for a word, in this order: the game's current readings
- * as the index holds them (`RhymeIndex.readingsOf`), then each of Wiktionary's
- * the game lacks, once (#292).
- */
+/** The game's readings as the index holds them, then each of Wiktionary's the game lacks, once. */
 export function shownReadings(
   game: readonly { pronunciation: Pronunciation; generated: boolean }[],
   wiktionary: readonly Pronunciation[],
@@ -66,29 +51,10 @@ export function shownReadings(
 }
 
 /**
- * What the maintainer decided about a listed Answer. A correction replaces the
- * word's readings with one, and a keep with the several the maintainer kept
- * (both in `data/supplement.dict`, several readings written as one word's
- * alternates). A keep's `readings` are the ones to write: a kept reading that
- * Normalisation appended is not among them, since the build makes it again.
- * Its `excepted` are the appended readings left out that the build would make
- * again from what is kept, each written as a Normalisation Exception
- * (`data/normalisation-exceptions.txt`, #323). A Demotion takes the word's
- * wordhood (`data/demotions.txt`);
- * leave it keeps it scored on the maintainer's word; unruled is an Answer
- * skipped.
- *
- * On a rhyme the Judge left undecided (#293), confirm writes a reading beside
- * the word's others (`data/supplement.dict`, a join), decline records a Decline
- * for the word and the Rhyme Key (`data/declines.txt`), and unruled is a rhyme
- * skipped.
- *
- * On a written-in word with no knownness (#294), tier writes a Tier verdict
- * (`data/tier-overrides.csv`, as the Editor's Pass writes one), and unruled is
- * a word skipped. On a written-in word that scores (#319), leave keeps it an
- * Answer and writes nothing, and tier writes a Bonus Word verdict. Each kind of
- * item is read by its own parser (`parseDecision`, `parseUndecided`,
- * `parseTier`, `parseWrittenInAnswer`), which returns only its own kinds.
+ * What the maintainer decided about an item. A keep's `readings` leave out the
+ * appended ones the build makes again, and its `excepted` are those left out that
+ * the build would still make, each written as a Normalisation Exception. `leave`
+ * writes nothing and keeps the word as it is; `unruled` is an item skipped.
  */
 export type Decision =
   | { kind: "correction"; reading: Pronunciation }
@@ -101,14 +67,10 @@ export type Decision =
   | { kind: "unruled" };
 
 /**
- * One item of the sitting's ruling list, all put after the Batch's last model
- * call: a hunted Answer the Judge doubts (#268), a day's group of Answers only
- * Normalisation puts on the key (#297), a rhyme it left undecided (#293), or a
- * word the Batch wrote in that has no knownness, to Tier (#294), with the
- * Judge's answer to the Tier question as the default (#295), or a word it wrote
- * in whose knownness makes it an Answer, to keep or make a Bonus Word (#319).
- * Each word in a group is ruled as a hunted Answer is, with the same prompt and
- * parser.
+ * One item of the ruling list: a hunted Answer the Judge doubts, a day's group of
+ * Answers only Normalisation puts on the key (each ruled as a hunted Answer is), a
+ * rhyme the Judge left undecided, or a written-in word to Tier, with no knownness
+ * or with one that makes it an Answer.
  */
 export type RulingItem =
   | { kind: "hunted"; listed: ListedAnswer }
@@ -130,12 +92,7 @@ function appendedNote(appended: ShownReading, shown: readonly ShownReading[]): s
     : "  (appended by Normalisation)";
 }
 
-/**
- * What the maintainer is shown when a ruling is wanted: the readings under who
- * holds them, each numbered by its place and those Normalisation appended
- * marked, then that an answer is awaited and one command a line with its
- * effect. Every command it names is one `parseDecision` reads.
- */
+/** The readings by who holds them, numbered, appended ones marked, then each command `parseDecision` reads with its effect. */
 export function rulingPrompt(shown: readonly ShownReading[]): string[] {
   const lines = shown.map((s, i) => ({
     from: s.from,
@@ -174,16 +131,10 @@ function numberedReading(shown: readonly ShownReading[], n: string): Pronunciati
 }
 
 /**
- * `k <n> <n> ... [<ARPAbet>]`: the numbered readings, in the order shown and
- * once each, then the typed one if it is not among them. At least one number,
- * since a reading typed alone is a correction.
- *
- * A reading Normalisation appended can be kept only with a reading it was made
- * from, numbered in the same keep: without one nothing would make it, and
- * writing it as a source line would make it a reading the word was given. Kept
- * that way it is written nowhere. Left out, it is excepted when the build would
- * make it again: when a reading it was made from is kept, or is itself an
- * appended reading being excepted here (the build makes that one first).
+ * `k <n> <n> ... [<ARPAbet>]`: at least one number, since a reading typed alone is
+ * a correction. An appended reading can be kept only beside a reading it was made
+ * from, or nothing would make it. Left out, it is excepted when the build would
+ * make it again: when its source is kept, or is itself being excepted here.
  */
 function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decision | null {
   const firstTyped = args.findIndex((a) => !/^\d+$/.test(a));
@@ -212,11 +163,9 @@ function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decisi
 }
 
 /**
- * A ruling as the maintainer types it: `k <n> <n> ...` to keep the numbered
- * readings shown, optionally followed by one typed in ARPAbet; `c <n>` for the
- * nth reading shown alone, unless Normalisation appended it, or `c <ARPAbet>` for one typed; `d` for a Demotion
- * as a name, `d word` as not a word; `l` to leave it; `s` to skip it. Null when
- * it does not read, so the caller asks again and writes nothing.
+ * `k <n> ...` keeps the numbered readings, `c <n>` or `c <ARPAbet>` corrects to one
+ * (not to an appended one), `d` demotes as a name and `d word` as not a word, `l`
+ * leaves it, `s` skips it. Null when it does not read: ask again, write nothing.
  */
 export function parseDecision(input: string, shown: readonly ShownReading[]): Decision | null {
   const [command, ...rest] = input.trim().split(/\s+/);
@@ -252,10 +201,9 @@ const KNEW: Record<UndecidedRhyme["knew"], (key: RhymeKey) => string> = {
 };
 
 /**
- * A reading confirming may write for this rhyme: one that reaches its Rhyme Key
- * once Normalisation has read it (directly, by the merger, or by its Schwa
- * Twin), as the Judge's own reading must to land. Null for one that misses it,
- * since writing it would leave the word no Rhyme on the key it was confirmed for.
+ * A reading confirming may write: one that reaches the key once Normalisation has
+ * read it, as the Judge's own must to land. One that misses would leave the word no
+ * Rhyme on the key it was confirmed for.
  */
 const confirmable = (reading: Pronunciation | null, key: RhymeKey): Pronunciation | null =>
   reading && readingReachesKey(reading.join(" "), key) ? [...reading] : null;
@@ -272,12 +220,10 @@ const keyAsReading = (key: RhymeKey): string => {
 };
 
 /**
- * What the maintainer is shown for a rhyme the Judge left undecided (#293): what
- * the Judge ruled and what the game knew, the Judge's reading and reasoning, then
- * that an answer is awaited and one command a line with its effect. Confirming
- * the Judge's own reading is offered only when it reaches the Rhyme Key. Its
- * letters are none of a hunted Answer's, so a `d` meant for a Demotion there
- * never declines here. Every command it names is one `parseUndecided` reads.
+ * What the Judge ruled and what the game knew, its reading and reasoning, then the
+ * commands. Confirming the Judge's reading is offered only when it reaches the key.
+ * The letters differ from a hunted Answer's, so a `d` meant for a Demotion never
+ * declines here.
  */
 export function undecidedPrompt(rhyme: UndecidedRhyme): string[] {
   const { word, rhymeKey: key } = rhyme;
@@ -299,12 +245,7 @@ export function undecidedPrompt(rhyme: UndecidedRhyme): string[] {
   ];
 }
 
-/**
- * A ruling on an undecided rhyme as the maintainer types it: `y` to confirm the
- * Judge's reading, `y <ARPAbet>` to confirm one typed; `n` to decline; `s` to
- * skip. Either reading must reach the Rhyme Key. Null when it does not read, or
- * the reading misses the key, so the caller asks again and writes nothing.
- */
+/** `y` or `y <ARPAbet>` confirms, `n` declines, `s` skips. Null when it does not read or misses the key. */
 export function parseUndecided(input: string, rhyme: UndecidedRhyme): Decision | null {
   const [command, ...rest] = input.trim().split(/\s+/);
   switch (command?.toLowerCase()) {
@@ -324,14 +265,10 @@ export function parseUndecided(input: string, rhyme: UndecidedRhyme): Decision |
 // ---- a written-in word with no knownness ---------------------------------------
 
 /**
- * What the maintainer is shown to Tier a word the Batch wrote in that has no
- * knownness (#294): why it is asked, the question as Retrieval puts it (would a
- * player produce it, naming the Seed Word; ADR-0015), the Judge's answer to the
- * same question with its confidence when it was asked (#295), that an answer is
- * awaited, then one command a line with its effect. The Judge's answer is only
- * a default: Enter accepts it, and nothing is written until the maintainer
- * rules. Its letters are none of the other items', so a `d` or a `y` meant for
- * one never Tiers here. Every command it names is one `parseTier` reads.
+ * The Retrieval question (ADR-0015) naming the Seed Word, with the Judge's answer
+ * and confidence when it was asked. That answer is only a default: Enter accepts
+ * it, and nothing is written until the maintainer rules. The letters differ from
+ * the other items', so a `d` or `y` meant for one never Tiers here.
  */
 export function tierPrompt(untiered: UntieredWord, judge?: TierRuling): string[] {
   const effect: Record<TierAnswer, string> = {
@@ -359,11 +296,7 @@ const TIER_NAME: Record<TierAnswer, string> = { answer: "Answer", bonus: "Bonus 
 const judgeDefault = (judge: TierRuling | undefined): TierAnswer | null =>
   judge && judge.verdict !== "no-ruling" ? judge.verdict : null;
 
-/**
- * A Tier ruling as the maintainer types it: `a` for Answer, `b` for Bonus
- * Word, `s` to skip, and Enter alone for the Judge's answer when it gave one.
- * Null when it does not read, so the caller asks again and writes nothing.
- */
+/** `a` Answer, `b` Bonus Word, `s` skip, Enter alone for the Judge's answer. Null when it does not read. */
 export function parseTier(input: string, judge?: TierRuling): Decision | null {
   switch (input.trim().toLowerCase()) {
     case "": {
@@ -384,13 +317,9 @@ export function parseTier(input: string, judge?: TierRuling): Decision | null {
 // ---- a written-in word that scores ---------------------------------------------
 
 /**
- * What the maintainer is shown for a word the Batch wrote in whose knownness is
- * at or above the Answer line (#319): that it scores and nobody has looked at
- * it, the Retrieval question (ADR-0015), that an answer is awaited, then one
- * command a line with its effect. Its default is the Tier it already holds, so
- * Enter keeps it and writes nothing; the Judge is not asked, because over the
+ * That it scores with nobody having looked, and the Retrieval question. Enter keeps
+ * the Tier it holds and writes nothing. The Judge is not asked: over the
  * maintainer's blind marks it called half the marked Answers Bonus Words.
- * Every command it names is one `parseWrittenInAnswer` reads.
  */
 export function writtenInAnswerPrompt(written: WrittenInAnswer, answerLine: number): string[] {
   return [
@@ -404,12 +333,7 @@ export function writtenInAnswerPrompt(written: WrittenInAnswer, answerLine: numb
   ];
 }
 
-/**
- * A ruling on a written-in word that scores, as the maintainer types it: Enter
- * alone, or `a`, to keep it an Answer (`leave`, which writes nothing), and `b`
- * for a Bonus Word. Null when it does not read, so the caller asks again and
- * writes nothing.
- */
+/** Enter or `a` keeps it an Answer, writing nothing; `b` makes it a Bonus Word. Null when it does not read. */
 export function parseWrittenInAnswer(input: string): Decision | null {
   switch (input.trim().toLowerCase()) {
     case "":
@@ -422,21 +346,13 @@ export function parseWrittenInAnswer(input: string): Decision | null {
   }
 }
 
-/**
- * How the maintainer's Tier rulings compared with the Judge's answers, as the
- * run report records it (#295): compared are the words the Judge answered and
- * the maintainer ruled on.
- */
+/** The maintainer's Tier rulings against the Judge's answers, for the run report. */
 export interface TierAgreement extends Agreement {
   /** Every word put to the maintainer to Tier. */
   words: number;
 }
 
-/**
- * The agreement between the Judge's Tier answers and the maintainer's rulings,
- * over the words both answered: a word skipped, or one the Judge gave no
- * answer on, is counted in `words` and compared with nothing.
- */
+/** Compared over words both answered; one skipped, or with no Judge answer, counts in `words` only. */
 export function tierAgreement(settled: readonly { judge?: TierRuling; decision: Decision }[]): TierAgreement {
   const comparisons = settled.flatMap(({ judge, decision }) => {
     const proposed = judgeDefault(judge);
