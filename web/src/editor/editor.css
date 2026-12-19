@@ -1,9 +1,6 @@
 /*
- * The editor's own stylesheet, loaded only by `editor.html`. It shares nothing
- * with the player's `styles.css` on purpose: this is a dense reading surface for
- * one person on a desktop, and the game's is a playing surface for anyone on a
- * phone. Keeping them apart is also what keeps the player's bundle free of
- * anything the editor needs.
+ * The editor's stylesheet, loaded only by `editor.html` and sharing nothing with
+ * `styles.css`, so the player's bundle carries nothing the editor needs.
  */
 
 :root {
@@ -60,8 +57,7 @@ body {
   font-weight: 400;
 }
 
-/* The panel strip. Underlined rather than boxed: the selected tab reads as the
-   top edge of the panel below it, which is the only cue that needs to carry. */
+/* Underlined, not boxed: the selected tab reads as the top edge of its panel. */
 .editor-tabs {
   display: flex;
   gap: 0.25rem;
@@ -91,8 +87,7 @@ body {
   border-bottom-color: #1c1b18;
 }
 
-/* The panel is focusable so the tab strip can hand it the focus, but it is not
-   an interactive control and should not be outlined as one on a mouse click. */
+/* Focusable so the tab strip can hand it focus, but not a control to outline on click. */
 [role="tabpanel"]:focus-visible {
   outline: 2px solid #cdc6b6;
   outline-offset: 4px;
@@ -114,8 +109,7 @@ body {
   margin: 1.5rem 0 0;
 }
 
-/* The Seed Word and the reading it adjudicates against, given the most room on
-   the page — every judgement the editor is about to make depends on it. */
+/* The Seed Word and its reading get the most room: every judgement depends on them. */
 .editor-seed {
   margin: 0.75rem 0 1.25rem;
   padding: 0.9rem 1rem;
@@ -204,8 +198,7 @@ body {
   color: #6b6558;
 }
 
-/* The schedule/index disagreement: the one thing on this screen that must be
-   impossible to skim past, so it is the only red on the page. */
+/* The schedule/index disagreement: the only red on the page, so it cannot be skimmed past. */
 .editor-alarm {
   margin: 1.5rem 0;
   padding: 1rem 1.1rem;
@@ -274,8 +267,7 @@ code {
   border-radius: 3px;
 }
 
-/* Two lists, side by side and never merged: the Tier split is what the editor is
-   here to check, and a single list with a marker on it hides exactly that. */
+/* Two lists, never merged: the Tier split is what the editor is checking. */
 .editor-lists {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -299,8 +291,7 @@ code {
   border-bottom: 1px solid #e3ded2;
 }
 
-/* Alphabetical in columns, so the list can be run against a third-party rhyme
-   list in another window by eye. */
+/* Alphabetical in columns, to run by eye against a rhyme list in another window. */
 .editor-words {
   list-style: none;
   margin: 0;
@@ -314,9 +305,7 @@ code {
   padding: 0.05rem 0;
 }
 
-/* Every word is a button: setting a word's Tier is the act this mode exists for,
-   and it costs one click on the word itself. Styled flat so a list of two
-   hundred of them still reads as a list rather than as a wall of controls. */
+/* Every word is a button, styled flat so a long list still reads as a list. */
 .editor-word {
   display: flex;
   align-items: baseline;
@@ -344,8 +333,6 @@ code {
   opacity: 0.55;
 }
 
-/* What is already true of a word, at a glance. Small and quiet: the word is the
-   thing being read, and the marks are the footnotes on it. */
 .editor-mark {
   font-size: 0.68rem;
   line-height: 1.4;
@@ -376,8 +363,7 @@ code {
   color: #6b6558;
 }
 
-/* A word carrying more than one row. ADR-0015 asks for this by name: the file is
-   append-only, so a reversal is a second row and must never be invisible. */
+/* A word with more than one row: the file is append-only, so a reversal must be visible (ADR-0015). */
 .editor-reversed {
   background: #fff1d6;
   color: #8a5a00;
@@ -391,9 +377,7 @@ code {
   font-style: italic;
 }
 
-/* The menu one click on a word opens: the four Tier verdicts, and beneath them
-   the two demote reasons. One frame, because it is one choice about one word —
-   the second click lands somewhere in here whichever it turns out to be. */
+/* The menu a click on a word opens: the Tier verdicts and, beneath them, the demote reasons. */
 .editor-menu {
   margin: 0.35rem 0 0.6rem;
   background: #fff;
@@ -430,10 +414,8 @@ code {
   font-weight: 600;
 }
 
-/* The demote half of the menu. Set apart from the verdicts above it by a rule
-   and a warmer ground rather than by a red button: taking a word's wordhood is
-   a different act from choosing its Tier, not a more dangerous version of one,
-   and it is reversed by hand rather than by a second click here. */
+/* Set apart by a rule and a warmer ground, not a red button: taking wordhood is a
+   different act from choosing a Tier, not a more dangerous one. */
 .editor-demote {
   display: flex;
   flex-wrap: wrap;
@@ -503,8 +485,7 @@ code {
   color: #6b6558;
 }
 
-/* A judgement the file refused. Loud, because the editor's next act would
-   otherwise be to click the next word and lose this one. */
+/* Loud, because the editor's next act is to click the next word. */
 .editor-write-failed {
   margin: 1rem 0 0;
   padding: 0.7rem 0.9rem;
@@ -515,11 +496,9 @@ code {
   color: #8e2a1f;
 }
 
-/* --- The status readout (#162) ---------------------------------------------
-   Above the day and quieter than it. Both facts here are about the repository
-   rather than the date on screen, and neither is an alarm most evenings — a
-   stale index is the ordinary end of a night's judgements — so the panel is
-   set flat and grey and lets the two states that matter carry the colour. */
+/* --- The status readout ----------------------------------------------------
+   Flat and grey: a stale index is the ordinary end of a night, so only the
+   states that matter carry colour. */
 .editor-status {
   margin: 0 0 1.1rem;
   padding: 0.75rem 0.95rem 0.85rem;
@@ -531,9 +510,7 @@ code {
 .editor-status-index {
   margin: 0;
 }
-/* Green states nothing to do; amber states the one act Submit performs. Amber
-   rather than red on purpose: a stale index after a pass is expected, and a
-   colour that read as a failure would cry wolf every single night. */
+/* Amber, not red: a stale index after a pass is expected. */
 .editor-status-fresh strong {
   color: #2f6b3a;
 }
@@ -568,17 +545,12 @@ code {
 .editor-status-unknown strong {
   color: #8a5a00;
 }
-/* The one state that is a defect rather than a report: a file git has been told
-   to ignore is a night's work that cannot be committed at all. */
+/* A file git ignores is a night's work that cannot be committed. */
 .editor-status-ignored strong {
   color: #8e2a1f;
 }
 
-/* --- The add queue and Submit (#161) --------------------------------------
-   Set on its own panel rather than styled like the day's figures, because it
-   is not part of the readout: what is drawn here is a list the browser is
-   holding, and it sits between the figures and the word lists so the editor
-   can type a gap the instant they read one. */
+/* --- The add queue and Submit ---------------------------------------------- */
 .editor-add {
   margin: 1.25rem 0 0;
   padding: 0.85rem 1rem 1rem;
@@ -637,19 +609,15 @@ code {
   cursor: default;
 }
 
-/* A word refused before it cost anything. Quiet rather than alarming: nothing
-   was written, and the editor's next act is simply to retype it. */
+/* Quiet: nothing was written, and the editor simply retypes it. */
 .editor-add-refused {
   margin: 0.5rem 0 0;
   font-size: 0.82rem;
   color: #8e5a1f;
 }
 
-/* A queue standing on a day it was not typed against. Louder than a refusal and
-   quieter than a failure, because it is neither: nothing has gone wrong and
-   nothing is lost, but the words below it will not go anywhere until the editor
-   navigates back. Bordered so it reads as a state the whole section is in rather
-   than a note about the last thing typed. */
+/* A queue on a day it was not typed against: nothing is wrong, but it goes
+   nowhere until the editor navigates back, so the whole section is bordered. */
 .editor-add-held {
   margin: 0.6rem 0 0;
   padding: 0.5rem 0.65rem;
@@ -669,8 +637,7 @@ code {
   align-items: center;
 }
 
-/* The whole chip is the remove button: taking a mistyped word back out is what
-   makes queueing cheap, so it costs the same one click that queueing did. */
+/* The whole chip removes the word, so taking one back costs the click queueing did. */
 .editor-queued-word {
   display: inline-flex;
   align-items: center;
@@ -734,8 +701,6 @@ code {
   cursor: default;
 }
 
-/* The seconds tick here while one request is in flight, which is what makes a
-   Submit that is legitimately slow legible as running rather than hung. */
 .editor-add-inflight {
   margin: 0.5rem 0 0;
   font-size: 0.82rem;
@@ -754,9 +719,7 @@ code {
   border-top: 1px solid #d8e3d4;
 }
 
-/* A refused name and a word that already reads are answers, not failures, so
-   neither is coloured as one; only a deferral is set apart, because it is the
-   line that names work still to do. */
+/* Only a deferral is set apart: it is the line naming work still to do. */
 .editor-add-deferred {
   color: #7a5a2e;
 }
@@ -768,9 +731,7 @@ code {
   font-size: 0.78rem;
 }
 
-/* Recording a disagreement is a *report*, never a fix, and the button is
-   styled to say so: quiet and outlined, not the filled green of Submit, which
-   is the button that changes the repository. Nothing here writes a reading. */
+/* A report, never a fix: outlined, not the filled green of Submit, which writes. */
 .editor-disagree {
   font: inherit;
   font-size: 0.8rem;
@@ -793,18 +754,13 @@ code {
   cursor: default;
 }
 
-/* Deliberately not `.editor-recorded`: that one is a block under the word
-   lists, and this sits inline at the end of a sentence. */
+/* Not `.editor-recorded`, which is a block; this sits inline in a sentence. */
 .editor-disagree-recorded {
   font-size: 0.8rem;
   color: #2f5d3a;
 }
 
-/* --- The Candidate Queue (#177) ---------------------------------------------
-   A panel of its own beside the status, because what it reports is not about
-   the day on screen: a Candidate is aimed at a Rhyme Key, and most of the queue
-   belongs to no scheduled day at all. Every state drawn here was derived in
-   Node; nothing in the browser decides one. */
+/* --- The Candidate Queue --------------------------------------------------- */
 .editor-queue {
   margin: 0 0 1.1rem;
   padding: 0.75rem 0.95rem 0.85rem;
@@ -825,8 +781,7 @@ code {
   font-size: 0.8rem;
 }
 
-/* A queue with nothing on it at all is the one state worth an alarm: an empty
-   list and an unpulled one look identical, and only one of them is good news. */
+/* An empty queue looks like an unpulled one, so it is the state worth an alarm. */
 .editor-queue-stale {
   color: #8a5a00;
 }
@@ -873,9 +828,7 @@ code {
   color: #6b6558;
 }
 
-/* The day's own Candidates, inside the scheduled-day case. Boxed like the add
-   queue it sits beside, because the two are the same act read from two
-   directions. */
+/* Boxed like the add queue beside it: the same act read from two directions. */
 .editor-queue-day-panel {
   margin: 1.25rem 0 0;
   padding: 0.85rem 1rem 1rem;
@@ -908,7 +861,7 @@ code {
   color: #6b6558;
 }
 
-/* The Judge's ruling beside a card, and the Demotion it suggests (#269). */
+/* The Judge's ruling beside a card, and the Demotion it suggests. */
 .editor-candidate-judged {
   flex-basis: 100%;
   margin: 0.25rem 0;
@@ -930,9 +883,8 @@ code {
   color: #857e70;
 }
 
-/* Green for the two states that want nothing; amber for the three that do. The
-   name card is the loudest of those three, because it is the one whose fix
-   takes a word off every day rather than adding one to a family. */
+/* Green for states that want nothing, amber for those that do; the name card
+   loudest, since its fix takes a word off every day. */
 .editor-candidate-settled .editor-candidate-state {
   color: #2f6b3a;
 }
@@ -947,10 +899,7 @@ code {
   color: #8e2a1f;
 }
 
-/* The acts a card offers (#178). Given the whole row rather than sitting inline
-   with the evidence, because the card is read top to bottom — word, state,
-   evidence, and then what to do about it — and a button wrapped in beside a
-   Rhyme Key reads as part of the evidence. */
+/* The acts get the whole row, after the evidence, so a button is not read as evidence. */
 .editor-candidate-acts {
   flex-basis: 100%;
   display: flex;
@@ -991,10 +940,7 @@ code {
   cursor: default;
 }
 
-/* The Decline's second click. Every ruling carries the sentence saying what it
-   will do *beside its own button*, because two of the three take a word's
-   wordhood on every day and the reach of a per-Candidate act has to be read
-   before it is taken rather than after (#178). */
+/* Each ruling's sentence sits beside its own button, read before it is taken. */
 .editor-candidate-rulings {
   flex-basis: 100%;
   padding: 0.45rem 0.5rem;
@@ -1027,8 +973,7 @@ code {
   cursor: pointer;
 }
 
-/* Warmer for the two that reach the demotion list, plain for the one that
-   changes nothing anywhere — the difference in reach, said in the colour. */
+/* Warmer for the two that reach the demotion list. */
 .editor-candidate-ruling-demotion button {
   color: #8e2a1f;
   border-color: #d9b6ae;
@@ -1054,10 +999,7 @@ code {
   cursor: pointer;
 }
 
-/* The approve card (#180): an agent's proposed reading beside the engine's own,
-   and the choice between replacing it and joining it. Given the whole row like
-   the Decline's second click, and for the same reason — what is being judged is
-   two readings held against each other, which does not fit beside a word. */
+/* The approve card, given the whole row: two readings held against each other do not fit beside a word. */
 .editor-correction {
   flex-basis: 100%;
 }
@@ -1097,9 +1039,7 @@ code {
   border-radius: 4px;
 }
 
-/* The two readings aligned rather than in two paragraphs: the judgement is
-   about the *difference* between them, and a reader comparing two ARPAbet
-   strings needs them under one another. */
+/* Aligned in one table: the judgement is about the difference. */
 .editor-correction-beside {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -1144,10 +1084,7 @@ code {
   color: #8e5a1f;
 }
 
-/* The one sentence on this card that is about the *reach* of the act rather
-   than about the reading: a correction changes the word on every day, which is
-   what makes it a different thing from an add. Set apart so it is not read as
-   another line of evidence. */
+/* The reach of the act, set apart so it is not read as evidence. */
 .editor-correction-reach {
   margin: 0 0 0.4rem;
   padding-left: 0.5rem;
@@ -1174,9 +1111,7 @@ code {
   cursor: pointer;
 }
 
-/* Warmer for the one that takes a reading away, plain for the one that keeps
-   both — the difference in reach, said in the colour, as the Decline's rulings
-   say it. */
+/* Warmer for the one that takes a reading away. */
 .editor-correction-mode-replace button {
   color: #8e2a1f;
   border-color: #d9b6ae;
@@ -1202,8 +1137,7 @@ code {
   cursor: pointer;
 }
 
-/* What moved, after a correction landed. The days a change reached are the
-   half of this act an editor cannot see from the card they made it on. */
+/* What moved, on days the editor cannot see from the card. */
 .editor-correction-landed {
   margin-top: 0.35rem;
   padding: 0.45rem 0.5rem;
@@ -1226,10 +1160,7 @@ code {
   color: #3d6b4a;
 }
 
-/* The Candidate Queue's second section: the readings the add path asked an
-   agent for and did not get (#181). Set apart from the Rhyme Key groups above
-   it with a rule rather than a panel of its own, because it is part of the same
-   queue and is usually — correctly — empty. */
+/* The deferred readings, set off by a rule: the same queue, and usually empty. */
 .editor-deferred {
   margin-top: 0.9rem;
   padding-top: 0.6rem;
@@ -1273,8 +1204,7 @@ code {
   border-color: #bfa982;
 }
 
-/* The pasted rhyme list (#188). Deliberately plain: the panel offers no action
-   in this slice, so there is nothing on it to make prominent. */
+/* The pasted rhyme list. */
 .editor-paste-aim {
   margin: 0 0 0.6rem;
   font-size: 0.85rem;
@@ -1305,16 +1235,14 @@ code {
   font-size: 0.9rem;
 }
 
-/* A paste the parse could make nothing of. Not an alarm — nothing has failed
-   and nothing was lost — but it has to say more than an empty screen would. */
+/* A paste the parse could make nothing of: not an alarm, but more than an empty screen. */
 .editor-paste-unread {
   margin: 0.7rem 0 0;
   font-size: 0.82rem;
   color: #7a5a2e;
 }
 
-/* Said once, above the list, because the list itself looks like a set of
-   Answers and is not one. */
+/* Said once, above the list, which looks like a set of Answers and is not one. */
 .editor-paste-note {
   margin: 0 0 0.4rem;
   font-size: 0.78rem;
@@ -1331,10 +1259,7 @@ code {
   font-size: 0.85rem;
 }
 
-/* One row per word in each of the three split piles (#189). A row rather than a
-   wrapped chip like `.editor-paste-words` above, because a word in a pile carries
-   more than its spelling — its knownness, a composition, a respelling — and
-   those read as columns rather than as a run of text. */
+/* One row per word in each pile, since knownness, composition and respelling read as columns. */
 .editor-paste-rows {
   margin: 0;
   padding: 0;
@@ -1350,16 +1275,13 @@ code {
   padding: 0.12rem 0;
 }
 
-/* Fixed width so the knownness column lines up down the pile: the ordering is
-   the point of the main pile, and a ragged second column hides it. */
+/* Fixed width so the knownness column lines up: the ordering is the point of the main pile. */
 .editor-paste-word {
   min-width: 11rem;
   font-weight: 600;
 }
 
-/* The omitted-Answers pile: shown first, read-only, and deliberately quieter
-   than the pile under it. Indented off a rule rather than boxed, so it reads as
-   an aside to the residue rather than as a second pile of work. */
+/* The omitted-Answers pile: read-only, indented off a rule so it reads as an aside. */
 .editor-paste-aside {
   margin-bottom: 1.1rem;
   padding-left: 0.7rem;
@@ -1373,16 +1295,13 @@ code {
   color: #857e70;
 }
 
-/* A word composition resolves on the spot — the one thing in the pile that
-   needs no further sourcing, so it is the one thing marked. */
+/* The one thing in the pile that needs no sourcing, so it is marked. */
 .editor-paste-composed {
   font-size: 0.78rem;
   color: #3f6b4a;
 }
 
-/* The one gesture that acts on the main pile (#190). Set off above the rows
-   rather than beside them, because it carries the whole pile and a button that
-   sat in the list would read as belonging to whichever word it was next to. */
+/* Above the rows, since it acts on the whole pile and not the word beside it. */
 .editor-paste-accept {
   margin: 0 0 0.6rem;
   padding: 0.5rem 0.6rem;
@@ -1395,17 +1314,12 @@ code {
   margin-bottom: 0.35rem;
 }
 
-/* Its note sits under the button and says what the one request will do, so the
-   sentence is read before the click rather than after it. */
 .editor-paste-accept .editor-paste-note {
   margin: 0;
 }
 
-/* A reading that was sourced and refused — the one case in this pile the bulk
-   accept holds back. Warm rather than red: nothing failed, a nomination turned
-   out to be wrong, and the row is a thing to read rather than an alarm. It takes
-   the full row width so the proposal and its retry sit under the word instead of
-   pushing the knownness column out of line. */
+/* A sourced reading that was refused, which the bulk accept holds back. Warm, not
+   red, and full width so the knownness column stays in line. */
 .editor-paste-refused {
   flex-basis: 100%;
   padding-left: 0.4rem;
@@ -1418,10 +1332,8 @@ code {
   font-size: 0.75rem;
 }
 
-/* The demote gesture inside a pasted row, which is a flex line and not a card:
-   `.editor-demote` is the day view's footer strip under a word's box, and its
-   border-top and fill read as a stray panel when it lands mid-row here. Same
-   buttons, no chrome around them. */
+/* The demote buttons in a pasted row, without `.editor-demote`'s strip, which reads
+   as a stray panel mid-row. */
 .editor-paste-demote {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1435,8 +1347,7 @@ code {
   padding: 0.15rem 0.4rem;
 }
 
-/* Quieter than the two demote buttons beside it, because it is the gesture that
-   writes nothing — it clears a row the engine already refuses. */
+/* Quieter than the demote buttons: it writes nothing. */
 .editor-paste-dismiss {
   color: #6b6558;
 }

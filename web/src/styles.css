@@ -1,5 +1,5 @@
 /*
- * The game's look (#329): a newspaper puzzle page that is a little bit cute.
+ * The game's look: a newspaper puzzle page that is a little bit cute.
  * White paper, ink, and one blue panel behind the place where the player types.
  * Corners are square and nothing floats on a shadow. Labels are ordinary words
  * at a readable size, and an action that is not the main one is an underlined
@@ -251,9 +251,8 @@ code {
 
 /* --- The Seed Word and the answer box ------------------------------------- */
 
-/* The space above the Seed Word is kept clear on purpose: the bee lands there
-   (#332). Its nib needs about 45px to the right of the word, some of which the
-   panel's own side gives. */
+/* The space above the Seed Word is kept clear for the bee to land. Its nib needs
+   about 45px right of the word, some of which the panel's own side gives. */
 .panel--play {
   --nib-room: calc(45px - 1.75rem);
   padding: 92px 1.75rem 1.6rem;
@@ -618,7 +617,7 @@ code {
   right: 1rem;
 }
 
-/* --- Feedback (#41, shipped by #118) --------------------------------------- */
+/* --- Feedback --------------------------------------------------------------- */
 /* Not modal and with no backdrop, so the game stays playable while it is open.
    Where it opens depends on the width: see the phone and computer rules. */
 
