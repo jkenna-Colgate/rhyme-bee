@@ -44,7 +44,7 @@ export function schwaTwinOf(key: RhymeKey): RhymeKey | null {
   if (beforeSonorant === undefined) return null;
 
   // A schwa can only ever sit here when it is not the key's first (anchor)
-  // element — anything after the anchor is provably unstressed (see above).
+  // element: anything after the anchor is provably unstressed (see above).
   if (beforeSonorant === SCHWA && parts.length >= 3) {
     const preceding = parts.at(-3)!;
     if (blockedByPreceding(preceding, sonorant)) return null;

@@ -39,7 +39,7 @@ export function inflectionalVariants(word: string, derivation: Derivation): stri
     }
   }
 
-  // Base forms under the word (it is an inflection; find its lemma) — under the
+  // Base forms under the word (it is an inflection; find its lemma), under the
   // sound gate, so a base the engine would refuse is never offered as evidence.
   for (const base of derivation.lemmaCandidates(w)) if (base !== w) add(base);
 
