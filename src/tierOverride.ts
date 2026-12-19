@@ -1,27 +1,8 @@
 /**
- * The Retrieval override layer (ADR-0015): the committed file that lets the
- * puzzles editor set any word's **Tier** by name, over the measured word
- * prevalence the split is otherwise drawn from (ADR-0003).
- *
- * Prevalence measures **recognition** — the proportion of surveyed people who
- * report knowing a string when shown it. The game needs **Retrieval**: whether a
- * player, given a Seed Word, will *produce* the word from nothing. For most
- * vocabulary the two track each other closely enough that the difference never
- * surfaces. On transparent prefix compounds they come apart maximally, and as a
- * *ranking inversion* rather than a miscalibrated line — the data ranks
- * `misadjust` (0.8149) above `readjust` (0.7638), and no threshold anywhere on
- * the scale reorders two words. A per-word lever is the only instrument that can
- * express this, which is what this file is.
- *
- * Like the pronunciation supplement it is permanent infrastructure rather than a
- * patch (ADR-0009): any prevalence source will get some words wrong for this
- * game's purposes, because the game needs a quantity no such source measures.
- *
- * This module is the whole of the layer's *rules* — the verdicts and the values
- * they compile to, the parse, the serialise, the last-wins resolution, the
- * multi-row flag, the merge over a prevalence map, and the guard the build runs.
- * It is pure: the file IO, the build wiring and the editor that writes the rows
- * live elsewhere, so none of them can spell the format differently.
+ * The Retrieval override layer (ADR-0015): the committed file that sets a word's
+ * Tier by name, over the prevalence the split is otherwise drawn from. Its rules
+ * live here and nowhere else, so the IO, the build and the editor cannot spell
+ * the format differently.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -32,29 +13,15 @@ import { parseTierMoves } from "./tierMoves.ts";
 import { tierFor, type Tier } from "./verdict.ts";
 
 /**
- * What the editor decided about a word. Three verdicts set a Tier; `none`
- * withdraws a previous one.
- *
- * `none` is not a synonym for `answer-common`, and the distinction is the whole
- * reason it exists. "Undoing" an override with `answer-common` would pin the
- * word to +3.0, silently stripping the rare bonus from a word that measured
- * below the cutoff — the editor would believe they had reverted, and would be
- * wrong.
+ * Three verdicts set a Tier; `none` withdraws one. "Undoing" with `answer-common`
+ * instead would pin the word to +3.0 and silently strip a rare word's bonus.
  */
 export type TierVerdict = "bonus" | "answer-rare" | "answer-common" | "none";
 
 /** The three verdicts that patch a value. `none` patches nothing, by definition. */
 export type PatchingVerdict = Exclude<TierVerdict, "none">;
 
-/**
- * All four verdicts, in the order the picker's menu offers them.
- *
- * The header comment above claims this module is the whole of the layer's
- * rules, "the verdicts" among them — true only if nowhere else hand-copies the
- * list. The CSV parser below, the write route's validator and the picker's menu
- * all import this one array, so a fifth verdict cannot be added to the type and
- * silently missing from what a request or a CSV row is checked against.
- */
+/** The verdicts in the picker's order; the parser, the write route and the menu all check against this one list. */
 export const VERDICTS: readonly TierVerdict[] = ["bonus", "answer-rare", "answer-common", "none"];
 
 /** True when `value` names one of the four verdicts this layer recognises. */
@@ -62,31 +29,16 @@ export function isTierVerdict(value: string): value is TierVerdict {
   return (VERDICTS as readonly string[]).includes(value);
 }
 
-/**
- * The sentence every site uses when a string fails to name a verdict, worded
- * once so a caller can prepend its own context — a CSV line, a request body —
- * without restating what "one of" lists.
- */
+/** Worded once so a caller can prepend its own context, a CSV line or a request body. */
 export function notAVerdict(value: string): string {
   return `"${value}" is not a verdict. Expected one of ${VERDICTS.join(", ")}.`;
 }
 
 /**
- * What each verdict compiles to, fixed by ADR-0015.
- *
- * The layer carries **numbers rather than verdicts** deliberately. Storing the
- * verdict directly is the more theoretically honest design and was rejected so
- * that the tiering path stays single: one type means the Tier reader, the rarity
- * test, the per-Answer scorer and the answer measurer are all untouched, and the
- * override cannot introduce a second tiering path that drifts from the first.
- *
- * These are **not free parameters**. `bonus` and `answer-common` sit outside the
- * observed data range (-2.11 to +2.58) deliberately. `1.1` is boxed, with the Answer
- * line (1.00) below it, `rareKnownnessCutoff` (1.278) above, so it has no wide
- * margin: it clears a nudge of either line by a few hundredths and is covered by
- * `checkTierSentinels` beyond that. It was 0.6 until the Tier sitting moved both
- * lines (#310, #311). The cost of storing numbers is that a verdict's meaning
- * depends on where two knobs sit, and that guard is how the cost is paid.
+ * Numbers rather than verdicts, so the tiering path stays single (ADR-0015). The
+ * values are not free: `bonus` and `answer-common` sit outside the observed data
+ * range, and `answer-rare` sits between the Answer line and `rareKnownnessCutoff`
+ * with only a few hundredths either side, so `checkTierSentinels` guards it.
  */
 export const VERDICT_VALUE: Record<PatchingVerdict, number> = {
   bonus: -3.0,
@@ -95,13 +47,9 @@ export const VERDICT_VALUE: Record<PatchingVerdict, number> = {
 };
 
 /**
- * A candidate's value once the standing verdicts apply: the verdict's sentinel
- * when it patches one, and the measured prevalence otherwise. This is the
- * sentinel-vs-measured rule `applyTierOverrides` runs at build time, read here
- * rather than copied — the picker and the write route both re-derive a day's
- * figures from the standing file *before* the next build, and a hand-copied
- * version of this comparison in either would drift from the one the build
- * actually runs without either side noticing.
+ * The verdict's sentinel when it patches one, else measured prevalence. The picker
+ * and the write route read this rather than copy it, so they cannot drift from
+ * the build.
  */
 export function overriddenValue(
   verdict: TierVerdict | undefined,
@@ -122,22 +70,12 @@ export interface WordLayers {
 }
 
 /**
- * A word's value with every layer applied, lowest to highest: **prevalence,
- * then the editor's verdicts, then the job's moves, then a locked editor
- * verdict** (#270, ADR-0015 amended). The editor's verdicts are judgment and the
- * job's are evidence, so the evidence wins unless the editor has locked the
- * verdict.
- *
- * A move makes a word an Answer and asks for no more. An editor's Answer
- * verdict already does that, so it stands with its rarity as the editor set it.
- * Otherwise the word keeps a measured value that already makes an Answer (an
- * unlocked `bonus` the move beats puts prevalence back in charge) and takes the
- * rare-Answer sentinel where it does not: a word players produce and few people
- * recognise is still rare by the measure the rare bonus is drawn on. The
- * sentinel clears every threshold ADR-0015 allows, so this needs no knob.
- *
- * Every reader of a standing value goes through this one rule, the build and
- * the Editor's Pass alike, so the screen cannot drift from the next rebuild.
+ * A word's value with every layer applied, lowest to highest: prevalence, the
+ * editor's verdicts, the job's moves, a locked editor verdict (ADR-0015 amended).
+ * A move over an editor's Answer verdict keeps the editor's rarity; otherwise it
+ * keeps a measured value that already makes an Answer and takes the rare-Answer
+ * sentinel where it does not. Every reader goes through this, so the screen
+ * cannot drift from the next rebuild.
  */
 export function layeredValue(
   layers: WordLayers,
@@ -154,16 +92,8 @@ export interface TierOverrideRow {
   word: string;
   verdict: TierVerdict;
   /**
-   * What prevalence said at the moment of the judgement, or null when the word
-   * had no prevalence row at all.
-   *
-   * An **audit trail, not a training set**. It records what the data said when
-   * the editor disagreed with it, and keeps *lemmatiser coverage gaps* (no row —
-   * a coverage problem) separable from *genuine disagreements with the data*
-   * (`counterthrust` at 1.2119 — ADR-0015's problem). Those are different
-   * populations with different remedies. Plotting these values and sliding the
-   * threshold to fit would return the editor's own opinion wearing a number:
-   * overrides never calibrate the threshold.
+   * What prevalence said when the judgement was made, or null with no row. An
+   * audit trail, never a training set: overrides never calibrate the threshold.
    */
   measured: number | null;
   /** When the judgement was made (ISO 8601). */
@@ -171,22 +101,13 @@ export interface TierOverrideRow {
   /** Whatever the editor wanted to say about it. Free text, may be empty. */
   note: string;
   /**
-   * The editor's **lock** (#270, ADR-0015 amended): set from the Editor's Pass,
-   * it puts this verdict over the Tier moves Session Records make. With moves
-   * going one way, its one use is to keep a Bonus Word from becoming an Answer.
-   * Absent means unlocked. Like the verdict it is last-row-wins, so a lock is
-   * cleared by a later row for the word that does not carry it, and the job's
-   * next run cannot undo it the way it would a newer row.
+   * Puts this verdict over the Tier moves Session Records make (ADR-0015 amended).
+   * Last row wins, so a later row without it clears the lock.
    */
   locked?: true;
 }
 
-/**
- * The column header the file carries, and the order the columns are written in.
- * `locked` is the one optional column: a row written without it (every row
- * before #270, and every unlocked one since) is an unlocked verdict, so the
- * file never had to be rewritten to gain it.
- */
+/** Column order. `locked` is optional, so a row written without it is an unlocked verdict. */
 export const TIER_OVERRIDE_HEADER = "word,verdict,measured,decided,note,locked";
 
 /** What the `locked` column holds on a locked row. */
@@ -195,13 +116,7 @@ const LOCKED = "locked";
 const COLUMNS = 5;
 const COLUMNS_WITH_LOCK = 6;
 
-/**
- * Read a value back to the verdict that produced it, or null when it is an
- * ordinary measured prevalence rather than one of this layer's sentinels.
- *
- * The build never needs this — it patches values and forgets. It is here for the
- * readouts, which show the editor what they decided on an earlier visit.
- */
+/** The verdict a value is the sentinel of, or null for a measured prevalence; for readouts. */
 export function verdictForValue(value: number): PatchingVerdict | null {
   for (const verdict of Object.keys(VERDICT_VALUE) as PatchingVerdict[]) {
     if (VERDICT_VALUE[verdict] === value) return verdict;
@@ -210,14 +125,9 @@ export function verdictForValue(value: number): PatchingVerdict | null {
 }
 
 /**
- * Serialise one row as a single newline-terminated line, ready to append.
- *
- * The note is flattened to one line. CSV proper allows a newline inside a quoted
- * field, but this file is read line-by-line and appended to a line at a time, so
- * a row that spanned two lines would be a row the parser could not read back —
- * and it is written by a browser, where a note is whatever the editor typed.
- * Flattening keeps serialise and parse inverses of each other, which is the
- * property the whole append-only design rests on.
+ * One newline-terminated line, ready to append. The note is flattened to one line:
+ * the file is read a line at a time, so a newline the editor typed would make a
+ * row the parser cannot read back.
  */
 export function serialiseTierOverride(row: TierOverrideRow): string {
   const fields = [
@@ -232,15 +142,9 @@ export function serialiseTierOverride(row: TierOverrideRow): string {
 }
 
 /**
- * Parse the file into every row it holds, in file order — *not* collapsed.
- * Resolution is `resolveTierOverrides`'s job, because the readout needs to know
- * that a word carries several rows and the build only needs the last one.
- *
- * A malformed row **throws** rather than being skipped, on the reasoning the
- * demotion list is parsed by: a row quietly dropped would leave a word sitting
- * at exactly the Tier this file exists to correct, which is the defect rather
- * than a graceful degradation of it. The file is machine-written, so a row that
- * does not parse means something upstream is wrong and should be loud.
+ * Every row in file order, not collapsed, so a readout can see a word's several
+ * rows. A malformed row throws: dropping it would leave the word at exactly the
+ * Tier this file exists to correct.
  */
 export function parseTierOverrides(text: string): TierOverrideRow[] {
   const out: TierOverrideRow[] = [];
@@ -249,8 +153,7 @@ export function parseTierOverrides(text: string): TierOverrideRow[] {
     if (line === "" || line.startsWith("#")) continue;
 
     const fields = splitCsvRow(line);
-    // The header, whether or not the file has been rewritten since. No real row
-    // can collide: `verdict` is not one of the verdicts.
+    // A header, rewritten or not; `verdict` is not a verdict, so no row collides.
     if (fields[0]?.trim() === "word" && fields[1]?.trim() === "verdict") continue;
 
     if (fields.length !== COLUMNS && fields.length !== COLUMNS_WITH_LOCK) {
@@ -300,14 +203,9 @@ export interface ResolvedOverride extends TierOverrideRow {
 }
 
 /**
- * Resolve the file to one standing verdict per word, **last row wins**.
- *
- * The file is append-only: a word may appear many times and the build takes the
- * last. Appending cannot corrupt what is already written, whereas rewriting a
- * row opens a crash window over a file that can never be regenerated. History is
- * preserved and the reversal record is itself evidence — which is why the row
- * count travels with the verdict, so a readout can flag a reversal rather than
- * letting it be invisible.
+ * One standing verdict per word, last row wins: the file is append-only
+ * (ADR-0015), and the row count travels with the verdict so a readout can flag
+ * a reversal.
  */
 export function resolveTierOverrides(rows: TierOverrideRow[]): Map<string, ResolvedOverride> {
   const resolved = new Map<string, ResolvedOverride>();
@@ -333,11 +231,9 @@ export interface StandingTierInput {
 }
 
 /**
- * Each word's Tier with every standing verdict and move applied: what the next
- * build will make it. The walk the index makes, over measured prevalence
- * patched by `layeredValue`, ended at `tierFor`; a word with no value on the
- * walk is a Bonus Word, as it is in the index. For a reader that must see a
- * verdict the moment it is written, as the Candidate Queue must (#258).
+ * Each word's Tier as the next build will make it, for a reader that must see a
+ * verdict the moment it is written, as the Candidate Queue must. A word with no
+ * value on the lemma walk is a Bonus Word, as in the index.
  */
 export function standingTierOf(input: StandingTierInput): (word: string) => Tier {
   const layersOf = standingLayers(input.overrides, input.moves ?? "");
@@ -355,10 +251,7 @@ export function standingLayers(overrides: string, moves: string): (word: string)
   return layersFrom(resolveTierOverrides(parseTierOverrides(overrides)), parseTierMoves(moves));
 }
 
-/**
- * Each word's layers, from the standing verdicts and the moved words already
- * read: for a reader that holds them parsed, as the Editor's Pass does.
- */
+/** Each word's layers, from verdicts and moves already parsed, as the Editor's Pass holds them. */
 export function layersFrom(
   standing: ReadonlyMap<string, Pick<TierOverrideRow, "verdict" | "locked">>,
   moved: ReadonlySet<string>,
@@ -388,19 +281,9 @@ export interface AppliedTierOverride {
 }
 
 /**
- * Merge the layer over the parsed prevalence map.
- *
- * Runs at index-build time, **before any Tier is read**, so no adjudication code
- * learns that overrides exist. An override is **global across a word's Rhyme
- * Keys**: it patches the word's prevalence, and Retrieval is a property of a
- * word rather than of a family — a word a player cannot retrieve cannot be
- * retrieved on either of its keys.
- *
- * A `none` patches nothing at all. It does not write a value, and it does not
- * remove one: it withdraws the override and leaves prevalence governing, which
- * for a word that never had a prevalence row means leaving it without one.
- *
- * Empty text is a legitimate no-op, as an empty demotion list is.
+ * Merge the layer over the parsed prevalence map before any Tier is read, so no
+ * adjudication code learns overrides exist. Global across a word's Rhyme Keys
+ * (ADR-0015). A `none` neither writes nor removes a value: prevalence governs.
  */
 export function applyTierOverrides(
   text: string,
@@ -421,11 +304,8 @@ export interface AppliedTierMove {
 }
 
 /**
- * Merge both layers over the parsed prevalence map, by `layeredValue`: the
- * editor's verdicts (`data/tier-overrides.csv`) and the job's moves
- * (`data/tier-moves.csv`, #270). One function, so the precedence lives in one
- * place; `overridden` reports the editor's rows as `applyTierOverrides` always
- * has, and `moved` reports what the moves did over them.
+ * Merge both layers over the parsed prevalence map, by `layeredValue`. `overridden`
+ * reports the editor's rows and `moved` what the moves did over them.
  */
 export function applyTierLayers(
   texts: { overrides: string; moves: string },
@@ -483,22 +363,9 @@ export interface SentinelFault {
 }
 
 /**
- * Assert each sentinel still yields the Tier and rarity it was chosen for.
- *
- * This is the price of storing numbers rather than verdicts. A verdict's meaning
- * depends on where two knobs sit, so a knob moved without a thought for this
- * layer would silently re-tier every word the editor ever judged — `answer-rare`
- * quietly becoming an ordinary Answer, or a Bonus Word quietly becoming an
- * Answer. The risk is not eliminated, it is made **loud**: the build runs this
- * and fails on a non-empty result.
- *
- * It asks the engine's own two functions — `tierFor` for the Answer/Bonus line
- * and `isRare` for the rare one — rather than restating either rule. That is
- * load-bearing rather than tidy: a guard carrying its own copy of a comparison
- * would keep passing if the comparison itself changed, leaving a blind spot at
- * exactly the point the guard exists to be loud about. Sharing the functions
- * means the only thing that can move underneath a sentinel is a knob's value,
- * which is the thing being checked.
+ * The sentinels' guard: a moved knob would silently re-tier every word the editor
+ * judged, so the build fails on a non-empty result. It asks `tierFor` and `isRare`
+ * rather than restating them, so a changed comparison cannot hide behind a stale copy.
  */
 export function checkTierSentinels(knobs: TierKnobs): SentinelFault[] {
   const faults: SentinelFault[] = [];
@@ -527,11 +394,7 @@ interface Outcome {
   rare: boolean;
 }
 
-/**
- * What each verdict was chosen to produce. A Bonus Word's rarity is not part of
- * its meaning — Bonus Words score nothing, so no rare bonus is at stake — which
- * is why `describe` reads rarity only for an Answer.
- */
+/** What each verdict was chosen to produce. Rarity is read only for an Answer: Bonus Words score nothing. */
 const INTENDED: Record<PatchingVerdict, Outcome> = {
   bonus: { tier: "bonus", rare: false },
   "answer-rare": { tier: "answer", rare: true },

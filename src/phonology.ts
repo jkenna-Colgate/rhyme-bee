@@ -1,13 +1,8 @@
 /**
- * Phonology primitives: phonemes, pronunciations, and the Rhyme Key.
- *
- * A phoneme is a CMUdict ARPABET symbol. Vowels carry a trailing stress digit:
- * `0` unstressed, `1` primary, `2` secondary (ADR-0001). Consonants carry none.
- *
- * The Rhyme Key is the sequence of *sounds* from a word's last stressed vowel
- * (primary or secondary) to the end of the word, with stress digits stripped —
- * stress locates the key's start but is not itself part of the key, so that
- * `ate` (EY1 T) and `impregnate` (... N EY2 T) share the key `EY T`.
+ * Phonemes are CMUdict ARPABET symbols; a vowel ends in its stress digit (`0`
+ * unstressed, `1` primary, `2` secondary, ADR-0001). Stress locates a Rhyme Key's
+ * start but is stripped from the key, so `ate` (EY1 T) and `impregnate` (... N EY2 T)
+ * share `EY T`.
  */
 
 export type Phoneme = string;
@@ -21,13 +16,7 @@ export function isVowel(phoneme: Phoneme): phoneme is Vowel {
   return /[0-2]$/.test(phoneme);
 }
 
-/**
- * ARPABET's fixed vowel symbols, bare (no stress digit). `isVowel` above
- * answers the same question for a live phoneme, but needs a stress digit to
- * do it — a Rhyme Key strips every digit, vowels included, so a caller
- * working from key strings alone (`schwaTwins.ts`) has nothing for `isVowel`
- * to read and must ask by symbol instead.
- */
+/** Bare vowel symbols, for callers holding Rhyme Key strings, where `isVowel` has no stress digit to read. */
 const VOWEL_SOUNDS = new Set([
   "AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW",
 ]);
@@ -49,11 +38,7 @@ export function bareSound(phoneme: Phoneme): Phoneme {
   return phoneme.replace(/[0-2]$/, "");
 }
 
-/**
- * Swap a phoneme's sound while keeping its stress: `withSound("AO1", "AA")` is
- * `"AA1"`. The counterpart to `bareSound` — one reads the sound off, this writes
- * a new one back without disturbing what the stress digit locates.
- */
+/** Swap a phoneme's sound while keeping its stress: `withSound("AO1", "AA")` is `"AA1"`. */
 export function withSound(phoneme: Phoneme, sound: Phoneme): Phoneme {
   return sound + (phoneme.match(/[0-2]$/)?.[0] ?? "");
 }
@@ -81,12 +66,7 @@ export function lastStressedIndex(pronunciation: Pronunciation): number | null {
   return null;
 }
 
-/**
- * The Rhyme Key of a single pronunciation: scan back to the last vowel marked
- * primary or secondary, then take every phoneme from there to the end with
- * stress digits removed. Returns null if the pronunciation has no stressed
- * vowel (e.g. a bare function word), which cannot anchor a rhyme.
- */
+/** The Rhyme Key of one pronunciation, or null if it has no stressed vowel to anchor one. */
 export function rhymeKeyOf(pronunciation: Pronunciation): RhymeKey | null {
   const start = lastStressedIndex(pronunciation);
   if (start === null) return null;
