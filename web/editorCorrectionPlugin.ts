@@ -1,42 +1,9 @@
 /**
- * The dev-only endpoint the Editor's Pass **corrects a reading** through
- * (#180). A Vite plugin that `web/editorRoute.ts` builds from the spec at the
- * foot of this file — which is where the `apply: "serve"` that keeps
- * `configureServer` out of a production build is declared — answering `POST` on
- * `/api/editor/correction`.
- *
- * *What* a correction is lives in `scripts/editorCorrection.ts` and arrives here
- * as a value. This module carries it over HTTP and decides nothing: it neither
- * chooses between replace and join nor judges whether a proposal reaches its
- * target. If either ever appears in this file, the shape has gone wrong.
- *
- * ## Two asks, and nothing written between them
- *
- * A body with no reading on it asks an agent to **propose** one and writes
- * nothing at all. A body that names a reading and a mode **approves** it, and
- * that request writes to `data/supplement.dict`, rebuilds the Rhyme Index and
- * rechecks the days the word's Rhyme Keys reach. `correctionRequest`
- * (`web/editorCorrectionRequest.ts`) is what tells the two apart, so "nothing is
- * written before approval" is a property of a parsed body rather than of this
- * handler remembering to check.
- *
- * The proposal is **not** held here between the two requests. A server-side copy
- * of "the reading proposed for `tear`" is a second copy of a fact, and the copy
- * that goes wrong is the one that writes an approval the editor never saw — so
- * an approval names the phonemes it approves and they are validated as though
- * nothing had proposed them.
- *
- * ## Why this route is dev-only, and structurally so
- *
- * It **writes** to `data/`, **spawns a process** and **rewrites `dist-data/`** —
- * the same three as the add route, which makes it the joint heaviest of the
- * editor routes to leave reachable. Three things make a production copy
- * impossible rather than unlikely: the `apply: "serve"` that `web/editorRoute.ts`
- * declares for every route built on it, this one included; `vite.config.ts`
- * naming the build's inputs so `editor.html` is never in a bundle; and no Worker
- * route answering this path. It does not weaken ADR-0013 either: there is no
- * player, no Session and no Submission being adjudicated — a maintainer is
- * editing their own repository over localhost.
+ * Corrects a reading from the Editor's Pass. A body with no reading asks an
+ * agent to propose one and writes nothing; a body naming a reading and a mode
+ * approves it, writes `data/supplement.dict`, rebuilds and rechecks the days its
+ * keys reach. The proposal is not held between the two requests: an approval
+ * names its phonemes and they are validated as though nothing had proposed them.
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -57,17 +24,9 @@ import type { RebuildResult } from "./src/editor/add.ts";
 import { EDITOR_CORRECTION_PATH } from "./src/endpoints.ts";
 
 /**
- * What the handler needs from the world, so the transport can be driven in a
- * test with no dev server, no pinned sources, no artifact and no subprocess.
- *
- * `context` is called per request rather than cached, like the queue route's and
- * unlike `builtIndex`: a correction approved five minutes ago is in `data/`, and
- * a context held for the dev server's lifetime would propose against the
- * readings as they stood when the server started.
- *
- * `author` is the agent seam, defaulted to the live `claude -p` adapter by
- * `proposeCorrection` itself. It is here so a test can stand in for it, which is
- * the same reason `AddDeps.author` exists.
+ * What the handler needs from the world, so a test can drive it with no dev
+ * server, pinned sources, artifact or subprocess. `context` is called per
+ * request so a correction approved earlier is in it.
  */
 export interface EditorCorrectionDeps {
   context: () => EvidenceContext;
@@ -82,20 +41,9 @@ export interface EditorCorrectionDeps {
 }
 
 /**
- * The route's own work, over a body the shared skeleton has already read and
- * capped.
- *
- * The order of the checks is the order in which each can rule the request out:
- * the verb, then the size — both `web/editorRoute.ts`'s — then the ask. Nothing
- * is written until all three have passed, and the proposal branch writes nothing
- * whatever they say.
- *
- * Two `try` scopes rather than one, because the two asks fail differently and an
- * editor reading the sentence should be able to tell which happened. A proposal
- * that threw has changed nothing and the remedy is to ask again; an approval
- * that threw may have written the reading and failed the rebuild, and the remedy
- * is `npm run build:index`. One sentence over both would have to be vague enough
- * to cover a write that did happen.
+ * Two `try` scopes, because the asks fail differently: a failed proposal changed
+ * nothing, while a failed approval may have written the reading, and its remedy
+ * is `npm run build:index`.
  */
 export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
   return async (_req: IncomingMessage, res: ServerResponse, body: string): Promise<void> => {
@@ -112,9 +60,7 @@ export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
         );
         return sendJson(res, 200, proposal);
       } catch (error) {
-        // What throws past `proposeCorrection` is a pinned source that would not
-        // read, which names its own file. Nothing was written: this branch has
-        // no write in it at all.
+        // Nothing was written: this branch has no write in it.
         return relayCause(res, "Could not ask for a correction", error);
       }
     }
@@ -138,18 +84,13 @@ export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
       );
       sendJson(res, 200, result);
     } catch (error) {
-      // A supplement that would not take the append, an unreadable schedule or a
-      // pinned source that would not read — each names its own file, which is
-      // `relayCause`'s argument for the cause travelling whole. A rebuild that
-      // merely *failed* does not arrive here: it comes back on `rebuilt` beside
-      // the reading that was written, because an editor told only "the build
-      // failed" would approve the same correction twice.
+      // A rebuild that merely failed comes back on `rebuilt` instead, beside the
+      // written reading, so the editor does not approve the same correction twice.
       relayCause(res, "Could not approve that correction", error);
     }
   };
 }
 
-/** The route, as everything the shared skeleton needs to mount and guard it. */
 export function editorCorrectionSpec(deps: EditorCorrectionDeps): EditorRouteSpec {
   return {
     path: EDITOR_CORRECTION_PATH,

@@ -1,18 +1,10 @@
 /**
- * What the deployed Worker is handed at runtime. Every entry here is a
- * **binding** declared in the committed `wrangler.jsonc` — never a dashboard
- * binding, which a deploy from a config that does not declare it silently
- * clobbers, and never an access key, because a binding hands the Worker the
- * bucket directly and leaves no credential anywhere on the write path.
- *
- * The shapes are the structural subset this Worker actually uses, rather than
- * `@cloudflare/workers-types`. That package redeclares `Request`, `Response` and
- * friends, which collides with the DOM lib the web package compiles against;
- * a handful of methods, written down, cost less than reconciling two global
- * environments for the one file that needs them.
+ * Every binding here is declared in the committed `wrangler.jsonc`: a dashboard
+ * binding is silently clobbered by a deploy from a config that lacks it. The
+ * shapes are written out rather than taken from `@cloudflare/workers-types`,
+ * whose `Request` and `Response` collide with the DOM lib.
  */
 
-/** The static assets the same Worker serves — the game itself. */
 export interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
 }
@@ -27,16 +19,9 @@ export interface AppealBucket {
 }
 
 /**
- * A rate limiter, as the platform's simple rate-limiting binding presents one:
- * ask whether a key is still under its budget, and get back whether it is. The
- * limit and the window are declared in `wrangler.jsonc`, not here, so the
- * Worker never restates them.
- *
- * Deliberately permissive and eventually consistent, and counted per Cloudflare
- * location rather than globally — so the real ceiling is the configured number
- * times however many locations an attacker reaches. That is a fact about the
- * platform, and the reason the numbers in `wrangler.jsonc` are chosen to make
- * abuse pointless rather than to meter anything exactly.
+ * Counted per Cloudflare location and eventually consistent, so the real ceiling
+ * is the configured budget times the locations an attacker reaches. The numbers
+ * in `wrangler.jsonc` aim to make abuse pointless, not to meter it.
  */
 export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -45,38 +30,19 @@ export interface RateLimiter {
 export interface Env {
   /** `assets.binding` in `wrangler.jsonc`. */
   ASSETS: AssetsBinding;
-  /** `APPEAL_QUEUE` → the `rhyme-bee-flags` bucket (#114). */
+  /** The `rhyme-bee-flags` bucket. */
   APPEAL_QUEUE: AppealBucket;
-  /**
-   * The two write endpoints' budgets (#213). Separate bindings with separate
-   * namespaces on purpose: a junk Appeal costs an R2 object, while a junk note
-   * files an issue on a public repository using the maintainer's token, and one
-   * shared budget would let either abuse starve the other.
-   */
+  /** Its own budget: a junk note files a public issue under the maintainer's token, so neither may starve the other. */
   APPEAL_LIMITER: RateLimiter;
   FEEDBACK_LIMITER: RateLimiter;
-  /**
-   * The Session Record endpoint's budget (#230), its own for the same reason:
-   * a browser sending its history in a burst must not use up a player's
-   * Appeals, and the records are written to `APPEAL_QUEUE` under `sessions/`.
-   */
+  /** Its own budget, so a burst of records cannot use up a player's Appeals. */
   SESSION_RECORD_LIMITER: RateLimiter;
-  /**
-   * `owner/repo` of the tracker a general note is filed on — a plaintext `var`
-   * in `wrangler.jsonc`, because which tracker this game reports to is not a
-   * secret and belongs beside the config it is deployed with.
-   */
+  /** `owner/repo` of the tracker, a plain `var` in `wrangler.jsonc`. */
   ISSUE_REPO: string;
   /**
-   * The credential that files that issue: a fine-grained token scoped to Issues
-   * on that one repository (#114, Step 6). It is a **secret**, set with
-   * `wrangler secret put GITHUB_ISSUE_TOKEN --name bramble-bee` and never
-   * declared in the committed `wrangler.jsonc`.
-   *
-   * Optional on purpose. `wrangler secret put` reads stdin, and run anywhere
-   * stdin is closed it uploads an empty string and reports success (#114's
-   * gotcha, hit for real). An unset or empty token is therefore a live state,
-   * and the route says so rather than letting it arrive as an opaque 401.
+   * A secret, set with `wrangler secret put GITHUB_ISSUE_TOKEN --name bramble-bee`.
+   * Optional because that command uploads an empty string and reports success
+   * when stdin is closed, so an empty token is a live state the route reports.
    */
   GITHUB_ISSUE_TOKEN?: string;
 }

@@ -1,26 +1,11 @@
 /**
- * What the front page gives to anything that links to it or files it away
- * (#331): the picture and tags behind a link preview, the browser tab's icon and
- * the phone's home screen icon.
+ * Adds the front page's link preview tags and icons at build time, because a
+ * preview needs absolute addresses and only the build knows the host. Unlike
+ * the shared Rank pages it carries an `og:description`: a link to the front page
+ * goes to someone who may never have heard of the game.
  *
- * The tags are added here and not written into `index.html`, because a link
- * preview needs absolute addresses and only the build knows the host
- * (`vite.config.ts`). The icons come with them, so that each file is named once.
- * The shared Rank pages have tags of their own, in `sharePageRenderer.ts`.
- *
- * ## The description
- *
- * The shared Rank pages leave `og:description` out, so that nothing stands
- * beside the badge but the Rank. This page has one, and it is the game's
- * premise. A link to the front page is not an award: it goes to somebody who may
- * never have heard of the game, and the premise is the sentence written for
- * them.
- *
- * ## The file names
- *
- * They are fixed, because browsers ask for `/favicon.ico` by that name and a
- * preview already sent points at the card by its own. `_headers` has a rule for
- * each, so that a new drawing is fetched.
+ * The file names are fixed, because browsers ask for `/favicon.ico` by name and a
+ * preview already sent points at the card by its own; `_headers` has a rule for each.
  */
 
 import type { HtmlTagDescriptor, Plugin } from "vite";

@@ -1,27 +1,8 @@
 /**
- * The general-note endpoint: a playtester jotted something down, and this files
- * it as an issue on the tracker, so a note written in the deployed game enters
- * the same triage flow the maintainer already works through.
- *
- * It is transport and nothing else. It judges nothing — the Puzzle was played
- * and adjudicated in the browser before any of this was called, and a note is a
- * report about that, never a request for a verdict (ADR-0013). What a valid note
- * is, and how one becomes an issue title and body, lives in the pure
- * `../src/feedback/feedbackIssue.ts`, which the dev-only Vite plugin shares.
- *
- * **The title is the derived one.** In development a note is titled by the
- * `claude` CLI on the maintainer's subscription; a Worker has no CLI and no API
- * key, and putting one there would be a second credential on the network for a
- * nicety. So the deployed path takes the fallback `resolveTitle` already has, by
- * supplying no generated title at all.
- *
- * Flooding it is refused by `FEEDBACK_LIMITER`, whose budget is declared in
- * `wrangler.jsonc` and enforced in the shared envelope. #114 Step 9 decided
- * against a limit for the playtest, on the premises that the URL was unlisted
- * and the tracker private; publishing the repository ended both, and this is
- * the route with the larger blast radius of the two — a note files an issue
- * under the maintainer's token (#213). Payload validation is a separate concern
- * and is applied in full.
+ * Files a playtester's note as an issue on the tracker. It judges nothing
+ * (ADR-0013); `../src/feedback/feedbackIssue.ts` owns validation and wording.
+ * The title is the derived one: a Worker has no `claude` CLI, and an API key
+ * here would be a second credential on the network for a nicety.
  */
 
 import {
@@ -33,7 +14,6 @@ import {
 import { json, readReport } from "./http.ts";
 import type { Env } from "./env.ts";
 
-/** The label that puts a filed note in front of the maintainer's triage. */
 const LABEL = "feedback";
 
 const GITHUB_API = "https://api.github.com";
@@ -41,7 +21,6 @@ const GITHUB_API_VERSION = "2022-11-28";
 /** GitHub rejects an API request that does not identify its caller. */
 const USER_AGENT = "rhyme-bee";
 
-/** No generated title on this path — see the note at the top of the file. */
 const noGeneratedTitle = async (): Promise<null> => null;
 
 /**
@@ -88,8 +67,8 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
 
   const token = env.GITHUB_ISSUE_TOKEN?.trim();
   if (!token) {
-    // Distinguishable in the log on purpose: an empty secret uploads silently
-    // (#114, Step 7), and "not configured" is a different problem from "refused".
+    // Its own sentence in the log: an empty secret uploads silently, and "not
+    // configured" is a different problem from "refused".
     return notFiled(503, "reporting is not configured: the tracker credential is unset");
   }
 
