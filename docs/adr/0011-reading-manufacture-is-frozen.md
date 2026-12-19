@@ -628,9 +628,12 @@ the leftovers.
 ## Appendix: what the affix rules' limits were measured on
 
 These figures stood in `src/affixes.ts` until 2026-12-19 and are kept here
-because the frozen rules rest on them. Each was measured against the pinned data
-over every CMUdict word carrying a configured suffix whose stem the dictionary
-also holds (8,850 words).
+because the frozen rules rest on them. Each was measured against the pinned
+data, on different sets. The stem spelling order was measured over every CMUdict
+word carrying a configured suffix whose stem the dictionary also holds (8,850
+words); the appended `y` beside it, with no set of its own stated; adverbial `-ed`
+on the sets its entry names; the stress disagreement and degemination in runs of
+their own.
 
 - **Stem spelling order.** Before a vowel-initial suffix, trying the stem with a
   silent `e` restored before the bare stem fixes 220 of the 858 words a

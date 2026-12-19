@@ -149,10 +149,10 @@ uncommitted (ADR-0003), so this cannot be a test in the suite.
 
 ## Appendix: what the appending rules' limits were measured on
 
-These figures stood in `src/normalise.ts` until 2026-12-19. Each is over the
-playable lexicon as [the measurement](#the-measurement) above defines it, after
-coverage derivation as well, and for stress promotion after the cot–caught merger
-and the syllabic consonant too. Mean rhyme-family size is the size of the family
+These figures stood in `src/normalise.ts` until 2026-12-19. The stress
+promotion figures are over the playable lexicon as [the measurement](#the-measurement)
+above defines it, after coverage derivation, the cot–caught merger and the
+syllabic consonant; the syllabic consonant's are as each commit cited took them. Mean rhyme-family size is the size of the family
 the average word sees. Reproduce by dropping a limit from the rule and
 rebuilding; the raw data is uncommitted (ADR-0003), so none of this can be a test
 in the suite.
@@ -160,9 +160,9 @@ in the suite.
 ### The syllabic consonant
 
 The commits that set its limits hold their measurements: bcee74e (the 99 words
-the unconstrained rule reached, about half of them wrong, every error behind
-`IY`) and 8822e82 (after a vowel, all 18 words before a nasal wrong and all 33
-before `L` right). #209 holds the `ER`, `EY` and liquid limits and the words they
+the unconstrained rule reached, about half of them wrong; excluding `IY` took it
+to 53) and 8822e82 (of what remained after a vowel, all 18 words before a nasal
+wrong and all 33 before `L` right, leaving 33). #209 holds the `ER`, `EY` and liquid limits and the words they
 keep out. Its reach, gross and net of data errors, is in ADR-0018 and
 `docs/measurements/syllabic-consonant.md`.
 
@@ -203,10 +203,14 @@ of compounds the data under-marked: `mushroom` for `room`, `earpiece` for
 `peace`, `zigzag` for `bag`, `metaphor` for `four`, `provolone` for `bone`,
 `morphine` for `green`, `termite` for `bite`, `vortex` for `flex`.
 
-About 19 `-os` plurals escaped the coda limit and joined the `dose` family,
-because CMUdict writes them with `S` (`bimbos`). The eleven whose sound is `Z`
-are corrected in the data (#85). A lone
-`S` is not blocked, because it closes genuine syllables that should promote:
+Promotion put about 19 words closed by a lone `S` into the `dose` family
+(`OW S`). The list behind that count was not recorded. #85 found eleven wrong,
+`-os` plurals CMUdict writes with `S` where the sound is `Z` (`bimbos`,
+`burritos`), and eight right, because they really end in /s/ (`sucrose`,
+`lactose`, `kudos`); eleven and eight make 19, but that is arithmetic, not a
+record. `data/supplement.dict` corrects the eleven, and two more (`altos`,
+`centavos`) that reach `OW S` with no promotion at all. A lone `S` is not
+blocked, because it closes genuine syllables that should promote:
 `earpiece`, `mongoose`, `birdhouse`, `invoice`, `biomass`, `sucrose`, `duress`.
 
 The originating issue (#73) quoted smaller figures (mean family size 54.6 rising
