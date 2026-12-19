@@ -47,9 +47,19 @@ function runScript(block: string): string {
   return body.join("\n").trim();
 }
 
+/** Each simple command in a script, redirections dropped, comment lines skipped. */
+function commands(script: string): string[] {
+  return script
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .flatMap((line) => line.replace(/\s+\d*(>>?|<)&?\s*("[^"]*"|\S+)/g, "").split(/&&|\|\||[;&|{}()]/))
+    .map((command) => command.trim())
+    .filter(Boolean);
+}
+
 /** The index of the step whose script runs `command`. */
 function stepIndexRunning(command: string): number {
-  const index = steps.findIndex(({ script }) => script.includes(command));
+  const index = steps.findIndex(({ script }) => commands(script).includes(command));
   if (index === -1) throw new Error(`No step runs \`${command}\`.`);
   return index;
 }
@@ -58,6 +68,7 @@ const BUILD = "npm run build:index";
 const CHECKS = ["npm test", "npm run typecheck", "npx tsc --noEmit -p web/tsconfig.json"];
 const WEB_BUILD = "npm run --prefix web build";
 const DEPLOY = "npm run --prefix web deploy";
+const SCHEDULE_DIFF = "git diff --quiet -- data/schedule.json";
 
 /**
  * Git for Windows' own bash: a bare `bash` on Windows can resolve to WSL's,
@@ -71,15 +82,17 @@ function bash(): string {
 
 /**
  * Run the step that builds the index under `bash -e`, as GitHub does, with
- * `npm` and `npx` stubbed so the commands named in `failing` exit 1.
+ * `npm`, `npx` and `git` stubbed so the commands named in `failing` exit 1. A
+ * name ending `#n` fails only that command's nth run.
  */
 function runBuildStep(failing: string[]): { status: number | null; ran: string[] } {
   const dir = mkdtempSync(join(tmpdir(), "rhyme-bee-deploy-step-")).replaceAll("\\", "/");
   try {
     const stubs = [
-      `stub() { echo "$1" >> "${dir}/ran"; case "|$FAIL|" in *"|$1|"*) return 1;; esac; }`,
+      `stub() { echo "$1" >> "${dir}/ran"; n=$(grep -cxF -- "$1" "${dir}/ran"); case "|$FAIL|" in *"|$1|"*|*"|$1#$n|"*) return 1;; esac; }`,
       `npm() { stub "npm $*"; }`,
       `npx() { stub "npx $*"; }`,
+      `git() { stub "git $*"; }`,
     ].join("\n");
     writeFileSync(join(dir, "step.sh"), `${stubs}\n${steps[stepIndexRunning(BUILD)]!.script}\n`);
     const result = spawnSync(bash(), ["-e", `${dir}/step.sh`], {
@@ -107,17 +120,41 @@ describe("the deploy workflow", () => {
   });
 
   it("names the index only once it is built", () => {
-    expect(stepIndexRunning("GITHUB_STEP_SUMMARY")).toBeGreaterThan(stepIndexRunning(BUILD));
+    expect(stepIndexRunning('tee -a "$GITHUB_STEP_SUMMARY"')).toBeGreaterThan(stepIndexRunning(BUILD));
+  });
+
+  it("runs the step under GitHub's default bash, which stops on a failing command", () => {
+    expect(workflow).not.toMatch(/^\s*shell:/m);
   });
 
   it("runs the build and every check, and passes when they all do", () => {
     const { status, ran } = runBuildStep([]);
     expect(status).toBe(0);
-    expect([...ran].sort()).toEqual([BUILD, ...CHECKS].sort());
+    expect([...ran].sort()).toEqual([BUILD, ...CHECKS, SCHEDULE_DIFF].sort());
   });
 
   it.each([BUILD, ...CHECKS])("fails the step when `%s` fails", (command) => {
     expect(runBuildStep([command]).status).not.toBe(0);
+  });
+
+  describe("when the build's repair rewrites the schedule", () => {
+    it("runs the tests again and passes when they pass", () => {
+      const { status, ran } = runBuildStep([SCHEDULE_DIFF]);
+      expect(status).toBe(0);
+      expect(ran.filter((command) => command === "npm test")).toHaveLength(2);
+    });
+
+    it("fails the step when the second run fails", () => {
+      expect(runBuildStep([SCHEDULE_DIFF, "npm test#2"]).status).not.toBe(0);
+    });
+
+    it("judges the tests by the second run, since the first may have read the old or a half-written file", () => {
+      expect(runBuildStep([SCHEDULE_DIFF, "npm test#1"]).status).toBe(0);
+    });
+  });
+
+  it("runs the tests once when the schedule is unchanged", () => {
+    expect(runBuildStep([]).ran.filter((command) => command === "npm test")).toHaveLength(1);
   });
 
   it("lets no step fail without stopping the deploy", () => {

@@ -67,20 +67,23 @@ jobs:
 
       # The checks never read the built index, so the build runs beside them,
       # its log held back until they finish. The step fails if either half does.
-      # The build also runs the Continuity check and repair (#256).
+      # The build's Continuity repair (#256) can rewrite data/schedule.json, which
+      # tests read and the game bundles, so then the tests run again on what ships.
       - name: Build the Rhyme Index alongside the checks
         run: |
           npm run build:index > "$RUNNER_TEMP/build-index.log" 2>&1 < /dev/null &
           build=$!
+          tests=0
+          npm test || tests=$?
           checks=0
-          { npm test && npm run typecheck && npx tsc --noEmit -p web/tsconfig.json; } || checks=$?
+          { npm run typecheck && npx tsc --noEmit -p web/tsconfig.json; } || checks=$?
           built=0
           wait "$build" || built=$?
-          echo "::group::Build the Rhyme Index (exit $built)"
+          if [ "$built" -eq 0 ]; then echo "::group::Build the Rhyme Index"; else echo "::error::The Rhyme Index build failed (exit $built); its log follows."; fi
           cat "$RUNNER_TEMP/build-index.log"
-          echo "::endgroup::"
-          [ "$built" -eq 0 ] || echo "::error::The Rhyme Index build failed; its log is in the group above."
-          [ "$built" -eq 0 ] && [ "$checks" -eq 0 ]
+          [ "$built" -ne 0 ] || echo "::endgroup::"
+          git diff --quiet -- data/schedule.json || { tests=0; npm test || tests=$?; }
+          [ "$built" -eq 0 ] && [ "$tests" -eq 0 ] && [ "$checks" -eq 0 ]
 
       # The CI half of the setup check: the commit and the index filename,
       # which holds the content hash.
