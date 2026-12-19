@@ -34,7 +34,6 @@ if (candidates.length === 0) {
   process.exit(1);
 }
 
-// `dayByKey` lets the banner name the tier of whatever Puzzle is played, however chosen.
 const byDifficulty = [...candidates].sort((a, b) => a.difficulty - b.difficulty);
 const { buckets, dayByKey } = bucketByQuantile(byDifficulty, DAYS);
 

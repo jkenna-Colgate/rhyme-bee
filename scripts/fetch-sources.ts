@@ -3,7 +3,7 @@
  *
  *   npm run sources:fetch                          # the sources the build reads
  *   npm run sources:fetch -- wiktionary.tsv        # only the files named
- *   npm run sources:fetch -- --with-wiktionary     # the build's and the Batch's extract
+ *   npm run sources:fetch -- --with-wiktionary     # the build's sources and the Batch's extract
  *
  * Run by a fresh clone, and bare by CI, before `npm run build:index`. Refuses and
  * writes nothing if any file fails its checksum. Reads with the scoped read-only

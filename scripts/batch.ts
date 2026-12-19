@@ -7,27 +7,12 @@
  *
  *   settings: [--model <id>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]
  *
- * `--seeds` names words that need hold no place, which is how a word gets the
- * Batch growing the Schedule asks of it; without `=` it plays the word's only
- * key or the one with most Answers. About 30 make a sitting. Every call is on
- * the maintainer's subscription: without `--yes` the command prints the calls it
- * would make and stops, and an Opus `--model` is refused without it.
- *
- * Each look plays a Synthetic Player per Seed Word; a run more than
- * `--off-key-ratio` to one on another key is replayed once, and a second makes
- * the day untested. The Judge rules each Candidate once, what lands is
- * rebuilt in, and a day passes on the first look after the first with at most
- * `--k` Trust failures, or fails after `--n` looks. A failed day still ships.
- * Then the No False Accepts hunt (`scripts/batchHunt.ts`, needs
- * `npm run sources:fetch -- wiktionary.tsv`) and the ruling list, which comes
- * after the last model call. Writes the run report to `data/judge-runs/` and
- * `data/batches.json`, to commit with what landed.
- *
- * At the usage limit (`USAGE_STOP_AT` in `modelCall.ts`) no new call starts and
- * the command exits non-zero with no report and no record, leaving the run
- * number unused. To resume, leave every file as it is, commit nothing, and run
- * the command it prints after the reset: the cache replays every finished call.
- * The `--max-judge-calls` stop is a different path, and writes a report.
+ * Every call is on the maintainer's subscription: without `--yes` it prints the
+ * plan and the calls and stops, and an Opus `--model` is refused without it. The
+ * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
+ * and `data/batches.json` with what landed. At the usage limit it writes neither,
+ * so the run number stays unused: commit nothing, and after the reset rerun the
+ * command it prints.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

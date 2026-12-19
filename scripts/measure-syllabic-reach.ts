@@ -7,10 +7,8 @@
  * The population is words the rule gives a new Rhyme partner, not words it
  * rewrites: most gain the reading with their whole family, and no verdict moves.
  *
- * A reading is identified by its effect, not by restating the rule: present
- * after Normalisation, absent before, and another finished reading less the
- * unstressed schwa before a final `L`/`N`/`M`. Nothing else deletes a phoneme.
- * The pre-normalisation build repeats `manufacture.ts`'s stage order, so it is
+ * Method and figures: `docs/measurements/syllabic-consonant.md`. The
+ * pre-normalisation build repeats `manufacture.ts`'s stage order, so it is
  * checked to reproduce the shipped readings. Literal Rhyme Keys only: the Schwa
  * Twin fallback restates this rule and would report that nothing moved.
  *

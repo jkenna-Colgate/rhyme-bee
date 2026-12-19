@@ -8,6 +8,8 @@
  * last Batch; `batch --seeds` gives a word with no place its Batch. Run by the
  * maintainer, present, after `npm run build:index`. The rules are `growSchedule`
  * (`src/scheduleGrowth.ts`). The Echo check reports and refuses nothing.
+ * With `--write`, `--band` also replaces the band recorded in `data/schedule.json`,
+ * so later growths default to it.
  */
 
 import { existsSync, readFileSync } from "node:fs";

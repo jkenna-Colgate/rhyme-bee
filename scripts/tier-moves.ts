@@ -4,10 +4,11 @@
  *   npm run tier:moves              replay, append the moves, report
  *   npm run tier:moves -- --dry-run  replay and report, write nothing
  *
+ * Replays the records `npm run records:pull` brought home against the built index.
  * Appends to `data/tier-moves.csv`, never `data/tier-overrides.csv`; the next
  * build merges the moves over the editor's verdicts and under a locked one.
- * Non-interactive for the monthly workflow: exits 1 only when a file it needs
- * cannot be read.
+ * Non-interactive for the monthly workflow: exits 0 whether or not anything
+ * moved, and 1 only when a file it needs cannot be read.
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";

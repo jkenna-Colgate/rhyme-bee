@@ -362,7 +362,8 @@ function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtr
  * Puts the list one item at a time and writes each ruling as it is made, so a
  * sitting that stops early loses nothing. Called after the Batch's last model
  * call, so a usage stop never lands mid-sitting. With no terminal, the list is
- * printed and every item left unruled: a hunted Answer then fails the day's gate.
+ * printed and every item left unruled: a hunted Answer then fails the day's gate,
+ * and a written-in word that scores stays an Answer that nobody has looked at.
  */
 export async function settleRulingList(items: readonly RulingItem[], ctx: SittingContext): Promise<Settled[]> {
   const settled: Settled[] = [];

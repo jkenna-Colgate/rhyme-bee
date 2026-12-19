@@ -6,7 +6,7 @@
  *
  * One player call per Seed Word, then the Judge on its pinned model, in batches
  * of `RHYME_BATCH` and `WORDHOOD_BATCH` (`src/judge.ts`). The run stops before the
- * rhyme leg if it would take more than `--max-judge-calls`. Every call is on the
+ * rhyme leg if it would take more than `--max-judge-calls` (30 by default). Every call is on the
  * maintainer's subscription. A Seed Word's Trust count is the Candidates the Judge
  * rules a Rhyme with a reading that reaches the key.
  */

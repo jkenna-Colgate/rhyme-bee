@@ -9,8 +9,9 @@
  * Never print a file's contents, only names and digests: the prevalence norms are
  * licensed for academic use, and a log is a publication.
  *
- * `wiktionary.tsv` is mirrored and checksummed too, but fetched only by name and
- * checked only by a Batch, so neither the build nor CI waits on it.
+ * `wiktionary.tsv` is mirrored and checksummed too, but fetched only when asked
+ * for (by name or `--with-wiktionary`) and checked only by a Batch, so neither the
+ * build nor CI waits on it.
  */
 
 import { createHash } from "node:crypto";

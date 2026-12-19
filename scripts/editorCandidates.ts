@@ -306,11 +306,10 @@ function judgeProposal(reading: string | null, target: RhymeKey): JudgeProposal 
  *   the editor.
  * - **Then the Decline, before the name check**: a Demotion does not change
  *   `evidence.isName`, so a name below that branch could never be settled.
- * - **Then a name, then a suggested Demotion.**
- * - **Then an Unconfirmed Rhyme**, ahead of the three below so one pair is never
- *   offered two gestures.
- * - **Then the Tier case, then the two that want a reading.** `direct` and
- *   `relatives`/`composed` are exclusive by `gatherEvidence`'s construction.
+ * - **Then an Unconfirmed Rhyme**, ahead of the Tier case and the two that want
+ *   a reading, so one pair is never offered two gestures.
+ * - `direct` and `relatives`/`composed` are exclusive by `gatherEvidence`'s
+ *   construction, so the last two branches are total.
  */
 function readCandidate(
   candidate: SupplementCandidate,

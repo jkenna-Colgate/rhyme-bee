@@ -1,9 +1,6 @@
 /**
- * Correcting a word the engine already reads wrongly. `proposeCorrection` asks
- * an agent and writes nothing, so declining a proposal costs nothing (ADR-0017).
- * `applyCorrection` writes `data/supplement.dict`, rebuilds the index and
- * rechecks the days on the word's Rhyme Keys before and after, which covers both
- * a join (adds a key) and a replace (moves it).
+ * Correcting a word the engine already reads wrongly. Writes `data/supplement.dict`
+ * and rebuilds; a proposal writes nothing, so declining one costs nothing (ADR-0017).
  *
  * Replace and join are two contents for the existing merge: a join writes the
  * engine's readings and the new one as alternates (ADR-0017). It carries over
@@ -142,7 +139,7 @@ export async function applyCorrection(
     rechecked,
     rebuilt,
     days: days.map((day, i) => movementOf(word, day, before[i]!, after[i]!)),
-      // A reading given to a scheduled Seed Word is one of the times the Seed Word test runs.
+    // A reading given to a scheduled Seed Word is one of the times the Seed Word test runs.
     seedWords: seedWordChecksAfterWrite(schedule.days, [word], rebuilt.ok, deps.openIndex),
   };
 }

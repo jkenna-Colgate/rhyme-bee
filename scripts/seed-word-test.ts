@@ -8,8 +8,8 @@
  *
  * Run after `npm run build:index`, and after a reading lands on a scheduled Seed
  * Word (ADR-0012, amended 2026-10-14). A failing day is repaired; a passing one
- * never moves. `--re-rank` would undo hand corrections to the one past re-rank,
- * so it must be named. The Echo check at the end reports and never fails the run.
+ * never moves. `--re-rank` re-ranks passing days too, undoing the hand corrections
+ * made to the one past ranking, so it must be named. The Echo check at the end reports and never fails the run.
  */
 
 import { echoLines, scheduleEchoes } from "../src/echo.ts";
