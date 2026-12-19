@@ -1,21 +1,11 @@
 /**
- * Growing the Schedule by whole weeks (#271, ADR-0012 amended 2026-10-11).
- *
- * New Seed Words that have passed a Batch are dealt among themselves into weeks
- * by the banded deal (`dealSchedule`), so each new week ramps Monday to Sunday
- * as the first deal did. The weeks go in after the week in progress. Weeks
- * behind it are untouched and the rest of the lap slides later by the weeks
- * added, so a place already given keeps its weekday and comes round no sooner.
- *
- * For that the lap's start moves to the start of the lap in progress. A lap
- * held only as a list and a length would move every future date when the length
- * changed; with the start moved, every date before the new weeks is listed
- * (laps already played are written out day by day, in front of the new lap,
- * where they hold no place) and the new lap is the lap in progress with the new
- * weeks in it.
- *
- * Nothing here reads or writes a file. `scripts/grow-schedule.ts` does both,
- * and the maintainer runs it, present: nothing calls it unattended.
+ * Growing the Schedule by whole weeks (ADR-0012 amended 2026-10-11). New Seed
+ * Words that passed a Batch are dealt among themselves by the banded deal and put
+ * after the week in progress; the rest of the lap slides later, so a place
+ * already given keeps its weekday and comes round no sooner. The lap start moves
+ * to the lap in progress, or a changed lap length would move every future date;
+ * laps already played are written out in front, holding no place. Run only by the
+ * maintainer, present.
  */
 
 import { batchesOf, type BatchRecord } from "./batch.ts";
@@ -38,11 +28,7 @@ import {
 } from "./schedule.ts";
 import { seedWordTestLine, testSeedWord } from "./seedWord.ts";
 
-/**
- * The Monday after the week `today` is in: where new weeks go. A week runs
- * Monday to Sunday, as the ramp does, so the week in progress on a Monday is
- * the one that Monday begins.
- */
+/** The Monday after the week `today` is in, where new weeks go; on a Monday, the week that Monday begins is in progress. */
 export function weekAfter(today: string): string {
   const intoWeek = WEEKDAYS.indexOf(weekdayOf(today));
   return addDays(today, DAYS_PER_WEEK - intoWeek);
@@ -106,11 +92,7 @@ export interface Growth {
   /** Seed Words that may join and are left over from a whole week: they wait in the Batch record. */
   spares: string[];
   refused: Refusal[];
-  /**
-   * The Schedule to write, or null when there is nothing to write: no whole
-   * week, or a word the maintainer named was refused and is theirs to look at
-   * first. A refused word found waiting in the record is passed over, and said.
-   */
+  /** Null when there is no whole week, or a named word was refused and is the maintainer's to look at first. */
   grown: Schedule | null;
 }
 
@@ -131,16 +113,11 @@ interface Admitted {
 }
 
 /**
- * Grow the Schedule from the Seed Words that may join it: those `named`, and
- * every Seed Word the Batch record says passed and that holds no place, which
- * is where the spares of an earlier growth wait. Its last Batch must have
- * passed both Trust and No False Accepts (a Batch with no No False Accepts
- * result has not checked the word for false accepts, and is refused with that
- * reason), and it is dealt on the Rhyme Key that Batch played; it must pin there,
- * pass the Seed Word test, land in the size band, and hold no place another day
- * holds (no Seed Word, Rhyme Key or Puzzle twice). Those that may join are
- * dealt among themselves into whole weeks by the banded deal, and placed after
- * the week in progress.
+ * Grow from the words `named` and every Seed Word the Batch record passed that
+ * holds no place (where an earlier growth's spares wait). Each must have passed
+ * Trust and No False Accepts in its last Batch, pin on that Batch's Rhyme Key,
+ * pass the Seed Word test, land in the size band and hold no place another day
+ * holds.
  */
 export function growSchedule(
   schedule: Schedule,
@@ -157,9 +134,7 @@ export function growSchedule(
 
   // Named first, in the order named; then the spares waiting in the record, by word.
   const asked = [...new Set(named.map(normaliseWord))];
-  // A word waiting whose last Batch passed Trust is considered, and refused
-  // with its reason if No False Accepts did not pass too, so a Batch whose
-  // hunt never ran is said rather than silently passed over.
+  // Refused with its reason if No False Accepts did not pass, so a hunt that never ran is said.
   const waiting = Object.keys(record.seeds)
     .filter((seed) => !asked.includes(seed) && !holding.has(seed) && batchesOf(record, seed).at(-1)?.trust === "pass")
     .sort();
@@ -238,11 +213,7 @@ function checkOwn(
   return reasons.length > 0 ? { reasons } : { rhymeKey, answerCount: facts.answerCount, difficulty: facts.difficulty };
 }
 
-/**
- * The one-place check on the words joining: every collision each is in, with a
- * place already given or with a word ahead of it in the order asked, which
- * keeps its claim. A joining word stands in the check under a date no day has.
- */
+/** Each joining word's collisions with a given place or an earlier-asked word, which keeps its claim. */
 function clashesWith(
   placed: readonly ScheduleDay[],
   joining: readonly Admitted[],

@@ -1,34 +1,15 @@
 /**
- * The pinned Wiktionary extract (#268): General American transcriptions written
- * by Wiktionary's editors, independent of CMUdict, read through Kaikki's
- * Wiktextract dump. A Batch reads it offline to find the scored Answers worth
- * putting to the Judge (`src/noFalseAccepts.ts`). It is never shipped in the
- * Rhyme Index and never decides a verdict.
+ * The pinned Wiktionary extract: General American transcriptions independent of
+ * CMUdict, read offline by a Batch to choose Answers to put to the Judge. Never
+ * shipped and never deciding a verdict. Licence CC BY-SA 4.0 and GFDL
+ * (`THIRD-PARTY-NOTICES.md`).
  *
- * The extract (`data/wiktionary.tsv`) is one `word<TAB>transcription` line per
- * transcription tagged `General-American` or `US`, kept as Wiktionary wrote it,
- * stress marks included. It is built from the dump by
- * `scripts/extract-wiktionary.ts` and mirrored like the index sources (#272).
- * Licence CC BY-SA 4.0 and GFDL (`THIRD-PARTY-NOTICES.md`).
- *
- * ## Reading a transcription as ARPAbet
- *
- * A Rhyme Key is computed from ARPAbet, so a transcription is read into it and
- * then put through the build's Normalisation, the way a dictionary reading is.
- * The reading follows CMUdict's habits where they differ from IPA's, so a
- * difference of notation is not taken for a difference of sound: a vowel before
- * r-colouring is the vowel and `R` (`sphere` /sfɪɚ/ is `S F IH1 R`), the er vowel
- * absorbs an `r` after it (`hurry` /ˈhɝɹi/ is `HH ER1 IY0`), a weak schwa before
- * `ɹ` is `ER0`, a tap or a glottal stop is `T`, and the raised vowel before `ŋ`
- * is `AE`. The comparator is approximate, and a word it misreads is only sent to
- * the Judge, who rules on it with nothing of this reading shown.
- *
- * What cannot be read is dropped rather than half read: a transcription with a
- * symbol outside the table, or a fragment of a word (`/-ni.əl/`). A transcription
- * written without a stress mark has its first vowel stressed, which is right for
- * the monosyllables Wiktionary leaves unmarked and for most of the rest (`hour`
- * /aʊɚ/, `hacker` /hækəɹ/). Alternatives (`[ˈbæŋkɚ] ~ [ˈbæŋkɹ̩]`) and sounds in
- * brackets are each read as a reading of their own.
+ * A transcription is read into ARPABET with CMUdict's habits, so notation is not
+ * taken for sound (`sphere` /sfɪɚ/ is `S F IH1 R`, a tap is `T`), then normalised.
+ * The reading is approximate; a word it misreads is only sent to the Judge, who
+ * sees none of it. What cannot be read is dropped, not half read. An unmarked
+ * transcription stresses its first vowel, right for the monosyllables Wiktionary
+ * leaves unmarked and most of the rest. Alternatives are each a reading.
  */
 
 import { applyNormalisation } from "./normalise.ts";
@@ -42,12 +23,7 @@ const AMERICAN_TAGS = new Set(["General-American", "US"]);
 /** A headword the extract keeps: one lower-case word, as the word list spells words. */
 const HEADWORD = /^[a-z']+$/;
 
-/**
- * The extract lines one Kaikki entry contributes: its General American and US
- * transcriptions, in the order the entry lists them. A capitalised headword is
- * left out, since `Polish` is not said as `polish`; a name is found by the names
- * data instead.
- */
+/** A capitalised headword is left out, since `Polish` is not said as `polish`; the names data finds names. */
 export function extractLines(entry: unknown): [string, string][] {
   const e = entry as { word?: unknown; lang_code?: unknown; sounds?: unknown } | null;
   if (!e || typeof e.word !== "string" || e.lang_code !== "en" || !HEADWORD.test(e.word) || !Array.isArray(e.sounds)) return [];

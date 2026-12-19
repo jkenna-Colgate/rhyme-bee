@@ -1,28 +1,11 @@
 /**
- * **Normalisation Exceptions** (#323, ADR-0011 amended 2026-11-14): committed
- * lines that each take one reading Normalisation appended off one word.
- *
- * A reading can be right while the variant an appending rule makes from it is
- * wrong for that word: the rule goes a little too far there. The pronunciation
- * supplement cannot say so, because it is applied before Normalisation, so
- * whatever is written goes back through every rule and the variant comes back.
- * An exception is applied right after Normalisation instead: the word keeps the
- * reading the variant was made from and loses the variant. It is per word and
- * changes no rule, so reading manufacture stays frozen, and like a Demotion it
- * carries no date and no Rhyme Key: it holds on every day the word appears on.
- *
- * Only an appended reading can be excepted. Whether a reading was appended is
- * told the way the index tells it (`isGeneratedVariantOf` in
- * `src/rhymeIndex.ts`): by its shape against an earlier reading of the same
- * word. So a line can name exactly the readings the ruling list marks as
- * appended, and never a word's first reading, which is why a word cannot be
- * left with none. A line naming anything else is refused and reported, and the
- * build carries on without it. A line whose reading the word does not hold is
- * stale, and reported the way a stale Demotion is.
- *
- * The file is `data/normalisation-exceptions.txt`: `<word> <ARPAbet reading>`
- * a line, `#` comments. One module holds the parser and the serialiser, as
- * `src/demotions.ts` does, so the format has one spelling.
+ * Normalisation Exceptions (ADR-0011 amended 2026-11-14), applied right after
+ * Normalisation: the supplement cannot take off an appended variant, since what it
+ * writes goes back through every rule. Only an appended reading can be excepted,
+ * told by its shape against an earlier reading as the index tells it
+ * (`isGeneratedVariantOf`), so a word can never be left with no reading. Other
+ * lines are refused and reported; a reading the word does not hold is stale.
+ * File: `data/normalisation-exceptions.txt`, `<word> <ARPAbet reading>` a line.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -66,12 +49,7 @@ export function serialiseNormalisationException(exception: NormalisationExceptio
   return `${normaliseWord(exception.word)} ${exception.reading.join(" ")}\n`;
 }
 
-/**
- * Parse the exceptions file: `<word> <ARPAbet reading>` a line, `#` comments
- * and blanks ignored. A line that does not read is returned in `malformed`
- * and skipped: a skipped line leaves a reading in play that the build then
- * names, where a throw would stop a build nobody is attending.
- */
+/** A line that does not read goes to `malformed` and is skipped: a throw would stop a build nobody is attending. */
 export function parseNormalisationExceptions(text: string): { entries: NormalisationException[]; malformed: string[] } {
   const entries: NormalisationException[] = [];
   const malformed: string[] = [];
@@ -88,20 +66,11 @@ export function parseNormalisationExceptions(text: string): { entries: Normalisa
 const spelt = (reading: Pronunciation): string => reading.join(" ");
 
 /**
- * Apply the exceptions over the readings Normalisation left, in place. Every
- * line is read against the word's readings as Normalisation left them, not as
- * an earlier line left them, so a reading appended to an appended reading can
- * be excepted together with the one it was made from.
- *
- * The reading a Weak Rhyme is worked out from goes too, where the word holds
- * its unmerged readings apart. Two tests find it, and either is enough. The two
- * lists come from the same rules in the same order, so when they are the same
- * length the reading in the same place is the same variant. And where the
- * weak-vowel merge made two readings one (`article`, written with either weak
- * vowel), the unmerged list is longer and holds a variant of each: those are
- * the readings the merge turns into the excepted one. Measured on the index of
- * 2026-11-14, 431 words holding an appended reading have lists of one length
- * and 94 do not (`.scratch/323/unmergedAligned.ts`).
+ * In place. Each line is read against the readings as Normalisation left them, so
+ * an appended reading's own variant can be excepted with it. The Weak Rhyme's
+ * unmerged reading goes too, found by either of two tests: the same place when
+ * both lists are one length, or, where the weak-vowel merge made two readings one
+ * (`article`), the longer unmerged list's variants of each (ADR-0011, appendix).
  */
 export function applyNormalisationExceptions(text: string, target: NormalisationExceptionTarget): AppliedNormalisationExceptions {
   const { entries, malformed } = parseNormalisationExceptions(text);

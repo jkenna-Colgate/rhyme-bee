@@ -653,3 +653,14 @@ also holds (8,850 words).
   `adequateness` and eleven more into the `lately` family.
 - **Degemination.** A prototype that kept both consonants at the seam put a
   doubled `L` in the Rhyme Key, a wrong verdict and not a cosmetic slip.
+
+## Appendix: where a Normalisation Exception finds the Weak Rhyme's reading
+
+This stood in `src/normalisationExceptions.ts` until 2026-12-19. An exception
+also takes off the unmerged reading a Weak Rhyme is worked out from. Lining the
+unmerged list up with the merged one by place is not enough on its own: on the
+index of 2026-11-14, 431 words holding an appended reading had lists of one
+length and 94 did not, because the weak-vowel merge had made two readings one
+(`article`, written with either weak vowel). So either test finds it: the same
+place when the lengths match, or each variant the merge turns into the excepted
+reading when they do not.
