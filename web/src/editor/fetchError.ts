@@ -31,20 +31,6 @@
  * different in every hook and would need a parameter each to unify — at which
  * point the function is not shorter than the call sites it replaced, only more
  * indirect than they were.
- *
- * `endpointFailure` is for the case a route did not answer at all — the dev
- * server is down, or the fetch itself threw — and it is *not* the same
- * everywhere, so it is not folded into `readEndpointResponse` either: only the
- * day route and the status route read without writing, so they keep their own
- * inline message ("is the dev server still running?" with no claim about what
- * was or was not written) rather than call this. The Tier picker, the demoter
- * and the disagreer all write, and differ from each other only in which
- * endpoint they name, so that name is the one parameter — and "Nothing was
- * written" is true of all three, since each of their endpoints validates a
- * whole report before touching anything. `useAdder`'s Submit differs
- * from all five: a broken connection there may have written part of the
- * batch, so its catch says the one true thing instead — that resubmitting is
- * safe — rather than either of these two.
  */
 
 /** The sentence the endpoint sent, when it sent one. */
@@ -54,11 +40,16 @@ export function errorIn(body: unknown): string | null {
   return typeof error === "string" ? error : null;
 }
 
-/** What to show when a write route could not be reached at all. */
-export function endpointFailure(cause: unknown, endpoint: string): string {
+/**
+ * What to show when a route could not be reached at all. The default aftermath
+ * is true only of a write route that validates the whole request before writing;
+ * a read passes `null`.
+ */
+export function endpointFailure(cause: unknown, endpoint: string, aftermath: string | null = "Nothing was written."): string {
+  const tail = aftermath === null ? "" : ` ${aftermath}`;
   return cause instanceof Error
-    ? `${cause.message} — is the dev server still running? Nothing was written.`
-    : `The ${endpoint} endpoint could not be reached. Nothing was written.`;
+    ? `${cause.message} — is the dev server still running?${tail}`
+    : `The ${endpoint} endpoint could not be reached.${tail}`;
 }
 
 /**

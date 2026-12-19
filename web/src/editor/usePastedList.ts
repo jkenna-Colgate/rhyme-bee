@@ -68,7 +68,7 @@ import type { DayReadout } from "../../../scripts/editorDay.ts";
 import { EDITOR_EVIDENCE_PATH } from "../endpoints.ts";
 import type { AddSubmitResult } from "./add.ts";
 import type { EvidenceReply } from "./evidence.ts";
-import { readEndpointResponse } from "./fetchError.ts";
+import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 import { joinPastedList, mergeRefusals, type PastedList } from "./pastedList.ts";
 
 /**
@@ -215,15 +215,7 @@ export function usePastedList(
       if (read.ok) setLooked(read.body);
       else setError(read.error);
     } catch (cause) {
-      // Its own sentence rather than `endpointFailure`, on that helper's own
-      // rule: it exists for the routes that write, and its "Nothing was written"
-      // is a claim this route has no business making either way. The day and
-      // status reads say this instead, for the same reason.
-      setError(
-        cause instanceof Error
-          ? `${cause.message} — is the dev server still running?`
-          : "The evidence endpoint could not be reached.",
-      );
+      setError(endpointFailure(cause, "evidence", null));
     } finally {
       setLooking(false);
     }

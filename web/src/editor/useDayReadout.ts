@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { DayReadout } from "../../../scripts/editorDay.ts";
 import { EDITOR_DAY_PATH } from "../endpoints.ts";
-import { readEndpointResponse } from "./fetchError.ts";
+import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface DayReadoutState {
   readout: DayReadout | null;
@@ -68,12 +68,7 @@ export function useDayReadout(): DayReadoutState {
         }
         setReadout(result.body);
       } catch (cause) {
-        if (!current) return;
-        setError(
-          cause instanceof Error
-            ? `${cause.message} — is the dev server still running?`
-            : "The day endpoint could not be reached.",
-        );
+        if (current) setError(endpointFailure(cause, "day", null));
       } finally {
         if (current) setLoading(false);
       }
