@@ -1,38 +1,9 @@
 /**
- * A play-testing candidate for the pronunciation supplement (ADR-0009): a
- * Submission a player Appealed mid-play as *should have counted as an Answer*,
- * captured with the context needed to rule on it later. Capture only records;
- * the ruling (is this a real word, an add or a stress correction, what reading)
- * is made later on the Candidate Queue, the Judge's first and then the editor's
- * in the Editor's Pass (ADR-0017). The queue file is append-only: nothing is
- * moved out of it when a Candidate is ruled on, and a Candidate whose word is
- * an Answer on its Rhyme Key against the current Rhyme Index is resolved by
- * that fact alone.
- *
- * Nothing here adjudicates. The verdict was reached in the player's browser and
- * stays there (ADR-0013); a candidate is a report *about* a verdict already
- * given, never a request for one.
- *
- * Three capture paths write the same record. In dev it is a button → the dev
- * server, appending to `data/supplement-candidates.jsonl` (a scratch file,
- * gitignored with the rest of `data/`). Deployed it is a button → a route on the
- * Worker, writing one R2 object per Appeal. Both reach a queue of JSON Lines,
- * which is why `serialiseCandidate` is the serialisation on both paths and why
- * the pull-down that reassembles the objects gets a queue `parseCandidates`
- * already reads.
- *
- * The third is the Editor's Pass (#163), which posts to the dev path above when
- * a word an editor typed as missing turns out to be in the index on a Rhyme Key
- * other than the day's. Nobody played that word: it is an *add*, not a
- * Submission, and no verdict was ever delivered against it. What it shares with
- * an Appeal is the claim — the engine reads this word this way, and somebody
- * says it rhymes anyway — and that claim is the whole of what a ruling is on,
- * which is why the same six fields hold it and why a second queue would only be
- * a second thing to pull down and a second place to forget.
- *
- * This module is the pure record shape: its (de)serialisation, the validation
- * that turns an *untrusted* report into one, and the key one is stored under.
- * The IO and the ruling live elsewhere.
+ * The Candidate record: a word somebody says should have counted as an Answer,
+ * with the context to rule on it later (ADR-0017). Nothing here adjudicates; the
+ * verdict stays in the player's browser (ADR-0013). Every capture path writes this
+ * one shape as JSON Lines, an Appeal in dev or deployed and an editor's add on
+ * another Rhyme Key, so there is one queue to pull down. The queue is append-only.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -40,28 +11,15 @@ import { hasOnlyFields, refuse, type Validated } from "./report.ts";
 import { isAppealedVerdict, type AppealedVerdict } from "./verdict.ts";
 
 export interface SupplementCandidate {
-  /**
-   * The word said to rhyme: a player's Submission on the Appeal paths, an
-   * editor's add on the Editor's Pass one. Either way it is the word being ruled
-   * on.
-   */
+  /** A player's Submission on an Appeal, or an editor's add: the word being ruled on. */
   word: string;
   /** The Seed Word it was held against — what it must rhyme with. */
   seedWord: string;
   /** The Seed's pinned Rhyme Key: the target a corrected reading must reach. */
   seedRhymeKey: string;
-  /**
-   * The verdict the engine gave it: why it was rejected, the ruling's first hint
-   * at add vs correction, or, since any word not counted as an Answer can be
-   * Appealed (#258), the unscored outcome it was accepted with. The field keeps
-   * its old name so every record already in the queue still reads.
-   */
+  /** The verdict the engine gave, rejection or unscored outcome. Named `reason` so records already queued still read. */
   reason: AppealedVerdict;
-  /**
-   * The reading the engine used (respelled), for a `does-not-rhyme` rejection
-   * so a ruling can see which stress must be corrected, and for a Bonus Word.
-   * Null for the other verdicts.
-   */
+  /** The respelled reading the engine used, for a `does-not-rhyme` rejection and a Bonus Word; null otherwise. */
   engineRespelling: string | null;
   /** When the Appeal was raised (ISO 8601). */
   timestamp: string;
@@ -72,11 +30,7 @@ export function serialiseCandidate(candidate: SupplementCandidate): string {
   return JSON.stringify(candidate) + "\n";
 }
 
-/**
- * Parse a JSON Lines queue into candidates. Blank lines are skipped, and a line
- * that isn't a well-formed candidate is dropped rather than throwing — one
- * corrupt jot must never block ruling on the rest of a session's queue.
- */
+/** A malformed line is dropped rather than thrown, so one corrupt record never blocks ruling on the rest. */
 export function parseCandidates(text: string): SupplementCandidate[] {
   const out: SupplementCandidate[] = [];
   for (const raw of text.split(/\r?\n/)) {
@@ -95,12 +49,7 @@ export function parseCandidates(text: string): SupplementCandidate[] {
 
 // --- Untrusted reports -------------------------------------------------------
 
-/**
- * The largest report body the deployed endpoint will read, in bytes. A candidate
- * is six short fields; a kilobyte is generous for the longest word in English
- * Appealed against the longest Rhyme Key, and small enough that a body is cheap
- * to refuse.
- */
+/** The deployed endpoint's body cap: generous for six short fields, and cheap to refuse. */
 export const MAX_REPORT_BYTES = 1024;
 
 /** The fields a report may carry. Anything else is a refusal, not a shrug. */
@@ -123,34 +72,15 @@ const MAX_WORD_LENGTH = 45;
 const MAX_RHYME_KEY_LENGTH = 60;
 const MAX_RESPELLING_LENGTH = 120;
 
-/**
- * The outcome of reading an untrusted report: either a whole candidate or a
- * refusal. There is deliberately no third state — a caller cannot get half a
- * record out of this, so a refusal can never be half-written. Shares its
- * shape with `NoteReport` (`web/src/feedback/feedbackIssue.ts`) via `Validated`
- * (`./report.ts`); only the fields of a candidate are specific to this module.
- */
+/** A whole candidate or a refusal, never half a record. Shares its shape with `NoteReport` via `Validated`. */
 export type CandidateReport = Validated<"candidate", SupplementCandidate>;
 
 /**
- * Coerce an untrusted report body into a candidate, or refuse it.
- *
- * The body is whatever a public endpoint was sent, so every field is checked
- * rather than trusted: the verdict must be one the engine can actually give and
- * a player can Appeal, the word and Seed must be the shape a Submission is
- * allowed to take, and a field nobody recognises means the sender is not the
- * game, so the whole report goes, rather than being quietly trimmed to the
- * parts we liked.
- *
- * `reason` is checked by `isAppealedVerdict`, not a second hand-written list.
- * It reads `REJECTION_MESSAGE` and the unscored outcomes, both tables exhaustive
- * by construction (ADR-0005): adding a reason or an outcome to its closed set
- * cannot compile without extending the table, and this validation follows it
- * for free.
- *
- * The timestamp is the caller's, never the sender's — capture owns when an
- * Appeal arrived, and a client that could name it could scatter records across
- * the queue's ordering.
+ * The body is whatever a public endpoint was sent, so every field is checked and an
+ * unrecognised field refuses the whole report rather than being trimmed. `reason`
+ * is checked against the exhaustive outcome tables (ADR-0005), not a second list.
+ * The timestamp is the caller's, never the sender's, so a client cannot scatter
+ * records across the queue's order.
  */
 export function candidateFromReport(body: unknown, timestamp: string): CandidateReport {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -197,32 +127,15 @@ export function candidateFromReport(body: unknown, timestamp: string): Candidate
 
 // --- Object storage ----------------------------------------------------------
 
-/**
- * The prefix every Appealed word is written under in object storage, so the
- * pull-down can list the queue without meeting anything else in the bucket.
- * The prefix itself is the pre-existing object key format and is unchanged by
- * the Appeal rename, so anything already in the bucket still pulls down.
- */
+/** The object-storage prefix the pull-down lists. It predates the Appeal rename; keep it so stored records still pull down. */
 export const CANDIDATE_KEY_PREFIX = "flags/";
 
 /**
- * The object key one Appealed word is stored under:
- *
- *     flags/<timestamp>-<word>.json
- *
- * where `<timestamp>` is the record's ISO 8601 instant with `:` and `.` rewritten
- * to `-`, e.g. `flags/2026-08-05T19-00-00-000Z-airburst.json`.
- *
- * One object per Appeal rather than one appended file: two players Appealing in
- * the same second would race on a read-modify-write and one report would vanish
- * silently. The timestamp leads so that a plain lexicographic listing is also
- * chronological, and the word follows so a listing is readable without opening
- * anything. The punctuation is rewritten because the pull-down writes these keys
- * to a filesystem, and `:` is not a legal filename character on Windows.
- *
- * Two Appeals of the same word in the same millisecond collide, and the second
- * overwrites the first with an identical record — a duplicate lost, never a
- * distinct report.
+ * `flags/<timestamp>-<word>.json`, one object per Appeal: an appended file would
+ * lose a report when two players race on a read-modify-write. The timestamp leads
+ * so a listing is chronological, with `:` and `.` rewritten to `-` because the
+ * pull-down writes these names on Windows. Two Appeals of one word in the same
+ * millisecond overwrite with an identical record.
  */
 export function candidateKey(candidate: SupplementCandidate): string {
   const stamp = candidate.timestamp.replace(/[:.]/g, "-");

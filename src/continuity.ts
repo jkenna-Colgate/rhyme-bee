@@ -1,27 +1,14 @@
 /**
  * The Continuity check: every scheduled day's Seed Word must pin to its Rhyme
- * Key, because a day that does not is silently served as Free Play (#126). Run
- * at every index build over every place in the Schedule, not only the future
- * ones, because every place comes round again on the next lap (#225, #228).
+ * Key, or the day is silently served as Free Play. Run over every place, past
+ * ones too, since each comes round on the next lap. A failing day is repaired by
+ * the first step that works: the same Seed Word on its current Rhyme Key (of
+ * several, the one with most Answers the Schedule does not hold), else the
+ * family's lead word that passes the Seed Word test, else Free Play, counted.
  *
- * A failing day is repaired where it can be, in order, stopping at the first
- * step that works (#256):
- *
- *  1. the same Seed Word on its current Rhyme Key (of several, the one with
- *     the most Answers the Schedule does not hold), which fixes a key whose
- *     spelling went stale (#151);
- *  2. else the family's lead word on that Rhyme Key: its best-ranked word that
- *     passes the Seed Word test (#264), since that word joins the Schedule;
- *  3. else the day is Free Play, and is counted.
- *
- * Continuity is held exactly and the one-place rule is only reported (ADR-0012,
- * 2026-10-27), so a step is never skipped because the key or Seed Word it lands
- * on is held by another day: a candidate that collides with nothing is
- * preferred, and when none does the first that pins is taken and reported.
- * Free Play is only for a day where nothing pins.
- *
- * Nothing here throws for a failing day. With nobody attending the build, a
- * blocked build never unblocks, and it would hold back every other fix.
+ * The one-place rule is only reported (ADR-0012, amended 2026-10-27): a candidate
+ * colliding with nothing is preferred, else the first that pins is taken. Nothing
+ * throws for a failing day: an unattended build that blocks never unblocks.
  */
 
 import type { RhymeKey } from "./phonology.ts";
@@ -47,12 +34,7 @@ export interface FreePlayDay {
   detail: string;
 }
 
-/**
- * A Seed Word, a Rhyme Key or a Puzzle holding more than one place in the
- * Schedule. A Puzzle is its set of Answers, and its `value` names the Rhyme
- * Keys it is held under, since that is the only way two days share one without
- * sharing a key.
- */
+/** A Seed Word, Rhyme Key or Puzzle holding two places. A Puzzle's `value` names its keys, the one way two days share it without sharing a key. */
 export interface PlaceCollision {
   kind: "seed" | "rhymeKey" | "answers";
   value: string;
@@ -88,20 +70,12 @@ export function pinFailure(index: RhymeIndex, seed: string, rhymeKey: RhymeKey):
 
 export interface ContinuityOptions {
   /**
-   * Also fail a day whose Seed Word pins but fails the Seed Word test
-   * (`src/seedWord.ts`), and hold step 1 to it too. Off at the build, which
-   * does not run the test (ADR-0012, amended 2026-10-14); on for the run over
-   * the whole Schedule and for a Seed Word joining it. Step 2 runs the test
-   * either way, since its lead word is a Seed Word joining the Schedule.
+   * Also fail a day whose Seed Word pins but fails the Seed Word test, and hold
+   * step 1 to it. Off at the build (ADR-0012, amended 2026-10-14). Step 2 runs
+   * the test either way, since its lead word joins the Schedule.
    */
   seedWordTest?: boolean;
-  /**
-   * The date the lap in progress began (`Schedule.lapStart`). A day before it
-   * is a spare in front of the lap: it played once on its own date and never
-   * comes round, so it holds no place, and a spare's Seed Word is free to fill
-   * one (#265). It is still repaired like any day. Without it, every day holds
-   * a place.
-   */
+  /** `Schedule.lapStart`. A day before it is a spare: still repaired, but it holds no place, so its Seed Word is free. */
   lapStart?: string;
 }
 
@@ -121,31 +95,25 @@ export function checkContinuity(
     const failure = pinFailure(index, day.seed, day.rhymeKey) ?? testFailure(index, day.seed, day.rhymeKey, options);
     if (failure === null) return;
 
-    // Every family the Seed Word is in now, the most Answers first. A word may
-    // be in several: glide-r files `power` under `AW ER` and `AW R` (#261).
+    // The most Answers first. A word may be in several: glide-r files `power` under `AW ER` and `AW R`.
     const holding = families
       .filter((f) => f.members.some((m) => m.word === day.seed))
       .sort((a, b) => answersIn(b) - answersIn(a));
     const recorded = families.find((f) => f.rhymeKey === day.rhymeKey);
-    // While the Seed is still in the family on the key the day recorded, that
-    // key is its current one, and it has just failed (a Seed no longer heard
-    // one way): the day keeps its key and goes to step 2.
+    // A Seed still in the family on its recorded key has just failed there (it is
+    // no longer heard one way): the day keeps its key and goes to step 2.
     const keyStands = recorded !== undefined && holding.includes(recorded);
 
-    // Step 1 (ADR-0012): the same word on its current Rhyme Key, among the keys
-    // it is filed under. Step 2: the lead word of the day's family. That is the
-    // family on the recorded key while the Seed is in it, so the day keeps its
-    // Puzzle; else the ones the Seed moved to; else, for a Seed the index no
-    // longer holds, whatever the index still files on the recorded key.
+    // Step 2's family is the one on the recorded key while the Seed is in it, so
+    // the day keeps its Puzzle; else those the Seed moved to; else, for a Seed the
+    // index no longer holds, whatever it still files on the recorded key.
     const step2Families = keyStands ? [recorded] : holding.length > 0 ? holding : recorded ? [recorded] : [];
     const candidates: { step: 1 | 2; seed: string; rhymeKey: RhymeKey }[] = [
       ...(keyStands ? [] : holding.map((f) => ({ step: 1 as const, seed: day.seed, rhymeKey: f.rhymeKey }))),
       ...step2Families.flatMap((f) => {
-        // The lead word is a Seed Word joining the Schedule, so it is the
-        // family's best-ranked word that passes the Seed Word test (#264),
-        // which also keeps an Unconfirmed Rhyme out (ADR-0012 amended). Step 1
-        // keeps the day's own Seed Word, which the build reports instead if
-        // it is listed.
+        // The best-ranked word passing the Seed Word test, which also keeps an
+        // Unconfirmed Rhyme out. Step 1 keeps the day's own Seed Word, which the
+        // build reports instead if it is listed.
         const seed = seedWordFor(f.members.map((m) => m.word), index, f.rhymeKey);
         return seed === null ? [] : [{ step: 2 as const, seed, rhymeKey: f.rhymeKey }];
       }),
@@ -153,11 +121,7 @@ export function checkContinuity(
       .filter((c) => c.step === 2 || testFailure(index, c.seed, c.rhymeKey, options) === null)
       .filter((c) => pinFailure(index, c.seed, c.rhymeKey) === null);
 
-    // The one-place rule is reported and never blocks (ADR-0012, 2026-10-27):
-    // the steps keep their order and a candidate that shares no Seed Word,
-    // Rhyme Key or Puzzle with another day is preferred, but when every one
-    // that pins collides the first is taken, and the one-place check reports
-    // it. Another day is read as it stands, an earlier repair included.
+    // Another day is read as it stands, an earlier repair included.
     const collides = (seed: string, rhymeKey: RhymeKey): boolean => {
       const answers = puzzleOf(seed, rhymeKey);
       return repaired.some(
@@ -181,11 +145,7 @@ export function checkContinuity(
   return { days: repaired, repairs, freePlay, collisions: collisionsIn(repaired.filter(holdsPlace), puzzleOf) };
 }
 
-/**
- * A day's Puzzle as the one-place check compares it: every word that counts,
- * the Seed Word with its Answers, as one string. Null for a pair that does not
- * pin, which is no Puzzle. Kept per pair, since the check asks of every day.
- */
+/** A day's Puzzle as one string, the Seed Word with its Answers; null for a pair that does not pin. */
 function puzzleReader(index: RhymeIndex): (seed: string, rhymeKey: RhymeKey) => string | null {
   const seen = new Map<string, string | null>();
   return (seed, rhymeKey) => {
@@ -210,14 +170,10 @@ function answersIn(family: RhymeFamily): number {
 }
 
 /**
- * The one-place check: no Seed Word, no Rhyme Key and no Puzzle holds two
- * places (#228), so a Puzzle comes back only after every other one has been
- * played. Puzzles are compared as well as strings, because an appending
- * Normalisation can file one family under two key spellings (`purifier` on
- * `AY ER`, `expire` on `AY R`); days on one Rhyme Key are reported once, as
- * that key. Run over the Schedule as repaired, since that is the Schedule the
- * build writes, and over the days that hold a place: a spare in front of the
- * lap holds none (`ContinuityOptions.lapStart`).
+ * No Seed Word, Rhyme Key or Puzzle holds two places. Puzzles are compared too,
+ * because an appending Normalisation can file one family under two key spellings
+ * (`purifier` on `AY ER`, `expire` on `AY R`). Run over the Schedule as repaired,
+ * and only over days that hold a place.
  */
 function collisionsIn(
   days: readonly ScheduleDay[],
@@ -244,21 +200,12 @@ function collisionsIn(
   return collisions;
 }
 
-/**
- * The one-place check on its own, over days that each hold a place: what the
- * Schedule's growth asks of a Seed Word joining it (#271), against the places
- * already given and the other words joining with it.
- */
+/** The one-place check alone, for a Seed Word joining the Schedule against the places already given. */
 export function placeCollisions(days: readonly ScheduleDay[], index: RhymeIndex): PlaceCollision[] {
   return collisionsIn(days, puzzleReader(index));
 }
 
-/**
- * The day on a new pair, keeping its date, weekday and week. The figures are
- * re-measured the way curation and the Editor's Pass measure a Puzzle, and
- * recorded to the precision the Schedule was dealt with. Exported for the
- * Seed Word run's re-seed (`src/seedWordRun.ts`), which moves a day the same way.
- */
+/** The day on a new pair, keeping its date, weekday and week, with figures re-measured to the Schedule's precision. */
 export function rePin(index: RhymeIndex, day: ScheduleDay, seed: string, rhymeKey: RhymeKey): ScheduleDay {
   const facts = measureAnswers(index.buildPuzzle(index.pinSeed(seed, rhymeKey)).answers);
   return {
@@ -270,11 +217,7 @@ export function rePin(index: RhymeIndex, day: ScheduleDay, seed: string, rhymeKe
   };
 }
 
-/**
- * The lines the build prints, and that an unattended job's run report will
- * carry: what was repaired and by which step, what is Free Play, and what holds
- * two places. One line when there is nothing to say.
- */
+/** What the build prints: what was repaired and by which step, what is Free Play, what holds two places. */
 export function continuityLines(report: ContinuityReport): string[] {
   const { days, repairs, freePlay, collisions } = report;
   if (repairs.length === 0 && freePlay.length === 0 && collisions.length === 0) {
