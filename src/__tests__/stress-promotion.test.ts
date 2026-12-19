@@ -8,9 +8,7 @@
  * every reading the index had before is still there, still first.
  *
  * These tests assert a reading or a verdict, never the rule's internals. Each
- * limit pinned below is stated in full, with its measurement, in the rule's
- * docblock in `src/normalise.ts` — that is where the figures live, so they cannot
- * drift between two copies.
+ * limit pinned below is measured in ADR-0010's appendix, the figures' one home.
  */
 
 import { describe, expect, expectTypeOf, it } from "vitest";
