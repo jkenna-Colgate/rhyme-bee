@@ -1,35 +1,14 @@
 /**
- * The **Unconfirmed Rhymes**: words the Judge ruled a Rhyme on one Rhyme Key
- * that nobody has confirmed yet (GLOSSARY.md, ADR-0017 amended, ADR-0011
- * amended 2026-10-14). A listed word is accepted on its key without Points: the
- * player sees a Bonus Word, and no Score, Rank or Difficulty moves.
- *
- * ## Why the key is the pair
- *
- * The list is not a reading and not a Tier. A reading follows its word into
- * every Puzzle, and a Tier belongs to the word; an Unconfirmed Rhyme belongs to
- * the word aimed at one Rhyme Key, so `clique` listed for `trick` still scores
- * for `week`. It holds on every day that key is played, whichever word of the
- * family is the Seed Word (ADR-0001 amended).
- *
- * ## The format
- *
- * One Unconfirmed Rhyme per line, `#` comments and blanks ignored:
+ * The Unconfirmed Rhymes (ADR-0017 amended, ADR-0011 amended 2026-10-14). Not a
+ * reading and not a Tier: a line belongs to the word aimed at one Rhyme Key, so
+ * `clique` listed for `trick` still scores for `week`.
  *
  *     clique judge:claude-sonnet-4-5 overrule high IH K
  *     <word> <writer>                <ruling> <confidence> <rhyme key>
  *
- * The writer is one token naming who wrote the line (the Judge and its model,
- * for every line the landing step writes). The ruling and its confidence say
- * which row of ADR-0017's table made it: a `missing-reading` (the game had no
- * reading at all) or an `overrule` (it had one that misses the key). Both are
- * what the Editor's Pass shows beside the line. The Rhyme Key runs to the end of
- * the line, as in `data/declines.txt`, because a key contains spaces.
- *
- * A malformed line is **dropped and reported**, not thrown over. A dropped line
- * costs the player the verdict the engine would have given anyway, and the file
- * is written by an unattended job: a build that refused to run over one bad line
- * would stay broken with nobody there to mend it.
+ * The Rhyme Key runs to the end of the line, since it contains spaces. A
+ * malformed line is dropped and reported: an unattended job writes the file, and
+ * a build that refused one bad line would stay broken with nobody to mend it.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -57,12 +36,7 @@ export interface UnconfirmedRhyme {
 /** A single token: no whitespace, and no `#`, which would start a comment. */
 const TOKEN = /^[^\s#]+$/;
 
-/**
- * Serialise one Unconfirmed Rhyme as a single newline-terminated line, ready to
- * append. The word is normalised here so the file holds the one spelling the
- * adjudicator looks it up under. A writer that is not one token, or a key not
- * spelled like a Rhyme Key, throws: the line would not read back.
- */
+/** One newline-terminated line, the word normalised. A multi-token writer or a malformed key throws: it would not read back. */
 export function serialiseUnconfirmedRhyme(entry: UnconfirmedRhyme): string {
   const rhymeKey = entry.rhymeKey.trim();
   if (!TOKEN.test(entry.writer)) {
@@ -114,17 +88,9 @@ export function parseUnconfirmedRhymes(text: string): ParsedUnconfirmedRhymes {
 export interface AppliedUnconfirmedRhymes {
   /** The lines that stand: accepted without Points on their key. */
   kept: UnconfirmedRhyme[];
-  /**
-   * Lines whose word now rhymes on its key by itself. Confirming a line is the
-   * ordinary add (a reading in `data/supplement.dict`), which leaves the line
-   * with nothing to do; the build drops it rather than let it outlive its use.
-   */
+  /** Lines whose word now rhymes on its key by itself, as confirming by the ordinary add makes it; the build drops them. */
   stale: UnconfirmedRhyme[];
-  /**
-   * Lines whose word `data/demotions.txt` names, for either reason. A Demotion
-   * is the editor's ruling and a line is the Judge's, so the Demotion wins and
-   * the player receives its reason, as if the line were not there.
-   */
+  /** Lines whose word has a Demotion: the editor's ruling beats the Judge's, and the player gets the Demotion's reason. */
   demoted: UnconfirmedRhyme[];
   /** Lines that did not read, as written. */
   malformed: string[];
@@ -138,10 +104,7 @@ export interface UnconfirmedRhymeContext {
   demotedWords: ReadonlySet<string>;
 }
 
-/**
- * Apply the list over finished readings: parse it, then set aside every line a
- * Demotion overrules and every line that has gone stale.
- */
+/** Parse the list over finished readings, setting aside lines a Demotion overrules and lines gone stale. */
 export function applyUnconfirmedRhymes(
   text: string,
   { rhymesByItself, demotedWords }: UnconfirmedRhymeContext,
@@ -177,11 +140,10 @@ export interface ListedSeedWord {
 }
 
 /**
- * Every scheduled day whose Seed Word is on the list, on any Rhyme Key. Seed
- * Words and Unconfirmed Rhymes are kept apart (ADR-0012 amended): a listed Seed
- * Word would make every word of the other family an accepted guess on its own
- * day, since a Rhyme holds both ways. The build reports such a day rather than
- * repair it, because which side gives way is the editor's ruling.
+ * Scheduled days whose Seed Word is listed, on any key. A listed Seed Word would
+ * make the other family's words accepted guesses on its day, since a Rhyme holds
+ * both ways (ADR-0012 amended). Reported, not repaired: which side gives way is
+ * the editor's ruling.
  */
 export function listedSeedWords(
   days: readonly { date: string; seed: string }[],
@@ -196,13 +158,7 @@ export function listedSeedWords(
   return listed;
 }
 
-/**
- * The list with every line for one word on one Rhyme Key taken off, comments
- * and every other line kept as written. This is what a Decline does to an
- * Unconfirmed Rhyme (ADR-0017 amended): the word gets the engine's own verdict
- * on that key again. A line that does not read is left alone, as the build
- * leaves it.
- */
+/** The list without one word's lines on one key, all else kept as written: what a Decline does to an Unconfirmed Rhyme. */
 export function withoutUnconfirmed(text: string, word: string, rhymeKey: RhymeKey): { text: string; removed: number } {
   const target = normaliseWord(word);
   let removed = 0;
