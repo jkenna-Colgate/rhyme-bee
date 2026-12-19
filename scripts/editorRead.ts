@@ -1,28 +1,9 @@
 /**
- * Half of the Editor's Pass: **reading** a Daily Puzzle the night before it
- * goes live — the terminal's rendering of it. Printing the day's Answers and
- * Bonus Words in a shape the eye can scan. Writes nothing, anywhere.
- *
- * Without this there is no way to see tomorrow's Puzzle at all: the date comes
- * from the player's own local calendar (ADR-0013) and there is no override
- * anywhere in the app. The readout is shaped for scanning against a third-party
- * rhyme list in another window — alphabetical, in columns — because that is the
- * comparison that finds the missing word, and it is done by eye.
- *
- * *What* a day is now lives in `editorDay.ts` and arrives here as a value; this
- * module decides only how it looks, and is one renderer of two (#150). The
- * failure cases arrive the same way, and this is where they become a non-zero
- * exit — the browser renders them instead. The schedule/index agreement check
- * that nothing else performs (#126) is a case in that value, not a throw caught
- * here.
- *
- * This module never writes `data/schedule.json`. An audition prints a line to
- * paste; the schedule stays the hand-edited reviewed artifact ADR-0012 requires.
- *
- * An imperative shell carrying no game logic of its own, and left untested
- * exactly as `play`, `build-index` and `histogram` are — every figure it prints
- * comes from the tested core (`readScheduledDay`, `measureAnswers`,
- * `checkDayDrift`, `buildPuzzle`).
+ * The terminal's rendering of the Editor's Pass read: a day's Answers and Bonus
+ * Words in alphabetical columns, for scanning against a third-party rhyme list.
+ * Writes nothing; an audition prints a schedule line to paste, since the
+ * Schedule is hand-edited (ADR-0012). The day is a value from `editorDay.ts`;
+ * its failure cases become a non-zero exit here.
  */
 
 import { resolve } from "node:path";
@@ -39,11 +20,7 @@ import { readScheduledDay, type UnpinnableDayReadout } from "./editorDay.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { fail, message, root } from "./editorShell.ts";
 
-/**
- * The built index, loaded on first use. `add` never needs it — it reads the
- * pinned sources directly, as the supplement tooling does — and the artifact is
- * megabytes.
- */
+/** Loaded on first use: `add` never needs it, and the artifact is megabytes. */
 let loaded: RhymeIndex | undefined;
 function builtIndex(): RhymeIndex {
   loaded ??= loadRhymeIndex(indexArtifactPath(resolve(root, "dist-data")));
@@ -54,9 +31,7 @@ function builtIndex(): RhymeIndex {
 
 /** One scheduled day, checked against the bands it was dealt from. */
 export function readDay(schedule: Schedule, date: string): void {
-  // `builtIndex` unopened, not `builtIndex()`: a date outside the run is
-  // answered without reading the artifact, as it was before the readout became
-  // a value.
+  // Unopened: a date off the run is answered without reading the artifact.
   const readout = readScheduledDay(builtIndex, schedule, date);
 
   if (readout.outcome === "not-scheduled") {
@@ -75,11 +50,7 @@ export function readDay(schedule: Schedule, date: string): void {
   printWords(readout.answers, readout.bonusWords);
 }
 
-/**
- * A Seed Word that is not on the schedule, so a replacement can be read before
- * it is committed to. The pasteable entry is the point: it saves the editor
- * hand-typing a Rhyme Key in ARPAbet and forgetting the counts beside it.
- */
+/** A Seed Word off the schedule, read before committing to it, with a pasteable entry so the Rhyme Key is not hand-typed. */
 export function audition(schedule: Schedule, seed: string): void {
   let pinned: SeedWord;
   try {
@@ -152,11 +123,7 @@ function printDrift(drift: DayDrift): void {
   console.log(`  Band membership is advisory after review (ADR-0012) — this is for your eye.`);
 }
 
-/**
- * Typed on the one field the columns read, so the day's payload and an
- * audition's raw `PuzzleEntry` list both render through this rather than one of
- * them being converted to suit the printer.
- */
+/** Typed on the one field the columns read, so a day's payload and an audition's `PuzzleEntry` list both render. */
 function printWords(answers: Listable[], bonusWords: Listable[]): void {
   console.log("");
   console.log(`  Answers (${answers.length})`);
@@ -174,11 +141,7 @@ const TERMINAL_WIDTH = process.stdout.columns ?? 80;
 const INDENT = "    ";
 const GUTTER = 2;
 
-/**
- * Alphabetical, and across the row rather than down the column, so the eye can
- * run a scheduled Puzzle's Answers against an alphabetical third-party list and
- * see the gap. One word per line puts a hundred-Answer Puzzle off the screen.
- */
+/** Across the row, so the eye can run the list against an alphabetical one and see the gap. */
 function printColumns(entries: Listable[]): void {
   const words = entries.map((e) => e.word).sort((a, b) => a.localeCompare(b));
   if (words.length === 0) {
@@ -194,11 +157,8 @@ function printColumns(entries: Listable[]): void {
 }
 
 /**
- * The agreement check, rendered. A scheduled Seed the built index cannot pin to
- * the key the schedule records is the failure that reaches players as a silent
- * Free Play, so it is the one thing here that must be impossible to skim past —
- * on a terminal that means stderr and a non-zero exit rather than a line in the
- * scroll. The browser ranks the same case above drift instead.
+ * An unpinnable Seed reaches players as a silent Free Play, so on a terminal it
+ * goes to stderr with a non-zero exit rather than a line in the scroll.
  */
 function failDisagreement(readout: UnpinnableDayReadout): never {
   fail(

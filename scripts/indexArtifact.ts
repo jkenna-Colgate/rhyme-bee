@@ -1,26 +1,12 @@
 /**
- * The built index is an **immutable, content-addressed artifact** (#117).
+ * The built index is an immutable, content-addressed artifact, `index-<hash>.json`,
+ * so the deploy can cache it forever and still reach every browser on the next
+ * deploy, and a player's judge can be named exactly (ADR-0013). This module is
+ * the one place that knows the naming shape.
  *
- * `build-index` writes it as `index-<hash>.json`, where the hash is taken over
- * the serialised bytes, so a rebuilt judge is a different filename rather than
- * the same filename with different contents. That is what lets the deploy serve
- * it with a long-lived immutable cache directive and still reach every browser
- * on the next deploy, and what lets the maintainer say exactly which judge a
- * given player saw. See ADR-0013.
- *
- * Beside it goes `index.manifest.json`, naming the current artifact. **The
- * manifest is generated and intentionally unused at runtime.** The web build
- * reads it here, on the maintainer's machine, and bakes the filename into the
- * bundle; the client never fetches it. It is kept because it is the documented
- * upgrade path to a split deploy, where the index and the bundle ship
- * separately — at which point adopting it is turning one constant into a
- * `fetch`. It is not dead code; do not delete it, and do not wire a runtime
- * fetch to it.
- *
- * This module is the one place that knows the naming shape. The offline scripts
- * that read the index (`play`, `histogram`, `build-schedule`) and the web build
- * config all resolve it through here, so none of them can disagree about which
- * artifact is current.
+ * `index.manifest.json` is generated and unused at runtime: the web build bakes
+ * the filename in. It is the upgrade path to a split deploy; do not delete it,
+ * and do not wire a runtime fetch to it.
  */
 
 import { createHash } from "node:crypto";
@@ -31,19 +17,14 @@ import { basename, resolve } from "node:path";
 export const MANIFEST_FILENAME = "index.manifest.json";
 
 /**
- * Deliberately not `index-manifest.json`: the deploy's cache rule for hashed
- * artifacts is the glob `/index-*.json`, and the manifest is the one mutable
- * file of the set. Keeping it off that glob keeps it off the immutable cache.
+ * Not `index-manifest.json`: the deploy's immutable cache rule is the glob
+ * `/index-*.json`, and the manifest is the one mutable file of the set.
  */
 const ARTIFACT_PATTERN = /^index-[0-9a-f]+\.json$/;
 
 /**
- * What the index was called before it was content-addressed. Builds from before
- * #117 left one behind, and it survived the sweep below because it does not
- * match the pattern — a stale copy of the whole index, inert but indistinguish-
- * able at a glance from the real one. A second, different judge lying beside the
- * current one is the kind of thing that later gets found and believed, so the
- * build clears it rather than leaving it to be recognised.
+ * The pre-hash name. Older builds left one behind, outside the sweep's pattern:
+ * a stale second judge that would be found and believed, so the build clears it.
  */
 const LEGACY_ARTIFACT_FILENAME = "index.json";
 
@@ -51,9 +32,8 @@ const LEGACY_ARTIFACT_FILENAME = "index.json";
 const HASH_LENGTH = 16;
 
 /**
- * Asked for when no index has been built yet. Nothing serves it, which is the
- * point: the shell's existing error state is a better answer in development
- * than a dev server that refuses to start. A production build refuses instead.
+ * Asked for when no index has been built. Nothing serves it, so the shell's
+ * error state shows in development; a production build refuses instead.
  */
 export const UNBUILT_ARTIFACT_FILENAME = "index-not-built.json";
 
@@ -71,11 +51,9 @@ export function artifactName(contents: string): IndexManifest {
 }
 
 /**
- * Write the artifact under its content-addressed name and the manifest beside
- * it, then drop indexes from earlier builds — both the content-addressed ones
- * and the pre-#117 `index.json`. The sweep is not tidiness: this directory is
- * where the offline scripts and the dev server look for *the* index, and a stale
- * 15 MB copy of a judge nobody is running is a thing to be believed by mistake.
+ * Writes the artifact and manifest, then drops earlier builds, the legacy
+ * `index.json` included. Not tidiness: this is where the scripts and the dev
+ * server look for the index, and a stale copy gets believed by mistake.
  */
 export function writeIndexArtifact(outDir: string, contents: string): IndexManifest {
   const manifest = artifactName(contents);
@@ -98,11 +76,7 @@ export function readIndexManifest(outDir: string): IndexManifest | null {
   return existsSync(resolve(outDir, manifest.index)) ? manifest : null;
 }
 
-/**
- * Absolute path of the current artifact, for the offline scripts that load it
- * directly. Throws rather than returning nothing, because every caller's only
- * recourse is the same one sentence.
- */
+/** Throws rather than returning nothing, because every caller's only recourse is the same sentence. */
 export function indexArtifactPath(outDir: string): string {
   const manifest = readIndexManifest(outDir);
   if (manifest === null) {
@@ -116,37 +90,14 @@ export function indexArtifactPath(outDir: string): string {
 // --- Is the built artifact still current? --------------------------------------
 
 /**
- * Every file `build-index.ts` reads, in the order that script reads them. Taken
- * from the code rather than from prose: this list is only useful if it is
- * complete, and a forgotten input is a fix that silently never ships.
+ * Every file `build-index.ts` reads; a forgotten one is a fix that silently
+ * never ships, and a test checks the list against the script.
  *
- * `data/schedule.json` is deliberately absent. It is read by the web bundle and
- * never by the Index (`bootPuzzle.ts` imports it into the bundle), so a Seed
- * Word swap needs a rebuild of the bundle and nothing else — which is the four
- * minutes this predicate exists to give back.
- *
- * Two of these (`words.txt`, `names.txt`) are gitignored and regenerable from
- * pinned upstream sources (ADR-0003), so on a fresh clone they may be absent
- * altogether. Absent counts as stale; see below.
- *
- * `tier-overrides.csv` (ADR-0015) is also here, but not on the same footing.
- * Every other file's absence is a *setup step not yet run* — the fresh clone
- * that has not generated `words.txt` yet is, in every real sense, a build that
- * cannot succeed until it does. A missing override file is different: ADR-0015
- * fixes it as a legitimate no-op, the same standing an *empty* file has, and
- * for a project with no Editor's Pass behind it yet that absence is not a
- * step still to run — it may never be. See `OPTIONAL_DATA_INPUTS` below for
- * how that changes what "absent" means for this one entry. `tier-moves.csv`
- * (#270) stands on the same footing: nothing has moved until Session Records
- * move something.
- *
- * `sources.sha256` (#272) is read by the build's source check rather than by
- * the manufacture, and is here for that reason: a pulled commit that re-pins a
- * source touches no source file, so without it the deploy would skip the
- * rebuild and ship the index built from the old bytes.
- *
- * A test reads the file names off `build-index.ts` and fails when one is missing
- * here, because a missing one is a fix that never ships.
+ * `data/schedule.json` is absent on purpose: only the web bundle reads it, so a
+ * Seed Word swap needs no index rebuild. `sources.sha256` is here because a
+ * re-pin touches no source file, and without it the deploy would ship an index
+ * built from the old bytes. `words.txt` and `names.txt` are gitignored and may be
+ * absent on a fresh clone, which counts as stale.
  */
 const DATA_INPUTS = [
   "sources.json",
@@ -164,40 +115,17 @@ const DATA_INPUTS = [
 ];
 
 /**
- * The one input whose absence is not itself news.
- *
- * The general rule below — "missing counts as stale" — exists to err toward
- * rebuilding whenever a stale-or-not question is unclear (see
- * `indexStaleness`'s own doc comment). For `tier-overrides.csv` it is not
- * unclear: a missing file and an empty one are the same fact, by ADR-0015's
- * own design, and the empty case is plainly not stale. Folding the missing
- * case into "stale" regardless would mean a project with no Editor's Pass yet
- * rebuilds the Index on *every* deploy, forever, defeating the one thing this
- * predicate exists to answer ("did anything actually change") for every other
- * input at the same time. So this file alone is exempted from the
- * missing-is-stale branch; it stays fully subject to the *other* branch —
- * once it exists, a newer mtime than the artifact is stale exactly like any
- * other input, which is what makes a rebuild after an Editor's Pass automatic.
+ * Absent is a legitimate no-op for these (ADR-0015), the same as empty, so they
+ * are exempt from missing-is-stale; otherwise a project with no overrides would
+ * rebuild on every deploy. A newer mtime still makes the index stale.
  */
 const OPTIONAL_DATA_INPUTS = new Set(["tier-overrides.csv", "tier-moves.csv"]);
 
 /**
- * The build's own source counts as an input.
- *
- * #134 specified data inputs only, which leaves a hole: a change to the code
- * that manufactures the index is not a data change, so an edit to a
- * normalisation rule or an affix would ship a bundle whose judge predates it,
- * silently. That is the exact failure the err-toward-rebuilding bias exists to
- * prevent, so it is closed here rather than left to be discovered.
- *
- * The sweep is every module in `src/` plus the two scripts the build is made
- * of, rather than the import graph `build-index.ts` actually pulls in.
- * Resolving imports would be more precise and is the wrong trade: the cost of
- * over-reaching is an occasional unnecessary rebuild during development,
- * and the cost of under-reaching reaches players. `src/` is the engine, and
- * nearly all of it is in that graph already. The rest of `scripts/` is not —
- * the play REPL and the Editor's Pass cannot change a verdict — so it is left
- * out, and an editor reading tomorrow's Puzzle does not pay for a rebuild.
+ * The build's own code is an input too: an edit to a Normalisation rule is no
+ * data change, and would otherwise ship a stale judge silently. All of `src/`
+ * rather than the import graph, because over-reaching costs a rebuild and
+ * under-reaching reaches players. The rest of `scripts/` cannot change a verdict.
  */
 const CODE_INPUTS = ["scripts/build-index.ts", "scripts/indexArtifact.ts"];
 const CODE_INPUT_DIR = "src";
@@ -235,15 +163,9 @@ export interface IndexStaleness {
 }
 
 /**
- * Whether the built index needs rebuilding: is any input newer than the
- * artifact, or missing, or is there no artifact at all.
- *
- * **The two errors are not symmetric, and this is not neutral between them.** A
- * checkout or a re-save bumps a timestamp and costs a wasted rebuild (timed in
- * `deploy.ts`). The
- * reverse — shipping a bundle whose judge lacks the fix just made — is silent
- * and reaches players, who have no way to see it. So anything unclear rebuilds:
- * a missing artifact, a missing input, an input whose timestamp merely ties.
+ * Whether any input is newer than the artifact, or missing, or there is no
+ * artifact. The errors are not symmetric: a wasted rebuild costs time, and a
+ * stale judge is silent and reaches players, so anything unclear rebuilds.
  */
 export function indexStaleness(root: string, outDir = resolve(root, "dist-data")): IndexStaleness {
   const manifest = readIndexManifest(outDir);
@@ -252,15 +174,11 @@ export function indexStaleness(root: string, outDir = resolve(root, "dist-data")
 
   for (const input of indexInputs(root)) {
     if (!existsSync(input)) {
-      // An optional input's absence is a stable, legitimate state (see
-      // `OPTIONAL_DATA_INPUTS`), not the "something is unclear" case the
-      // general rule below exists to catch — so it does not, on its own,
-      // make the build stale.
+      // An optional input's absence is a legitimate state, not an unclear one.
       if (OPTIONAL_DATA_INPUTS.has(basename(input))) continue;
       return { stale: true, reason: "missing-input", input };
     }
-    // `>=` rather than `>`: a same-millisecond tie is unresolvable, and the tie
-    // breaks toward rebuilding for the reason above.
+    // `>=`: a same-millisecond tie is unresolvable, so it breaks toward rebuilding.
     if (statSync(input).mtimeMs >= builtAt) return { stale: true, reason: "input-newer", input };
   }
   return { stale: false, reason: null };

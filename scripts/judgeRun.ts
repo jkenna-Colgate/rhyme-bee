@@ -1,10 +1,7 @@
 /**
- * The Judge's leg of a run, shared by `judge` and `synthetic-player` (#250):
- * read what the index knows about each word, send the rhyme prompt, ask the
- * wordhood question of the rulings that would act, and classify where each would
- * land. `landJudgeLeg` writes what the rulings earn (#266); the caller writes the
- * run report. The No False Accepts hunt asks the same two questions through
- * `askBoth` (#268), and so every call to the Judge is made and counted here.
+ * The Judge's leg of a run, shared by `judge`, `synthetic-player` and the No False
+ * Accepts hunt, so every call to the Judge is made and counted here. Calls the
+ * model; `landJudgeLeg` writes to `data/`, and the caller writes the run report.
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,7 +41,7 @@ import { callModel, inParallel, root } from "./modelCall.ts";
 /** The pinned model the Judge was measured on. It moves only in the yearly sitting ADR-0021 describes. */
 export const JUDGE_MODEL = "claude-sonnet-5-5";
 
-/** The Synthetic Player's model is a setting, and starts at Sonnet (#227). */
+/** The Synthetic Player's model is a setting, and starts at Sonnet. */
 export const DEFAULT_PLAYER_MODEL = "claude-sonnet-5-5";
 
 export function loadIndex(): RhymeIndex {
@@ -130,10 +127,9 @@ export function readRulings(): JudgeRulingRecord[] {
 }
 
 /**
- * Land a leg's rulings (#266): what each earns, written to the game's data,
- * and every ruling recorded so it is never sent again. The record is written
- * last, so a run that stops part way sends again what it had not yet recorded.
- * The index is not rebuilt here.
+ * Writes what each ruling earns to the game's data, then records every ruling so
+ * it is never sent again. The record is written last, so a run that stops part
+ * way resends what it had not recorded. Does not rebuild.
  */
 export function landJudgeLeg(leg: JudgeLeg, opts: { model: string; date: string }): Landings {
   const landings = land(leg.items, { ...opts, scheduledSeeds: new Set(scheduledDays().map((d) => d.seed)) });
@@ -199,7 +195,7 @@ export interface JudgedItem extends JudgeItem {
 export interface JudgeCalls {
   rhyme: number;
   wordhood: number;
-  /** Counted only by a leg that asks the Tier question (#295), so no other run report changes shape. */
+  /** Counted only by a leg that asks the Tier question, so no other run report changes shape. */
   tier?: number;
   fromCache: number;
 }
@@ -281,11 +277,9 @@ function askWordhood(words: readonly string[], opts: CallOptions, tally: Tally):
 }
 
 /**
- * The Tier question (#295), of each word once against the Seed Word it was
- * written in for, `TIER_BATCH` words a call. Asked only of the words a Batch
- * wrote in with no knownness, and landing nothing: the answer is the
- * maintainer's default on the ruling list. A word whose reply did not read is
- * a `no-ruling`.
+ * The Tier question, of each word against the Seed Word it was written in for.
+ * Asked only of words a Batch wrote in with no knownness; it lands nothing, being
+ * the maintainer's default on the ruling list.
  */
 export async function askTier(
   pairs: readonly JudgedPair[],
@@ -298,11 +292,7 @@ export async function askTier(
   return { rulings, calls: tally.calls, answeredBy: [...tally.answeredBy].sort() };
 }
 
-/**
- * Both of the Judge's questions, of every pair and every word, with no ruling
- * classified: what the No False Accepts hunt asks of a scored Answer (#268),
- * where nothing the Judge rules lands by itself.
- */
+/** Both questions with nothing classified, for the No False Accepts hunt, where nothing the Judge rules lands by itself. */
 export async function askBoth<T extends JudgedPair & { rhymeKey: RhymeKey }>(
   pairs: readonly T[],
   opts: CallOptions,

@@ -1,30 +1,12 @@
 /**
- * The pure half of the Appeal pull: what counts as a credential, and which
- * of the bucket's objects are new to the candidate queue.
+ * The pure half of the Appeal pull: what counts as a credential, and which of
+ * the bucket's objects are new to `data/supplement-candidates.jsonl`. Each object
+ * body is already `serialiseCandidate` output, so appending bodies yields lines
+ * `parseCandidates` reads unchanged.
  *
- * Deployed, a player tapping "should count" writes one R2 object per Appeal
- * (#119). This is the maintainer end of that: the objects come back down and
- * land in the *existing* queue, `data/supplement-candidates.jsonl`, exactly as
- * the dev-only button would have written them. Nothing new is invented on the
- * way — each object body is already `serialiseCandidate` output, so appending
- * the bodies in listing order yields JSON Lines that `parseCandidates` reads
- * unchanged, and the Candidate Queue in the Editor's Pass never learns where a
- * record came from.
- *
- * Nothing here adjudicates, and nothing here judges. The verdict was reached in
- * the player's browser and stays there (ADR-0013); this moves a report *about* a
- * verdict from one queue to another.
- *
- * **A record's identity is its object key.** `candidateKey` derives that key from
- * the record itself, so the queue is self-describing about what has already been
- * pulled — no ledger file to drift out of step with it. Running the pull twice
- * therefore appends nothing the second time, because every key it lists is a key
- * the queue can already derive. **Judging does not change that** (#182): the
- * queue is append-only and no path in the tool empties it, so a record stays
- * derivable after it has been judged. That is what retired the archive file the
- * pull used to consult alongside the queue — a Candidate is resolved by the
- * Rhyme Index rhyming its word, not by being moved out of the file, so there is
- * one history to read rather than two.
+ * A record's identity is its object key, derived from the record itself
+ * (`candidateKey`), so the queue says what has been pulled with no ledger to
+ * drift. The queue is append-only, so a second pull appends nothing.
  */
 
 import {
@@ -34,16 +16,13 @@ import {
   type SupplementCandidate,
 } from "../src/supplementCandidate.ts";
 
-/** The bucket the Appealed words land in — settled by #114, not inferred. */
+/** The bucket the Appealed words land in. */
 export const APPEAL_BUCKET = "rhyme-bee-flags";
 
 /**
- * What the pull needs to read the bucket from this machine. A **scoped,
- * read-only R2 API token** (#114, Step 8), not the account login: the OAuth
- * scopes `wrangler login` grants cover Workers, KV, D1 and others but include no
- * R2 scope at all, so the login cannot read the bucket. The Worker's own
- * `APPEAL_QUEUE` binding is no help either — a binding only exists inside the
- * Worker, and this runs here.
+ * A scoped, read-only R2 API token, not the account login: `wrangler login`'s
+ * OAuth scopes include no R2 scope, and the Worker's binding exists only inside
+ * the Worker.
  */
 export interface R2Credentials {
   accountId: string;
@@ -55,29 +34,17 @@ export interface R2Credentials {
 const REQUIRED = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"] as const;
 
 /**
- * What may appear in the two settings that are interpolated into the request
- * URL. `signGet` builds its host out of the account id and its path out of the
- * bucket, so a `/`, `@` or `:` in either would quietly point a signed,
- * credentialed request at some other host. Neither value is attacker-supplied —
- * both come from the maintainer's own environment — so this is not a hole being
- * closed; it makes "the destination is fixed" something the code checks rather
- * than something it assumes, and turns a typo into a named error instead of an
- * opaque `SignatureDoesNotMatch`.
- *
- * Deliberately not pinned to Cloudflare's 32-hex account id: what matters is
- * that the value cannot restructure a URL, not that it matches today's format.
+ * The account id and bucket are interpolated into the signed request URL, so a
+ * `/`, `@` or `:` would point a credentialed request at another host. Checked so
+ * a typo is a named error rather than `SignatureDoesNotMatch`. Not pinned to
+ * Cloudflare's current id format.
  */
 const URL_SAFE = /^[A-Za-z0-9-]+$/;
 
 /**
- * Read `KEY=value` settings out of a local credentials file. Blank lines, `#`
- * comments and any line without an `=` are skipped, so a file that is half prose
- * note and half settings still reads — a missing setting is reported by
- * `readCredentials` with instructions, which is far kinder than a parse error
- * pointing at a line the maintainer wrote to themselves.
- *
- * `export ` prefixes and surrounding quotes are tolerated, so the same file can
- * be `source`d from a shell.
+ * `KEY=value` lines; blank lines, `#` comments and lines without `=` are skipped,
+ * so a file half prose still reads. `export ` and quotes are tolerated so the
+ * file can be `source`d.
  */
 export function parseEnvFile(text: string): Record<string, string> {
   const settings: Record<string, string> = {};
@@ -101,10 +68,8 @@ export function parseEnvFile(text: string): Record<string, string> {
 }
 
 /**
- * Resolve the credentials, or refuse with an error that says where to get each
- * missing piece. Refusing loudly matters more here than usual: the pull's other
- * failure mode is silence, and a maintainer who cannot tell "no credential" from
- * "no Appeals today" will read an empty batch as good news.
+ * Refuses loudly, saying where to get each missing piece: a maintainer who cannot
+ * tell "no credential" from "no Appeals today" reads an empty pull as good news.
  */
 export function readCredentials(settings: Record<string, string | undefined>): R2Credentials {
   const value = (name: string): string => (settings[name] ?? "").trim();
@@ -161,26 +126,20 @@ export interface AppealObject {
 }
 
 export interface PullSelection {
-  /** The candidates new to the queue, in listing order — chronological. */
+  /** The candidates new to the queue, in listing order, which is chronological. */
   added: SupplementCandidate[];
   /** Precisely what to append: JSON Lines the existing queue reader accepts. */
   append: string;
   /** Keys whose body held no readable candidate. */
   unreadable: string[];
-  /** Keys no record in their own body derives — the format drift #120 fears. */
+  /** Keys no record in their own body derives: format drift between the two ends. */
   misfiled: string[];
 }
 
 /**
- * Choose what to append. Objects already represented in `held` are passed over,
- * which is what makes a second run a no-op, and duplicates *within* one batch are
- * collapsed the same way.
- *
- * A key that no record in its own body derives is reported rather than dropped.
- * That is the one disagreement between the writing end and this one that would
- * otherwise be silent — if the two ever drift, a pull returns nothing and looks
- * exactly like a quiet day — so it is surfaced, while the record itself is still
- * kept. The record is the report; the key is only where it was filed.
+ * Objects already in `held`, and duplicates within one pull, are passed over. A
+ * key its own body does not derive is reported but its record kept: if the two
+ * ends drift, a pull would otherwise look exactly like a quiet day.
  */
 export function selectNewCandidates(
   objects: readonly AppealObject[],
@@ -217,12 +176,7 @@ export function selectNewCandidates(
   };
 }
 
-/**
- * The object keys a queue's records account for. One queue is the whole history:
- * the file is append-only and nothing empties it, so every record the maintainer
- * has ever pulled is still in it and a key it derives is a record not to fetch
- * again.
- */
+/** Every record ever pulled is still in the append-only queue, so a key it derives is not fetched again. */
 export function candidateKeysIn(queue: string): Set<string> {
   const keys = new Set<string>();
   for (const candidate of parseCandidates(queue)) keys.add(candidateKey(candidate));
