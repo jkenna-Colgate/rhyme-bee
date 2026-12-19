@@ -31,7 +31,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CandidateQueueReadout } from "../../../scripts/editorCandidates.ts";
 import { EDITOR_CANDIDATES_PATH } from "../endpoints.ts";
-import { readEndpointResponse } from "./fetchError.ts";
+import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface CandidateQueueState {
   queue: CandidateQueueReadout | null;
@@ -70,15 +70,8 @@ export function useCandidateQueue(): CandidateQueueState {
         setError(null);
         setQueue(result.body);
       } catch (cause) {
-        // Deliberately not `endpointFailure`, whose sentence ends "Nothing was
-        // written." Nothing is ever written from this route, so the reassurance
-        // would be answering a question nobody asked.
         if (!current) return;
-        setError(
-          cause instanceof Error
-            ? `${cause.message} — is the dev server still running?`
-            : "The Candidate Queue endpoint could not be reached.",
-        );
+        setError(endpointFailure(cause, "Candidate Queue", null));
       } finally {
         if (current) setLoading(false);
       }

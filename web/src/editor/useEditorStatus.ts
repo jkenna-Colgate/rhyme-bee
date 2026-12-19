@@ -47,7 +47,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { EDITOR_STATUS_PATH } from "../endpoints.ts";
-import { readEndpointResponse } from "./fetchError.ts";
+import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 import type { EditorStatus } from "./status.ts";
 
 export interface EditorStatusState {
@@ -85,16 +85,8 @@ export function useEditorStatus(): EditorStatusState {
         setError(null);
         setStatus(result.body);
       } catch (cause) {
-        // Deliberately not `endpointFailure`, whose sentence ends "Nothing was
-        // written." That reassurance is for the routes that write; here it
-        // would be answering a question nobody asked, on the one route in the
-        // pass that could not write if it tried.
         if (!current) return;
-        setError(
-          cause instanceof Error
-            ? `${cause.message} — is the dev server still running?`
-            : "The status endpoint could not be reached.",
-        );
+        setError(endpointFailure(cause, "status", null));
       }
     })();
 

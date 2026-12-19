@@ -35,8 +35,6 @@ import type { TierPickerState, TierWriteResult } from "./retier.ts";
 
 export interface TierPicker {
   state: TierPickerState | null;
-  /** A judgement in flight, so the word clicked can say it is being written. */
-  writing: string | null;
   /** A request that produced no state, or a write the file refused. */
   error: string | null;
   /** The last judgement recorded, kept on screen until the next one or a day change. */
@@ -52,7 +50,6 @@ export interface TierPicker {
 
 export function useTierPicker(date: string | null): TierPicker {
   const [state, setState] = useState<TierPickerState | null>(null);
-  const [writing, setWriting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recorded, setRecorded] = useState<TierWriteResult | null>(null);
 
@@ -105,7 +102,6 @@ export function useTierPicker(date: string | null): TierPicker {
       // instead the case where there is no readout at all, and with no readout
       // there are no words and no button to have called this.
       if (date === null) return;
-      setWriting(word);
       setError(null);
       try {
         const response = await fetch(`${EDITOR_TIER_PATH}?date=${date}`, {
@@ -123,12 +119,10 @@ export function useTierPicker(date: string | null): TierPicker {
         setState(result.state);
       } catch (cause) {
         setError(endpointFailure(cause, "Tier"));
-      } finally {
-        setWriting(null);
       }
     },
     [date],
   );
 
-  return { state, writing, error, recorded, judge };
+  return { state, error, recorded, judge };
 }
