@@ -24,8 +24,6 @@
 # that is.
 heirship judge:claude-sonnet-5-5 missing-reading medium IH P
 eldership judge:claude-sonnet-5-5 missing-reading medium IH P
-sisterhood judge:claude-sonnet-5-5 overrule high UH D
-priesthood judge:claude-sonnet-5-5 overrule high UH D
 hussar judge:claude-sonnet-5-5 overrule high AA R
 scimitar judge:claude-sonnet-5-5 missing-reading medium AA R
 pulsar judge:claude-sonnet-5-5 overrule high AA R
@@ -40,13 +38,11 @@ bluegown judge:claude-sonnet-5-5 missing-reading medium AW N
 undersighted judge:claude-sonnet-5-5 missing-reading medium AY T AH D
 coleslaws judge:claude-sonnet-5-5 missing-reading medium AA Z
 entrance judge:claude-sonnet-5-5 overrule high AE N S
-decoys judge:claude-sonnet-5-5 overrule high OY Z
 envoys judge:claude-sonnet-5-5 overrule high OY Z
 involuntarily judge:claude-sonnet-5-5 overrule high EH R AH L IY
 revolutionarily judge:claude-sonnet-5-5 overrule high EH R AH L IY
 imaginarily judge:claude-sonnet-5-5 overrule high EH R AH L IY
 beelzebub judge:claude-sonnet-5-5 missing-reading medium AH B
-twang judge:claude-sonnet-5-5 overrule high AE NG
 chimpanzees judge:claude-sonnet-5-5 overrule high IY Z
 refugees judge:claude-sonnet-5-5 overrule high IY Z
 buoys judge:claude-sonnet-5-5 overrule high OY Z
@@ -59,7 +55,6 @@ legendarily judge:claude-sonnet-5-5 missing-reading medium EH R AH L IY
 elementarily judge:claude-sonnet-5-5 missing-reading medium EH R AH L IY
 complementarily judge:claude-sonnet-5-5 missing-reading medium EH R AH L IY
 parliamentarily judge:claude-sonnet-5-5 missing-reading medium EH R AH L IY
-sows judge:claude-sonnet-5-5 overrule high AW Z
 kowtows judge:claude-sonnet-5-5 missing-reading medium AW Z
 bibliographic judge:claude-sonnet-5-5 overrule high AE F AH K
 menopause judge:claude-sonnet-5-5 overrule high AA Z

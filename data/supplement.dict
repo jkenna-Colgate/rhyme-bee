@@ -1281,6 +1281,138 @@ watchmen W AA1 CH M AH0 N
 woodsman W UH1 D Z M AH0 N
 yokel Y OW1 K AH0 L
 
+# --- Corrections (a full last vowel before one Z or D, which stress promotion skips, #353) ---
+#
+# Stress promotion never stresses a last vowel closed by a lone Z or D, because that is
+# nearly always a regular ending (`cities`, `married`). Each word below is said with a beat
+# there, so it keeps every reading it had and gains one with secondary stress on that vowel.
+# The four in `-ify` end in the vowel itself, which promotion skips too. `counterclockwise`
+# leaves out the upstream reading with its t dropped, as the ruling above asks (#299).
+
+bioflavonoid B AY2 OW0 F L EY1 V AH0 N OY0 D
+bioflavonoid(2) B AY2 OW0 F L EY1 V AH0 N OY2 D
+colloid K AA1 L OY0 D
+colloid(2) K AA1 L OY2 D
+conchoid K AA1 N CH OY0 D
+conchoid(2) K AA1 N CH OY2 D
+ellipsoid IH0 L IH1 P S OY0 D
+ellipsoid(2) IH0 L IH1 P S OY2 D
+fibroid F AY1 B R OY0 D
+fibroid(2) F AY1 B R OY2 D
+geoid JH IY1 OY0 D
+geoid(2) JH IY1 OY2 D
+haploid HH AE1 P L OY0 D
+haploid(2) HH AE1 P L OY2 D
+placoid P L AE1 K OY0 D
+placoid(2) P L AE1 K OY2 D
+retinoid R EH1 T IH0 N OY0 D
+retinoid(2) R EH1 T IH0 N OY2 D
+tabloid T AE1 B L OY0 D
+tabloid(2) T AE1 B L OY2 D
+thyroid TH AY1 R OY0 D
+thyroid(2) TH AY1 R OY2 D
+typhoid T AY1 F OY0 D
+typhoid(2) T AY1 F OY2 D
+cauterize K AO1 T ER0 AY0 Z
+cauterize(2) K AO1 T ER0 AY2 Z
+counterclockwise K AW2 N T ER0 K L AO1 K W AY0 Z
+counterclockwise(2) K AW2 N T ER0 K L AO1 K W AY2 Z
+dehumanize D IH0 HH Y UW1 M AH0 N AY0 Z
+dehumanize(2) D IH0 HH Y UW1 M AH0 N AY2 Z
+dehumidifies D IY0 HH Y UW0 M IH1 D AH0 F AY0 Z
+dehumidifies(2) D IY0 HH Y UW0 M IH1 D AH0 F AY2 Z
+emulsifies IH0 M AH1 L S AH0 F AY0 Z
+emulsifies(2) IH0 M AH1 L S AH0 F AY2 Z
+excise EH0 K S AY1 S
+excise(2) EH1 K S AY0 Z
+excise(3) EH1 K S AY2 Z
+immortalize IH2 M AO1 R T AH0 L AY0 Z
+immortalize(2) IH2 M AO1 R T AH0 L AY2 Z
+individualize IH2 N D IH0 V IH1 JH UW0 AH0 L AY0 Z
+individualize(2) IH2 N D IH0 V IH1 JH AH0 L AY0 Z
+individualize(3) IH2 N D IH0 V IH1 JH UW0 AH0 L AY2 Z
+individualize(4) IH2 N D IH0 V IH1 JH AH0 L AY2 Z
+pluralize P L UH1 R AH0 L AY0 Z
+pluralize(2) P L UH1 R AH0 L AY2 Z
+prophesies P R AA1 F AH0 S AY0 Z
+prophesies(2) P R AA1 F AH0 S AY2 Z
+reindustrialize R IY0 IH0 N D AH1 S T R IY0 AH0 L AY0 Z
+reindustrialize(2) R IY0 IH0 N D AH1 S T R IY0 AH0 L AY2 Z
+strategize S T R AE1 T AH0 JH AY0 Z
+strategize(2) S T R AE1 T AH0 JH AY2 Z
+uprise AH1 P R AY0 Z
+uprise(2) AH1 P R AY2 Z
+victimize V IH1 K T AH0 M AY0 Z
+victimize(2) V IH1 K T AH0 M AY2 Z
+chloride K L AO1 R AY0 D
+chloride(2) K L AO1 R AY2 D
+dehumidified D IY0 HH Y UW0 M IH1 D AH0 F AY0 D
+dehumidified(2) D IY0 HH Y UW0 M IH1 D AH0 F AY2 D
+emulsified IH0 M AH1 L S AH0 F AY0 D
+emulsified(2) IH0 M AH1 L S AH0 F AY2 D
+hydroxide HH AY0 D R AA1 K S AY0 D
+hydroxide(2) HH AY0 D R AA1 K S AY2 D
+monoxide M AH0 N AA1 K S AY0 D
+monoxide(2) M AH0 N AA1 K S AY2 D
+nitride N AY1 T R AY0 D
+nitride(2) N AY1 T R AY2 D
+rarefied R EH1 R AH0 F AY0 D
+rarefied(2) R EH1 R AH0 F AY2 D
+recertified R IY0 S ER1 T IH0 F AY0 D
+recertified(2) R IY0 S ER1 T IH0 F AY2 D
+rodenticide R OW0 D EH1 N T IH0 S AY0 D
+rodenticide(2) R OW0 D EH1 N T IH0 S AY2 D
+russified R AH1 S AH0 F AY0 D
+russified(2) R AH1 S AH0 F AY2 D
+vilified V IH1 L AH0 F AY0 D
+vilified(2) V IH1 L AH0 F AY2 D
+dehumidify D IY0 HH Y UW0 M IH1 D AH0 F AY0
+dehumidify(2) D IY0 HH Y UW0 M IH1 D AH0 F AY2
+emulsify IH0 M AH1 L S AH0 F AY0
+emulsify(2) IH0 M AH1 L S AH0 F AY2
+rarefy R EH1 R AH0 F AY0
+rarefy(2) R EH1 R AH0 F AY2
+recertify R IY0 S ER1 T AH0 F AY0
+recertify(2) R IY0 S ER1 T AH0 F AY2
+conehead K OW1 N HH EH0 D
+conehead(2) K OW1 N HH EH2 D
+forehead F AO1 R HH EH0 D
+forehead(2) F AO1 R HH EH2 D
+moped M OW1 P T
+moped(2) M OW1 P EH0 D
+moped(3) M OW1 P EH2 D
+decoys D IY1 K OY0 Z
+decoys(2) D IY1 K OY2 Z
+turquoise T ER1 K W OY0 Z
+turquoise(2) T ER1 K W OY2 Z
+priesthood P R IY1 S T HH UH0 D
+priesthood(2) P R IY1 S T HH UH2 D
+sisterhood S IH1 S T ER0 HH UH0 D
+sisterhood(2) S IH1 S T ER0 HH UH2 D
+bandaid B AE1 N D EY0 D
+bandaid(2) B AE1 N D EY2 D
+electrode IH2 L EH1 K T R OW0 D
+electrode(2) IH2 L EH1 K T R OW2 D
+metamorphose M EH2 T AH0 M AO1 R F OW0 Z
+metamorphose(2) M EH2 T AH0 M AO1 R F OW2 Z
+vicissitude V IH2 S IH1 S IH0 T UW0 D
+vicissitude(2) V IH2 S IH1 S IH0 T UW2 D
+godspeed G AA1 D S P IY0 D
+godspeed(2) G AA1 D S P IY2 D
+monad M OW1 N AE0 D
+monad(2) M OW1 N AE2 D
+saturdays S AE1 T ER0 D IY0 Z
+saturdays(2) S AE1 T ER0 D EY0 Z
+saturdays(3) S AE1 T ER0 D EY2 Z
+thursdays TH ER1 Z D EY0 Z
+thursdays(2) TH ER1 Z D IY0 Z
+thursdays(3) TH ER1 Z D EY2 Z
+
+# immortalizer, victimizer (#353): the build derived both from their verbs, and refuses a stem
+# whose readings differ in stress, as the verbs' now do. The reading each had is kept here.
+immortalizer IH2 M AO1 R T AH0 L AY0 Z ER0
+victimizer V IH1 K T AH0 M AY0 Z ER0
+
 # --- Adds by the Judge: a Missing Reading ruled a Rhyme at high confidence, its
 # reading reaching the Rhyme Key and the word found to be a word (ADR-0011,
 # amended 2026-10-14). Written with nobody reviewing them; see data/judge-runs/. ---

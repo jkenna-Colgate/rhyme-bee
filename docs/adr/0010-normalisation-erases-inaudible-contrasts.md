@@ -193,7 +193,7 @@ figures were not re-measured after it.
   `married` with `deed` (84), `values` with `shoes` (19). The limit excludes 991
   words, about 45 of which would have been right (`thyroid` for `void`,
   `victimize` for `size`, `chloride` for `side`, `forehead` for `bed`); #353
-  tracks them.
+  gave those words readings in the supplement.
 
 Where the 729 went: `-ate` words joining `ate` (+61: `candidate`, `phosphate`,
 `template`, `vibrate`), `-ule` joining `cool` (+42, before the amendment took the

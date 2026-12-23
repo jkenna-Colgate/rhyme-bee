@@ -630,3 +630,63 @@ describe("the weak endings stress promotion stressed (#298)", () => {
     expect(after.adjudicate(after.pinSeed(seed), word).outcome).toBe("answer");
   });
 });
+
+describe("the endings stress promotion's coda limit skips (#353)", () => {
+  const UPSTREAM: [string, Pronunciation[]][] = [
+    ["thyroid", [["TH", "AY1", "R", "OY0", "D"]]],
+    ["moped", [["M", "OW1", "P", "T"], ["M", "OW1", "P", "EH0", "D"]]],
+    ["excise", [["EH0", "K", "S", "AY1", "S"], ["EH1", "K", "S", "AY0", "Z"]]],
+    ["thursdays", [["TH", "ER1", "Z", "D", "EY0", "Z"], ["TH", "ER1", "Z", "D", "IY0", "Z"]]],
+    ["victimize", [["V", "IH1", "K", "T", "AH0", "M", "AY0", "Z"]]],
+    ["cities", [["S", "IH1", "T", "IY0", "Z"]]],
+    ["married", [["M", "EH1", "R", "IY0", "D"]]],
+    ["arrows", [["EH1", "R", "OW0", "Z"]]],
+    ["void", [["V", "OY1", "D"]]],
+    ["head", [["HH", "EH1", "D"]]],
+    ["size", [["S", "AY1", "Z"]]],
+    ["days", [["D", "EY1", "Z"]]],
+    ["bees", [["B", "IY1", "Z"]]],
+    ["deed", [["D", "IY1", "D"]]],
+    ["nose", [["N", "OW1", "Z"]]],
+  ];
+  // No reading of its own: the build derives one from `victimize`.
+  const words = [...UPSTREAM.map(([w]) => w), "victimizer"];
+  const upstream: TestInputs = {
+    pronunciations: UPSTREAM,
+    words,
+    prevalence: words.map((w): [string, number] => [w, 2.4]),
+  };
+  const committed = readFileSync(
+    fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
+    "utf8",
+  );
+  const before = makeTestIndex(upstream);
+  const after = makeTestIndex({ ...upstream, supplement: committed });
+
+  it.each([
+    ["thyroid", "void"],
+    ["moped", "head"],
+    ["excise", "size"],
+    ["victimize", "size"],
+    ["thursdays", "days"],
+  ])("scores %s for %s once the supplement is read, and not before", (word, seed) => {
+    expect(before.adjudicate(before.pinSeed(seed), word).outcome).not.toBe("answer");
+    expect(after.adjudicate(after.pinSeed(seed), word).outcome).toBe("answer");
+  });
+
+  it.each(["thyroid", "moped", "excise", "victimize", "thursdays", "victimizer"])(
+    "keeps every Rhyme Key %s had",
+    (word) => {
+      expect(before.rhymeKeysOf(word)).not.toEqual([]);
+      expect(after.rhymeKeysOf(word)).toEqual(expect.arrayContaining(before.rhymeKeysOf(word)));
+    },
+  );
+
+  it.each([
+    ["cities", "bees"],
+    ["married", "deed"],
+    ["arrows", "nose"],
+  ])("leaves the inflection %s unscored for %s", (word, seed) => {
+    expect(after.adjudicate(after.pinSeed(seed), word).outcome).not.toBe("answer");
+  });
+});
