@@ -1,9 +1,5 @@
-/**
- * Checks the comment lines a change adds against the Comments rule in AGENTS.md.
- *
- *   npx tsx scripts/checkComments.ts --base main [--head HEAD] [--github] [--strict]
- *   node scripts/checkCommentsHook.mjs --hook   (a PostToolUse payload on stdin)
- */
+// npx tsx scripts/checkComments.ts --base main [--head HEAD] [--github] [--strict]
+// node scripts/checkCommentsHook.mjs --hook   (a PostToolUse payload on stdin)
 
 import { text } from "node:stream/consumers";
 import { parseArgs } from "node:util";
