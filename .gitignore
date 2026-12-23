@@ -3,9 +3,11 @@
 .idea/
 
 # Agent skill folders and local Claude Code state. Skills are installed per
-# user, not vendored here: a copy is symlinked, which breaks on Windows.
+# user, not vendored here: a copy is symlinked, which breaks on Windows. The
+# project's own hook is the one thing under .claude/ that every clone needs.
 .agents/
-.claude/
+.claude/*
+!.claude/settings.json
 
 # Scratch. Drafts and working notes a skill writes on the way to a real
 # artifact: a ticket body before it is filed, a spec before it is published.

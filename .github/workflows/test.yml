@@ -25,7 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # A pull request is checked out merged into its base, so with two commits
+      # fetched HEAD^1 is the base and `git diff HEAD^1 HEAD` is the change.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Name the pull request's base
+        if: github.event_name == 'pull_request'
+        run: echo "BASE_SHA=$(git rev-parse HEAD^1)" >> "$GITHUB_ENV"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -38,6 +46,13 @@ jobs:
 
       - name: Install
         run: npm ci && npm ci --prefix web
+
+      # Warnings only: a finding is advice, and a broken checker must not hold a
+      # pull request back.
+      - name: Check the added comment lines
+        if: env.BASE_SHA != ''
+        continue-on-error: true
+        run: npx tsx scripts/checkComments.ts --base "$BASE_SHA" --github
 
       - name: Fetch the index sources from the mirror
         run: npm run sources:fetch
