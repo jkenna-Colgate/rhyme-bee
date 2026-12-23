@@ -1,31 +1,13 @@
 /**
- * The No False Accepts half of a Batch, from the command line (#268): the hunt,
- * the Judge's two questions, and the ruling list the maintainer settles in the
- * sitting. The rules are `src/noFalseAccepts.ts`; this file reads the extract,
- * calls the model, asks the maintainer and writes what they decide.
+ * The No False Accepts half of a Batch, from the command line: the hunt, the
+ * Judge's two questions, and the ruling list the maintainer settles in the
+ * sitting. The rules are `src/noFalseAccepts.ts`.
  *
- * A day the Judge held an Answer on that only Normalisation puts on the key
- * goes on the list as a group of every such Answer that day (#297), each word
- * ruled as a hunted Answer is.
- *
- * The same sitting puts the rhymes the Judge ruled in the looks and left
- * undecided (#293), and the words the looks wrote in that have no knownness,
- * to Tier (#294), so one ruling list holds all four kinds of item.
- *
- * Every write goes through a path the Editor's Pass already uses: a correction
- * or a keep through `writeCorrection` (`data/supplement.dict`, replacing the
- * readings the game holds with the one corrected or the several kept), and a
- * confirmed rhyme the same way as a join beside them; a Demotion through
- * `appendDemotion` (`data/demotions.txt`); a Decline through `appendDecline`
- * (`data/declines.txt`); a Tier verdict through `appendTierOverride`
- * (`data/tier-overrides.csv`). The one write the Editor's Pass does not make
- * is a Normalisation Exception (`data/normalisation-exceptions.txt`, #323),
- * for a keep that leaves out a reading Normalisation appended.
- *
- * Each ruling is written as it is made and the Rhyme Index is rebuilt once, at
- * the end of the sitting (#322). The Editor's Pass rebuilds on each correction
- * and reports how the days moved; a sitting does neither, because a rebuild is
- * most of half a minute and a Batch prints no movement.
+ * Calls the model, and writes `data/supplement.dict`, `demotions.txt`,
+ * `declines.txt`, `tier-overrides.csv` and `normalisation-exceptions.txt`
+ * through the Editor's Pass writers. Each ruling is written as it is made, and
+ * the index is rebuilt once at the end of the sitting, since a rebuild takes
+ * most of half a minute.
  */
 
 import { spawnSync } from "node:child_process";
@@ -78,10 +60,8 @@ import { checkLocalSources, WIKTIONARY_SOURCE } from "./sourceMirror.ts";
 const dataDir = resolve(root, "data");
 
 /**
- * The pinned extract, or why there is none: missing, or not the one
- * `data/sources.sha256` pins. A Batch stops on the reason before it calls
- * anything. CI never fetches the extract, so a clone that has only run
- * `npm run sources:fetch` lacks it until it is asked for by name.
+ * The pinned extract, or why there is none. CI never fetches it, so a clone that
+ * has only run `npm run sources:fetch` lacks it until it is asked for by name.
  */
 export function loadWiktionary(): WiktionaryExtract | { refused: string } {
   const faults = checkLocalSources(dataDir, [WIKTIONARY_SOURCE]);
@@ -134,11 +114,7 @@ export function planHunt(
   });
 }
 
-/**
- * The calls the Judge's two questions take for a hunt, before any is made, and
- * how many of the Answers sent were sent as appended only (#297), which the
- * count already holds.
- */
+/** The calls the Judge's two questions take for a hunt, before any is made, and how many Answers went as appended only. */
 export function huntCalls(days: readonly HuntDay[]): { sent: number; appendedOnly: number; rhyme: number; wordhood: number } {
   const pairs = days.flatMap((d) => d.hunted.map((h) => ({ word: h.word, seedWord: d.seedWord, rhymeKey: d.rhymeKey, reasons: h.reasons })));
   const words = new Set(pairs.map((p) => p.word)).size;
@@ -172,11 +148,7 @@ export async function judgeHunt(days: readonly HuntDay[], opts: { model: string;
 /** One word the maintainer rules on: an item of the list, or one member of a day's group, ruled as a hunted Answer. */
 type RuledItem = Exclude<RulingItem, { kind: "appended-group" }>;
 
-/**
- * What the maintainer decided on one word of the ruling list, and what was
- * written for it. A group's members are settled one by one, each as a hunted
- * Answer with the group it was listed in.
- */
+/** What the maintainer decided on one word, and what was written. A group's members are settled one by one. */
 export interface Settled {
   item: RuledItem;
   group?: AppendedGroup;
@@ -207,12 +179,9 @@ interface IndexBuild {
 }
 
 /**
- * The Rhyme Index a sitting shows its items on (#322). No rebuild runs between
- * items, so the index goes stale with the first reading written, and that only
- * shows on the word the reading was written for. Such a word coming up again is
- * rare, so one rebuild on demand at that point is enough; it folds in every
- * reading written so far. A rebuild that fails is not tried again for the same
- * writes: it would fail the same way, and the end of the sitting reports it.
+ * The index a sitting shows its items on. It goes stale with the first reading
+ * written, which shows only if that word comes up again, so it is rebuilt on
+ * demand then. A failed rebuild is not retried for the same writes.
  */
 export function sittingIndex(
   start: RhymeIndex,
@@ -249,11 +218,9 @@ const writesIndexInput = (decision: Decision): boolean =>
   writesReading(decision) || decision.kind === "demotion" || decision.kind === "tier";
 
 /**
- * The end of the sitting (#322): one rebuild when a ruling wrote something the
- * index is built from, then the Seed Word test for each reading written to a
- * scheduled Seed Word (#264), on the index that rebuild wrote. `rebuilt` is
- * null when nothing needed one. A failed rebuild is the caller's to report; the
- * lines written stay where they are, and the Seed Word test says it could not run.
+ * One rebuild if a ruling wrote an index input, then the Seed Word test for each
+ * reading written to a scheduled Seed Word. A failed rebuild is the caller's to
+ * report; the lines written stay.
  */
 export function rebuildAfterSitting(
   settled: readonly Settled[],
@@ -272,20 +239,12 @@ export function rebuildAfterSitting(
 }
 
 /**
- * What a keep writes (#323). A Normalisation Exception names a reading exactly
- * as the index spells it, and the supplement is read before Normalisation, so
- * rewriting a word's readings there can change how the build spells a variant:
- * `acquittal` is held as `D AH0 L` with the variant `T L`, and written back
- * that way the variant is made again as `D L`. Measured on the index of
- * 2026-11-14, 245 of the 17,980 words holding an appended reading are like
- * that (`.scratch/323/keepRoundTrip.ts`).
- *
- * So a keep that excepts and leaves the word's own readings as they are writes
- * only the exceptions, and the supplement is not touched. A keep that changes
- * them rewrites them, and excepts only what Normalisation makes again, as
- * spelt, from the readings written; the rest are `notRemade`, for the
- * maintainer to be told, since an exception for one would name no reading.
- * `held` is the word's readings as the index shown holds them.
+ * The supplement is read before Normalisation, so rewriting a word's readings
+ * there can change how a variant is spelt: `acquittal` held as `D AH0 L` with the
+ * variant `T L` comes back as `D L`, and an exception naming `T L` would name
+ * nothing. So a keep that leaves the readings alone writes only the exceptions,
+ * and one that changes them excepts only what is remade; the rest are `notRemade`,
+ * for the maintainer to be told.
  */
 export function keepWrites(
   held: readonly { pronunciation: Pronunciation; generated: boolean }[],
@@ -312,11 +271,8 @@ const measuredPrevalence = (): ReadonlyMap<string, number> =>
   (norms ??= parsePrevalenceCsv(readFileSync(resolve(dataDir, "prevalence.csv"), "utf8")));
 
 /**
- * The Tier verdict each ruling writes. An Answer is `answer-common`: the word
- * is Tiered because a player would think of it (Retrieval), and with no
- * knownness there is no measure that would make it rare. Only a word with no
- * knownness is ever Tiered an Answer here; one that already scores is kept by
- * writing nothing (#319).
+ * Only a word with no knownness is ever Tiered an Answer here, as `answer-common`:
+ * nothing measures it rare. A word that already scores is kept by writing nothing.
  */
 const BATCH_TIER_VERDICT = { answer: "answer-common", bonus: "bonus" } as const satisfies Record<TierAnswer, TierVerdict>;
 
@@ -336,7 +292,7 @@ function ruledItems(items: readonly RulingItem[]): { item: RuledItem; group?: Ap
     : [{ item }]);
 }
 
-/** What the maintainer is shown before a day's group, once (#297): why the whole day is listed, and which words the Judge held. */
+/** Shown once before a day's group: why the whole day is listed, and which words the Judge held. */
 function groupLines(group: AppendedGroup): string[] {
   const held = group.members.filter((m) => m.doubts.length).map((m) => m.answer.word);
   return [
@@ -346,12 +302,7 @@ function groupLines(group: AppendedGroup): string[] {
   ];
 }
 
-/**
- * What the maintainer is shown for one item before the prompt, and the parser
- * that reads their answer. Each kind of item has its own prompt and parser. A
- * member of a day's group is shown as a hunted Answer, marked held or not, with
- * the Judge's reasoning shown only for those it held.
- */
+/** One item's prompt and the parser for the answer. A group member shows the Judge's reasoning only if it held it. */
 function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtract): { lines: string[]; parse: (input: string) => Decision | null } {
   if (item.kind === "written-in-answer") {
     const { written } = item;
@@ -408,14 +359,11 @@ function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtr
 }
 
 /**
- * Put the ruling list to the maintainer, one item at a time, and write each
- * ruling as it is made, so a sitting that stops early loses nothing. Nothing
- * is rebuilt between items (#322): the caller rebuilds once afterwards, with
- * `rebuildAfterSitting`. It is called after the Batch's last model call, so a
- * usage stop never lands mid-sitting. With no terminal to ask, the list is
- * printed and every item is left unruled: a hunted Answer, a group's members
- * among them, then fails the day's gate, a rhyme the Judge left undecided or a word to Tier is listed as
- * skipped, and a written-in word that scores stays an Answer, unruled.
+ * Puts the list one item at a time and writes each ruling as it is made, so a
+ * sitting that stops early loses nothing. Called after the Batch's last model
+ * call, so a usage stop never lands mid-sitting. With no terminal, the list is
+ * printed and every item left unruled: a hunted Answer then fails the day's gate,
+ * and a written-in word that scores stays an Answer that nobody has looked at.
  */
 export async function settleRulingList(items: readonly RulingItem[], ctx: SittingContext): Promise<Settled[]> {
   const settled: Settled[] = [];
@@ -457,16 +405,15 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
         console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
       }
       let wrote: string | null = null;
-      // A correction writes one reading and a keep the several kept, both replacing every reading
-      // the word had; a confirm writes one beside them. A keep that leaves out a reading Normalisation
-      // appended to one it keeps writes a Normalisation Exception for it as well (#323).
+      // A correction or keep replaces every reading the word had; a confirm joins one. A keep that
+      // drops a reading Normalisation appended to a kept one writes a Normalisation Exception too.
       const keep = decision.kind === "keep" ? keepWrites(shownIndex.readingsOf(word), decision) : null;
       const replacing = decision.kind === "correction" ? [decision.reading] : decision.kind === "keep" && keep!.rewrite ? decision.readings : [];
       const correction: CorrectionAsk | null = replacing.length
         ? { word, target: rhymeKey, phonemes: replacing.at(-1)!, kept: replacing.slice(0, -1), mode: "replace" }
         : decision.kind === "confirm" ? { word, target: rhymeKey, phonemes: decision.reading, mode: "join" } : null;
       if (correction) {
-        // Written now and rebuilt at the end of the sitting, when the Seed Word test for it runs too (#322).
+        // Written now; the rebuild and the Seed Word test run at the end of the sitting.
         const result = writeCorrection(correction, { context: pinnedEvidenceContext, source: item.kind === "hunted" ? "batch" : "batch-undecided" });
         wrote = `data/supplement.dict: ${result.written.map((r) => `${word} ${r.join(" ")}`).join("; ")}`;
         shownOn.wroteReading(word);
@@ -489,8 +436,8 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
         appendDecline(DECLINES_PATH, { word, rhymeKey });
         wrote = `data/declines.txt: ${word} ${rhymeKey}`;
       } else if (decision.kind === "tier" && (item.kind === "tier" || item.kind === "written-in-answer")) {
-        // Written as the Editor's Pass writes a Tier verdict, unlocked, with the word's own prevalence row
-        // as measured (none for a word with no knownness, nor for one that tiers on a stem's row).
+        // Unlocked, with the word's own prevalence row (none for a word with no knownness, or one
+        // that tiers on a stem's row).
         const verdict = BATCH_TIER_VERDICT[decision.tier];
         const seedWord = item.kind === "tier" ? item.untiered.seedWord : item.written.seedWord;
         appendTierOverride(TIER_OVERRIDES_PATH, {

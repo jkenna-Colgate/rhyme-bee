@@ -1,20 +1,11 @@
 /**
- * The Judge (GLOSSARY.md) as an instrument: the prompts it is sent, how its
- * replies are read, the reading check, which Candidates it is asked about, and
- * what a ruling earns (#250). It calls no model and writes no file. The
- * callers in `scripts/` own the `claude -p` call, the cache and the run report,
- * and one module serves the `judge` command, the Synthetic Player, and later the
- * Batch and the Appeals job of ADR-0021.
- *
- * The rhyme prompt is the prototype's `--rules 2` wording with no evidence shown
- * (`prototype/238-judge-margin`), because that is the wording the margin was
- * measured on (#238), with a line for every Normalisation that has shipped
- * (#266). A change to it is measured with `judge --score` before it is trusted. The wordhood question is asked apart
- * from it: folded into the rhyme prompt it caught the names and cost real Rhymes
- * their high confidence.
- *
- * Classifying a ruling says what ADR-0017's table gives it, and acts on nothing.
- * `judgeLanding.ts` turns a classified ruling into the writes it earns (#266).
+ * The Judge as an instrument: its prompts, how replies are read, the reading
+ * check, which Candidates it is asked about and what a ruling earns under
+ * ADR-0017's table. It calls no model and writes no file; `judgeLanding.ts` turns
+ * a classified ruling into writes. The rhyme prompt is the wording the margin was
+ * measured on, so a change to it is measured with `judge --score` before it is
+ * trusted. The wordhood question is asked apart: folded into the rhyme prompt it
+ * caught names and cost real Rhymes their high confidence.
  */
 
 import { applyNormalisation, NORMALISATION_NAMES } from "./normalise.ts";
@@ -24,13 +15,11 @@ import { schwaTwinOf } from "./schwaTwins.ts";
 // ---- the rhyme prompt -------------------------------------------------------
 
 /**
- * The sounds the Judge must hear as one: a line for every Normalisation that
- * has shipped, under the rule's name (#241, #266). Without the tap's line it
- * refused `cruder` for `computer` five times in five. A rule that ships adds its
- * line here and `judge --score` is run again before the writes are trusted; a
- * test holds these names to `NORMALISATION_NAMES`. The weak-vowel, glide-r and
- * syllabic lines are #232's wording, carried across verbatim. A new line's
- * examples are kept off the label sets, or the score on them is no longer blind.
+ * A line for every shipped Normalisation, under the rule's name, which a test
+ * holds to `NORMALISATION_NAMES`: without the tap's line the Judge refused
+ * `cruder` for `computer` five times in five. A rule that ships adds its line and
+ * `judge --score` runs again. Keep a new line's examples off the label sets, or
+ * the score on them is no longer blind.
  */
 export const NORMALISATION_LINES: Readonly<Record<string, string>> = {
   "cot-caught-merger": `Except before r, the vowels of "cot" and "caught" (AA and AO) are one sound: "talked" for "docked", "ball" for "doll". Before r they stay apart: "for" is not a Rhyme for "far".`,
@@ -42,7 +31,7 @@ export const NORMALISATION_LINES: Readonly<Record<string, string>> = {
   "glide-r": `After "eye", "ow" or "oy" (AY, AW, OY), "er" and plain r are read as each other: "higher" for "fire", "flower" for "hour".`,
 };
 
-/** The rules of #232 in the `--rules 2` wording, with a line for every shipped Normalisation (#266). */
+/** The rhyme rules in the measured wording, with a line for every shipped Normalisation. */
 export const RHYME_RULES = `You are ruling on Candidates for Rhyming Bee, a daily word game. The player is given a Seed Word and types words that rhyme with it. Each Candidate below is a word a player typed that the game did not score. Every Candidate is on the game's word list, so do not rule on whether it is a word, and do not rule on how well known it is. Rule on one thing: is the pair a Rhyme? A Rhyme is what scores.
 
 The game adjudicates in merged General American (cot and caught are the same vowel). It is generous about stress and strict about sound.
@@ -83,11 +72,7 @@ export function rhymePrompt(pairs: readonly JudgedPair[]): string {
 /** How many Candidates one call carries, as the margin was measured. */
 export const RHYME_BATCH = 8;
 
-/**
- * The calls a list of pairs is sent in: grouped by Rhyme Key where they can be,
- * as the Candidate Queue is, and then by word, so the same list always makes the
- * same prompts.
- */
+/** Grouped by Rhyme Key where they can be, then by word, so the same list always makes the same prompts. */
 export function rhymeBatches<T extends JudgedPair & { rhymeKey: RhymeKey }>(pairs: readonly T[], size = RHYME_BATCH): T[][] {
   const ordered = [...pairs].sort((a, b) => a.rhymeKey.localeCompare(b.rhymeKey) || a.word.localeCompare(b.word) || a.seedWord.localeCompare(b.seedWord));
   const out: T[][] = [];
@@ -110,11 +95,7 @@ export interface RhymeRuling {
 
 const CONFIDENCES = new Set(["high", "medium", "low"]);
 
-/**
- * The last JSON array in a reply. The Judge sometimes writes an array, takes it
- * back in a sentence and writes the whole array again (one call in 16 on
- * batch-2), so the last array that parses is the ruling.
- */
+/** The Judge sometimes writes an array, retracts it in a sentence and writes it again, so the last array that parses is the ruling. */
 function lastArray(raw: string): unknown[] {
   const end = raw.lastIndexOf("]");
   if (end < 0) return [];
@@ -181,11 +162,7 @@ interface WordRuling<V extends string> {
   why: string;
 }
 
-/**
- * One ruling per word asked about, from a reply of one object per word in the
- * order asked, each with one of `verdicts`. A ruling written against another
- * word is no ruling on this one, and neither is a verdict not asked for.
- */
+/** One ruling per word asked, in order; a ruling written against another word, or with a verdict not asked for, is none. */
 function parseWordReply<V extends string>(raw: string, words: readonly string[], verdicts: readonly V[]): WordRuling<V>[] {
   const got = lastArray(raw);
   return words.map((word, i) => {
@@ -212,11 +189,10 @@ export function parseWordhoodReply(raw: string, words: readonly string[]): Wordh
 // ---- the Tier question ---------------------------------------------------------
 
 /**
- * Asked only of a word a Batch wrote in that has no knownness (#295; ADR-0021,
- * 2026-11-02 amendment), and never landing by itself: its answer is only the
- * maintainer's default on the ruling list. It asks about Retrieval, whether a
- * player would produce the word, because a model asked whether a word is known
- * answers recognition and over-promotes transparent compounds (ADR-0015).
+ * Asked only of a word a Batch wrote in with no knownness, and its answer never
+ * lands: it is only the maintainer's default on the ruling list (ADR-0021, amended
+ * 2026-11-02). It asks about Retrieval because a model asked whether a word is
+ * known answers recognition and over-promotes transparent compounds (ADR-0015).
  */
 const TIER_QUESTION = `You are helping Tier words for Rhyming Bee, a daily word game. The player is given a Seed Word and types as many words that rhyme with it as they can think of. A word that rhymes scores as an Answer when an ordinary player could be expected to come up with it, and is a Bonus Word, accepted without scoring, when almost nobody would. Each word below rhymes with the Seed Word it is listed with, and is a word, so do not rule on either. Rule on one thing: would an ordinary player think of this word, unprompted, when hunting rhymes for that Seed Word?
 
@@ -251,11 +227,7 @@ export function parseTierReply(raw: string, words: readonly string[]): TierRulin
 /** Agreed, and compared. */
 export type Agreed = [agreed: number, compared: number];
 
-/**
- * How the Judge's answers compared with the maintainer's rulings, over the
- * items both answered: what a run report records, so that a later decision to
- * let the Judge's answers land alone reads it (#295, #296).
- */
+/** The Judge's answers against the maintainer's rulings, over items both answered, for the run report. */
 export interface Agreement {
   compared: number;
   agreed: number;
@@ -298,10 +270,9 @@ export function readingsReachKey(readings: readonly Pronunciation[], key: RhymeK
 }
 
 /**
- * The gate: a "rhyme" counts only when the reading the Judge gives reaches the
- * Rhyme Key. The reading is put through the build's Normalisation first, so it
- * is read exactly as a dictionary reading would be: the Judge often writes the
- * caught vowel, and a key holds the merged one.
+ * A "rhyme" counts only when the Judge's reading reaches the Rhyme Key, read
+ * through Normalisation first: the Judge often writes the caught vowel, and a key
+ * holds the merged one.
  */
 export function readingReachesKey(reading: string | null, key: RhymeKey): boolean {
   const phonemes = phonemesOf(reading);
@@ -313,11 +284,7 @@ export function readingReachesKey(reading: string | null, key: RhymeKey): boolea
 
 // ---- which Candidates the Judge is asked about --------------------------------
 
-/**
- * What the game knew about the word, which is what a ruling is named for (#238):
- * a **Missing Reading** is no reading at all, and an **Overrule** is a reading
- * that misses the Rhyme Key.
- */
+/** What a ruling is named for: a Missing Reading has no reading, an Overrule has one that misses the key. */
 export type WhatTheGameKnew = "missing-reading" | "overrule";
 
 /** Why a Candidate is not sent to the Judge. */
@@ -336,12 +303,7 @@ export interface WordFacts {
   readings: readonly Pronunciation[];
 }
 
-/**
- * Whether the Judge is asked about a word typed for a Rhyme Key, and as what.
- * The `lunatic` shape (`heretic` for `trick`) is asked like any other since
- * #233 ruled on it: the game holds a reading for it, so it is an Overrule and
- * lands at most as an Unconfirmed Rhyme (#266).
- */
+/** The `lunatic` shape (`heretic` for `trick`) has a reading, so it is an Overrule and lands at most as an Unconfirmed Rhyme. */
 export function judgeQuestion(facts: WordFacts, key: RhymeKey): JudgeQuestion {
   if (!facts.isWord) return { setAside: "not-on-word-list" };
   if (readingsReachKey(facts.readings, key)) return { setAside: "already-rhymes" };
@@ -351,11 +313,9 @@ export function judgeQuestion(facts: WordFacts, key: RhymeKey): JudgeQuestion {
 // ---- where a ruling would land -------------------------------------------------
 
 /**
- * ADR-0017's table. `reading` writes the Judge's reading into the game, and the
- * word rhymes from then on. `unconfirmed-rhyme` accepts it without Points on this
- * Rhyme Key only. `demotion` holds it back for the editor as a suggested
- * Demotion. `editors-pass` writes nothing: the Candidate waits, with the ruling
- * kept beside it.
+ * ADR-0017's table. `reading` writes the Judge's reading into the game;
+ * `unconfirmed-rhyme` accepts the word without Points on this key only;
+ * `demotion` holds it for the editor; `editors-pass` writes nothing.
  */
 export type Landing = "reading" | "unconfirmed-rhyme" | "demotion" | "editors-pass";
 
@@ -371,11 +331,7 @@ export interface Classification {
   needsWordhood: boolean;
 }
 
-/**
- * Where a ruling would land, by what the game knew (#238). Only a ruling that
- * would act needs the wordhood question; until it is answered, `lands` is what
- * the ruling earns and `needsWordhood` says the question is still to be asked.
- */
+/** Only a ruling that would act needs the wordhood question; `needsWordhood` says it is still to be asked. */
 export function classifyRuling(
   knew: WhatTheGameKnew,
   ruling: RhymeRuling,

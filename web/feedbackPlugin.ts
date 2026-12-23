@@ -1,20 +1,9 @@
 /**
- * The dev-only feedback endpoint. A Vite plugin that, during `npm run dev` only
- * (`apply: "serve"` and `configureServer` never run in a production build),
- * serves the feedback path: it turns a jotted note into a GitHub issue on this
- * repo by shelling out to the `gh` CLI (already authenticated) and titles it
- * with the `claude` CLI in headless print mode (the maintainer's Pro
- * subscription — no API key anywhere).
- *
- * All dynamic content travels through stdin — the issue as JSON to
- * `gh api --input -`, the prompt to `claude` — so no user text is ever placed
- * on a command line. The only args are static tokens, which keeps `shell: true`
- * (needed to resolve `gh`/`claude` on Windows) safe. The pure title/body
- * decisions, and the validation, live in `src/feedback/feedbackIssue.ts`.
- *
- * Deployed, the same path is answered by `worker/feedbackRoute.ts` instead —
- * neither CLI exists in a Worker, so that route calls the GitHub API directly
- * and takes the derived title. This is the path with the titler on it.
+ * The dev-only feedback endpoint (`apply: "serve"`): files a note as a GitHub
+ * issue through the `gh` CLI, titled by the `claude` CLI on the maintainer's
+ * subscription. All user text goes through stdin and the args are static tokens,
+ * which is what keeps `shell: true` (needed on Windows) safe. Deployed, the path
+ * is `worker/feedbackRoute.ts`, which has no titler.
  */
 
 import { spawn } from "node:child_process";
@@ -30,8 +19,7 @@ import { FEEDBACK_PATH } from "./src/endpoints.ts";
 
 const LABEL = "feedback";
 
-/** Spawn a CLI, feeding `input` on stdin and resolving with its stdout. Rejects
- *  on a non-zero exit, surfacing stderr so the caller can decide what to do. */
+/** Rejects on a non-zero exit with stderr, so the caller decides what to do. */
 function run(command: string, args: string[], input: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { shell: true });
@@ -48,9 +36,7 @@ function run(command: string, args: string[], input: string): Promise<string> {
   });
 }
 
-/** Ask Haiku for a concise title, via the Claude Code CLI reading the prompt on
- *  stdin. Normalisation (and any empty-result fallback) is the pure module's
- *  job, so this stays a thin shell over the CLI. */
+/** Titles the note with Haiku through the Claude Code CLI, the prompt on stdin. */
 async function generateTitle(text: string): Promise<string> {
   const prompt = [
     "Write a concise GitHub issue title (max ~70 characters) summarising this",
@@ -74,7 +60,7 @@ async function ensureLabel(): Promise<void> {
   try {
     await run("gh", ["api", "repos/{owner}/{repo}/labels", "--method", "POST", "--input", "-"], body);
   } catch {
-    // Already exists, or gh is unavailable — creation of the issue will report
+    // Already exists, or gh is unavailable: creation of the issue will report
     // any real problem when it runs.
   }
 }
@@ -117,17 +103,14 @@ export function feedbackPlugin(): Plugin {
     name: "rhyme-bee-feedback",
     apply: "serve",
     configureServer(server) {
-      // Kick off label creation once at startup, but keep the promise so the
-      // first submit can await it — otherwise a submit could race ahead of the
-      // label existing and `createIssue`'s `labels: ["feedback"]` would fail.
+      // Started once at startup and awaited by the first submit, which would
+      // otherwise race the label into existence.
       const labelReady = ensureLabel();
       server.middlewares.use(FEEDBACK_PATH, (req, res, next) => {
         if (req.method !== "POST") return next();
         void (async () => {
           try {
-            // Same validation the deployed Worker applies, from the module that
-            // owns the note — so a note the endpoint would refuse is refused
-            // here too, and dev is not a more forgiving judge than production.
+            // The deployed Worker's validation, so dev is no more forgiving than production.
             const report = noteFromReport(await readJson(req));
             if (!report.ok) {
               console.error(`[rhyme-bee] feedback refused: ${report.error}`);

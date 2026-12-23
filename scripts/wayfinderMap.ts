@@ -1,9 +1,7 @@
 /**
- * Pure logic for the wayfinder chores (#244): reading a map's frontier off the
- * GitHub API's JSON, and adding one line to a section of a map's body. Nothing
- * here touches the network; `wayfinder.ts` is the shell that fetches and writes,
- * and it reaches GitHub through the `WayfinderGitHub` port so the orchestration
- * can be exercised against a fake.
+ * Pure logic for the wayfinder chores: reading a map's frontier off the GitHub
+ * API's JSON, and adding one line to a section of a map's body. `wayfinder.ts`
+ * is the shell that fetches and writes, through the `WayfinderGitHub` port.
  */
 
 /** A sub-issue as `GET /issues/{map}/sub_issues` returns it, trimmed to what is read. */

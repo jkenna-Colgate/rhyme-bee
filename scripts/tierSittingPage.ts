@@ -1,12 +1,7 @@
 /**
- * The Tier sitting's page (#309): a single static HTML file the draw command
- * writes, and a thin shell over `src/tierSitting.ts`. Untested by design.
- *
- * It shows one word at a time with its Seed Word, in the drawn (shuffled)
- * order, and never its knownness: the page holds no knownness to show. Marks
- * are taken by button or key (E, H, B), can be changed by stepping back, are
- * kept in the browser across a reload, and are saved as a label set asking
- * the tier question, for `data/judge-labels/`.
+ * The Tier sitting's static marking page. It shows one word at a time with its
+ * Seed Word, in the drawn order, and never its knownness. Marks (E, H, B) survive
+ * a reload and are saved as a label set for `data/judge-labels/`.
  */
 
 import { TIER_MARKS } from "../src/judgeLabels.ts";

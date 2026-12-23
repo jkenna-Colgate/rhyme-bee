@@ -1,29 +1,10 @@
 /**
- * A **Batch** (GLOSSARY.md, ADR-0021) as rules: the maintainer's sitting that
- * checks a block of Seed Words for Trust before their dates (#267). This module
- * calls no model, reads no file and writes none; `scripts/batch.ts` does all
- * three, and everything it decides is decided here.
+ * A Batch's rules (ADR-0021). This module calls no model and touches no file;
+ * `scripts/batch.ts` does both, and everything it decides is decided here.
  *
- * ## A run that misheard
- *
- * The Synthetic Player reads the Seed Word as text, and now and then it hears
- * another word: Sonnet on `laird` typed `bird, heard, word`. Such a run finds
- * almost no Trust failures and says nothing about the day (#252). It is told by
- * the Rhyme Keys of the words it typed: when the most common other key
- * outnumbers the Seed Word's own by more than five to one, the run misheard.
- * Over 275 runs the mishearings sat at 8 or more and the healthy runs at 1.3 or
- * less, so the line falls in a gap. An off-key run is played again once; if the
- * second is off key too, the day's Trust is **untested**, neither a pass nor a
- * fail, and nothing swaps the Seed Word.
- *
- * ## The Trust gate
- *
- * Each **look** is one Synthetic Player run. Every Submission a look does not
- * count as an Answer is a Candidate, and the Judge rules on it and its ruling
- * lands (#266) before the index is rebuilt for the next look. The gate is
- * checked after a fix, never before (#225): a day passes on the first look after
- * the first that finds at most `k` Trust failures, and fails if `n` looks pass
- * without one. A day that fails ships anyway, counted as failed.
+ * A run whose words fall mostly on another Rhyme Key misheard the Seed Word and
+ * says nothing about the day; the off-key line sits in a measured gap. The
+ * Trust gate is checked only after a look's corrections land, never on the first.
  */
 
 import { normaliseWord } from "./cmudict.ts";
@@ -58,11 +39,9 @@ export interface BatchSeed {
 }
 
 /**
- * The Seed Words a Batch over a date range checks, in the order it checks them
- * (ADR-0021): date order, with the Seed Words already played last, since a day
- * still to come is the one that ships unchecked. A date past the listed days is
- * read through the loop, and each Seed Word is named once. A date the Schedule
- * does not reach is refused, so a Batch never leaves a gap it does not mention.
+ * The Seed Words a Batch over a date range checks, in date order with those
+ * already played last, since a day still to come ships unchecked. A date the
+ * Schedule does not reach is refused, so a Batch never leaves a gap unmentioned.
  */
 export function batchBlock(schedule: Schedule, from: string, to: string, today: string): BatchSeed[] {
   for (const d of [from, to]) if (!isCalendarDate(d)) throw new Error(`"${d}" is not a calendar date`);
@@ -80,14 +59,10 @@ export function batchBlock(schedule: Schedule, from: string, to: string, today: 
 }
 
 /**
- * The Seed Words of a Batch named by the maintainer rather than read off the
- * Schedule: the way a word that holds no place gets a Batch at all, which is
- * what growing the Schedule asks of every word joining it (#271). Each is
- * written `word` or `word=RHYME KEY`. A word with one Rhyme Key is played on
- * it; one with several on the key stated, or else on the one whose family holds
- * the most Answers, as the Continuity repair ranks a word's keys. A word that
- * does not pin there is refused before anything is called. It has no date and
- * has not been played.
+ * Seed Words named by the maintainer, for a word that holds no place yet, as
+ * growing the Schedule needs. Each is `word` or `word=RHYME KEY`; with several
+ * keys and none stated, the one whose family holds most Answers, as the
+ * Continuity repair ranks them. A word that does not pin is refused before any call.
  */
 export function namedBlock(asked: readonly string[], index: RhymeIndex): BatchSeed[] {
   const block: BatchSeed[] = [];
@@ -122,10 +97,9 @@ export interface KeyCount {
 }
 
 /**
- * Which Rhyme Keys a run's words fell on. A word that has the Seed Word's key
- * counts as on key only, since it is a Rhyme whatever else it is (`read` for
- * `bed`); a word with no reading is not counted at all. With nothing on key and
- * anything off it, the run is off key; with no word read at all, it is not.
+ * Which Rhyme Keys a run's words fell on. A word with the Seed Word's key counts
+ * as on key only, since it rhymes whatever else it is (`read` for `bed`); a word
+ * with no reading is not counted. No word read at all is not off key.
  */
 export function keyCount(
   words: readonly string[],
@@ -151,11 +125,7 @@ export function keyCount(
 /** What a look does after a run: keep it, play it again, or give the day up as untested. */
 export type LookAttempt = "keep" | "re-run" | "untested";
 
-/**
- * The re-run-once rule, given whether each run of one look so far was off key.
- * An on-key run is kept. An off-key first run is played again; an off-key
- * re-run makes the day untested, and there is no third run.
- */
+/** Re-run once: an off-key first run is played again, an off-key re-run makes the day untested. */
 export function lookAttempt(offKey: readonly boolean[]): LookAttempt {
   if (offKey.length === 0) throw new Error("a look has no run to decide on yet");
   if (!offKey[offKey.length - 1]) return "keep";
@@ -165,19 +135,14 @@ export function lookAttempt(offKey: readonly boolean[]): LookAttempt {
 // ---- the Trust gate ------------------------------------------------------------
 
 /**
- * What the game does with a Candidate's word once the look's corrections are
- * in: the outcome a Submission of it gets, and for a Bonus Word its knownness,
- * which is null when the prevalence data has no value for it, and whether an
- * editor's Bonus Word Tier verdict stands on it (`data/tier-overrides.csv`).
+ * What the game does with a Candidate's word once the look's corrections are in.
+ * A Bonus Word's knownness is null when the prevalence data has none.
  */
 export type CandidateGame =
   | { outcome: "bonus"; knownness: number | null; byVerdict: boolean }
   | { outcome: Exclude<Verdict["outcome"], "bonus"> };
 
-/**
- * A Candidate's game, read off the verdict the index gives a Submission of it
- * and the editor's standing Tier verdict on the word, if any.
- */
+/** A Candidate's game, from the index's verdict and the editor's standing Tier verdict, if any. */
 export function candidateGame(verdict: Verdict, tierVerdict?: TierVerdict): CandidateGame {
   return verdict.outcome === "bonus"
     ? { outcome: "bonus", knownness: verdict.knownness, byVerdict: tierVerdict === "bonus" }
@@ -193,31 +158,19 @@ export interface LookCandidate {
   game?: CandidateGame;
 }
 
-/**
- * A look's Trust failures, and the Rhymes it did not count because the game
- * accepts them as Bonus Words having judged that players would not come up with them.
- */
+/** A look's Trust failures, and the Rhymes it excused as Bonus Words players would not come up with. */
 export interface LookTrust {
   failures: string[];
   excused: string[];
 }
 
 /**
- * The Trust failures a look found: Candidates the Judge rules a Rhyme, with a
- * reading that reaches the key (#225). Two kinds are left out because the game
- * is right not to score them: an Unconfirmed Rhyme, which by the maintainer's
- * ruling on #225 (2026-10-09) is no obvious rhyme, and a word the Judge finds
- * is a name or not a word. A Candidate ruled on before counts the same way, so
- * a known failure left alone is found again by every look that types it.
- *
- * A third kind is excused and listed apart (ADR-0021, 2026-11-02 amendment): a
- * Rhyme the game accepts as a Bonus Word having judged that players would not
- * come up with it: by a knownness below the Answer line, or by an editor's
- * Bonus Word Tier verdict (#308). Whether a word scores is its Tier's question
- * and not Trust's. A Bonus Word with no knownness and no verdict still counts,
- * since that is how a common word (`fool` for `cool`) ends up one by accident;
- * and so does a word the look fixed into an Answer (`nightgown`), which the
- * look found failing.
+ * Candidates the Judge rules a Rhyme with a reading that reaches the key. Not
+ * counted: an Unconfirmed Rhyme, and a name or non-word. Excused and listed apart
+ * (ADR-0021, amended 2026-11-02): a Bonus Word below the Answer line or under an
+ * editor's Bonus verdict. A Bonus Word with neither still counts, since that is how
+ * a common word (`fool` for `cool`) becomes one by accident. A ruling from an
+ * earlier Batch counts the same, so a failure left alone is found again.
  */
 export function trustFailures(candidates: readonly LookCandidate[], answerLine: number): LookTrust {
   const trust: LookTrust = { failures: [], excused: [] };
@@ -233,10 +186,9 @@ export function trustFailures(candidates: readonly LookCandidate[], answerLine: 
 // ---- the Judge's undecided rhymes ----------------------------------------------
 
 /**
- * A ruling of the Judge's that said Rhyme and landed nothing, put to the
- * maintainer in the sitting (#293; ADR-0021, 2026-11-02 amendment): a
- * medium-confidence Overrule (`house` for `arouse`), any low-confidence ruling
- * (`barbar`), or one held back because the word is a scheduled Seed Word.
+ * A Rhyme ruling that landed nothing, put to the maintainer in the sitting
+ * (ADR-0021, amended 2026-11-02): a medium-confidence Overrule, any low-confidence
+ * ruling, or one held back because the word is a scheduled Seed Word.
  */
 export interface UndecidedRhyme {
   word: string;
@@ -247,19 +199,13 @@ export interface UndecidedRhyme {
   why: string;
   /** The reading the Judge heard, as it wrote it. */
   heard: string | null;
-  /**
-   * That reading as ARPAbet, which is what confirming writes: null when it does
-   * not read as ARPAbet or misses the Rhyme Key, so confirming needs one typed.
-   */
+  /** As ARPABET, which confirming writes; null when it does not parse or misses the key, so one must be typed. */
   reading: Pronunciation | null;
 }
 
 /**
- * The rulings a Batch's looks made or met that said Rhyme and landed nothing,
- * whatever their confidence, each pair once in the order given. A ruling met
- * from an earlier Batch counts as it does at the gate, so a rhyme skipped once
- * comes back when a look types it again; a pair the editor has Declined does
- * not, since the Decline is a ruling already made.
+ * Each undecided pair once, in order. One met from an earlier Batch comes back
+ * when a look types it again; a pair the editor has Declined does not.
  */
 export function undecidedRhymes(rulings: readonly JudgeRulingRecord[], declines: readonly Decline[] = []): UndecidedRhyme[] {
   const declined = declinedPairs(declines);
@@ -280,11 +226,7 @@ export function undecidedRhymes(rulings: readonly JudgeRulingRecord[], declines:
 
 // ---- the written-in words with no knownness ------------------------------------
 
-/**
- * A word the Batch wrote a reading for that has no knownness, so it is a Bonus
- * Word whatever it is (#294): put to the maintainer to Tier, with the Seed Word
- * and the Rhyme Key it was found on.
- */
+/** A word the Batch wrote a reading for with no knownness, so a Bonus Word whatever it is: put to the maintainer to Tier. */
 export interface UntieredWord {
   word: string;
   seedWord: string;
@@ -292,11 +234,8 @@ export interface UntieredWord {
 }
 
 /**
- * The words this Batch's looks wrote in that have no knownness, each once, in
- * the order given and with the first Rhyme Key it was found on. A word with a
- * knownness, measured or an editor's Tier verdict already, is Tiered and is not
- * listed. The rulings are the ones this Batch made, not ones met from an earlier
- * Batch: a word written in then was listed then.
+ * Each such word once, with the first Rhyme Key it was found on. Only this Batch's
+ * rulings: a word written in by an earlier Batch was listed then.
  */
 export function untieredWrittenIn(
   rulings: readonly JudgeRulingRecord[],
@@ -315,10 +254,9 @@ export function untieredWrittenIn(
 // ---- the written-in words that score -------------------------------------------
 
 /**
- * A word the Batch wrote a reading for whose knownness is at or above the Answer
- * line, so it scores as an Answer with nobody having looked at it (#319). Put to
- * the maintainer, who keeps it or makes it a Bonus Word: knownness measures
- * recognition, and whether a player would produce it is Retrieval (ADR-0015).
+ * A word the Batch wrote in that scores as an Answer with nobody having looked:
+ * knownness measures recognition, and whether a player produces it is Retrieval
+ * (ADR-0015), so the maintainer keeps it or makes it a Bonus Word.
  */
 export interface WrittenInAnswer {
   word: string;
@@ -328,11 +266,8 @@ export interface WrittenInAnswer {
 }
 
 /**
- * The words this Batch's looks wrote in whose knownness is at or above the
- * Answer line, each once with the first Seed Word and Rhyme Key it was found on,
- * grouped by Seed Word in the order each Seed Word's first word came. A word
- * below the line is not listed: it does not score, and Session Records move it
- * up if players find it. A word with no knownness is `untieredWrittenIn`'s.
+ * Each such word once, grouped by Seed Word in first-found order. A word below the
+ * line does not score, and Session Records move it up if players find it.
  */
 export function writtenInAnswers(
   rulings: readonly JudgeRulingRecord[],
@@ -353,7 +288,7 @@ export function writtenInAnswers(
   return [...bySeed.values()].flat();
 }
 
-/** The gate's two settings. No value is claimed for either (#225): they are tuned over Batches. */
+/** The gate's settings, tuned over Batches: no value is claimed for either. */
 export interface TrustGate {
   /** The most Trust failures a passing look may find. */
   k: number;
@@ -361,18 +296,13 @@ export interface TrustGate {
   n: number;
 }
 
-/** Where the gate's settings start: three looks, as the cost in #267 is stated, and one failure. */
+/** Three looks and one failure, to start. */
 export const DEFAULT_TRUST_GATE: TrustGate = { k: 1, n: 3 };
 
 /** A day's Trust: passed, failed, or untested because every look at it misheard the Seed Word. */
 export type TrustResult = "pass" | "fail" | "untested";
 
-/**
- * The gate's verdict on a day, from the Trust failures each look found, the
- * first look first. The first look comes before any fix, so it never passes the
- * day (#225). A later look that finds at most `k` passes it; the `n`th that
- * finds more fails it. Until then, look again.
- */
+/** The first look comes before any fix, so it never passes the day; a later one finds at most `k` or, as the `n`th, fails it. */
 export function trustVerdict(failuresPerLook: readonly number[], gate: TrustGate): "pass" | "fail" | "look-again" {
   if (gate.n < 2) throw new Error(`n is ${gate.n}: the gate needs a look after the first, which comes before any fix`);
   if (failuresPerLook.length === 0) throw new Error("no look has been played");
@@ -399,7 +329,7 @@ export interface ModelCost {
   model: string;
   fewest: number;
   most: number;
-  /** An Opus run needs its cost stated and the maintainer's yes (#267). */
+  /** An Opus run needs its cost stated and the maintainer's yes. */
   opus: boolean;
 }
 
@@ -408,26 +338,18 @@ export const isOpus = (model: string): boolean => /opus/.test(model);
 /** The Judge's rhyme calls a look may take, by default, for each Seed Word in the Batch. */
 export const JUDGE_CALLS_PER_SEED = 2;
 
-/**
- * The most rhyme calls the Judge may make on one look before the Batch stops:
- * the cap given (`--max-judge-calls`), or two per Seed Word. A fixed cap of 30
- * stopped a Batch of 30 Seed Words, which needed 36, before it judged anything.
- */
+/** `--max-judge-calls`, or two per Seed Word: a fixed cap stops a large Batch before it judges anything. */
 export function judgeCallCap(plan: Pick<BatchCallPlan, "seeds" | "maxJudgeCalls">): number {
   return plan.maxJudgeCalls ?? JUDGE_CALLS_PER_SEED * plan.seeds;
 }
 
 /**
- * The calls a Batch will make, per model: every call is on the maintainer's
- * subscription, so this is its cost. The Synthetic Player plays every Seed
- * Word at least twice (the gate needs a look after the first) and at most `n`
- * looks of two runs each. The Judge may be asked nothing on the looks, and at
- * most `judgeCallCap` rhyme calls a look with a wordhood call per 20 of the
- * Candidates those hold; the hunt's calls come on top. So does the Tier
- * question (#295), asked once per Batch after the looks are done, of every
- * word they wrote in with no knownness: none at fewest, and at most a call per
- * `TIER_BATCH` of every Candidate all the looks' rhyme calls could hold, as
- * though each were one.
+ * The calls a Batch will make, per model, all on the maintainer's subscription.
+ * The Synthetic Player plays each Seed Word at least twice (the gate needs a look
+ * after the first) and at most `n` looks of two runs. The Judge takes up to
+ * `judgeCallCap` rhyme calls a look plus a wordhood call per 20 Candidates; on top
+ * come the hunt's calls and the Tier question, at most one per `TIER_BATCH` of
+ * every Candidate the rhyme calls could hold.
  */
 export function batchCost(plan: BatchCallPlan, models: { player: string; judge: string }): ModelCost[] {
   const hunt = plan.hunt.rhyme + plan.hunt.wordhood;
@@ -453,11 +375,7 @@ export function batchCost(plan: BatchCallPlan, models: { player: string; judge: 
 
 // ---- the record ----------------------------------------------------------------
 
-/**
- * One Batch a Seed Word went through. The record is what says a Seed Word has
- * been checked at all: one with no entry has not been (GLOSSARY.md, Batch), and
- * adding weeks reads it (#271).
- */
+/** One Batch a Seed Word went through: a Seed Word with no entry has not been checked. */
 export interface BatchEntry {
   /** The day the Batch was run. */
   date: string;
@@ -471,7 +389,7 @@ export interface BatchEntry {
   judgeModel: string;
   /** The run report, from the repository root. */
   report: string;
-  /** The No False Accepts hunt's result on the day (#268). Absent when the hunt did not run. */
+  /** The No False Accepts hunt's result on the day. Absent when the hunt did not run. */
   noFalseAccepts?: NoFalseAcceptsEntry;
 }
 
@@ -522,11 +440,7 @@ function isEntry(e: unknown): e is BatchEntry {
   );
 }
 
-/**
- * Read the record, or start one when there is no file (`null`). A file that has
- * changed shape is refused: read as best it could be, it would call a checked
- * Seed Word unchecked, or the reverse.
- */
+/** Read the record, or start one (`null`). A changed shape is refused, lest a checked Seed Word read as unchecked. */
 export function parseBatchRecord(text: string | null): BatchRecord {
   if (text === null) return { seeds: {} };
   const raw = JSON.parse(text) as { seeds?: unknown };

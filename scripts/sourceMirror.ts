@@ -1,27 +1,17 @@
 /**
- * The private source mirror's checksums (#272, ADR-0013 amended 2026-10-26).
+ * The private source mirror's checksums (ADR-0013 amended 2026-10-26), so the
+ * laptop and CI build from the same bytes.
  *
- * `npm run build:index` reads four files git does not hold. They are mirrored in
- * the private R2 bucket, and a SHA-256 of each is committed, so the laptop and
- * CI build from the same bytes and an upstream edit cannot reach a verdict
- * between two deploys.
+ * `data/sources.sha256`, not a field of `sources.json`: that file is serialised
+ * into the index, so a checksum there would change the index hash. The format is
+ * `sha256sum`'s, so `sha256sum -c` in `data/` checks it with no code of ours.
  *
- * **The checksums are a file of their own, `data/sources.sha256`, not a field
- * of `data/sources.json`.** `sources.json` is serialised into the index, so a
- * checksum written there would change the index hash every time a source moved,
- * and would make the provenance record and the pin one file with two jobs. The
- * checksum file is in `sha256sum` format, so `sha256sum -c sources.sha256` run in
- * `data/` checks it with no code of ours.
+ * Never print a file's contents, only names and digests: the prevalence norms are
+ * licensed for academic use, and a log is a publication.
  *
- * The files' contents are never printed. Everything here reports file names and
- * digests only, because the prevalence norms are licensed for academic use and
- * a log is a publication.
- *
- * The mirror holds a fifth file the build does not read: `wiktionary.tsv`, the
- * Wiktionary extract a Batch's No False Accepts hunt reads (#268). It is uploaded
- * and checksummed with the other four, but it is fetched only when asked for by
- * name and checked only by a Batch, so neither a build nor CI, which fetches
- * before every deploy and monthly run, waits on a file it does not use.
+ * `wiktionary.tsv` is mirrored and checksummed too, but fetched only when asked
+ * for (by name or `--with-wiktionary`) and checked only by a Batch, so neither the
+ * build nor CI waits on it.
  */
 
 import { createHash } from "node:crypto";
@@ -31,7 +21,7 @@ import { resolve } from "node:path";
 /** The four sources the Rhyme Index is built from, which `build:index` checks. */
 export const INDEX_SOURCES = ["cmudict.dict", "words.txt", "names.txt", "prevalence.csv"] as const;
 
-/** The pinned Wiktionary extract (#268), read at Batch time and never shipped in the index. */
+/** The pinned Wiktionary extract, read at Batch time and never shipped in the index. */
 export const WIKTIONARY_SOURCE = "wiktionary.tsv";
 
 /** Every source the mirror holds, in the order the checksum file lists them. */
@@ -162,13 +152,9 @@ export function fetchedFiles(args: readonly string[]): SourceFile[] {
 }
 
 /**
- * Bring `files` in `data/` into line with the committed checksums from the
- * mirror: the index's four unless others are asked for.
- *
- * Every download is checked before any file is written, so a refusal leaves
- * `data/` exactly as it was rather than half-updated. A local copy that already
- * matches is kept and not downloaded, which makes a repeat run on the laptop
- * cost nothing. A failed download throws, and also writes nothing.
+ * Every download is checked before any file is written, so a refusal or a failed
+ * download leaves `data/` as it was. A copy that already matches is not
+ * downloaded.
  */
 export async function fetchSources(
   dataDir: string,

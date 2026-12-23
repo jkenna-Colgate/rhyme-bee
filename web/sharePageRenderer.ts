@@ -1,43 +1,11 @@
 /**
- * The landing page behind a shared Rank, as HTML (#196, #203).
+ * The landing page behind a shared Rank, with its Open Graph card. It names no
+ * Seed Word, date, Score or Answer: a recipient may mean to play today, and
+ * Apple caches previews on URLs that never change, so anything dated would stay
+ * wrong. There is no `og:description`, so the card reads as the badge alone.
  *
- * A shared Rank is a URL, and a URL that unfurls into a card is a page with
- * Open Graph metadata in its head. This module is where every fact about that
- * card lives: what the title claims, which image the scraper fetches, and what
- * the page deliberately does not say. One place, because a card that says the
- * wrong thing is only discovered in somebody else's message thread.
- *
- * ## Timeless on purpose
- *
- * The page names no Seed Word, no date, no Score and no Answer. Two reasons,
- * and both are load-bearing:
- *
- * - A recipient may well intend to play today's Daily Puzzle themselves. A
- *   landing page that mentioned the day would spoil the game for the person the
- *   sender was trying to interest in it.
- * - Apple caches link previews aggressively and the URLs here never change, so
- *   a page that referred to a day would be wrong the day after and would stay
- *   wrong. Nothing on it can go stale because nothing on it is dated.
- *
- * ## No description
- *
- * There is no `og:description`, and its absence is a decision rather than an
- * oversight: the intended card is the badge, the title and the host beneath,
- * and a description would push a paragraph of prose into a graphic that is
- * meant to read as a trophy.
- *
- * ## The game's look, with no shared stylesheet
- *
- * The page looks like the game (#329), and is still standalone: one `<style>`
- * block and no bundle. It is served to a recipient who has never played and may
- * never load the game, and it cannot break when the shell's CSS is next
- * reworked. The colours are therefore written out again here, and `styles.css`
- * is where they come from.
- *
- * It shares two things. One is the font files, whose hashed addresses the build
- * passes in (`servedFonts.ts`). They are small, and a recipient who goes on to
- * play already has them. The other is the bee, which is drawn in one place
- * (`src/bee/Bee.tsx`) and written into the page here.
+ * It stands alone, with one `<style>` block, so it cannot break when the
+ * shell's CSS changes; the colours are copied from `styles.css`.
  */
 
 import { createElement } from "react";
@@ -48,17 +16,9 @@ import type { ShareTarget } from "./src/share/shareTargets.ts";
 import { Bee } from "./src/bee/Bee.tsx";
 import { GAME_NAME, PREMISE } from "./src/brand.ts";
 
-/** The call into the game. The front page is the whole of the way in. */
 const PLAY_LABEL = `Play ${GAME_NAME}`;
 
-/**
- * One landing page, for one Rank.
- *
- * Every page on the ladder is this page. What differs between them is the badge
- * shown and the metadata in the head — there is no per-Rank copy, no ramp and
- * nothing else that varies, which is what makes renaming a Rank a rebuild
- * rather than an edit.
- */
+/** Every Rank's page is this page; only the badge and the head differ, so renaming a Rank is a rebuild. */
 export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
   const title = escapeMarkup(target.title);
   const label = escapeMarkup(target.label);

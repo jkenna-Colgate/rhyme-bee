@@ -1,12 +1,6 @@
 /**
- * The front page's link preview, as a 1200x630 picture (#331): the title, the
- * bee with a dotted trail coming from its nib, and one line about the game.
- *
- * It names no Seed Word, no date and nothing else that changes, because the
- * apps that show a link keep its picture for a long time.
- *
- * Made once, at build time, like the Rank badges (`badgeRenderer.ts`). The art
- * is judged by opening the picture.
+ * The front page's 1200x630 link preview. It names no Seed Word or date, because
+ * the apps that show a link keep its picture for a long time.
  */
 
 import { Resvg } from "@resvg/resvg-js";

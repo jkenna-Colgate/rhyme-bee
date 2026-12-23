@@ -1,12 +1,8 @@
 /**
  * The Seed Word test on each scheduled day whose Seed Word was just given a
- * reading (#264), by an add or by a correction. Its own module because both
- * panels show it and `AddQueueView` already imports `CorrectionView`.
- *
- * It says what the day would become and nothing more: the Schedule is changed
- * by the Seed Word run, on the repair path every other day goes through, so the
- * command that does it is named rather than run here. That run repairs only a
- * day that fails the test, so naming it can move no other day.
+ * reading, by an add or by a correction. It names the Seed Word run rather than
+ * running it: that repair path is the only one that changes the Schedule, and it
+ * moves only a day that fails the test.
  */
 
 import type { ScheduledSeedWordCheck } from "../../../src/seedWord.ts";

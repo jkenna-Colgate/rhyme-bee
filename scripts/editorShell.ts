@@ -1,13 +1,4 @@
-/**
- * What the two halves of the Editor's Pass genuinely share: where the repo is,
- * how the command dies, and the schedule artifact both of them resolve a day
- * against. Deliberately small — reading a Daily Puzzle and adding a word by
- * name have almost nothing else in common, which is why they are separate
- * modules, and anything that drifts in here should be checked against that.
- *
- * Untested with the rest of the shell: `parseSchedule` is the tested part of
- * `loadSchedule`, and the rest is a path and a process exit.
- */
+/** What the two halves of the Editor's Pass share: the repo root, the exit, and the schedule artifact. */
 
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -23,23 +14,9 @@ export function fail(text: string): never {
 }
 
 /**
- * What a thrown thing has to say for itself, whether or not it is an Error.
- *
- * Also the four dev-server routes' (`web/editorDayPlugin.ts`,
- * `editorTierPlugin.ts`, `editorDemotionPlugin.ts`, `editorAddPlugin.ts`), each
- * of which had grown its own byte-identical copy inside the 500 it relays. They
- * import this one rather than a fifth declaration in `web/editorTransport.ts`,
- * which is where the transport those routes share otherwise lives: a copy there
- * could not be imported *back* here without the commands depending on the dev
- * server's transport module, and the commands run with no Vite in sight. The
- * dependency already runs the other way — every one of those routes imports
- * `scripts/editorDay.ts` or `scripts/editorAdd.ts` — so this adds no direction
- * that was not already there.
- *
- * Importing this module is not importing `loadSchedule`, which those routes
- * deliberately do not call: it answers an unreadable artifact with
- * `process.exit(1)`, which would take the dev server down. Naming `message` in
- * an import list calls nothing.
+ * What a thrown thing has to say for itself. The dev-server routes import it
+ * too; they must not call `loadSchedule`, whose `process.exit(1)` would take the
+ * dev server down.
  */
 export function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

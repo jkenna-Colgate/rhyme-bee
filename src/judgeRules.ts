@@ -1,21 +1,10 @@
 /**
- * The rules of #232 applied by machine: a labelling tool for measuring the
- * Judge, never part of the loop (#238 took the rules out of it). A pair the
- * rules decide is labelled by them at scoring time, from the index as it reads
- * now, so a label never goes stale when a Normalisation lands; only the pairs
- * they leave open are put to a person, and only a person's verdicts are stored
- * (#250, `data/judge-labels/`).
- *
- * Ported from `scripts/judge.prototype/rules.ts` on `prototype/238-judge-margin`.
- * Three things changed in the port. The two Normalisations #232 decided, and the
- * hand-written readings, were applied there because they were not built; they are
- * built now, so a reading here is read through the build's own Normalisation
- * instead. A reading the rules derive (a regular form, a compound) is put through
- * it too. And the second dictionary, Wiktionary, comes with each pair in the
- * label set rather than from a file in `.scratch/`.
- *
- * The question is Points only: is this pair a Rhyme, given the right reading. A
- * Weak Rhyme is never asked about; here it is simply "no Points".
+ * The rhyme rules applied by machine: a labelling tool for measuring the Judge,
+ * never part of the loop. A pair the rules decide is labelled at scoring time from
+ * the index as it reads now, so a label never goes stale when a Normalisation
+ * lands; only open pairs go to a person, and only a person's verdicts are stored
+ * (`data/judge-labels/`). Readings, derived ones too, go through the build's
+ * Normalisation. The question is Points only, so a Weak Rhyme is just "no Points".
  */
 
 import { readingsReachKey } from "./judge.ts";
@@ -63,11 +52,10 @@ const vowelsAt = (p: Pronunciation) => p.flatMap((x, i) => (isVowel(x) ? [i] : [
 const WEAK_CAPABLE = new Set(["IH", "AH", "ER"]);
 
 /**
- * The shape #232 did not rule (`lunatic`, `heretic`, `maverick`, `synonym`): a
- * weak-capable vowel in the last syllable, with an unstressed syllable between
- * it and the stress. Read off a reading with its weak vowels as the dictionary
- * wrote them. The Judge is asked about it since #233 ruled (#266); the rules
- * still leave it unlabelled, as the label sets were cut under #232.
+ * The unruled shape (`lunatic`, `heretic`, `synonym`): a weak-capable vowel in the
+ * last syllable, an unstressed syllable between it and the stress, read with the
+ * weak vowels as the dictionary wrote them. Left unlabelled, as the label sets
+ * were cut before the Judge was asked about it.
  */
 function disputedShape(reading: Pronunciation, key: RhymeKey): boolean {
   const parts = key.split(" ");
@@ -174,11 +162,7 @@ function wiktProves(pair: RulesPair, key: RhymeKey): boolean {
 
 // ---- readings the rules derive ---------------------------------------------
 
-/**
- * Stress marks no ticket has settled, by name: the seven words the said-back
- * test left open (#235) and the seven it has not been run on (#237). Two of
- * them have two syllables, so the shape test does not catch them.
- */
+/** Stress marks nothing has settled: words the said-back test left open or has not been run on. Two have two syllables, which the shape test misses. */
 const NOT_RULED = new Set([
   "counterfeit", "gimmick", "anarchist", "maverick", "apocalypse", "derelict", "walnut",
   "acronym", "asterisk", "benefit", "mannequin", "rhetoric", "catapult", "labyrinth",
@@ -188,12 +172,7 @@ const SIBILANT = new Set(["S", "Z", "SH", "ZH", "CH", "JH"]);
 const VOICELESS = new Set(["P", "T", "K", "F", "TH", "S", "SH", "CH"]);
 const doubles = (stem: string) => /[^aeiou][aeiou][^aeiouwxy]$/.test(stem);
 
-/**
- * The readings of a regular -s, -ed or -ing form whose stem is a word with a
- * reading, written with the stem's weak vowels as the dictionary wrote them.
- * English adds these endings without moving the stress, so the form's reading
- * follows from the stem's.
- */
+/** A regular -s, -ed or -ing form's readings, from its stem's: these endings do not move the stress. */
 function inflected(word: string, lex: RulesLexicon): { stem: string; readings: Pronunciation[] } | null {
   const tries: [string, "s" | "ed" | "ing"][] = [];
   if (word.endsWith("ies")) tries.push([word.slice(0, -3) + "y", "s"]);
@@ -228,10 +207,9 @@ function inflected(word: string, lex: RulesLexicon): { stem: string; readings: P
 }
 
 /**
- * A compound whose last part is a word on the key, the last part keeping its
- * stress as a secondary. Both parts must be in the Answer band, the first three
- * letters or more and the last four, which is what keeps `tann + in`,
- * `re + sin` and `lump + ish` out.
+ * A compound whose last part is on the key, keeping its stress as a secondary.
+ * Both parts in the Answer band, the first three letters or more and the last
+ * four, which keeps `tann + in`, `re + sin` and `lump + ish` out.
  */
 function compound(word: string, key: RhymeKey, lex: RulesLexicon): { parts: string; reading: Pronunciation } | null {
   for (let i = 3; i <= word.length - 4; i++) {
@@ -244,7 +222,7 @@ function compound(word: string, key: RhymeKey, lex: RulesLexicon): { parts: stri
   return null;
 }
 
-/** With the stress taken off its last syllable, is this the shape #232 did not rule? */
+/** With the stress taken off its last syllable, is this the unruled shape? */
 function lunaticRhythm(reading: Pronunciation, key: RhymeKey): boolean {
   const v = vowelsAt(reading);
   if (v.length < 3) return false;

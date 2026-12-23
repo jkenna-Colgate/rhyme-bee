@@ -1,17 +1,8 @@
 /**
- * The committed pronunciation supplement — the permanent human override layer
- * (ADR-0009). The wordhood set and pronunciations are regenerated from pinned
- * upstream sources on every `npm run build:index`, so a hand-edit to them is
- * wiped on the next build. This small committed file, merged over the upstream
- * inputs at build time, is the ground-truth override that outlives them.
- *
- * It is CMUdict text — the same format as the upstream pronunciations, parsed by
- * the same parser (no second pronunciation format) — with two additions:
- *   - `#`-prefixed lines are comments, so a correction can carry an inline note
- *     explaining why the upstream stress was wrong (a stress change is a
- *     rhyme-verdict change and should stay legible).
- *   - a word absent upstream is *introduced*, and its presence here grants
- *     wordhood; a word already upstream has its pronunciation *overridden*.
+ * The committed pronunciation supplement, the permanent override layer (ADR-0009):
+ * the upstream sources are regenerated each build, so a hand edit there is lost.
+ * CMUdict text, parsed by the same parser, plus `#` comments so a stress
+ * correction, which changes verdicts, can say why.
  */
 
 import { parseCmudict } from "./cmudict.ts";
@@ -22,7 +13,7 @@ export interface SupplementTarget {
   pronunciations: Map<string, Pronunciation[]>;
   /** The wordhood gate (mutated in place); added words are granted wordhood. */
   words: Set<string>;
-  /** Proper nouns — read only; the supplement never overrides name-hood. */
+  /** Proper nouns, read only; the supplement never overrides name-hood. */
   names: ReadonlySet<string>;
 }
 
@@ -35,19 +26,10 @@ function withoutHashComments(text: string): string {
 }
 
 /**
- * Merge a committed supplement over the pinned upstream inputs. Each entry
- * asserts an authoritative pronunciation for a word, new or existing:
- *
- *   - the pronunciation **overrides** any upstream reading for that word (a
- *     correction replaces, it does not append a variant alongside);
- *   - the word gains **wordhood**, so a word present only in the supplement is
- *     no longer `not-a-known-word` — *unless* it is a name, which the supplement
- *     never launders into a valid word (name-hood is not overridden).
- *
- * The supplement itself carries no prevalence and touches none: a supplemented
- * word tiers on its `prevalence.csv` row if it has one, and as a Bonus Word if
- * not. About half the added words have a row (#152; the header of
- * `data/supplement.dict` has the measured figures).
+ * Each entry overrides every upstream reading of its word (a correction replaces,
+ * it does not append) and grants wordhood, unless the word is a name: the
+ * supplement never launders a name into a word. It carries no prevalence, so a
+ * supplemented word with no row is a Bonus Word.
  */
 export function applySupplement(text: string, target: SupplementTarget): void {
   const supplement = parseCmudict(withoutHashComments(text));

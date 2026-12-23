@@ -1,28 +1,9 @@
 /**
- * A **Session Record** (GLOSSARY.md, ADR-0019): a copy of one Daily Puzzle
- * Session, sent from the player's browser after the fact so the game can be
- * measured against real play. It is the stored snapshot exactly as
- * `sessionSnapshot.ts` writes it (date, Seed Word and Rhyme Key, every
- * Submission as typed and in order, whether it ended), plus two fields the
- * snapshot does not carry:
- *
- * - `id`, random per Session. It links nothing across days. Its only job is that
- *   a Session sent again as it grows replaces its earlier copy.
- * - `indexHash`, the content hash of the Rhyme Index in the sending build, on a
- *   Session for the sender's own today only. Nothing recorded which index judged
- *   a past date, so a record for one omits it rather than guess.
- *
- * Nothing in it says who played: no player or browser identifier, no timestamp,
- * no IP address. A record never asks for a verdict (ADR-0013); Rank, Score and
- * each rejection are read off it later by replaying it against the Rhyme Index
- * (`sessionRecordReplay.ts`).
- *
- * This module is the pure contract between the three places a record passes
- * through: the browser that sends it, the Worker route that keeps it, and the
- * pull that brings it home. It holds the shape, the validation that turns an
- * untrusted body into one, and the object key, as `supplementCandidate.ts` does
- * for Appeals. It imports nothing heavier than that, because the Worker bundles
- * it.
+ * A Session Record (ADR-0019): the stored snapshot as `sessionSnapshot.ts` writes
+ * it, plus `id`, random per Session so a resend replaces its earlier copy, and
+ * `indexHash`, sent only for the sender's own today, since nothing recorded which
+ * index judged a past date. Nothing in it says who played. The Worker bundles
+ * this module, so it imports nothing heavy.
  */
 
 import { hasOnlyFields, refuse, type Validated } from "./report.ts";
@@ -42,18 +23,10 @@ export interface SessionRecord {
   indexHash?: string;
 }
 
-/**
- * The most Submissions a record may hold. Generous: a Puzzle's size band keeps
- * its Answers to a few dozen, and a keen player trying everything that comes to
- * mind still lands far short of this.
- */
+/** Generous: a keen player trying everything still lands far short of it. */
 export const MAX_SUBMISSIONS = 500;
 
-/**
- * The largest body the route reads, in bytes: `MAX_SUBMISSIONS` Submissions at
- * the longest length a word may take, with room for the JSON around them. It is
- * also under the 64 KiB a browser lets a page-hiding request carry.
- */
+/** `MAX_SUBMISSIONS` of the longest words with room for the JSON, and under the 64 KiB a page-hiding request may carry. */
 export const MAX_RECORD_BYTES = 32 * 1024;
 
 const MAX_WORD_LENGTH = 45;
@@ -67,11 +40,9 @@ const SEED_SHAPE = /^[a-z]+$/;
 /** Space-separated ARPABET with the stress digits stripped, as `rhymeKeyOf` emits. */
 const RHYME_KEY_SHAPE = /^[A-Z]+( [A-Z]+)*$/;
 /**
- * What a Submission must look like to be kept. Looser than the engine's own
- * `[a-z]+`, on purpose: a Submission is kept as typed, and the ones the engine
- * refuses as malformed (`Don't`, `rock and roll`) are part of the Session as
- * played. What it shuts out is the stray paste ADR-0019 names, which carries a
- * digit, a slash, a line break or a sentence's punctuation, or runs long.
+ * Looser than the engine's `[a-z]+`: a Submission is kept as typed, malformed ones
+ * included (`Don't`). It shuts out the stray paste ADR-0019 names: a digit, a
+ * slash, a line break, a sentence's punctuation, or great length.
  */
 const SUBMISSION_SHAPE = /^[\p{L}'’-]+( [\p{L}'’-]+)*$/u;
 
@@ -81,11 +52,9 @@ const SEED_FIELDS = new Set(["word", "rhymeKey"]);
 export type SessionRecordReport = Validated<"record", SessionRecord>;
 
 /**
- * Coerce an untrusted body into a Session Record, or refuse it. Every field is
- * checked rather than trusted, and the date and the id strictly, because both go
- * into the object key. A field nobody recognises refuses the whole record rather
- * than being trimmed off, which is also what keeps an identifier from riding in
- * on a body the game did not send.
+ * Every field is checked, the date and id strictly because both go into the
+ * object key. An unrecognised field refuses the whole record, which also keeps an
+ * identifier from riding in.
  */
 export function recordFromBody(body: unknown): SessionRecordReport {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -156,11 +125,7 @@ export function serialiseSessionRecord(record: SessionRecord): string {
   return JSON.stringify(record);
 }
 
-/**
- * Read a stored record back, or null if the text does not hold one. The same
- * validation as the route, so a record the pull reads is one the route would
- * have kept.
- */
+/** The route's own validation, so a record the pull reads is one the route would have kept. */
 export function parseSessionRecord(text: string): SessionRecord | null {
   let value: unknown;
   try {
@@ -172,20 +137,10 @@ export function parseSessionRecord(text: string): SessionRecord | null {
   return result.ok ? result.record : null;
 }
 
-/**
- * Where Session Records live in the bucket the Appeals use. Its own prefix, so
- * neither pull meets the other's objects.
- */
+/** Its own prefix in the Appeals' bucket, so neither pull meets the other's objects. */
 export const SESSION_RECORD_KEY_PREFIX = "sessions/";
 
-/**
- * The object key one record is kept under:
- *
- *     sessions/<date>/<id>.json
- *
- * Derived from the date and the id alone, so a Session sent again as it grows
- * overwrites its earlier copy, and a listing reads in date order.
- */
+/** `sessions/<date>/<id>.json`: a resend overwrites its copy, and a listing reads in date order. */
 export function sessionRecordKey(record: Pick<SessionRecord, "date" | "id">): string {
   return `${SESSION_RECORD_KEY_PREFIX}${record.date}/${record.id}.json`;
 }

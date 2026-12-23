@@ -1,30 +1,8 @@
 /**
- * The Puzzle view: a declarative rendering of the already-tested session core.
- * It shows the Seed Word, takes Submissions through the engine's
- * `applySubmission`, and renders the result of each — a found Answer, a
- * celebrated Bonus Word, or one of the six rejection reasons, each distinctly
- * (ADR-0005). Running Score, Rank, the Rank ladder, progress and the found list
- * are always on the page, read off the `Session` facade via its `score()` /
- * `rank()` / `ladder()` / `nextRank()` / `progress()` methods. It holds no game logic.
- *
- * The Reveal (#62) is the same story: the view owns only the give-up gate — the
- * button, the confirmation, and dropping the entry control once the Session is
- * over. Whether a Session has ended, how it stands, and what was missed are read
- * from `session.ended` / `outcome()` / `missedAnswers()` / `missedBonusWords()`;
- * nothing here subtracts one word list from another. The plain-English rejection
- * lines come from `REJECTION_MESSAGE`, which sits with the closed reason set so
- * the REPL says the same thing.
- *
- * Sharing a Rank (#205) is wiring and nothing more: the control sits beside the
- * Rank readout on a Daily Puzzle, and every branch behind it — share sheet or
- * clipboard, and what a cancelled sheet means — belongs to `share/shareGesture`,
- * which is tested. Taking it touches no Session state.
- *
- * A Puzzle does not begin until the player taps to start (#116): iOS Safari
- * blocks speech synthesis outside a user gesture, and the Seed Word being
- * spoken is the mechanic, not a garnish — the tap *is* the audio unlock. Which
- * Puzzle boots is a separate question, decided by `bootPuzzle.ts` (#124); the
- * view only asks it and renders what comes back.
+ * The Puzzle view, a rendering of the tested session core; it holds no game
+ * logic. Score, Rank, the Reveal's missed lists and the outcome are all read off
+ * the `Session`. A Puzzle waits for the start tap because iOS Safari speaks only
+ * inside a user gesture, and the spoken Seed Word is the mechanic.
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -55,25 +33,20 @@ import { FeedbackButton } from "./feedback/FeedbackButton.tsx";
 import { FoundWords } from "./FoundWords.tsx";
 
 export function PuzzleView({ index }: { index: RhymeIndex }) {
-  // The shared in-band Seed pool (#33), which both the opening fallback and the
-  // free-play button draw from.
+  // The shared in-band Seed pool, for both the opening fallback and Free Play.
   const pool = useMemo(() => playableSeeds(index), [index]);
 
-  // Read once, at mount, and held: `markVisited` fires when the player taps to
-  // start, and the Tutorial they are then playing must not change underneath
-  // them because the flag has since been written. Still read and still written
-  // while the Tutorial is switched off (#130) — `openingPuzzle` ignores it, but
-  // the flag has to stay truthful for when the Tutorial comes back.
+  // Read once at mount: `markVisited` fires on the start tap, and the Tutorial
+  // being played must not change underneath the player. Still kept while the
+  // Tutorial is off, so the flag is truthful when it returns.
   const [firstVisit] = useState(isFirstVisit);
 
   // The player's own local calendar date (ADR-0013), resolved once and reused
   // by both the boot decision and the "Today's Puzzle" control below.
   const date = useMemo(() => localCalendarDate(), []);
 
-  // Today's Puzzle, resolved whether or not the player boots into it: a player
-  // in Free Play needs the way back, and a Tutorial would too were it switched
-  // on (#130). Null means the schedule has nothing for this date, and the
-  // control below does not render.
+  // Resolved even outside the Daily Puzzle, for the way back to it. Null means
+  // the schedule has nothing for this date.
   const daily = useMemo(() => dailyPuzzle(index, SCHEDULE, date), [index, date]);
 
   const opening = useMemo(
@@ -89,13 +62,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   const [field, setField] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // --- The start tap, and the spoken Seed that is its whole reason for being --
-  //
-  // The Seed Word most recently spoken aloud. The start tap speaks the first one
-  // *synchronously, inside the gesture* — that call is what unlocks synthesis
-  // for the rest of the visit on iOS — so the effect below must not say it a
-  // second time. Every later Seed (a free-play draw) is spoken by the effect,
-  // which is allowed to because the tap already unlocked it.
+  // The start tap speaks the first Seed Word synchronously, inside the gesture,
+  // which unlocks synthesis for the visit on iOS; the effect must not repeat it.
   const [departure, setDeparture] = useState<Departure | null>(null);
   const started = departure !== null;
   const spoken = useRef<string | null>(null);
@@ -107,10 +75,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   function start() {
     speak(seedWord);
     spoken.current = seedWord;
-    // The visit has now actually happened, so spend it here rather than on
-    // mount — a player who opens the link and never taps has not had their one
-    // Tutorial. Kept recording while the Tutorial is off (#130), so the flag
-    // still means "has played before" when it returns.
+    // Spent on the tap, not on mount: a player who never taps has not had their Tutorial.
     if (firstVisit) markVisited();
     setDeparture(takeOff(gateRef.current));
   }
@@ -122,11 +87,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     speak(seedWord);
   }, [started, seedWord]);
 
-  // Puzzle-complete overlay (#49): fire once, on the Submission that finds the
-  // *last* Answer. Bonus Words never gate completion. It is a one-shot per
-  // Session — a rising edge on "every Answer found" — so it does not reappear on
-  // the Bonus Words a player keeps submitting afterwards, and resets for the
-  // fresh Session a new Puzzle starts (completion falls back to false there).
+  // A rising edge on "every Answer found", so the overlay shows once per Session
+  // and not again for the Bonus Words submitted afterwards.
   const isComplete = session.outcome() === "complete";
   const wasComplete = useRef(false);
   const [showComplete, setShowComplete] = useState(false);
@@ -140,9 +102,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // The Reveal (#62): a give-up gate, so the button only arms a confirmation —
-  // `reveal()` is what actually ends the Session. Both missed lists are engine
-  // derivations; the view reads them and never subtracts anything itself.
+  // A give-up gate: the button only arms a confirmation, and `reveal()` ends the Session.
   const missed = useMemo(
     () => ({ answers: session.missedAnswers(), bonus: session.missedBonusWords() }),
     [session],
@@ -161,11 +121,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // Free play, the explicit extra after today's Puzzle: a fresh draw from the
-  // pool, unscheduled and unsaved. The daily Session stays where it is and comes
-  // back on the next load. Auto-speak follows for free: the effect above is keyed
-  // on the Seed Word (#36), and the start tap has already unlocked synthesis for
-  // this visit.
+  // A fresh draw from the pool, unsaved; the daily Session comes back on the next load.
   function onNewPuzzle() {
     if (pool.length === 0) return;
     newPuzzle(freePlayPuzzle(index, pool));
@@ -174,16 +130,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // The route to today's Puzzle from a Puzzle that is not it (#113): from a
-  // free-play draw, and from the Tutorial were it switched on (#130). Until this
-  // existed the only way on was a manual reload — the free-play draw is a
-  // different Puzzle, not this one. Deliberately a control the player takes and
-  // not an advance the Tutorial's end performs: finishing is not the only reason
-  // to move on, and a player who is stuck should not have to finish to leave.
-  //
-  // Unlike free play this opens a *dateful* Puzzle, so the Session it starts is
-  // filed under the player's local date and survives a reload — and if they have
-  // already played some of today, `open` resumes it rather than wiping it.
+  // A control the player takes, not an advance at a Puzzle's end: a stuck
+  // player should not have to finish to leave. `open` resumes today's Session.
   function onDailyPuzzle() {
     if (daily === null) return;
     newPuzzle(daily);
@@ -192,10 +140,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // The Puzzle does not begin until the player taps. This is the audio unlock,
-  // not decoration: without a gesture the Seed Word is never spoken on a phone,
-  // and a game adjudicated against a pronunciation the player never heard is a
-  // game whose premise is discovered through rejection.
+  // The Puzzle waits for the tap: without that gesture the Seed Word is never
+  // spoken on a phone.
   if (!started) return <StartGate kind={kind} date={date} onStart={start} panelRef={gateRef} />;
 
   // Where a Session goes next. At the foot of the page while one is in play, and
@@ -222,10 +168,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
             Today’s Puzzle
           </button>
         )}
-        {/* Ships in production (#118). A playtester's only channel back is what
-            they can say from inside the game, so the note goes with them. It is
-            up here because a phone shows the foot of the page only to somebody
-            who scrolls past the whole ladder. */}
+        {/* Up here because a phone shows the foot of the page only past the whole ladder. */}
         <FeedbackButton session={session} />
       </Masthead>
 
@@ -268,13 +211,9 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
                 </button>
               </form>
 
-              {/* Both per-Submission flashes are re-keyed on `seq` so each new Submission
-                  genuinely remounts them (that is what restarts the banner's dismissal
-                  timer), but they are siblings, so their keys must also be unique *among
-                  siblings*, hence the distinct prefixes. Keying both on the bare `seq`
-                  collided, and React resolved the collision by dropping the banner's
-                  fiber while leaving its DOM node connected: an orphan whose timer had
-                  been cleaned up, so it hung on screen forever (#60). */}
+              {/* Both flashes are re-keyed on `seq` to remount and restart the
+                  banner's timer, with distinct prefixes: a shared key made React
+                  drop the banner's fiber and leave an orphan node on screen forever. */}
               <div className="result">
                 {last && <Feedback key={`feedback-${seq}`} result={last} seed={session.seed} />}
                 {last?.rankChange && (
@@ -304,11 +243,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
           nothing left to reveal, and the notice carries the way on. */}
       {!session.ended && (
         <footer className="puzzle__foot">
-          {/* Nothing left to disclose (a perfect game, Bonus Words and all) means
-              no Reveal to offer: the button would end the Session for nothing.
-              With every Answer already found there is nothing left to *give up*
-              either, so that state skips the confirmation: the gate guards the
-              Answers a player could still have found, and there are none. */}
+          {/* With nothing left to disclose there is no Reveal to offer, and with
+              every Answer found there is nothing to give up, so no confirmation. */}
           {(missed.answers.length > 0 || missed.bonus.length > 0) && (
             <button
               type="button"
@@ -345,12 +281,8 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
 }
 
 /**
- * What the masthead calls a Puzzle that is not the Daily Puzzle, which is called
- * by its date. Today's is the one that is saved and shared with everybody else;
- * a Free Play draw is nobody else's and is not kept, so a player should be able
- * to tell them apart without reloading. The Tutorial is neither: labelling it
- * "Free play" told a first-time player they had chosen an extra before they had
- * played anything at all.
+ * A Free Play draw is nobody else's and is not kept, so the player should be
+ * able to tell it from the Daily Puzzle, which is called by its date.
  */
 const EDITION: Record<Exclude<PuzzleKind, "daily">, string> = {
   tutorial: "Warm-up",
@@ -359,29 +291,14 @@ const EDITION: Record<Exclude<PuzzleKind, "daily">, string> = {
 
 // --- The start tap ------------------------------------------------------------
 
-/**
- * What the gate calls the Puzzle behind it — one caption per kind, so each of
- * the three names itself (#132). It used to be told only whether the player was
- * in the Tutorial, and captioned everything else "Today's puzzle": a Free Play
- * draw served because the schedule had nothing for the player's date got
- * announced as today's, while the label above the Seed Word said Free play, and
- * a reload produced a *different* "today's puzzle" every time.
- *
- * Derived from the kind, not from whether a Daily Puzzle resolved. Inferring it
- * would put the same coupling back one level down, with the gate again guessing
- * at something it can simply be told.
- */
+/** One caption per kind, told rather than inferred from whether a Daily Puzzle resolved. */
 const START_TITLE: Record<PuzzleKind, string> = {
   daily: "Today’s puzzle",
   tutorial: `Welcome to ${GAME_NAME}`,
   free: "Free play",
 };
 
-/**
- * The opening beat, and the gesture browsers demand before they will speak.
- * Nothing about the Puzzle is on screen yet — the Seed Word arrives spoken and
- * written at the same moment, which is the order the game means.
- */
+/** The opening beat, and the gesture browsers demand before they will speak. */
 function StartGate({
   kind,
   date,
@@ -400,11 +317,7 @@ function StartGate({
       </Masthead>
       <section className="panel" ref={panelRef}>
         <h2 className="panel__title">{START_TITLE[kind]}</h2>
-        {/* The sound-not-spelling sentence used to be the Tutorial's alone, and it
-            was the only part of the Tutorial carrying its weight (#130). It now
-            reads on every visit, whichever Puzzle follows: it is the game's
-            premise, and a player who has not been told it discovers it through
-            rejection. */}
+        {/* The premise, on every visit: a player not told it discovers it through rejection. */}
         <p className="panel__body">{PREMISE}</p>
         <div className="start-gate__go">
           <PerchedBee facing="right" />
@@ -450,15 +363,8 @@ function Seed({ session, perched }: { session: Session; perched: boolean }) {
   );
 }
 
-// --- Modal dialogs: the completion overlay (#49) and the give-up gate (#62) ----
+// --- Modal dialogs: the completion overlay and the give-up gate ----------------
 
-/**
- * The reflex both dialogs in this shell share: move focus onto the way *out* as
- * the dialog opens, and let Escape take it. Each names its own escape hatch —
- * the completion overlay dismisses, the give-up gate cancels — but a modal that
- * only one of them was keyboard-reachable from would be a bug in whichever
- * missed it, so the behaviour lives in one place.
- */
 function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => void): void {
   useEffect(() => {
     focusRef.current?.focus();
@@ -470,18 +376,11 @@ function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => v
   }, [focusRef, onEscape]);
 }
 
-// --- Puzzle-complete overlay (#49) ---------------------------------------------
+// --- Puzzle-complete overlay ---------------------------------------------------
 
 /**
- * A dismiss-required celebration shown once the player has found every Answer,
- * so completion "cannot be missed" — the reporter kept submitting words without
- * realising there were no Answers left (#49). It does not auto-dismiss: the
- * player leaves it via an explicit action, either acknowledging or choosing to
- * keep hunting for Bonus Words (in the spirit of NYT's "admire puzzle"); both
- * return to the same board, and the caller returns focus to the input.
- *
- * Accessible as a modal: focus moves onto it on open, Escape dismisses, and the
- * primary action is keyboard-reachable. Score and Rank are read, never mutated.
+ * Dismiss-required, so completion cannot be missed: players kept submitting
+ * without realising no Answers were left. Both actions return to the board.
  */
 function CompletionOverlay({
   score,
@@ -527,15 +426,11 @@ function CompletionOverlay({
   );
 }
 
-// --- The Reveal: confirmation, ended notice, and the missed lists (#62) --------
+// --- The Reveal: confirmation, ended notice, and the missed lists --------------
 
 /**
- * The give-up gate. A Reveal ends the Session and cannot be undone (GLOSSARY.md),
- * so it is never one click away: this modal asks first, and says what it costs —
- * how many Answers are still out there to find. Cancelling touches nothing.
- *
- * "Keep playing" holds the focus, so Enter or Escape on a dialog the player did
- * not mean to open backs out rather than ending their game.
+ * A Reveal ends the Session for good, so it asks first and says how many Answers
+ * are left. "Keep playing" holds the focus, so Enter or Escape backs out.
  */
 function GiveUpConfirm({
   remaining,
@@ -581,11 +476,8 @@ function GiveUpConfirm({
 }
 
 /**
- * What stands where the entry form was once the Session is over, with the way on
- * to another Puzzle as its `children`. `gaveUp` is the
- * Session's own outcome, not a sum done here — a player who had already found
- * every Answer and only asked for the Bonus Words has not given up, and must not
- * be worded as if they had.
+ * `gaveUp` is the Session's own outcome: a player who found every Answer and
+ * asked only for the Bonus Words has not given up.
  */
 function EndedNotice({
   gaveUp,
@@ -619,14 +511,7 @@ function EndedNotice({
   );
 }
 
-/**
- * The Reveal's two lists: the Answers the player never found and the Bonus Words
- * they never reached, both straight from the engine's derivations and in the
- * Puzzle's own order. They render *below* the found lists and styled as misses,
- * so what the player got stays theirs and distinguishable. Each group drops
- * itself when empty, so a Puzzle with no Bonus Words (or a player who collected
- * them all) reveals with no hollow heading.
- */
+/** Rendered below the found lists and styled as misses; each group drops itself when empty. */
 function MissedWords({ answers, bonus }: { answers: PuzzleEntry[]; bonus: PuzzleEntry[] }) {
   return (
     <>
@@ -656,7 +541,7 @@ function MissedGroup({
       <ul className="words__list words__list--missed">
         {entries.map((entry) => (
           <li key={entry.word} className="words__item words__item--missed">
-            {/* The respelling shows why the word rhymed — the whole point of
+            {/* The respelling shows why the word rhymed, the whole point of
                 seeing it, in a game adjudicated on sound (ADR-0001). */}
             <span>
               {bonus && "★ "}
@@ -672,14 +557,7 @@ function MissedGroup({
 
 // --- The Rank: the line a phone reads, and the ladder --------------------------
 
-/**
- * The Rank and what the next one takes, in the panel. A phone's only: the ladder
- * is a long way down the page there, under the words found, while a computer has
- * it alongside and `styles.css` hides this.
- *
- * An ended Session has no next Rank to be short of, so it says only where the
- * player finished.
- */
+/** A phone's only: the ladder is far down the page there, and `styles.css` hides this on a computer. */
 function RankLine({ session, kind }: { session: Session; kind: PuzzleKind }) {
   const toGo = rankStillToGo(session);
   return (
@@ -752,18 +630,8 @@ function ladderRankClass(index: number, held: number): string {
 // --- Sharing the Rank ----------------------------------------------------------
 
 /**
- * The share control, beside the Rank wherever that is on this screen: in the
- * panel's line on a phone, in the ladder on a computer. `styles.css` shows one of
- * the two.
- *
- * It is there, rather than on the Rank-change banner (#205), because the banner
- * dismisses itself on a timer, which would turn sharing into a snap decision
- * taken at the moment the player is least ready to make one; here it is in a
- * fixed place, at every Rank including the lowest and at any point in a Session.
- *
- * On Free Play it is absent rather than disabled: a Free Play Session is nobody
- * else’s and is not kept, and an inert control needing a sentence of explanation
- * is worse than no control.
+ * Beside the Rank, not on the Rank-change banner, whose timer would make sharing
+ * a snap decision. Absent on Free Play, which is nobody else's and is not kept.
  */
 function ShareRank({ session, kind }: { session: Session; kind: PuzzleKind }) {
   if (kind !== "daily") return null;
@@ -778,14 +646,7 @@ function ShareRank({ session, kind }: { session: Session; kind: PuzzleKind }) {
 /** How long the share confirmation lingers before it clears itself. */
 const SHARE_NOTICE_MS = 4000;
 
-/**
- * What each outcome is worth saying, of the four `shareGesture` reports.
- *
- * A native share sheet is its own confirmation, and a player who opened one and
- * backed out already knows what they did — both stay silent. A clipboard write
- * is invisible, and is the one the player would otherwise have no way of knowing
- * happened.
- */
+/** A share sheet is its own confirmation; only the invisible clipboard write is announced. */
 const SHARE_NOTICE: Record<ShareOutcome, string | null> = {
   shared: null,
   copied: "✓ Link copied",
@@ -794,21 +655,9 @@ const SHARE_NOTICE: Record<ShareOutcome, string | null> = {
 };
 
 /**
- * Share the Rank the player is standing on (#205).
- *
- * Wiring only. Which gesture this browser gets, what URL goes into it and what
- * counts as a cancelled share are all `shareGesture`’s, where they are tested;
- * what is left here is a button, the browser’s capabilities, and the sentence
- * each outcome deserves.
- *
- * Its props are a label and a ladder rather than the `Session` they were read
- * off, so sharing cannot end or alter a Puzzle and has nothing to disclose about
- * the Answers still unfound — structurally, rather than as a promise in a
- * comment. It is not a Reveal, and there is nothing here that could make it one.
- *
- * A browser with neither a share sheet nor a clipboard gets no control at all,
- * for the same reason Free Play does not: every press would fail, and an
- * interface should never offer something inert.
+ * Takes a label and a ladder rather than the `Session`, so sharing cannot alter
+ * a Puzzle or disclose an unfound Answer. A browser with neither a share sheet
+ * nor a clipboard gets no control at all.
  */
 function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[] }) {
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
@@ -817,7 +666,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
 
   // The confirmation is a flash rather than a state the board sits in: left
   // standing it would still be there beside a Rank the player has since passed.
-  // The control itself is permanent — it is the message that is timed.
+  // The control itself is permanent; it is the message that is timed.
   useEffect(() => {
     if (outcome === null) return;
     const timer = setTimeout(() => setOutcome(null), SHARE_NOTICE_MS);
@@ -834,13 +683,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
     setOutcome(null);
     setSharing(true);
     try {
-      // A built bundle links to its own host: the pages are static assets of
-      // this same deploy, so the address bar is where the page being linked to
-      // lives, and a link built from it cannot point at a deployment this
-      // bundle is not the one on. The dev server is the one place that is
-      // false — `shareAssetPlugin` is build-only, so nothing here has written
-      // `/share/` — and it links to the built origin instead, so that a link
-      // taken from a dev session still resolves.
+      // The dev server has written no `/share/` pages, so it links to the built origin.
       const origin = import.meta.env.DEV ? __SHARE_ORIGIN__ : window.location.origin;
       const context = { origin, ladder, ...capabilities };
       setOutcome(await shareRank({ label }, context));
@@ -861,7 +704,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
         Share
       </button>
       {/* Rendered whether or not it has anything to say, so the live region is
-          on the page before the text arrives — one inserted along with its
+          on the page before the text arrives: one inserted along with its
           message is announced unreliably. */}
       <span className="share-notice" role="status" aria-live="polite">
         {outcome === null ? "" : SHARE_NOTICE[outcome]}
@@ -870,15 +713,7 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
   );
 }
 
-/**
- * What this browser can do, as values.
- *
- * `shareGesture` is handed its capabilities rather than reading `navigator` for
- * itself, which is what leaves both of its paths testable in whichever browser
- * the suite runs in. Somebody still has to look, and looking is the view’s job:
- * this is the wiring that pays for the branch not being here. Both are bound —
- * called detached from the object that owns them, they throw.
- */
+/** Both are bound: called detached from their owner, they throw. */
 function browserShareCapabilities(): Pick<ShareContext, "share" | "copy"> {
   const clipboard: Clipboard | undefined = navigator.clipboard;
   return {
@@ -890,15 +725,10 @@ function browserShareCapabilities(): Pick<ShareContext, "share" | "copy"> {
 
 // --- Per-Submission feedback: every Verdict rendered distinctly (ADR-0005) -----
 //
-// The glyph rule, for whoever reaches for the next one (#131): keep a glyph only
-// where it *encodes a verdict*, and delete every glyph that decorates a label.
-// ✓ ✗ ★ below each carry meaning no adjacent word repeats — the star is the only
-// thing separating a Bonus Word from an Answer in the found list, and replacing
-// it costs either words or colour. The emoji that once sat on Free play, the
-// Reveal, the Puzzle-complete card and the rest said nothing the button did not
-// already say, and made the interface read as machine-generated.
+// Keep a glyph only where it encodes a verdict: the star is all that separates a
+// Bonus Word from an Answer. A glyph that decorates a label reads as machine-made.
 
-/** Plain-English messages for the closed rejection set — one distinct line each. */
+/** Plain-English messages for the closed rejection set, one distinct line each. */
 function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }) {
   const { verdict, word, scoreDelta } = result;
 
@@ -908,10 +738,8 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
         <span>
           ✗ <b className="feedback__word">{word}</b> {REJECTION_MESSAGE[verdict.reason]}
         </span>
-        {/* Ships in production (#119). A Session Record carries every
-            Submission, rejected ones included (ADR-0019), but only as words:
-            whether the player thinks a rejection is wrong is known only because
-            they said so, and this control is the sensor for that. */}
+        {/* A Session Record carries rejected words, but only the player can say a
+            rejection is wrong, so this control is the sensor for that. */}
         <ShouldCountButton
           word={word}
           seed={seed}
@@ -932,9 +760,8 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
     );
   }
 
-  // A Bonus Word, a Weak Rhyme and an Unconfirmed Rhyme are shown alike, and
-  // each can be Appealed: none counted as an Answer, and the player cannot tell
-  // them apart, so the control cannot differ between them (ADR-0020, #258).
+  // Every word shown as a Bonus Word can be Appealed, since the player cannot
+  // tell them apart (ADR-0020).
   const appealed = appealedVerdict(verdict);
   return (
     <p className="feedback" role="status" aria-live="polite">
@@ -954,18 +781,9 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
 }
 
 /**
- * Report a Submission the player believes should have counted as an Answer. One
- * tap on a rejection, or on anything shown as a Bonus Word (#258), sends the
- * word with its Seed Word, the Seed's Rhyme Key, the verdict it was given and
- * the reading the engine used: everything a ruling on it needs, so the player
- * never retypes the word or explains themselves. The ruling (add /
- * stress-correction / derive-from-inflection / defer) is made later against the
- * queue this feeds, the Judge's first and then the editor's.
- *
- * Reporting is out of band and may fail freely: the verdict was already reached
- * in the browser (ADR-0013), so an endpoint that is down or unreachable costs a
- * report, never a Puzzle. That is why this is a thin fire-and-forget with a
- * small status and no retry loop — the failure is shown, and play carries on.
+ * One tap sends everything a ruling needs, so the player never retypes the word.
+ * Fire-and-forget with no retry: the verdict was already reached in the browser
+ * (ADR-0013), so a failed report costs a report, never a Puzzle.
  */
 function ShouldCountButton({
   word,
@@ -1022,14 +840,10 @@ function ShouldCountButton({
   );
 }
 
-/** How long a Rank-change banner lingers before it dismisses itself (#47). */
 const RANK_BANNER_MS = 4000;
 
 function RankBanner({ label, top }: { label: string; top: boolean }) {
-  // The banner is re-keyed `rank-${seq}` by the parent, so every Rank change
-  // mounts a fresh one and restarts this timer; without the timeout it would hang
-  // on screen until the next Submission (#47). The remount is only real while
-  // that key stays unique among its siblings (#60).
+  // Re-keyed by the parent on every Rank change, so each banner restarts this timer.
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(false), RANK_BANNER_MS);

@@ -1,20 +1,8 @@
 /**
- * Pure parser for the `npm run play` REPL flags — the one piece of the play
- * script worth testing, so it lives apart from the imperative shell.
- *
- * Accepts two spellings of each flag:
- *
- *   --day 6      --seed books      # space-separated
- *   --day=6      --seed=books      # equals form
- *
- * Both are parsed identically here, and neither rescues a `npm run play --` on
- * Windows PowerShell, where the separator is eaten before npm sees it — see
- * `play.ts` for the invocations that survive. The reason a mangled one can still
- * appear to work is that `npm run play -- --day 6` loses the separator and the
- * flag name both and arrives here as just `["6"]`, which the day parser accepts
- * as a bare positional: the right Puzzle, by luck rather than by the flag.
- *
- * Throws on any invalid input; `play.ts` turns the throw into a clean exit.
+ * Pure parser for the `npm run play` flags: `--day 6` or `--day=6`, `--seed books`
+ * or `--seed=books`. A bare number is accepted as the day, which is why a
+ * PowerShell-mangled `npm run play -- --day 6` can look as if it worked
+ * (`docs/powershell.md`). Throws on invalid input.
  */
 
 export const DAYS = 7;

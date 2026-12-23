@@ -1,21 +1,9 @@
 /**
- * The schedule: which Seed Word runs on which date, dealt once from the curated
- * pool and thereafter fixed (ADR-0012).
- *
- * GLOSSARY.md requires Difficulty to ramp monotonically *within* a week, Monday
- * easiest to Sunday hardest, and says nothing about across weeks. The deal
- * satisfies the first without introducing the second: sort the pool by
- * Difficulty, cut it into seven contiguous bands, and let the easiest band
- * supply every Monday, the next every Tuesday, and the hardest every Sunday.
- * Because the bands do not overlap, `Mon < Tue < … < Sun` holds for every week
- * *by construction* — it is a property of the deal, not an invariant to police.
- *
- * Within a band the order is free, and it is deliberately **not** Difficulty
- * order. Keeping each band sorted would hand week 1 the easiest member of every
- * band and week 42 the hardest, which is the across-the-year ramp ADR-0012
- * rejects — the weekday signal only means something if a Tuesday in month nine
- * is like a Tuesday in week one. A band is therefore scrambled by a hash of its
- * Rhyme Key: decorrelated from Difficulty, and identical on every run.
+ * The Schedule: which Seed Word plays on which date, dealt once from the curated
+ * pool (ADR-0012). The pool is sorted by Difficulty and cut into seven contiguous
+ * bands, one per weekday, so every week ramps by construction. Within a band the
+ * order is scrambled by a hash of the Rhyme Key rather than kept in Difficulty
+ * order, which would ramp the weeks across the year as well.
  */
 
 import type { SeedWord } from "./rhymeIndex.ts";
@@ -45,19 +33,11 @@ export interface ScheduledDay<T extends Schedulable> {
 
 export interface Deal<T extends Schedulable> {
   days: ScheduledDay<T>[];
-  /**
-   * Days in the final week, when the pool is not a multiple of seven. Fewer than
-   * `DAYS_PER_WEEK` means the run ends mid-week; 0 means it ends on a Sunday.
-   */
+  /** Days in the final week: fewer than `DAYS_PER_WEEK` ends the run mid-week, 0 on a Sunday. */
   finalWeekLength: number;
 }
 
-/**
- * FNV-1a over the Rhyme Key. Any stable hash would do; this one is short, has no
- * dependency, and is fixed so a rebuild produces the same calendar — the whole
- * point of the schedule being an artifact is that it does not move underneath a
- * review.
- */
+/** FNV-1a, fixed so a rebuild deals the same calendar under a review. */
 function hash(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -80,11 +60,7 @@ export function weekdayOf(isoDate: string): Weekday {
   return WEEKDAYS[(day + 6) % DAYS_PER_WEEK]!;
 }
 
-/**
- * Deal a curated pool into a dated schedule. `startDate` must be a Monday: the
- * ramp is defined over a Monday-to-Sunday week, so starting mid-week would ship
- * a first week that ramps in the wrong order.
- */
+/** `startDate` must be a Monday, or the first week ramps in the wrong order. */
 export function dealSchedule<T extends Schedulable>(
   pool: readonly T[],
   startDate: string,
@@ -93,20 +69,14 @@ export function dealSchedule<T extends Schedulable>(
     throw new Error(`schedule must start on a Monday; ${startDate} is a ${weekdayOf(startDate)}`);
   }
 
-  // Sort by Difficulty, breaking ties on Rhyme Key so the deal is total and
-  // reproducible rather than dependent on the pool's incoming order.
+  // Ties break on Rhyme Key, so the deal does not depend on the pool's order.
   const sorted = [...pool].sort(
     (a, b) => a.difficulty - b.difficulty || a.rhymeKey.localeCompare(b.rhymeKey),
   );
 
-  // A pool that is not a multiple of seven ends on a short final week rather
-  // than losing its remainder — the four families that fall off a whole number
-  // of weeks include some of the best boards in the set, and a run that stops on
-  // a Thursday costs nothing but tidiness. The short week still ramps: it runs
-  // Monday onward, so it holds the *front* of the ramp and simply stops early.
-  //
-  // Weekdays that occur in the short week therefore get one more entry than
-  // those that do not, and the bands are cut to those sizes.
+  // A remainder ends on a short final week rather than being dropped. It runs
+  // from Monday, so it holds the front of the ramp, and the weekdays it reaches
+  // get one more entry each when the bands are cut.
   const fullWeeks = Math.floor(sorted.length / DAYS_PER_WEEK);
   const finalWeekLength = sorted.length % DAYS_PER_WEEK;
 
@@ -138,11 +108,9 @@ export function dealSchedule<T extends Schedulable>(
 }
 
 /**
- * Where a fresh deal's first lap begins (ADR-0012, amended 2026-10-11). The deal
- * puts its short week last, and a lap always runs to the end of the list, so the
- * lap is the whole weeks counted back from the last day. The days in front of it
- * are the spares: the first `finalWeekLength` days of week 1, played once on
- * their own dates. Undefined for a deal too short to hold one whole week.
+ * Where a fresh deal's first lap begins (ADR-0012, amended 2026-10-11): the whole
+ * weeks counted back from the last day. The days in front are spares, played once.
+ * Undefined for a deal shorter than one week.
  */
 export function lapStartOf(deal: Deal<Schedulable>): string | undefined {
   return deal.days[deal.finalWeekLength]?.date;
@@ -150,12 +118,7 @@ export function lapStartOf(deal: Deal<Schedulable>): string | undefined {
 
 // --- Reading the artifact back ------------------------------------------------
 
-/**
- * One day of the committed schedule artifact. The deal above holds a whole
- * `Schedulable` per day; the artifact flattens it, because the only things a
- * player's browser needs are the Seed Word and the Rhyme Key it is pinned to.
- * The rest is there so a person can read the file.
- */
+/** One day of the committed artifact: the Seed Word and its pinned Rhyme Key are what the browser needs; the rest is for a reader. */
 export interface ScheduleDay {
   /** ISO date, `YYYY-MM-DD`. */
   date: string;
@@ -172,20 +135,12 @@ export interface Schedule {
   startDate: string;
   days: ScheduleDay[];
   /**
-   * The date the lap in progress began (ADR-0012, amended 2026-10-11). The
-   * listed days from here to the end are the loop, a whole number of weeks, and
-   * a date past the last of them is the day one lap earlier. Days listed before
-   * it are played once, on their own dates. Absent, the Schedule does not loop
-   * and resolves only the dates it lists: the committed artifact always records
-   * one, and the fixtures that stand in for it mostly do not need one.
+   * Where the lap in progress began (ADR-0012, amended 2026-10-11). Days from here
+   * to the end loop; days before it play once. Absent, the Schedule does not loop,
+   * which only fixtures rely on.
    */
   lapStart?: string;
-  /**
-   * The Answer-count band the run was dealt from, when the artifact records one.
-   * Nothing a player does needs it — it is here so the Editor's Pass can ask
-   * whether a Puzzle has since drifted out of the band it was chosen for,
-   * without re-running a deal to find out what that band was.
-   */
+  /** The Answer-count band the run was dealt from, so the Editor's Pass can spot a drifted day without a re-deal. */
   band?: SizeBand;
 }
 
@@ -214,12 +169,8 @@ function isScheduleDay(value: unknown): value is ScheduleDay {
 }
 
 /**
- * Read the committed artifact. The schedule is a reviewed file the deploy ships
- * whole, so this is not defending against an attacker — it is refusing to
- * half-read a file that has changed shape, which would otherwise surface as a
- * player being served a Puzzle on `undefined`. Null means "there is no schedule
- * here"; the caller falls back to free play, which is where an out-of-range date
- * lands anyway.
+ * Refuses a file that has changed shape rather than half-reading it, which would
+ * serve a Puzzle on `undefined`. Null sends the caller to Free Play.
  */
 export function parseSchedule(raw: unknown): Schedule | null {
   if (typeof raw !== "object" || raw === null) return null;
@@ -229,17 +180,14 @@ export function parseSchedule(raw: unknown): Schedule | null {
   if (!artifact.days.every(isScheduleDay)) return null;
   const schedule: Schedule = { startDate: artifact.startDate, days: artifact.days };
   if (artifact.lapStart !== undefined) {
-    // A lap start that does not mark out a loop of whole, consecutive weeks is a
-    // file that has changed shape, not a schedule to half-read: a loop of any
-    // other length would carry a Seed Word onto a different weekday each lap.
+    // A loop of anything but whole, consecutive weeks would move a Seed Word to
+    // another weekday each lap.
     if (typeof artifact.lapStart !== "string" || !isLoop(artifact.days, artifact.lapStart)) {
       return null;
     }
     schedule.lapStart = artifact.lapStart;
   }
-  // Optional, and deliberately not a reason to reject the file: a schedule with
-  // no recorded band still serves Puzzles perfectly well, and only the Editor's
-  // Pass is poorer for its absence.
+  // Optional: only the Editor's Pass is poorer without it.
   const band = artifact.band as Partial<SizeBand> | undefined;
   if (typeof band?.min === "number" && typeof band.max === "number") {
     schedule.band = { min: band.min, max: band.max };
@@ -270,10 +218,9 @@ function loopDays(days: readonly ScheduleDay[], lapStart: string): ScheduleDay[]
 }
 
 /**
- * Whether `lapStart` marks out a loop: a listed date, followed to the end of the
- * list by consecutive dates, a whole number of weeks of them. Consecutive is what
- * lets a date be found by counting rather than by search, and whole weeks is what
- * keeps every Seed Word on the weekday it was dealt to, lap after lap.
+ * Whether `lapStart` marks out consecutive dates to the end of the list, a whole
+ * number of weeks of them: consecutive so a date is found by counting, whole weeks
+ * so each Seed Word keeps its weekday.
  */
 function isLoop(days: readonly ScheduleDay[], lapStart: string): boolean {
   if (!isCalendarDate(lapStart)) return false;
@@ -286,14 +233,10 @@ function isLoop(days: readonly ScheduleDay[], lapStart: string): boolean {
 }
 
 /**
- * The listed day a calendar date plays. Within the list that is the day with
- * that date; past it, on a looping Schedule, it is the day the date repeats,
- * found by counting days from the lap start and wrapping at the lap's length
- * (ADR-0012, amended 2026-10-11). The day comes back as listed, with the date it
- * was listed on: the caller holds the date it asked about.
- *
- * Null for a date the Schedule does not reach: one before it begins, one past
- * the list of a Schedule that does not loop, or a string that is not a date.
+ * The listed day a date plays: the day with that date, or past the list on a
+ * looping Schedule, the day found by counting from the lap start. It comes back
+ * with the date it was listed on. Null before the Schedule begins, past a
+ * non-looping one, or for a string that is not a date.
  */
 export function scheduledDayFor(schedule: Schedule, isoDate: string): ScheduleDay | null {
   if (!isCalendarDate(isoDate)) return null;
@@ -306,11 +249,9 @@ export function scheduledDayFor(schedule: Schedule, isoDate: string): ScheduleDa
 }
 
 /**
- * The first date on or after `today` that plays a listed day: the inverse of
- * `scheduledDayFor`. That is the listed date while it is still ahead, and once
- * it has gone, the date the lap next brings the day round. Null for a day that
- * will not play again: a spare in front of the lap, or a day of a Schedule that
- * does not loop, once its date has gone.
+ * The first date on or after `today` that plays a listed day, the inverse of
+ * `scheduledDayFor`. Null for a day that will not play again: a spare, or a gone
+ * day of a Schedule that does not loop.
  */
 export function nextDateOf(
   schedule: Schedule,
@@ -325,15 +266,9 @@ export function nextDateOf(
 }
 
 /**
- * The Seed Word for a calendar date, pinned to the Rhyme Key the schedule
- * records — exactly as the free-play draw pins a Seed to its family's key, so an
- * ambiguous representative cannot misfire into the wrong Puzzle.
- *
- * A date past the last listed day is the Seed Word one lap earlier, and nothing
- * about the answer says so: a Puzzle that has come round again is not announced
- * to the player (#257). Null for an early visit before the Schedule begins, or a
- * date that is not a date. Both mean the same thing to the shell: there is no
- * Daily Puzzle, so play a free one.
+ * The Seed Word for a date, pinned to its recorded Rhyme Key so an ambiguous
+ * representative cannot misfire into another Puzzle. A Puzzle that comes round
+ * again on a later lap is not announced. Null means no Daily Puzzle: play Free Play.
  */
 export function seedForDate(schedule: Schedule | null, isoDate: string): SeedWord | null {
   if (schedule === null) return null;
@@ -342,13 +277,8 @@ export function seedForDate(schedule: Schedule | null, isoDate: string): SeedWor
 }
 
 /**
- * The player's own calendar date, as the artifact spells it. The rollover is
- * local midnight (ADR-0013): with no server there is no authoritative clock, and
- * local rollover is what every daily puzzle a player has already met does.
- *
- * Built from the local-time getters rather than `toISOString`, which would hand
- * a player west of Greenwich yesterday's Puzzle all evening and one east of it
- * tomorrow's all morning.
+ * The player's own calendar date: the rollover is local midnight (ADR-0013). Not
+ * `toISOString`, which would serve yesterday's Puzzle all evening west of Greenwich.
  */
 export function localCalendarDate(now: Date = new Date()): string {
   const year = String(now.getFullYear()).padStart(4, "0");
@@ -359,10 +289,7 @@ export function localCalendarDate(now: Date = new Date()): string {
 
 // --- The review ---------------------------------------------------------------
 
-/**
- * What the review needs from a dealt entry, over and above what the deal needed.
- * `FamilyEntry` satisfies it.
- */
+/** What the review needs from a dealt entry beyond the deal's needs. `FamilyEntry` satisfies it. */
 export interface Reviewable extends Schedulable {
   answerCount: number;
   nativeCount: number;
@@ -386,11 +313,7 @@ export interface ShortFinalWeek<T extends Reviewable> {
 export interface ScheduleReview<T extends Reviewable> {
   totalDays: number;
   weeks: number;
-  /**
-   * One band per weekday that the deal actually fills, in Monday-to-Sunday
-   * order. Monotonic by construction — the deal cuts non-overlapping Difficulty
-   * bands — and asserted so, because that construction is the whole ramp.
-   */
+  /** One band per weekday the deal fills, Monday first; monotonic by construction, and asserted. */
   ramp: WeekdayBand[];
   /** The short tail, or null when the pool divides exactly into weeks. */
   shortFinalWeek: ShortFinalWeek<T> | null;
@@ -399,42 +322,29 @@ export interface ScheduleReview<T extends Reviewable> {
 }
 
 /**
- * The Difficulty range each weekday actually spans: the ramp, one step per
- * weekday, in Monday-to-Sunday order. Shared by the review of a fresh deal and
- * by the Editor's Pass reading the committed artifact months later, because the
- * band a day was dealt from is the same band either way round.
+ * The Difficulty range each weekday spans, Monday first. Shared by the review of a
+ * fresh deal and the Editor's Pass reading the committed artifact.
  */
 function bandsByWeekday(entries: { weekday: Weekday; difficulty: number }[]): WeekdayBand[] {
   const bands: WeekdayBand[] = [];
   for (const weekday of WEEKDAYS) {
     const band = entries.filter((e) => e.weekday === weekday).map((e) => e.difficulty);
-    // A pool shorter than a week leaves later weekdays unfilled; a band with no
-    // members has no range to report, so it is absent rather than infinite.
+    // A weekday a short pool never fills has no range, so it is absent.
     if (band.length === 0) continue;
     bands.push({ weekday, min: Math.min(...band), max: Math.max(...band) });
   }
   return bands;
 }
 
-/**
- * A Seed Word this short is unlikely to be a word the player recognises when it
- * is spoken to them — abbreviations and fragments hold wordhood and are always
- * short.
- */
+/** Abbreviations and fragments hold wordhood and are short, and a player hearing one may not know it. */
 const FLAG_MAX_SEED_LENGTH = 3;
 
-/**
- * Native content this thin means the family is barely more than a Shadow Key —
- * ADR-0008's gray band, measured in #89. It passed the gate, but only just, so a
- * person should look.
- */
+/** ADR-0008's gray band: a family this thin passed the Shadow Key gate only just. */
 const FLAG_MAX_NATIVE_COUNT = 3;
 
 /**
- * Whether a dealt day is worth reading first. A Seed Word is shown *and spoken*
- * to the player (ADR-0002), so a representative that is not a recognisable word
- * is exactly the failure the review exists to catch. Flagging is advisory: it
- * points the reviewer at the likeliest offenders rather than deciding anything.
+ * Advisory: points the reviewer at the likeliest offenders. A Seed Word is shown
+ * and spoken, so one that is not a recognisable word is the failure to catch.
  */
 function isFlagged<T extends Reviewable>(day: ScheduledDay<T>): boolean {
   return (
@@ -444,13 +354,8 @@ function isFlagged<T extends Reviewable>(day: ScheduledDay<T>): boolean {
 }
 
 /**
- * The review of a dealt schedule, as values.
- *
- * The schedule is a reviewed artifact — a person reading it is the gate, not an
- * automated check (ADR-0012) — which makes the summary they read load-bearing.
- * It lived inside a print loop in an untested script; here it is data, so its
- * judgement can be tested. This does *not* automate the gate: nothing here
- * passes or fails a schedule, and the artifact stays hand-reviewed.
+ * The review of a dealt schedule, as values. It decides nothing: a person reading
+ * it is the gate (ADR-0012).
  */
 export function reviewSchedule<T extends Reviewable>(deal: Deal<T>): ScheduleReview<T> {
   const { days, finalWeekLength } = deal;
@@ -476,11 +381,7 @@ export function reviewSchedule<T extends Reviewable>(deal: Deal<T>): ScheduleRev
 
 // --- The drift check (the Editor's Pass) ---------------------------------------
 
-/**
- * The bands a committed day was dealt from, recovered from the artifact itself
- * rather than by re-running a deal. Both are already recorded there: the size
- * band directly, the weekday's Difficulty band as the range its days span.
- */
+/** The bands a committed day was dealt from, read off the artifact rather than a re-deal. */
 export function scheduleBands(schedule: Schedule): {
   weekday: WeekdayBand[];
   size: SizeBand | undefined;
@@ -488,10 +389,7 @@ export function scheduleBands(schedule: Schedule): {
   return { weekday: bandsByWeekday(schedule.days), size: schedule.band };
 }
 
-/**
- * What the built Rhyme Index produces for a Seed Word *now* — the three figures
- * the schedule was dealt on, two of which it records.
- */
+/** What the built Rhyme Index produces for a Seed Word now. */
 export interface PuzzleFacts {
   answerCount: number;
   /** The sum of every Answer's points: Rank's denominator, and the Score to beat. */
@@ -519,27 +417,15 @@ export interface DayDrift {
 }
 
 /**
- * The artifact records Difficulty to four decimal places, so a recomputed value
- * can sit up to half a step outside a band it never actually left. Tolerate the
- * rounding rather than reporting arithmetic as drift.
- *
- * Half a step of `toFixed(4)` is `5e-5`, and the slack is exactly that: any
- * wider and it absorbs real drift on either edge as well as the rounding it is
- * here for.
+ * Half a step of the artifact's `toFixed(4)`, so rounding is not reported as
+ * drift. Any wider would absorb real drift at either edge.
  */
 const DIFFICULTY_TOLERANCE = 5e-5;
 
 /**
- * Whether a scheduled day still holds the Puzzle it was scheduled as.
- *
- * The review binds the calendar (ADR-0012) but not what a Puzzle contains: a
- * rebuild can move a Seed's Answer count out of the size band or shift its
- * Difficulty off the weekday step it was dealt for, and after review band
- * membership is only advisory. This is what surfaces that.
- *
- * Both sets of figures are reported whether or not the day drifted. A day that
- * has moved and is still inside its band is worth the editor's eye, and hiding
- * it would defeat the point of looking.
+ * Whether a scheduled day still holds the Puzzle it was dealt as: a rebuild can
+ * move a Seed's Answer count or Difficulty out of its band. Both sets of figures
+ * are reported either way, since a day that moved within its band is worth a look.
  */
 export function checkDayDrift(
   day: ScheduleDay,

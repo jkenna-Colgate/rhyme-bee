@@ -1,38 +1,12 @@
 /**
- * Manufacture: pinned text in, index data out.
- *
- * The build turns the pinned inputs into readings in a fixed order — demotions,
- * then the committed supplement, then coverage derivation, then normalisation
- * and its exceptions, then the Retrieval override layer — and that order is
- * load-bearing. Demotions run first so every later stage reads a corrected
- * word list rather than working around it. A hand-authored reading must beat a composed one, so the
- * supplement precedes coverage. And every reading must reach the accent
- * specification as an *input* rather than an exemption, so normalisation runs
- * before anything else is considered finished (ADR-0010, ADR-0011).
- *
- * The Retrieval override layer (ADR-0015) runs *last*, after normalisation,
- * because it is not a reading stage — it patches only `prevalence`, never a
- * pronunciation or wordhood. Running it earlier would buy nothing and risks
- * something: coverage derivation's candidate set is every word already sitting
- * in the prevalence norms (`src/coverage.ts`), so an override that plants a
- * fresh prevalence entry for a word with no reading, run *before* coverage,
- * would silently pull that word into coverage's candidate set — a second effect
- * ADR-0015 never asked for and the Tier layer must not cause. Last, it only
- * ever touches a map nothing downstream in *this* function reads again.
- *
- * The Unconfirmed Rhyme list (#259) is read after all of them. It is neither a
- * reading nor a Tier, and it needs the finished readings to tell which of its
- * lines now rhyme by themselves.
- *
- * That order used to live in comments in the build script, with each stage
- * taking a mutable target it would happily accept twice or out of turn. Here it
- * is expressed once, inside one call, and cannot be spelled wrongly from
- * outside: a caller hands over text and receives finished data. Parsing the
- * upstream formats is part of the job for the same reason — a caller that parsed
- * first would be back to holding the pieces in the right order.
- *
- * The five stages stay separately testable through their own modules. This owns
- * the order, not the rules.
+ * Pinned text in, index data out, in one fixed order that callers cannot spell
+ * wrongly: demotions, the supplement, coverage derivation, Normalisation and its
+ * exceptions, the Tier layers, then the Unconfirmed Rhyme list. Demotions first so
+ * every stage reads a corrected word list; the supplement before coverage so a
+ * hand-authored reading beats a composed one; Normalisation before anything is
+ * finished (ADR-0010, ADR-0011). The Tier layers run last because an override
+ * that planted a prevalence entry before coverage would pull the word into
+ * coverage's candidate set. The Unconfirmed Rhyme list needs the finished readings.
  */
 
 import { parseCmudict } from "./cmudict.ts";
@@ -55,45 +29,27 @@ import {
   type AppliedUnconfirmedRhymes,
 } from "./unconfirmedRhymes.ts";
 
-/**
- * The pinned inputs, as text, exactly as they sit in `data/`. Text rather than
- * parsed structures because parsing is one of the steps this owns.
- */
+/** The pinned inputs as text, as they sit in `data/`: parsing is one of the steps this owns. */
 export interface PinnedInputs {
   /** CMUdict, in its own format. */
   cmudict: string;
   /** The wordhood word list, one per line. */
   words: string;
-  /** The names list, one per line — used only to label a Proper Noun rejection. */
+  /** The names list, one per line, used only to label a Proper Noun rejection. */
   names: string;
   /** The word-prevalence norms, as CSV (ADR-0003). */
   prevalence: string;
-  /** The committed demotion list (#90). Empty text is a legitimate no-op. */
+  /** The committed demotion list. Empty text is a legitimate no-op. */
   demotions: string;
   /** The committed human override layer (ADR-0009). Likewise. */
   supplement: string;
-  /**
-   * The committed Retrieval override layer (ADR-0015): the puzzles editor
-   * setting a word's Tier by name. Empty text is a legitimate no-op, as is a
-   * missing file — the build treats an Editor's Pass that has never happened
-   * the same way it treats an empty demotion list, not as an error.
-   */
+  /** The Retrieval override layer (ADR-0015). Empty or missing is a no-op: an Editor's Pass that has never happened. */
   tierOverrides: string;
-  /**
-   * The Tier moves from Session Records (#270): Bonus Words enough players
-   * produce, moved to Answer by `npm run tier:moves`. Read over the editor's
-   * verdicts and under a locked one. Absent or empty moves nothing.
-   */
+  /** The Tier moves from Session Records, read over the editor's verdicts and under a locked one. */
   tierMoves?: string;
-  /**
-   * The committed Normalisation Exceptions (#323): each takes one reading
-   * Normalisation appended off one word. Absent or empty excepts nothing.
-   */
+  /** The committed Normalisation Exceptions. Absent or empty excepts nothing. */
   normalisationExceptions?: string;
-  /**
-   * The committed Unconfirmed Rhyme list (#259): words the Judge ruled a Rhyme
-   * on one Rhyme Key, accepted there without Points. Empty text lists nothing.
-   */
+  /** The committed Unconfirmed Rhyme list. Empty text lists nothing. */
   unconfirmedRhymes: string;
 }
 
@@ -103,28 +59,23 @@ export interface DroppedWord {
   reason: "proper-noun" | "not-in-word-list";
 }
 
-/**
- * The finished index data, plus the three reports the build publishes. They are
- * returned as values because each is evidence about a stage that ran in here:
- * assembling them outside would mean the caller re-deriving what the order
- * already knows.
- */
+/** The finished index data, with the reports of the stages that ran in here. */
 export interface ManufacturedIndex {
   /** What `new RhymeIndex(...)` is constructed from. */
   data: RhymeIndexData;
-  /** Every word the demotion list took wordhood from (#90). */
+  /** Every word the demotion list took wordhood from. */
   demoted: AppliedDemotion[];
-  /** Every word coverage derivation gave a reading to, and the rule (#76). */
+  /** Every word coverage derivation gave a reading to, and the rule. */
   derived: DerivedWord[];
-  /** Every pronounced surface form the wordhood gate excludes (story 40). */
+  /** Every pronounced surface form the wordhood gate excludes. */
   dropped: DroppedWord[];
   /** Every word the Retrieval override layer patched (ADR-0015). */
   overridden: AppliedTierOverride[];
-  /** Every word the Tier moves from Session Records moved, over the editor's verdicts (#270). */
+  /** Every word the Tier moves moved, over the editor's verdicts. */
   moved: AppliedTierMove[];
-  /** The Normalisation Exceptions as applied, with the lines refused, stale or unreadable (#323). */
+  /** The Normalisation Exceptions as applied, with the lines refused, stale or unreadable. */
   excepted: AppliedNormalisationExceptions;
-  /** The Unconfirmed Rhyme list as applied, with what it dropped (#259). */
+  /** The Unconfirmed Rhyme list as applied, with what it dropped. */
   unconfirmed: AppliedUnconfirmedRhymes;
 }
 
@@ -134,57 +85,35 @@ export function manufactureIndexData(inputs: PinnedInputs): ManufacturedIndex {
   const names = parseWordList(inputs.names);
   const prevalence = parsePrevalenceCsv(inputs.prevalence);
 
-  // 1. Demotions, *first*, so every stage below reads a corrected word list: the
-  // upstream wordhood list carries surnames and placenames, and the gate tests
-  // wordhood before name-hood, so `algiers` was being served as an ordinary
-  // Answer. Running here also means the supplement's standing refusal to launder
-  // a name into a word covers demoted names too. See src/demotions.ts.
+  // 1. Demotions: the upstream word list carries names, and the gate tests
+  // wordhood before name-hood. Running first also keeps the supplement from
+  // laundering a demoted name back into a word.
   const demoted = applyDemotions(inputs.demotions, { words, names });
 
-  // 2. The committed human override layer (ADR-0009), merged over the pinned
-  // upstream inputs: it adds missing words (with a reading) and corrects
-  // mis-marked stress, and — unlike everything else in data/ — survives rebuild.
+  // 2. The supplement (ADR-0009), the one layer in data/ that survives a rebuild.
   applySupplement(inputs.supplement, { pronunciations, words, names });
 
-  // 3. Tier 1 coverage (issue #76): a known word with no reading is given one,
-  // composed from a stem the build already reads. *After* the supplement, so a
-  // hand-authored reading always beats a composed one, and it supplies readings
-  // only — never wordhood. See src/coverage.ts.
+  // 3. Coverage derivation: readings only, never wordhood.
   const derived = applyCoverage({ pronunciations, words, names, prevalence });
 
-  // 4. The accent specification (ADR-0010), applied to every reading before any
-  // Rhyme Key is computed. So a hand-authored or derived reading is an input to
-  // the accent rather than an exemption from it. See src/normalise.ts.
-  // The readings a Weak Rhyme is worked out from are kept beside them, for the
-  // words that hold wordhood: a Weak Rhyme is tested only on a Submission that
-  // has already passed the wordhood gate, so nothing else would ever read one.
+  // 4. Normalisation (ADR-0010), so a hand-authored or derived reading is an input
+  // to the accent, not an exemption. The unmerged readings a Weak Rhyme is worked
+  // out from are kept only for words with wordhood, since nothing else reads them.
   const unmerged = new Map<string, Pronunciation[]>();
   applyNormalisation({ pronunciations, unmergedReadings: unmerged });
 
-  // 4b. The Normalisation Exceptions (#323), straight after the rules they
-  // answer: each takes one appended reading off one word, which the supplement
-  // cannot do from in front of Normalisation. Before anything reads a Rhyme Key,
-  // so no later stage sees the reading. See src/normalisationExceptions.ts.
+  // 4b. Normalisation Exceptions, before anything reads a Rhyme Key.
   const excepted = applyNormalisationExceptions(inputs.normalisationExceptions ?? "", { pronunciations, unmergedReadings: unmerged });
   const unmergedReadings = new Map([...unmerged].filter(([word]) => words.has(word)));
 
-  // 5. The Retrieval override layer (ADR-0015), merged over the finished
-  // prevalence map before any Tier is read — so no adjudication code learns
-  // that overrides exist. *Last*: it touches only `prevalence`, and running it
-  // ahead of coverage would risk a fabricated entry wandering into coverage's
-  // candidate set (see the header comment). See src/tierOverride.ts.
-  // The Tier moves from Session Records (#270) are merged in the same call, so
-  // the precedence (prevalence, the editor's verdicts, the moves, a locked
-  // verdict) lives in one place.
+  // 5. The Tier layers, last: see the header.
   const { overridden, moved } = applyTierLayers(
     { overrides: inputs.tierOverrides, moves: inputs.tierMoves ?? "" },
     { prevalence },
   );
 
-  // Dropped-words report (story 40), read off the finished state: every CMUdict
-  // surface form that will never be a valid Submission, so over-aggressive
-  // filtering is visible. It has to be taken after demotions, which is why it
-  // belongs here and not in the caller.
+  // The dropped-words report: every surface form that can never be a valid
+  // Submission, so over-aggressive filtering shows. Taken after demotions.
   const dropped: DroppedWord[] = [];
   for (const word of pronunciations.keys()) {
     if (words.has(word)) continue;
@@ -192,13 +121,9 @@ export function manufactureIndexData(inputs: PinnedInputs): ManufacturedIndex {
   }
   dropped.sort((a, b) => a.word.localeCompare(b.word));
 
-  // 6. The Unconfirmed Rhyme list (#259), read against the finished readings:
-  // it is no reading and no Tier, so nothing above reads it. Running after
-  // every reading stage is what lets it drop a line whose word now rhymes on
-  // its key by itself, which is what confirming the line by the ordinary add
-  // does. See src/unconfirmedRhymes.ts.
-  // A Demotion outranks a line: the editor ruled on the word, the Judge only
-  // on the word aimed at one key.
+  // 6. The Unconfirmed Rhyme list, after every reading stage, so it drops a line
+  // whose word now rhymes on its key by itself. A Demotion outranks a line: the
+  // editor ruled on the word, the Judge only on the word aimed at one key.
   const unconfirmed = applyUnconfirmedRhymes(inputs.unconfirmedRhymes, {
     rhymesByItself: (word, rhymeKey) =>
       words.has(word) && matchingPronunciation(rhymeKey, pronunciations.get(word) ?? []) !== null,

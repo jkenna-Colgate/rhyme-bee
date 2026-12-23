@@ -1,10 +1,7 @@
 /**
- * The top of the page: the wordmark over a double rule, and the edition beside
- * it. The edition says which Puzzle this page is, as a newspaper's date does:
- * the day for a Daily Puzzle, and the name of anything that has no day.
- *
- * The edition stands here and not above the Seed Word because the space there is
- * kept clear for the bee (#332).
+ * The wordmark over a double rule, and the edition beside it: the day for a
+ * Daily Puzzle, or the name of anything with no day. The edition is not above
+ * the Seed Word because that space is kept clear for the bee.
  */
 
 import type { ReactNode } from "react";

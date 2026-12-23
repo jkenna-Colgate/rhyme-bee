@@ -1,13 +1,8 @@
 /**
- * The Synthetic Player (GLOSSARY.md) as an instrument (#250): the prompt that
- * casts a model as an ordinary player, how its word list is read, and the play
- * loop, which submits every word to the real engine through `session.ts`. It
- * calls no model and writes no file; `scripts/synthetic-player.ts` does both.
- *
- * Same knowledge, different play. The prompt gives what a player has (the Seed
- * Word and how it is said) and the model gives all its words at once, with no
- * verdict shown after any of them. The prompt and the loop are carried across
- * verbatim from `prototype/223-synthetic-player`.
+ * The Synthetic Player as an instrument: the prompt, how its word list is read,
+ * and the loop that submits every word to the real engine. Same knowledge,
+ * different play: it gives all its words at once and is shown no verdict. It
+ * calls no model and writes no file.
  */
 
 import { chooseRepresentative } from "./curation.ts";
@@ -15,11 +10,7 @@ import type { RhymeIndex } from "./rhymeIndex.ts";
 import { applySubmission, emptyPlayState, rank, score, type PuzzleContext, type SubmissionResult } from "./session.ts";
 import type { RejectionReason, Verdict } from "./verdict.ts";
 
-/**
- * The prompt. A Batch's player is also given one example rhyme (#252), which
- * steadied runs that misheard their Seed Word and cost nothing measurable on the
- * runs that did not.
- */
+/** A Batch's player also gets one example rhyme, which steadied runs that misheard and cost nothing measurable on the rest. */
 export function playerPrompt(seedWord: string, respelling: string, example?: string | null): string {
   return [
     `You are playing a daily word game called Rhyming Bee. You are an ordinary adult American player:`,
@@ -35,11 +26,7 @@ export function playerPrompt(seedWord: string, respelling: string, example?: str
   ].join("\n");
 }
 
-/**
- * The example rhyme: the Answer curation would pick to stand for the family
- * (`chooseRepresentative`), other than the Seed Word. None when the Seed Word is
- * the only Answer.
- */
+/** The Answer curation would pick for the family, other than the Seed Word; none when the Seed Word is the only Answer. */
 export function exampleRhyme(context: PuzzleContext, index: RhymeIndex): string | null {
   const others = context.puzzle.answers.map((a) => a.word).filter((w) => w !== context.seed.word);
   return others.length ? chooseRepresentative(others, index, context.seed.rhymeKey) : null;

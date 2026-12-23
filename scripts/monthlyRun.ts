@@ -1,9 +1,6 @@
 /**
- * The pure parts of the monthly workflow (#274, ADR-0021 amended 2026-10-26):
- * which Appeals go to the Judge this run, and the run report the workflow
- * commits. The commands around them are `scripts/judge-appeals.ts` and
- * `scripts/monthly-report.ts`; `.github/workflows/monthly.yml` only puts the
- * commands in order.
+ * The pure parts of the monthly workflow (ADR-0021 amended 2026-10-26): which
+ * Appeals go to the Judge this run, and the run report the workflow commits.
  */
 
 import { normaliseWord } from "../src/cmudict.ts";
@@ -99,11 +96,7 @@ export interface NamedPair {
   rhymeKey: RhymeKey;
 }
 
-/**
- * What the Appeals step leaves for the report: `scripts/judge-appeals.ts`
- * writes it to `data/monthly-run/appeals.json` once its writes have landed. Its
- * first fields are the ones every run report in `data/judge-runs/` carries (#250).
- */
+/** What `scripts/judge-appeals.ts` leaves in `data/monthly-run/appeals.json` once its writes have landed. */
 export interface AppealsPart {
   date: string;
   model: string;
@@ -126,10 +119,7 @@ export interface AppealsPart {
   keyGone: NamedPair[];
 }
 
-/**
- * The Continuity lines in a build's output (#256): the line that opens with
- * `Continuity:` and the indented lines under it.
- */
+/** The line that opens with `Continuity:` and the indented lines under it. */
 export function continuityLinesIn(buildLog: string): string[] {
   const lines = buildLog.split(/\r?\n/);
   const start = lines.findIndex((l) => l.startsWith("Continuity:"));

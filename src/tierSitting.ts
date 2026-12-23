@@ -1,18 +1,9 @@
 /**
- * The Tier sitting (#309, under #307): the maintainer marks a sample of Answers
- * by Retrieval, with each word's knownness hidden, and both lines are placed
- * from the marks.
- *
- * Each word gets one of three marks. **E** (easy): most players would think of
- * it. **H** (hard find): some would, with effort. **B** (Bonus): a real word
- * nobody hunting rhymes would come up with. The Answer line goes where B stops
- * being the majority and the rare line where E becomes it.
- *
- * This module is the whole of the sitting's logic: the draw, the placement, the
- * comparison of signals, and what the placed lines would do to the Schedule.
- * The page that takes the marks and the two commands (`scripts/tier-sitting.ts`)
- * are shells over it. Nothing here writes: the built index and the Schedule are
- * read and never changed.
+ * The Tier sitting (ADR-0003, amended): the maintainer marks a sample of Answers
+ * by Retrieval with knownness hidden, and both lines are placed from the marks.
+ * **E**: most players would think of it. **H**: some would, with effort. **B**: a
+ * real word nobody hunting rhymes would produce. The Answer line goes where B stops
+ * being the majority, the rare line where E becomes it. Nothing here writes.
  */
 
 import { DEFAULT_PLAYABLE_BAND, measureAnswers } from "./curation.ts";
@@ -27,11 +18,7 @@ import { tierFor, type Tier } from "./verdict.ts";
 export interface SittingAnswer {
   word: string;
   length: number;
-  /**
-   * Knownness as built. An editor's Tier verdict (or a Session Record move)
-   * compiles to a sentinel value (`VERDICT_VALUE`), which is read back here as
-   * the verdict rather than as a measurement.
-   */
+  /** Knownness as built; a sentinel from a Tier verdict or a move is read back as the verdict. */
   knownness: number | null;
 }
 
@@ -114,11 +101,9 @@ export function measured(knownness: number | null): knownness is number {
 }
 
 /**
- * Draw the sample: up to `perBand` Answers from each band, from the scheduled
- * days' Puzzles, shuffled across bands so the order says nothing about
- * knownness. A word that is an Answer on several days is drawn once, with one
- * of those days' Seed Words. Words carrying a verdict are left out: their value
- * says what the editor decided, not how well the word is known.
+ * Up to `perBand` Answers from each band, shuffled across bands so the order says
+ * nothing about knownness, each word once. Words carrying a verdict are left out:
+ * their value says what the editor decided, not how well the word is known.
  */
 export function drawSample(days: readonly SittingDay[], opts: DrawOptions = DEFAULT_DRAW): SittingItem[] {
   const random = seeded(opts.seed);
@@ -212,11 +197,7 @@ export interface PlacementContext {
   today: Lines;
 }
 
-/**
- * The measured knownness of every Answer slot on the scheduled days. Words
- * carrying a verdict are left out of a share: the verdict, not the line, sets
- * their Tier and rarity.
- */
+/** Knownness of every Answer slot on the scheduled days, less words whose verdict sets their Tier. */
 function measuredAnswers(days: readonly SittingDay[]): number[] {
   return days.flatMap((d) => d.answers.map((a) => a.knownness).filter(measured));
 }
@@ -254,10 +235,8 @@ function tallyBands(marks: readonly MarkedWord[], bands: BandOptions): BandTally
 const total = (t: BandTally) => t.easy + t.hardFind + t.bonus;
 
 /**
- * The marks file is a label set asking the tier question, saved beside the
- * Judge's labels in `data/judge-labels/` and read by the same parser, so it
- * names its labeller on every mark (`judgeLabels.ts`). This is one labeller's
- * standing mark on each word, in file order; a word left unmarked is skipped.
+ * The marks file is a label set in `data/judge-labels/`, read by the Judge's
+ * parser, so every mark names its labeller. One labeller's standing mark per word.
  */
 export function marksOf(set: LabelSet, labeller: string): { word: string; seedWord: string; mark: Mark }[] {
   if (set.question !== "tier") throw new Error(`${set.set} asks the ${set.question} question, not the tier question`);
@@ -298,11 +277,9 @@ export function placeLines(
 // ---- which signal separates the marks -------------------------------------------
 
 /**
- * How well a signal agrees with the marks, two ways. `agreement` is in sample:
- * the cut is fitted to every mark and scored on the same marks, so a signal with
- * more cuts to tune scores higher whether or not it predicts better. `heldOut`
- * is leave-one-out: each mark is scored by the cut fitted to all the others,
- * which is the figure that says how the signal would do on marks not yet given.
+ * `agreement` fits the cut to every mark and scores it on the same marks, so a
+ * signal with more cuts scores higher regardless; `heldOut` is leave-one-out, the
+ * figure that says how it would do on marks not yet given.
  */
 export interface SignalScore {
   agreement: number;
@@ -319,11 +296,7 @@ export interface SignalComparison {
   frequency: SignalCut;
   /** Knownness as a minimum, with frequency deciding above it: B when below either. */
   combined: SignalScore & { knownnessMinimum: number; frequencyCut: number };
-  /**
-   * The combined signal's score minus knownness alone's. The combined signal
-   * holds every knownness cut as a special case, so in sample it can never
-   * fall below knownness; only the held-out margin can say it predicts better.
-   */
+  /** Only the held-out margin counts: the combined signal contains every knownness cut, so in sample it never loses. */
   combinedOverKnownness: SignalScore;
 }
 
@@ -331,12 +304,9 @@ export interface SignalComparison {
 const ascending = (a: number, b: number) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * Every cut worth trying on a signal, as the values fitted fall: one that calls
- * nothing B (-Infinity), one midway between each pair of neighbouring values
- * (a cut calls B everything strictly below it), and one that calls everything B
- * (Infinity). Midway, so a held-out word between two fitted values is called
- * by whichever it sits nearer. Just above a word with no frequency, the cut
- * sits at the next value up.
+ * Every cut worth trying, as the fitted values fall: -Infinity, one midway
+ * between each pair of neighbours (a cut calls B everything strictly below it),
+ * and Infinity. Midway, so a held-out word is called by the nearer fitted value.
  */
 function cutsOf(values: readonly number[]): number[] {
   const distinct = [...new Set(values)].sort(ascending);
@@ -408,11 +378,9 @@ function heldOut(isB: readonly boolean[], calledBWithout: (held: number, fit: nu
 }
 
 /**
- * How well each signal, on its own and together, separates the B marks from
- * the E and H marks: the best single cut for each, the share of marks it agrees
- * with in sample, and the share held out. Of equally good cuts the lowest is
- * reported. A word with no frequency reads as less frequent than any word that
- * has one.
+ * How well each signal, alone and combined, separates B marks from E and H, in
+ * sample and held out; the lowest of equally good cuts is reported. A word with no
+ * frequency reads as less frequent than any that has one.
  */
 export function compareSignals(marks: readonly MarkedWord[]): SignalComparison {
   const isB = marks.map((m) => m.mark === "bonus");
@@ -463,13 +431,10 @@ const puzzleWords = (seedWord: string, answers: readonly SittingAnswer[]): strin
   [seedWord, ...answers.map((a) => a.word)].sort().join(" ");
 
 /**
- * Of the Seed pool's `families`, those that hold no place among the scheduled
- * `days`: on a Rhyme Key no day holds, led by a word no day is seeded with,
- * and with a Puzzle no day holds under another spelling of its Rhyme Key
- * (Continuity's one-place rule). `wall` leads AA AH L as well as the AA L it is
- * scheduled on, and `expire` on AY R holds the Answers `hire` holds on AY ER;
- * neither is free to give a day (#311). Nor is a family that would be an Echo
- * of the scheduled days (#315), so a replacement is never offered one.
+ * Seed pool families holding no place among the scheduled days, by Continuity's
+ * one-place rule: not on a scheduled Rhyme Key, not led by a scheduled Seed Word,
+ * and not a scheduled Puzzle under another spelling of its key (`expire` on AY R
+ * holds what `hire` holds on AY ER). Nor a family that would be an Echo.
  */
 export function unscheduledPool(
   families: readonly PoolFamily[],
@@ -521,11 +486,7 @@ export interface AnswerToBonus {
   knownness: number;
 }
 
-/**
- * A day with fewer Answers than this is replaced, with a Seed Word the
- * maintainer picks (#307). A day under the size band's floor but not under
- * this is accepted: play grows it back as Bonus Words are promoted.
- */
+/** Fewer Answers than this and a day is replaced; a day merely under the band's floor grows back as play promotes Bonus Words. */
 export const REPLACE_DAY_UNDER = 10;
 
 export interface Consequences {
@@ -561,11 +522,9 @@ export const DEFAULT_CONSEQUENCE_OPTIONS: ConsequenceOptions = {
 const scoringAt = (lines: Lines, scoring: ScoringConfig): ScoringConfig => ({ ...scoring, rareKnownnessCutoff: lines.rareLine });
 
 /**
- * A built value as it would read at the candidate lines. The `bonus` and
- * `answer-common` sentinels sit outside every line the sitting can place, so
- * they read as they are. The `answer-rare` sentinel moves with the lines, to
- * sit between them (#307), so it is read at the Answer line itself: an Answer,
- * and rare whenever the rare line sits above the Answer line.
+ * A built value as it would read at the candidate lines. `bonus` and
+ * `answer-common` lie outside any line the sitting places; `answer-rare` moves to
+ * sit between the lines, so it reads as the Answer line itself.
  */
 function valueAt(knownness: number, lines: Lines): number {
   return verdictForValue(knownness) === "answer-rare" ? lines.answerLine : knownness;
@@ -598,11 +557,7 @@ const median = (xs: readonly number[]): number => {
   return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
 };
 
-/**
- * What the Schedule would look like with the lines moved, without moving them:
- * every scheduled day re-tiered at `lines`, and the faults the repair has to
- * deal with listed.
- */
+/** The Schedule re-tiered at `lines`, without moving them, with the faults the repair must handle. */
 export function consequencesAt(
   lines: Lines,
   context: ConsequenceContext,

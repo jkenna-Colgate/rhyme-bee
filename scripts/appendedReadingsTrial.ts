@@ -1,28 +1,14 @@
 /**
- * The trial of the Judge on Answers that only Normalisation puts on the Rhyme
- * Key (#296; ADR-0021, 2026-11-02 amendment), run once by the maintainer before
- * the No False Accepts hunt sends such Answers (#297).
+ * The maintainer's one-off trial of the Judge on Answers only Normalisation puts
+ * on the Rhyme Key (ADR-0021, 2026-11-02 amendment).
  *
  *   npx tsx scripts/appendedReadingsTrial.ts [--sample N] [--yes]
  *
- * Across every scheduled day it finds the scored Answers that reach the day's
- * Rhyme Key, or a key merged into its family, only through readings
- * Normalisation appended (`src/appendedReadings.ts`), and puts each to the
- * Judge once, rhyme and wordhood apart, exactly as the hunt does
- * (`judgeHunt`). Without `--yes` it states how many words it found, on how many
- * days, and the calls that takes, and stops there: every call is on the
- * maintainer's subscription.
- *
- * Once the calls are made it asks the maintainer about a sample of `--sample`
- * words (30 by default), one from each of that many days spread across the
- * days that have any, leaving out the days the maintainer's given rulings
- * cover. The Judge's ruling is not shown until the sitting is over, so the
- * maintainer rules blind. Then it scores the Judge against the given rulings
- * and the sampled ones, prints the agreement and writes a run report to
- * `data/judge-runs/` to be committed. It writes nothing to the game's data.
- *
- * At the usage limit it stops with nothing written: the calls made so far are
- * cached, and the same command resumes after the reset.
+ * Puts every such scored Answer to the Judge as the hunt does. Every call is on
+ * the maintainer's subscription: without `--yes` it prints the calls and stops.
+ * The maintainer then rules a sample blind, and it writes a run report to
+ * `data/judge-runs/` and nothing to the game's data. At the usage limit it stops
+ * with nothing written, and the same command resumes from the cache.
  */
 
 import { createInterface } from "node:readline/promises";

@@ -1,7 +1,6 @@
 /**
- * The tested half of `scripts/lookup.ts`: its flags, what one lookup in the
- * Rhyme Index holds, and how it reads on a terminal. Loading the index stays in
- * the shell, so all of this is tested without the 15 MB built artifact.
+ * The tested half of `scripts/lookup.ts`: its flags, what one lookup holds, and
+ * how it reads on a terminal. Loading the index stays in the shell.
  */
 
 import { normaliseWord } from "../src/cmudict.ts";
@@ -122,8 +121,8 @@ export function formatWordLookup(lookup: WordLookup): string {
     lookup.word,
     `  word list: ${yesNo(lookup.inWordList)}  names: ${yesNo(lookup.isName)}  demoted: ${demoted}`,
   ];
-  // A Tier belongs to a word with wordhood; anything else is rejected before
-  // its Tier is ever read, so printing one would claim a verdict nobody gets.
+  // Anything without wordhood is rejected before its Tier is read, so printing one
+  // would claim a verdict nobody gets.
   if (lookup.hasWordhood) {
     const knownness = lookup.knownness === null ? "no knownness" : `knownness ${lookup.knownness}`;
     lines.push(`  Tier: ${TIER_NAME[lookup.tier]} (${knownness})`);

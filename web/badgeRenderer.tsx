@@ -1,7 +1,7 @@
 /**
- * The Rank badge (#196, #202, #334): a daisy with the Rank name in its centre
- * and the bee landed on it, as the 1200x630 picture on a shared Rank's link
- * card. Made at build time, one per Rank, and judged by opening the pictures.
+ * The Rank badge: a daisy with the Rank name in its centre and the bee landed on
+ * it, as the 1200x630 picture on a shared Rank's link card. Made at build time,
+ * one per Rank, and judged by opening the pictures.
  *
  * Every badge is the same but for the name. It shows no Score, and nothing
  * shaped like a meter, such as an arc or a partly filled ring, because that

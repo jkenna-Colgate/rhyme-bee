@@ -1,19 +1,14 @@
 /**
- * Move to Answer the Bonus Words enough players produce (#270, ADR-0015
- * amended), and report.
+ * Move to Answer the Bonus Words enough players produce (ADR-0015 amended), and report.
  *
  *   npm run tier:moves              replay, append the moves, report
  *   npm run tier:moves -- --dry-run  replay and report, write nothing
  *
- * Reads the Session Records `npm run records:pull` brought home, replays each
- * against the built Rhyme Index, and appends every new move to
- * `data/tier-moves.csv`. It never writes `data/tier-overrides.csv`. The next
- * `npm run build:index` merges the moves, over the editor's verdicts and under a
- * locked one.
- *
- * Non-interactive, so the monthly workflow (#274) can run it: it asks nothing,
- * exits 0 whether or not anything moved, and exits 1 only when a file it needs
- * cannot be read.
+ * Replays the records `npm run records:pull` brought home against the built index.
+ * Appends to `data/tier-moves.csv`, never `data/tier-overrides.csv`; the next
+ * build merges the moves over the editor's verdicts and under a locked one.
+ * Non-interactive for the monthly workflow: exits 0 whether or not anything
+ * moved, and 1 only when a file it needs cannot be read.
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";

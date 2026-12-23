@@ -2,9 +2,9 @@
  * Builds a fixture's slice the way the game builds its index.
  *
  * A fixture holds its slice as maps and sets, because that is how it stays
- * legible and commentable. The index build takes text and parses it itself — a
+ * legible and commentable. The index build takes text and parses it itself (a
  * caller that parsed first would be back to holding the stages in the right
- * order (#100) — so a fixture that wants the build's verdicts has to hand over
+ * order, #100), so a fixture that wants the build's verdicts has to hand over
  * text. This turns the one into the other, so no fixture keeps a second copy of
  * its data in a format nobody can read, and every test index runs all four
  * stages in the committed order (#106).
@@ -53,7 +53,7 @@ function toWordListText(entries: Iterable<string>): string {
 
 /**
  * A slice as the pinned files would carry it. What a slice leaves out is empty
- * text, which every stage takes as a legitimate no-op — the point is not that a
+ * text, which every stage takes as a legitimate no-op: the point is not that a
  * stage has something to do, it is that the stage runs.
  */
 function toPinnedInputs(slice: FixtureSlice): PinnedInputs {

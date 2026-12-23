@@ -1,15 +1,6 @@
 /**
- * Ship the deploy's cache directives with the build.
- *
- * `_headers` has to land at the root of the uploaded assets directory for
- * Cloudflare Workers static assets to read it, and Vite's one `publicDir` is
- * already spoken for by `../dist-data` (where the built index lives). So this
- * build-only plugin copies `web/_headers` into the output itself.
- *
- * The policy lives in `_headers` rather than here, in Cloudflare's own format,
- * because it is read by the deploy and by whoever is debugging a stale cache —
- * neither of whom should have to read a bundler plugin to find out what the
- * cache directives are.
+ * Copies `web/_headers` to the root of the build, where Cloudflare's static
+ * assets read it; Vite's one `publicDir` is already `../dist-data`.
  */
 
 import { readFileSync } from "node:fs";

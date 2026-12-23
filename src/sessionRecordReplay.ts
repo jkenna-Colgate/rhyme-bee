@@ -1,18 +1,8 @@
 /**
- * Replay a Session Record against the current Rhyme Index (ADR-0019). A record
- * carries the Submissions and never a verdict, so this is where Rank, Score and
- * each rejection with its reason are read off it.
- *
- * It replays the way `resume` in `sessionSnapshot.ts` does (start on the pinned
- * Seed, submit every Submission in order, end last if the Reveal was taken), so
- * a replay reaches the Session the game would resume. It differs in keeping
- * each Submission's verdict, which `resume` discards so a returning player is
- * not shown a burst of stale ones.
- *
- * Against the *current* index, so a record whose `indexHash` differs from the
- * build's says what today's judge makes of the Session, not exactly what the
- * player saw; a record without one (a past date when it was sent) is in that
- * position always. The caller decides what to make of that.
+ * Replay a Session Record against the current Rhyme Index (ADR-0019), as `resume`
+ * does, but keeping each Submission's verdict. Against the current index, so a
+ * record whose `indexHash` differs, or has none, says what today's index makes of
+ * the Session, not exactly what the player saw.
  */
 
 import type { RhymeIndex, SeedWord } from "./rhymeIndex.ts";
@@ -44,10 +34,7 @@ export type SessionReplay =
       rank: Rank;
       outcome: SessionOutcome;
       found: { answers: string[]; bonus: string[] };
-      /**
-       * Every word the Puzzle holds, by Tier. What a Tier move (#270) counts a
-       * Session against: a Session had the chance to find each of these.
-       */
+      /** Every word the Puzzle holds, by Tier: what a Tier move counts a Session against. */
       held: { answers: string[]; bonusWords: string[] };
       totalAnswers: number;
       submissions: ReplayedSubmission[];

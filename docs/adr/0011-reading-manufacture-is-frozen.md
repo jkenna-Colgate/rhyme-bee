@@ -624,3 +624,46 @@ against: a limit drawn from a handful of words, with a blast radius nobody has
 measured. Where a rule's own error rate has been measured and a limit holds
 across the family, the rule is amended, as on 2026-11-02. The exception is for
 the leftovers.
+
+## Appendix: what the affix rules' limits were measured on
+
+These figures stood in `src/affixes.ts` until 2026-12-19 and are kept here
+because the frozen rules rest on them. Each was measured against the pinned
+data, on different sets. The stem spelling order was measured over every CMUdict
+word carrying a configured suffix whose stem the dictionary also holds (8,850
+words); the appended `y` beside it, with no set of its own stated; adverbial `-ed`
+on the sets its entry names; the stress disagreement and degemination in runs of
+their own.
+
+- **Stem spelling order.** Before a vowel-initial suffix, trying the stem with a
+  silent `e` restored before the bare stem fixes 220 of the 858 words a
+  bare-first order got wrong (`user` from `us`, `cutest` from `cut`). Before a
+  consonant-initial suffix, restoring an `e` was dropped: every word it got wrong
+  landed on a coincidental spelling (`holly` from `hole`, `harness` from `hare`),
+  and the few it got right (`truly`, `duly`, `wholly`) CMUdict already reads. The
+  undoubled final consonant is right 96% of the times it is the first match, and
+  a final `i` restored to `y` 93%.
+- **No appended `y`.** A stem with a `y` appended was the first match for 152
+  words and gave the wrong Rhyme Key for all 152, because it keeps an `IY0` the
+  derived word does not have (`astronomer` from `astronomy`). It is right only for
+  suffixes that replace the `y`, and those (`-ist`, `-ity`) move stress and are
+  not configured.
+- **Adverbial `-ed`.** 41 of CMUdict's 48 `-edly` entries read the `-ed` as a
+  syllable, and of 100 targets composed onto the participle instead, all 100 were
+  wrong.
+- **Stress disagreement.** Composing `-ly` and `-ness` on both readings of a stem
+  whose readings disagree on stress put `articulately`, `desolately`,
+  `adequateness` and eleven more into the `lately` family.
+- **Degemination.** A prototype that kept both consonants at the seam put a
+  doubled `L` in the Rhyme Key, a wrong verdict and not a cosmetic slip.
+
+## Appendix: where a Normalisation Exception finds the Weak Rhyme's reading
+
+This stood in `src/normalisationExceptions.ts` until 2026-12-19. An exception
+also takes off the unmerged reading a Weak Rhyme is worked out from. Lining the
+unmerged list up with the merged one by place is not enough on its own: on the
+index of 2026-11-14, 431 words holding an appended reading had lists of one
+length and 94 did not, because the weak-vowel merge had made two readings one
+(`article`, written with either weak vowel). So either test finds it: the same
+place when the lengths match, or each variant the merge turns into the excepted
+reading when they do not.
