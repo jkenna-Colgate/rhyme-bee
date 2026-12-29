@@ -1,20 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass reads a day through. What a day *is*
- * is `scripts/editorDay.ts` and is tested there; what is tested here is the
- * transport around it — that a malformed date is named as one, and that the
- * three cases of the readout reach the browser unaltered.
- *
- * The socket ceremony this route shares with the other four — the body cap, and
- * that no path falls through — is `web/editorRoute.ts`'s and is tested in
- * `editorRoute.test.ts`. What stays here is this route's own 405 *sentence*,
- * which is not shared and says what this route is for.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost;
- * `web/worker/__tests__/feedbackRoute.test.ts` is the shape those tests took and
- * the shape these follow.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { Schedule } from "../../src/schedule.ts";
@@ -22,8 +5,6 @@ import { editorDayRequest } from "../editorDayRequest.ts";
 import { editorDaySpec } from "../editorDayPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
-
-// --- the schedule and index the endpoint answers over --------------------------
 
 const SCHEDULE: Schedule = {
   startDate: "2026-08-03",
@@ -50,12 +31,6 @@ const SCHEDULE: Schedule = {
   ],
 };
 
-/**
- * Enough of a `RhymeIndex` for the endpoint: one Seed it can pin and one it
- * cannot. Typed through `unknown` because the endpoint reaches for exactly the
- * three members `readScheduledDay` uses, and standing up a real index here would
- * test `buildPuzzle` rather than the transport.
- */
 function stubIndex(): RhymeIndex {
   return {
     pinSeed(word: string, rhymeKey?: string) {
@@ -76,11 +51,6 @@ function stubIndex(): RhymeIndex {
   } as unknown as RhymeIndex;
 }
 
-/**
- * The endpoint with everything it depends on stubbed and nothing loaded, driven
- * through the shared skeleton so that what is tested is the route as mounted —
- * its own 405 sentence included.
- */
 function endpoint(overrides: Partial<Parameters<typeof editorDaySpec>[0]> = {}) {
   const opened: string[] = [];
   const handler = editorMiddleware(
@@ -151,9 +121,6 @@ describe("the dev-only day endpoint", () => {
     });
   });
 
-  // The mechanism is `web/editorRoute.ts`'s and is tested there. The sentence
-  // is this route's own, and says what the route is *for* rather than what it
-  // refused — so it is asserted here, where changing it would be noticed.
   it("answers anything but GET with this route's own refusal, reading nothing", async () => {
     const { handler, opened } = endpoint();
     for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
@@ -178,10 +145,6 @@ describe("the dev-only day endpoint", () => {
     expect(opened).toEqual([]);
   });
 
-  // The two things that can throw past `readScheduledDay` are a missing index
-  // and an unreadable schedule, and both already name their file and their
-  // remedy. The endpoint relays that whole and adds nothing, so the editor gets
-  // one diagnosis rather than two guesses at one.
   it("relays a missing built index, remedy and all", async () => {
     const { handler } = endpoint({
       openIndex: () => {
@@ -217,7 +180,6 @@ describe("the dev-only day endpoint", () => {
 describe("which day a request asks for", () => {
   it("defaults to tomorrow, which is the day most likely to need reviewing", () => {
     expect(editorDayRequest("/", "2026-08-02")).toEqual({ ok: true, date: "2026-08-03" });
-    // Month and year ends are the two the arithmetic gets wrong.
     expect(editorDayRequest("/", "2026-08-31")).toEqual({ ok: true, date: "2026-09-01" });
     expect(editorDayRequest("/", "2026-12-31")).toEqual({ ok: true, date: "2027-01-01" });
     expect(editorDayRequest("/", "2028-02-28")).toEqual({ ok: true, date: "2028-02-29" });

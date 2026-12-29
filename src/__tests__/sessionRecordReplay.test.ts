@@ -1,9 +1,3 @@
-/**
- * Replaying a pulled Session Record against the current Rhyme Index (ADR-0019):
- * the record carries no verdicts, so Rank, Score and each rejection with its
- * reason are read off it here.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { SessionRecord } from "../sessionRecord.ts";
@@ -26,7 +20,6 @@ describe("replaying a Session Record", () => {
     const replay = replaySessionRecord(index, record);
     if (!replay.replayed) throw new Error(replay.problem);
 
-    // The snapshot path the game itself resumes by reaches the same Session.
     const resumed = resume(
       index,
       index.pinSeed("ate"),

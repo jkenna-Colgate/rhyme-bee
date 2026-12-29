@@ -1,30 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass declines a Candidate through. What a
- * Decline *means* is `src/declines.ts`, what the gesture offers and what each
- * ruling costs is `web/__tests__/decline.test.ts`, and what happens to the file
- * underneath it is `web/__tests__/declinesFile.test.ts`; what is tested here is
- * the transport around them — that every refusal writes nothing, and that an
- * accepted ruling reaches the file keyed on the word and the Rhyme Key together.
- *
- * There is nothing here about *reading* the standing rulings, because the route
- * has no verb that does: the queue readout derives `declined` for every
- * Candidate on screen, which is where the browser learns it (#176).
- *
- * The socket ceremony this route shares with the other five — the verb check,
- * the body cap, and that no path falls through — is `web/editorRoute.ts`'s and
- * is tested in `editorRoute.test.ts`. What stays here is this route's own 405
- * *sentence*, and every claim about what a refusal does to `data/declines.txt`.
- *
- * The file is a **real file in a temp directory** rather than an array, which is
- * the one place this suite departs from `editorDemotionEndpoint.test.ts`. That
- * route injects its IO; this one injects a **path**, following
- * `AddDeps.deferredPath`, so there is one adapter and the route's tests exercise
- * it. `web/__tests__/tierOverrideFile.test.ts` is where the technique started.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -55,7 +28,6 @@ function endpoint(file?: string) {
   return editorMiddleware(editorDeclineSpec({ declinesPath: path, unconfirmedPath }));
 }
 
-/** What is on disk now, parsed — the only claim worth making about a write. */
 function onDisk() {
   return parseDeclines(readFileSync(path, "utf8"));
 }
@@ -71,12 +43,6 @@ describe("writing a Decline", () => {
     expect(onDisk()).toEqual([{ word: "docked", rhymeKey: "AA K T" }]);
   });
 
-  /**
-   * The ruling as written and **nothing else** — no copy of the file's refreshed
-   * state. Which Candidates stand declined is derived server-side on every read
-   * of the queue, and deriving it in one place is the point (#176); a second copy
-   * answered here would be a second answer to one question.
-   */
   it("answers with the ruling it wrote, and no second copy of the file", async () => {
     const handler = endpoint("talked AA K T\n");
     const answered = await call(handler, post({ word: "docked", rhymeKey: "AA K T" }));
@@ -87,11 +53,6 @@ describe("writing a Decline", () => {
     });
   });
 
-  /**
-   * Declining an Unconfirmed Rhyme is the ordinary Decline, and it takes the
-   * line off the list (#269), so the next build gives the word the engine's own
-   * verdict on that key again. Only that pair's line goes.
-   */
   it("takes the pair's Unconfirmed Rhyme off the list, and leaves the rest as written", async () => {
     const list = [
       "# a comment the list keeps",
@@ -108,11 +69,6 @@ describe("writing a Decline", () => {
     expect(readFileSync(unconfirmedPath, "utf8")).toBe(list.replace("clique judge:claude-sonnet-5-5 overrule high IH K\n", ""));
   });
 
-  /**
-   * The ticket's own rule, and the reason this file exists rather than a column
-   * on the demotion list: a ruling is about a word *aimed at a target*, so the
-   * same word declined against one Rhyme Key is untouched against another.
-   */
   it("records one word's two Rhyme Keys as two rulings", async () => {
     const handler = endpoint();
     await call(handler, post({ word: "docked", rhymeKey: "AA K T" }));
@@ -145,12 +101,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
   const REFUSAL =
     "Record a Decline with POST. What is already declined is on the Candidate Queue readout.";
 
-  /**
-   * `GET` among them, which is the verb this route deliberately does not have.
-   * Nothing read it: the queue readout already carries the derived `declined`
-   * state for every Candidate on screen, so a verb serving the standing rulings a
-   * second way was a payload built and tested for nobody.
-   */
   it("answers anything but POST with this route's own refusal", async () => {
     for (const method of ["GET", "PUT", "DELETE", "PATCH"]) {
       const answered = await call(endpoint(), { method });
@@ -161,13 +111,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     }
   });
 
-  /**
-   * There is no un-decline, here or in the browser. Reversing a ruling is a hand
-   * edit of a committed file, which is the demotion list's position arrived at
-   * from the other direction — there because an un-demote is a click away from
-   * serving a name again, here because undoing a Decline costs one Candidate
-   * reappearing on a screen only the editor sees.
-   */
   it("offers no verb that removes a ruling", async () => {
     const handler = endpoint("docked AA K T\n");
     const answered = await call(handler, { method: "DELETE" });
@@ -210,13 +153,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     }
   });
 
-  /**
-   * Only reachable from a screen that has gone stale — a declined Candidate
-   * comes back from the queue readout already settled — but a second identical
-   * row is inert and would still be read by the next maintainer as a second
-   * ruling. 409 because the request is fine and the file's state is what refuses
-   * it, which is also what a retry will keep doing.
-   */
   it("refuses a pair the file already holds rather than writing it twice", async () => {
     const handler = endpoint("docked AA K T\n");
     const answered = await call(handler, post({ word: "docked", rhymeKey: "AA K T" }));

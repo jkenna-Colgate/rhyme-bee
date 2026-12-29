@@ -1,19 +1,3 @@
-/**
- * Slice: judging a night's `add` words as a value. `resolveAddOutcome` has
- * never been testable before this — it judged each word and printed the
- * judgement in the same breath — so these are the first assertions about the
- * five cases an add actually distinguishes: refused, already reads, reads on
- * another key, written, and deferred (with its reason).
- *
- * The pinned-source context is built by hand rather than read off `data/`, and
- * the agent is a stub rather than a subprocess — the same reason
- * `readScheduledDay`'s tests build a fixture index instead of opening the
- * built artifact.
- *
- * The last slice is the exception, and says why: `add` reads `data/` itself, so
- * the only thing it stubs is the agent and the two files it writes to.
- */
-
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,8 +22,7 @@ function context(overrides: {
   return { pronunciations, words, names, derivation };
 }
 
-// "EY T" — the Rhyme Key GLOSSARY.md itself uses for "ate": both "gate" (a
-// direct reading) and "ate" (the tail of a compound split below) read on it.
+// `gate` (a direct reading) and `ate` (the tail of a compound split below) both read on it.
 const TARGET: RhymeKey = "EY T";
 const AIM: AddTarget = { target: TARGET, provenance: "test" };
 
@@ -53,7 +36,6 @@ const ctx = context({
   names: ["kate"],
 });
 
-/** Never called for a word the pure judgement never reaches an agent for. */
 const unreachable = vi.fn(async ({ word }: WordEvidence): Promise<Pronunciation | null> => {
   throw new Error(`agent should not have been asked about "${word}"`);
 });
@@ -128,9 +110,6 @@ describe("resolveAddOutcome", () => {
     expect(outcome.words).toEqual([
       { outcome: "written", word: "gleeb", phonemes: ["G", "L", "EY1", "T"], composed: null },
     ]);
-    // `isWord` and `direct` are here to pin that what reaches the seam is the
-    // record the caller gathered, not a word and a target packed into an object
-    // literal — which is the whole of what this parameter change buys.
     expect(author).toHaveBeenCalledWith(
       expect.objectContaining({ word: "gleeb", target: TARGET, isWord: false, direct: [] }),
     );
@@ -180,15 +159,6 @@ describe("resolveAddOutcome", () => {
   });
 });
 
-/**
- * `printAddOutcome` renders every case verbatim over the real CLI (see the
- * ticket's manual byte-diff), except the two that go through the agent: a
- * live `claude` subprocess is exactly what the stub above exists to avoid.
- * These lock down that rendering the same way — against the value, not a
- * subprocess — so the trap the ticket calls out (verifying the happy path and
- * missing a regression in a failure path only the agent reaches) has an
- * assertion behind it rather than just a read of the code.
- */
 describe("printAddOutcome", () => {
   function captured(outcome: Awaited<ReturnType<typeof resolveAddOutcome>>): string[] {
     const lines: string[] = [];
@@ -260,29 +230,12 @@ describe("printAddOutcome", () => {
   });
 });
 
-/**
- * Slice: the two writes, end to end. Everything above judges words and never
- * touches a file; `add` is the function that appends, and until the seam was
- * raised to it (#171) nothing could call it without spawning `claude -p` and
- * writing into the repository's own `data/`.
- *
- * The author is stubbed and the two paths point at a temp dir, so what is
- * asserted here is the thing the value alone cannot prove: that a `written`
- * word reaches `supplement.dict` and a `deferred` one reaches
- * `deferred-readings.jsonl`, each in the file the other one is not in.
- *
- * The pinned-source context is the real one — `add` reads `data/` itself and
- * that is not injected, deliberately: the words below are nonsense precisely so
- * that no reading can be found for them and every one of them reaches the
- * stubbed agent. The real `claude -p` spawn and its argv stay uncovered, here
- * as before.
- */
-
 describe("add, over a temp dir with a stubbed agent", () => {
   let dir: string;
   let supplementPath: string;
   let deferredPath: string;
-  // Parsing the pinned sources costs most of a second, and no test here writes to them.
+  // The real `data/` sources. The words below are nonsense, so none finds a reading there and all reach
+  // the stubbed agent.
   let pinned: EvidenceContext;
 
   beforeAll(() => {
@@ -293,8 +246,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-"));
     supplementPath = join(dir, "supplement.dict");
     deferredPath = join(dir, "deferred-readings.jsonl");
-    // The supplement is appended to, never created: the real file is committed
-    // and the pass only ever adds a section to it.
+    // `add` given no paths writes to the repository's own `data/`.
     writeFileSync(supplementPath, "");
   });
 
@@ -302,7 +254,6 @@ describe("add, over a temp dir with a stubbed agent", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  /** Authors for the words named and refuses every other, so a miss is explicit. */
   function authoring(readings: Record<string, Pronunciation>): AgentAuthor {
     return async ({ word }) => readings[word] ?? null;
   }
@@ -326,16 +277,8 @@ describe("add, over a temp dir with a stubbed agent", () => {
     expect(existsSync(deferredPath)).toBe(false);
   });
 
-  /**
-   * The provenance an add raised from the Candidate Queue carries into the file
-   * that outlives the pass (#178). The section header already says a reading was
-   * verified against the day's Rhyme Key; what it cannot say, and what this
-   * adds, is that a *player* is the reason the word was looked at.
-   *
-   * A whole-line comment above the entry rather than a gloss after it, because
-   * `applySupplement` strips only lines that start with `#` — a trailing comment
-   * would be read as phonemes and the entry would be nonsense.
-   */
+  // `applySupplement` strips only lines that start with `#`, so a note after the reading would be read as
+  // phonemes.
   it("records that a player Appealed a word, above the reading it wrote", async () => {
     await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
@@ -363,11 +306,6 @@ describe("add, over a temp dir with a stubbed agent", () => {
     expect(readFileSync(supplementPath, "utf8")).not.toContain("Appealed");
   });
 
-  /**
-   * A batch can hold both, and the note belongs to the word rather than to the
-   * batch: an editor reading the supplement later must be able to tell which of
-   * two adjacent readings a player asked for.
-   */
   it("notes only the words a player asked for in a mixed batch", async () => {
     await add(["gleeb", "zorp"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"], zorp: ["Z", "EY1", "T"] }),
@@ -384,12 +322,6 @@ describe("add, over a temp dir with a stubbed agent", () => {
     ]);
   });
 
-  /**
-   * The note is attached by normalised spelling, which is what `gatherEvidence`
-   * reports on the outcome and what the endpoint's parser has already applied —
-   * so a caller holding the word in another spelling still gets the right line
-   * annotated rather than none.
-   */
   it("matches an Appealed word by the spelling the outcome reports", async () => {
     await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
@@ -431,13 +363,6 @@ describe("add, over a temp dir with a stubbed agent", () => {
     expect(readFileSync(supplementPath, "utf8")).toBe("");
   });
 
-  /**
-   * The reading is what the editor judges when the queue's second section is
-   * read back (#181), and until it was written here the record said only that
-   * *something* had been refused — a judgement offered over a reading nobody
-   * could see. Read back through the parser that reads the real file, so the
-   * write and the read are held to one shape rather than two.
-   */
   it("records the reading a proposal was refused for, so it can be judged later", async () => {
     const missed: Pronunciation = ["F", "L", "AA1", "B"];
     await add(["zorp"], AIM, {

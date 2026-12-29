@@ -1,9 +1,3 @@
-/**
- * The Batch's ruling list (#268, #292 to #295), as pure functions: the readings
- * shown for a hunted Answer, and for each kind of item what the maintainer is
- * shown and how what they type is read.
- */
-
 import { describe, expect, it } from "vitest";
 import type { UndecidedRhyme, UntieredWord, WrittenInAnswer } from "../batch.ts";
 import type { TierRuling } from "../judge.ts";
@@ -60,7 +54,6 @@ describe("reading the maintainer's ruling", () => {
 
   it("reads keeping some readings and adding one typed", () => {
     expect(parseDecision("k 1 ch ao1 k l ah0 t", shown)).toEqual({ kind: "keep", readings: [r("CH AA1 K L AH0 T"), r("CH AO1 K L AH0 T")] });
-    // A typed reading already kept is kept once.
     expect(parseDecision("k 1 CH AA1 K L AH0 T", shown)).toEqual({ kind: "keep", readings: [r("CH AA1 K L AH0 T")] });
   });
 
@@ -193,7 +186,6 @@ describe("asking the maintainer for a ruling", () => {
       const commands = rulingPrompt(readings).filter((line) => /^ {2}[a-z]/.test(line));
       expect(commands.length).toBeGreaterThan(0);
       for (const line of commands) {
-        // The example the line gives, or else the command as written.
         const typed = /e\.g\. (.+?)(?: \(|$)/.exec(line)?.[1] ?? line.trim().split(/\s{2,}/)[0]!;
         expect(parseDecision(typed, readings), line).not.toBeNull();
       }
@@ -232,7 +224,7 @@ describe("asking the maintainer about a rhyme the Judge left undecided", () => {
       "  The Judge's reading: B AA1 R B AH0 R, which misses /AA R/, so confirming needs a reading typed",
     ]);
     expect(prompt.some((line) => /^ {2}y {2,}/.test(line))).toBe(false);
-    // The example is the Rhyme Key itself said as a word, so it reads as one the key would take.
+    // The example is the Rhyme Key itself, said as a word.
     expect(prompt).toContain("  y <ARPAbet>          confirm it with a reading you type, e.g. y AA1 R (written beside the word's readings)");
   });
 
@@ -264,11 +256,9 @@ describe("asking the maintainer about a rhyme the Judge left undecided", () => {
   });
 
   it("reads nothing it cannot act on, so the caller asks again and writes nothing", () => {
-    // No Judge's reading to confirm.
     expect(parseUndecided("y", barbar)).toBeNull();
     expect(parseUndecided("y haʊz", house)).toBeNull();
     expect(parseUndecided("n word", house)).toBeNull();
-    // A hunted Answer's commands are not this item's: `d` would read as a Demotion there.
     expect(parseUndecided("d", house)).toBeNull();
     expect(parseUndecided("c 1", house)).toBeNull();
     expect(parseUndecided("", house)).toBeNull();
@@ -310,7 +300,6 @@ describe("asking the maintainer to Tier a written-in word with no knownness", ()
     expect(parseTier("")).toBeNull();
     expect(parseTier("a b")).toBeNull();
     expect(parseTier("answer")).toBeNull();
-    // Other items' commands are not this one's.
     expect(parseTier("y")).toBeNull();
     expect(parseTier("d")).toBeNull();
     expect(parseTier("l")).toBeNull();
@@ -344,7 +333,6 @@ describe("asking the maintainer to Tier a written-in word with no knownness", ()
     expect(parseTier("b", judgeSays("answer"))).toEqual({ kind: "tier", tier: "bonus" });
     expect(parseTier("a", judgeSays("bonus"))).toEqual({ kind: "tier", tier: "answer" });
     expect(parseTier("s", judgeSays("answer"))).toEqual({ kind: "unruled" });
-    // No answer from the Judge leaves Enter nothing to accept.
     expect(parseTier("", judgeSays("no-ruling", "low"))).toBeNull();
   });
 
@@ -396,7 +384,6 @@ describe("asking the maintainer to keep a written-in word that scores, or make i
   it("reads nothing it cannot act on, so the caller asks again and writes nothing", () => {
     expect(parseWrittenInAnswer("a b")).toBeNull();
     expect(parseWrittenInAnswer("bonus")).toBeNull();
-    // Other items' commands are not this one's.
     expect(parseWrittenInAnswer("s")).toBeNull();
     expect(parseWrittenInAnswer("l")).toBeNull();
     expect(parseWrittenInAnswer("d")).toBeNull();

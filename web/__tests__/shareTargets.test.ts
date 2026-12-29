@@ -1,20 +1,3 @@
-/**
- * The share-target projection, through its interface.
- *
- * This is the one seam the share feature turns on, and the only reason it is
- * tested this hard is that its failure mode is silent: a target whose URL points
- * at a file the build never writes survives typecheck, survives the whole suite,
- * and surfaces weeks later as a broken link card in somebody's message thread
- * (#196, #201). So what is held to account here is the *contract between the two
- * sides* — the build maps over these targets to emit files, the browser looks up
- * one to construct a link — rather than any particular string.
- *
- * Totality is asserted against arbitrary ladders, not just the shipped one. The
- * Rank ladder is a knob on `ScoringConfig`, not a constant; the web shell passes
- * no override today, and a test that leaned on that fact would stop being a
- * guard the moment one did.
- */
-
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +8,6 @@ import { shareTargetFor, shareTargets, type ShareTarget } from "../src/share/sha
 
 const ORIGIN = "https://example.test";
 
-/** Every ladder the projection is required to be total over, not merely the shipped one. */
 const AWKWARD_LADDERS: Record<string, LadderRank[]> = {
   "the shipped ladder": DEFAULT_RANK_LADDER,
   "an empty ladder": [],
@@ -64,7 +46,6 @@ describe("shareTargets", () => {
     );
 
     expect(laureate?.title).toBe(`I got Laureate in ${GAME_NAME}`);
-    // Spelled out, so the test fails if the wordmark stops being interpolated.
     expect(laureate?.title).toBe("I got Laureate in Rhyming Bee");
   });
 
@@ -106,7 +87,6 @@ describe("shareTargets", () => {
     );
 
     expect(source).not.toMatch(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
-    // A bare host would be just as baked in as one carrying a scheme.
     expect(source).not.toMatch(/\b[a-z0-9-]+\.(?:dev|com|net|org|app|io|test)\b/i);
   });
 
@@ -116,9 +96,6 @@ describe("shareTargets", () => {
     it("is total: one target per Rank, every derived field filled", () => {
       expect(targets).toHaveLength(ladder.length);
       for (const [index, target] of targets.entries()) {
-        // `label` is the caller's own string, passed through rather than
-        // derived, so an empty one is theirs to have written. Everything else is
-        // this module's work and has to be there.
         const derived: (keyof ShareTarget)[] = [
           "slug",
           "title",
@@ -181,8 +158,6 @@ describe("shareTargetFor", () => {
   });
 
   it("offers nothing for a Rank the ladder does not hold", () => {
-    // The build wrote no page and no badge for it, so there is no URL a caller
-    // could send that would resolve to anything.
     expect(shareTargetFor(DEFAULT_RANK_LADDER, ORIGIN, "Poet Laureate of Mars")).toBeUndefined();
     expect(shareTargetFor([], ORIGIN, "Beginner")).toBeUndefined();
   });
@@ -191,8 +166,6 @@ describe("shareTargetFor", () => {
     const ladder = AWKWARD_LADDERS["labels that collide once slugged"] ?? [];
     const found = shareTargetFor(ladder, ORIGIN, "Silver Tongue");
 
-    // Only the slug in the path distinguishes them, and a rendered card shows
-    // the badge, the title and the host — never the path.
     expect(found).toEqual(shareTargets(ladder, ORIGIN)[0]);
   });
 });

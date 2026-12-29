@@ -1,9 +1,3 @@
-/**
- * The Session Record's shape (ADR-0019): what an untrusted body must be before
- * the route keeps it, and the object key it is kept under. Transport is tested
- * apart, in `web/worker/__tests__/sessionRecordRoute.test.ts`.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   MAX_SUBMISSIONS,

@@ -1,17 +1,3 @@
-/**
- * The Retrieval override layer's **file**, as opposed to its format: what
- * happens when a row is appended to whatever is already on disk.
- *
- * `src/tierOverride.ts` owns the format and is tested there. What is tested here
- * is the round trip through a real file — serialise, append, parse — because
- * that is where the layer can be destroyed. `data/tier-overrides.csv` is
- * append-only and can never be regenerated (ADR-0015): a row that fuses onto an
- * unterminated last line makes `parseTierOverrides` throw over the *whole file*,
- * and every judgement in it is then unreadable. The hazard is a missing trailing
- * newline, and the case below that appends to a file lacking one is the point of
- * this suite.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -77,15 +63,8 @@ describe("appending a judgement to the override file", () => {
     ]);
   });
 
-  /**
-   * The hazard this suite exists for. `serialiseTierOverride` returns a
-   * newline-*terminated* line, so an append onto a file whose last line is
-   * unterminated fuses the two into one row of ten columns — and
-   * `parseTierOverrides` throws on it, taking every judgement in the file with
-   * it. Repaired on the write side rather than by loosening the parser: a parser
-   * that tolerated a fused row would hide the corruption instead of refusing it,
-   * in a file that cannot be rebuilt.
-   */
+  // One fused row makes the parser throw on the whole file, which can never be
+  // regenerated (ADR-0015).
   it("repairs a missing trailing newline instead of fusing two rows", () => {
     writeFileSync(
       path,
@@ -143,9 +122,7 @@ describe("appending a judgement to the override file", () => {
     const parsed = parseTierOverrides(readFileSync(path, "utf8"));
     expect(parsed[0]!.measured).toBeNull();
     expect(parsed[1]!.measured).toBe(1.2119);
-    // Empty, not `0` and not the string "null" — the file's own way of saying
-    // "the lemmatiser never had a row for this", which is a coverage problem
-    // rather than a disagreement with the data (ADR-0015).
+    // Empty means no prevalence row (ADR-0015).
     expect(readFileSync(path, "utf8")).toContain("bussed,bonus,,");
   });
 });

@@ -1,16 +1,3 @@
-/**
- * Slice: the Candidate Queue's second section (#181) — the readings the add path
- * asked an agent for and did not get, read back from the file that has only ever
- * been written to.
- *
- * Two seams, both here: the file's **format**, over text rather than a disk, and
- * the **section**, over records and an evidence context that arrive as
- * arguments. Nothing under test opens a file — `web/__tests__/deferredFile.test.ts`
- * is where a real one does, including the empty and the missing case — and
- * nothing shells out to an agent. What is asserted is the state a caller gets
- * back through the interface, never how it was derived.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestData } from "../../src/__fixtures__/index.ts";
 import type { Pronunciation } from "../../src/phonology.ts";
@@ -23,7 +10,6 @@ import {
 
 /** `docked`'s key in the fixture. */
 const DOCKED = "AA K T";
-/** The fixture's widest family. */
 const ATE = "EY T";
 
 interface Extra {
@@ -31,12 +17,6 @@ interface Extra {
   words?: string[];
 }
 
-/**
- * The fixture's pinned inputs as an evidence context, Normalisation applied the
- * way the index build applies it — `editorCandidates.test.ts`'s own helper, for
- * its reason: the `answered` check is the engine's, and simulating it here would
- * be testing a simulation.
- */
 function contextFor(extra: Extra = {}): EvidenceContext {
   const raw = makeTestData();
   for (const [word, prons] of extra.pronunciations ?? []) raw.pronunciations.set(word, prons);
@@ -48,7 +28,6 @@ function contextFor(extra: Extra = {}): EvidenceContext {
   });
 }
 
-/** One record on file, defaulting to the unreachable-agent case. */
 function record(over: Partial<DeferredRecord> = {}): DeferredRecord {
   return {
     word: "zorp",
@@ -60,7 +39,6 @@ function record(over: Partial<DeferredRecord> = {}): DeferredRecord {
   };
 }
 
-/** One line of the file, as `appendToDeferredQueue` writes it. */
 function line(fields: Record<string, unknown>): string {
   return JSON.stringify(fields);
 }
@@ -97,8 +75,6 @@ describe("the deferred file's format", () => {
     expect(parsed[0]!.proposed).toEqual(["Z", "AO1", "R", "P"]);
   });
 
-  // Every line written before #181 is this shape: the outcome carried the
-  // refused reading and the append dropped it.
   it("reads a line with no reading on it as one with nothing proposed", () => {
     const parsed = parseDeferredReadings(
       line({
@@ -140,8 +116,6 @@ describe("the deferred file's format", () => {
     expect(parsed).toEqual([]);
   });
 
-  // The deferral is the record; the reading is a field on it. A garbled reading
-  // costs the judgement, not the knowledge that the word was deferred at all.
   it("keeps a record whose proposed reading is not ARPABET, without the reading", () => {
     const parsed = parseDeferredReadings(
       line({
@@ -155,9 +129,6 @@ describe("the deferred file's format", () => {
     expect(parsed[0]!.proposed).toBeNull();
   });
 
-  // The add path's own parser is the gate (`parseReading`), so what the file
-  // will read back is exactly what the add path would have written: a token
-  // longer than an ARPABET symbol is not one, however much it looks like one.
   it("refuses a reading whose tokens are not the shape the add path writes", () => {
     const refused = [
       ["Z", "AORP1", "R", "P"],
@@ -211,8 +182,6 @@ describe("the deferred section", () => {
     expect(section.entries[0]!.state).toBe("unreached");
   });
 
-  // The one state nobody writes: a landed retry and an approved honest reading
-  // are both "the engine reads this word now", which is derived on every read.
   it("answers a deferral whose word the engine reads now, with no ruling on it", () => {
     const section = readDeferredSection([record({ word: "docked" })], contextFor());
 
@@ -223,15 +192,12 @@ describe("the deferred section", () => {
   });
 
   it("answers a deferral whose reading now misses the key it was aimed at", () => {
-    // The honest-reading case after approval: the word reads, and it reads
-    // somewhere other than the target. The add is answered either way.
     const section = readDeferredSection([record({ word: "eight" })], contextFor());
 
     expect(section.entries[0]!.state).toBe("answered");
     expect(section.outstanding).toBe(0);
   });
 
-  // The file is append-only, so a word deferred twice is two lines.
   it("shows one entry per word and Rhyme Key, and the later line wins", () => {
     const section = readDeferredSection(
       [
@@ -250,9 +216,6 @@ describe("the deferred section", () => {
     expect(section.entries[0]!.record.timestamp).toBe("2026-08-12T21:00:00.000Z");
   });
 
-  // The entry renders the word as the engine reads it, so the identity has to
-  // be that word too: keyed on the raw field, `Zorp` and `zorp` would be one
-  // ask shown twice, under one React key.
   it("takes two lines differing only in case as one ask", () => {
     const section = readDeferredSection(
       [

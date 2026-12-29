@@ -1,17 +1,3 @@
-/**
- * The Retrieval override layer (ADR-0015): the puzzles editor setting a word's
- * Tier by name, over the measured prevalence the split is otherwise drawn from.
- *
- * Word prevalence measures *recognition*; the game needs **Retrieval**. The two
- * come apart maximally on transparent prefix compounds, and as a ranking
- * inversion rather than a miscalibrated line — prevalence ranks `misadjust`
- * above `readjust` — so no threshold anywhere on the scale can close it and only
- * a per-word lever can.
- *
- * Everything here is pure. The file IO, the build wiring and the editor that
- * writes the rows live elsewhere.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   VERDICT_VALUE,
@@ -29,7 +15,6 @@ import {
 import { DEFAULT_SCORING_CONFIG, isRare } from "../scoring.ts";
 import { ANSWER_LINE, tierFor } from "../verdict.ts";
 
-/** The shipped Answer line, from the Tier sitting (#310): an Answer is a word players produce. */
 const THRESHOLD = ANSWER_LINE;
 
 function row(over: Partial<TierOverrideRow> = {}): TierOverrideRow {
@@ -62,9 +47,8 @@ describe("the four verdicts", () => {
   });
 
   it("has no value for `none`, because `none` withdraws rather than sets", () => {
-    // Withdrawal and reversal are different acts: "undoing" with answer-common
-    // would pin the word to +3.0 and silently strip the rare bonus from a word
-    // that measured below the cutoff.
+    // Undoing a verdict with `answer-common` would pin the word at +3.0, and lose a rare word its bonus
+    // (ADR-0015).
     expect(VERDICT_VALUE).not.toHaveProperty("none");
   });
 });
@@ -88,10 +72,7 @@ describe("parseTierOverrides", () => {
   });
 
   it("reads an empty measured column as absent rather than as zero", () => {
-    // A word with no prevalence row at all is a *lemmatiser coverage gap*; a
-    // word whose measured value we disagree with is a dispute with the data.
-    // Different populations, different remedies, so the file keeps them apart —
-    // and zero is a real prevalence, sitting exactly on the Answer threshold.
+    // Empty means the word had no prevalence row (ADR-0015).
     const [parsed] = parseTierOverrides("word,verdict,measured,decided,note\nbolder,answer-rare,,2026-08-08T21:00:00.000Z,\n");
 
     expect(parsed!.measured).toBeNull();
@@ -122,8 +103,6 @@ describe("parseTierOverrides", () => {
   });
 
   it("throws on a verdict outside the closed set", () => {
-    // The same reasoning the demotion list parses by: a typo that was skipped
-    // would leave a word silently at the Tier this file exists to correct.
     expect(() =>
       parseTierOverrides("word,verdict,measured,decided,note\ncounterthrust,bonus-word,1.2,2026-08-08,\n"),
     ).toThrow(/bonus-word/);
@@ -156,9 +135,6 @@ describe("serialiseTierOverride", () => {
   });
 
   it("stays one line when the note carries a newline, so parse can still read it back", () => {
-    // The file is read line-by-line and appended to a line at a time, and the
-    // note is whatever the editor typed into a browser. A row spanning two lines
-    // would be a row the parser could not read back.
     const line = serialiseTierOverride(row({ note: "a reader decodes it\nno player produces it" }));
 
     expect(line.trimEnd().split("\n")).toHaveLength(1);
@@ -367,7 +343,6 @@ describe("the precedence: prevalence, the editor's verdicts, the job's moves, a 
 
   it("puts a locked verdict over a move", () => {
     expect(layeredValue({ verdict: "bonus", locked: true, moved: true }, -1.2)).toBe(-3.0);
-    // A locked `none` keeps prevalence governing, move or no move.
     expect(layeredValue({ verdict: "none", locked: true, moved: true }, -1.2)).toBe(-1.2);
   });
 });
@@ -443,16 +418,11 @@ describe("checkTierSentinels", () => {
   });
 
   it("agrees with the engine's own rare line rather than restating it", () => {
-    // The guard exists because a verdict's meaning depends on where two knobs
-    // sit. It must read them the same way the engine does.
     expect(isRare(VERDICT_VALUE["answer-rare"], DEFAULT_SCORING_CONFIG)).toBe(true);
     expect(isRare(VERDICT_VALUE["answer-common"], DEFAULT_SCORING_CONFIG)).toBe(false);
   });
 
   it("agrees with the engine's own Answer/Bonus line rather than restating it", () => {
-    // The other half of the same property. A guard carrying its own copy of
-    // this comparison would keep passing if the comparison itself changed —
-    // a blind spot exactly where the guard is meant to be loud.
     expect(tierFor(VERDICT_VALUE.bonus, THRESHOLD)).toBe("bonus");
     expect(tierFor(VERDICT_VALUE["answer-rare"], THRESHOLD)).toBe("answer");
     expect(tierFor(VERDICT_VALUE["answer-common"], THRESHOLD)).toBe("answer");
@@ -470,8 +440,7 @@ describe("checkTierSentinels", () => {
   });
 
   it("fails when the knownness threshold rises past the rare-Answer sentinel", () => {
-    // 1.1 is boxed: the Answer line (1.00) below it, the rare line (1.278)
-    // above. It clears a nudge to 1.05 and is guarded on both sides.
+    // The rare-Answer sentinel is 1.1, between the Answer line (1.00) and the rare line (1.278).
     const faults = checkTierSentinels({ knownnessThreshold: 1.2, scoring: DEFAULT_SCORING_CONFIG });
 
     expect(faults.some((f) => f.verdict === "answer-rare" && f.knob === "knownnessThreshold")).toBe(true);

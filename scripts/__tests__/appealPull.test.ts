@@ -1,15 +1,3 @@
-/**
- * The pull's job is to land the bucket's Appealed words in the existing queue
- * without changing what that queue is. So the tests that matter are: the format
- * is the one `parseCandidates` already reads, and running twice appends nothing
- * the second time — including after a judging pass, now that the queue is the
- * only history there is and the archive it used to be read with is gone (#182).
- *
- * The object bodies here are built with `serialiseCandidate` and keyed with
- * `candidateKey` — the same two functions the deployed endpoint writes with — so
- * these fixtures cannot drift from #119 by hand.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   candidateKey,
@@ -43,7 +31,6 @@ const overjoy: SupplementCandidate = {
   timestamp: "2026-08-05T20:30:00.000Z",
 };
 
-/** One object exactly as the deployed endpoint writes it. */
 function objectFor(candidate: SupplementCandidate): AppealObject {
   return { key: candidateKey(candidate), body: serialiseCandidate(candidate) };
 }
@@ -84,11 +71,6 @@ describe("choosing what to pull", () => {
   });
 
   it("appends nothing on a second run over the same bucket", () => {
-    // The whole daily loop, starting from a queue file that does not exist yet:
-    // pull, judge, pull again. There is no judging step to write here because
-    // there is none in fact — judging writes to the pronunciation supplement and
-    // leaves this file byte-identical (#182) — so the second pull sees exactly
-    // what the first one wrote, and recognises all of it.
     const bucket = [objectFor(airburst), objectFor(overjoy)];
     const first = selectNewCandidates(bucket, candidateKeysIn(""));
 
@@ -100,11 +82,7 @@ describe("choosing what to pull", () => {
   });
 
   it("still skips a record the maintainer has already judged", () => {
-    // Judging happens on the Editor's Pass's Candidate Queue and writes nothing
-    // to this file: it is append-only, and a Candidate is resolved by the Rhyme
-    // Index rhyming its word rather than by being moved out (#182). So the queue
-    // after a judging pass is byte-identical to the queue before one, and the
-    // pull recognises the record with no archive to fall back on.
+    // Judging never writes to the queue file, so the queue after it is the queue before it.
     const queueBeforeJudging = serialiseCandidate(airburst);
     const queueAfterJudging = queueBeforeJudging;
 
@@ -141,8 +119,6 @@ describe("choosing what to pull", () => {
   });
 
   it("reports a key its own record does not derive, but keeps the record", () => {
-    // The silent-failure mode this ticket exists to avoid: if the writing end and
-    // the pull disagree about the key, say so rather than returning nothing.
     const selection = selectNewCandidates(
       [{ key: "flags/2026-08-05T19:00:00.000Z-airburst.json", body: serialiseCandidate(airburst) }],
       new Set(),
@@ -199,7 +175,6 @@ describe("reading the local credentials", () => {
   });
 
   it("refuses loudly when a value is missing, naming what is missing", () => {
-    // Silence here would read as "no Appeals today" instead of "no credential".
     expect(() => readCredentials({ R2_ACCOUNT_ID: "abc" })).toThrow(
       /R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY/,
     );
@@ -211,11 +186,7 @@ describe("reading the local credentials", () => {
     ).toThrow(/R2_ACCESS_KEY_ID/);
   });
 
-  // The account id and the bucket are the two settings `signGet` interpolates
-  // into the URL — the first into the host, the second into the path. Nobody
-  // hostile supplies either, but a value carrying punctuation would address a
-  // host the signing never named, so the shape is checked here at the boundary
-  // rather than trusted downstream.
+  // `signGet` puts the account id in the URL's host and the bucket in its path.
   it.each([
     ["a host of its own", "evil.test/"],
     ["userinfo, stealing the host after the @", "abc@evil.test"],

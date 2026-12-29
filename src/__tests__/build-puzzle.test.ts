@@ -1,11 +1,3 @@
-/**
- * Slice: buildPuzzle. Tested on shape and stability, not exact membership —
- * asserting a full answer list would fail on every re-pin for no defect. So:
- * known members present, known non-members absent, Answers and Bonus Words
- * disjoint, each Answer carries length and knownness, and the Puzzle is
- * identical across runs.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 
@@ -47,7 +39,6 @@ describe("buildPuzzle shape", () => {
   });
 
   it("respells the Seed Word in its pinned reading", () => {
-    // `ate` is EY1 T -> "AY-t"; the stressed syllable is upper-cased.
     expect(puzzle.seedRespelling).toBe("AY-t");
   });
 });

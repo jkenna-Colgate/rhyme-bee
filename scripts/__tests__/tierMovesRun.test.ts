@@ -1,8 +1,3 @@
-/**
- * One run of the Tier moves from Session Records (#270): replayed records in,
- * the rows to append and the run report out, against the fixture index.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../../src/__fixtures__/index.ts";
 import type { SessionRecord } from "../../src/sessionRecord.ts";
@@ -12,7 +7,7 @@ import { runTierMoves, type TierMovesRunInput } from "../tierMovesRun.ts";
 
 const index = makeTestIndex();
 
-/** A Session on the `ate` day that found `objurgate`, a Bonus Word at the fixture threshold. */
+/** `objurgate` is a Bonus Word at the fixture's threshold. */
 function record(id: number, submissions: string[] = ["late", "objurgate"]): SessionRecord {
   return {
     id: id.toString(16).padStart(32, "0"),
@@ -76,7 +71,7 @@ describe("a run of the Tier moves", () => {
   });
 
   it("lists a day under the Reachability floor", () => {
-    // Two Sessions that found one Answer each: nowhere near Laureate.
+    // Each Session found one Answer, nowhere near Laureate.
     const run = runTierMoves(input({}));
     expect(run.report).toContain("  2026-11-02: 0 of 2 Sessions reached Laureate (0.0%)");
   });

@@ -1,16 +1,9 @@
-/**
- * What a load that failed says, and to whom (#330). In the built game the reader
- * is a player, who can reload and cannot build anything; under `npm run dev` it
- * is whoever is working on the game, whose index is most likely not built yet.
- */
-
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LoadError } from "../LoadError.tsx";
 
 const MESSAGE = "Could not fetch the index (404 Not Found).";
 
-/** The words on screen, with the markup between them taken out. */
 function shown(dev: boolean): string {
   vi.stubEnv("DEV", dev);
   return renderToStaticMarkup(<LoadError message={MESSAGE} />).replace(/<[^>]*>/g, " ");

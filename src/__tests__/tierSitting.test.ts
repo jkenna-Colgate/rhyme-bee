@@ -1,10 +1,3 @@
-/**
- * The Tier sitting (#309): the maintainer marks a sample of Answers E, H or B
- * with knownness hidden, and both lines are placed from the marks. Tested at
- * the pure module: the draw from scheduled days, and placement from fixture
- * marks. The page that takes the marks is a shell over this and is untested.
- */
-
 import { describe, expect, it } from "vitest";
 import { Derivation, IndexDataSource } from "../derivation.ts";
 import type { EchoLexicon } from "../echo.ts";
@@ -21,7 +14,6 @@ const day = (seedWord: string, answers: [string, number | null][], over: Partial
   ...over,
 });
 
-/** Thirty words in every band from 0.0 to 2.5, spread over three days. */
 function crowdedDays(): SittingDay[] {
   const days: SittingDay[] = [day("ship", []), day("cup", []), day("ate", [])];
   for (let band = 0; band < 10; band++) {
@@ -75,11 +67,10 @@ const SCHEDULED = {
 
 const LETTER: Record<string, Mark> = { E: "easy", H: "hard-find", B: "bonus" };
 
-/** Marks in one band of the sitting, from a string such as `"BBHE"`: band 4 sits at 1.0 to 1.25. */
+/** Marks in one band, one letter a word; band 4 is 1.0 to 1.25. */
 const band = (n: number, marks: string): MarkedWord[] =>
   [...marks].map((m, i) => ({ word: `b${n}w${i}`, knownness: n * 0.25 + 0.01 * (i + 1), frequency: null, mark: LETTER[m]! }));
 
-/** A sitting with every band given, lowest first. */
 const sitting = (...bands: string[]): MarkedWord[] => bands.flatMap((marks, n) => band(n, marks));
 
 describe("placing the Answer line", () => {
@@ -139,9 +130,8 @@ describe("comparing the signals", () => {
   });
 
   it("scores each mark held out, by the cut fitted to all the other marks", () => {
-    // In sample, a cut at 0.3 calls only `a` B and gets three of four. Held out, each
-    // mark is cut on the other three: `b` on a, c and d (0.8, calling it B), `c` on
-    // a, b and d (0.3, not), `a` on b, c and d (none called B), and only `d` comes out right.
+    // In sample, a cut at 0.3 gets three of four. Held out, the other marks give `b` a cut of 0.8 and `c` one
+    // of 0.3, both wrong, and `a` none that calls it B; only `d` comes out right.
     const signals = compareSignals([
       marked("a", 0.1, null, "B"),
       marked("b", 0.5, null, "E"),
@@ -153,9 +143,8 @@ describe("comparing the signals", () => {
   });
 
   it("reports how far the combined signal beats knownness, in sample and held out", () => {
-    // Knownness separates the marks but for `e`, a B among the Es; frequency is noise
-    // that happens to put `e` lowest. In sample the combined signal catches `e` on it,
-    // and held out it cannot, as nothing else on the noise points that way.
+    // Frequency is noise that happens to put `e`, the B among the Es, lowest. In sample the combined signal
+    // catches `e` on it, and held out nothing else on the noise points that way.
     const signals = compareSignals([
       marked("a", 0.1, 3, "B"),
       marked("b", 0.2, 3, "B"),
@@ -187,16 +176,14 @@ describe("placing the rare line", () => {
   it("falls back to the line that keeps today's rare share when too few words are E to place one", () => {
     const placed = placeLines(SCHEDULED, sitting("BBBB", "BBBH", "BBHE", "BHHE", "HHEE", "HHEE", "HHHE", "HHEE", "HHEE", "HHEE"));
     expect(placed.rareLine).toBeNull();
-    // The Answer at 1.1 reads as an editor's `answer-rare` verdict and is left
-    // out, so 28 of 99 Answers are rare today. Above a line of 0.75 sit 69, so 19
-    // stay rare: the line falls between the 19th and the 20th, at 1.225 and 1.25.
+    // 1.1 reads as an editor's verdict and is left out, so 28 of 99 are rare today. 69 sit above 0.75, so 19
+    // stay rare, and the line falls between the 19th (1.225) and the 20th (1.25).
     expect(placed.rareShareLine).toBeCloseTo(1.2375, 6);
     expect(placed.inForce.rareLine).toBeCloseTo(1.2375, 6);
   });
 });
 
 describe("the marks file", () => {
-  // Shaped as the page saves it: a label set beside the Judge's, asking the tier question.
   const file = {
     set: "tier-1",
     question: "tier",
@@ -230,7 +217,6 @@ describe("the marks file", () => {
 });
 
 describe("what the placed lines would do", () => {
-  /** `n` five-letter Answers at one knownness, named from `stem`. */
   const many = (stem: string, n: number, knownness: number) =>
     Array.from({ length: n }, (_, i) => ({ word: `${stem}${i}`, length: 5, knownness }));
   const five = (word: string, knownness: number) => ({ word, length: 5, knownness });
@@ -241,7 +227,6 @@ describe("what the placed lines would do", () => {
     { date: "2026-11-02", week: 1, seedWord: "ship", rhymeKey: "IH P", seedKnownness: 2, answers: [...many("a", 12, 2), ...many("r", 3, 1.2), ...many("c", 10, 0.5)] },
     // Tue: a Seed Word below the line, and 7 Answers, two of them held by an editor's verdict (common and rare).
     { date: "2026-11-03", week: 1, seedWord: "cup", rhymeKey: "AH P", seedKnownness: 0.8, answers: [...many("u", 5, 2), five("teacup", 3.0), five("buttercup", 1.1)] },
-    // Mon: no rare Answer at all.
     { date: "2026-11-09", week: 2, seedWord: "ate", rhymeKey: "EY T", seedKnownness: 2, answers: many("e", 25, 2) },
     { date: "2026-11-10", week: 2, seedWord: "fine", rhymeKey: "AY N", seedKnownness: 2, answers: [...many("f", 20, 2), ...many("g", 5, 1.2)] },
   ];
@@ -281,7 +266,6 @@ describe("the unscheduled Seed pool (#311)", () => {
     day("wall", [["ball", 2], ["call", 2]], { rhymeKey: "AA L" }),
     day("hire", [["fire", 2], ["expire", 2]], { rhymeKey: "AY ER" }),
   ];
-  // Words and their Rhyme Keys, all with wordhood: enough to tell an Echo.
   const keys: Record<string, string> = {
     ball: "AA L", call: "AA L", wall: "AA L", balls: "AA L Z", calls: "AA L Z", walls: "AA L Z", dolls: "AA L Z",
     fire: "AY ER", hire: "AY ER", expire: "AY ER", moon: "UW N", soon: "UW N", tune: "UW N",
@@ -313,7 +297,6 @@ describe("the unscheduled Seed pool (#311)", () => {
   });
 
   it("passes over a family that would be an Echo of the scheduled days (#315)", () => {
-    // Every Answer is a `wall` word with an `s`, and none is native.
     expect(unscheduledPool([family("dolls", "AA L Z", ["balls", "calls", "walls"])], days, lex)).toEqual([]);
   });
 });

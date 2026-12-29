@@ -1,15 +1,3 @@
-/**
- * The day panel's selection, and the card each state picks. Both are pure, both
- * are the browser's, and both are tested over object literals — the shape
- * `retier.test.ts` and `correctedDay.test.ts` established for the editor's
- * browser-side modules.
- *
- * What is *not* tested here is any state derivation: every state on these
- * fixtures arrives already decided, because that is how it arrives on the
- * screen. A test that recomputed one would be testing a second implementation
- * this slice deliberately does not have.
- */
-
 import { describe, expect, it } from "vitest";
 import type {
   CandidateQueueReadout,
@@ -32,7 +20,6 @@ function jot(word: string, seedWord: string, seedRhymeKey: string): SupplementCa
   };
 }
 
-/** One Candidate in a named state, with the evidence that state carries. */
 function read(word: string, seedWord: string, key: string, state: ReadCandidate["state"]): ReadCandidate {
   const identity = { word, candidate: jot(word, seedWord, key), judged: null };
   switch (state) {
@@ -68,8 +55,6 @@ const QUEUE: CandidateQueueReadout = {
   total: 4,
   outstanding: 2,
   newest: "2026-08-07T18:30:00.000Z",
-  // The queue's second section (#181), which the day panel does not select
-  // from: a deferred reading is aimed at a Rhyme Key and belongs to no date.
   deferred: { entries: [], outstanding: 0 },
   unconfirmedRhymes: [],
   groups: [
@@ -107,8 +92,6 @@ describe("the day panel's selection", () => {
       "undocked",
       "chocolate",
     ]);
-    // Every Candidate on this key has been settled — the panel shows the group
-    // and nothing outstanding, rather than showing nothing at all.
     const settled = candidatesForDay(QUEUE, ATE);
     expect(settled.all.map((c) => c.word)).toEqual(["kate"]);
     expect(settled.outstanding).toEqual([]);
@@ -144,7 +127,6 @@ describe("the card a state selects", () => {
   });
 
   it("gives a Bonus Word that rhymes its own card, showing the reading it rhymes on", () => {
-    // Its Appeal wants a Tier verdict, not a reading (#258).
     const candidate = read("objurgate", "ate", ATE, "needs-tier");
     expect(cardFor(candidate)).toBe("tier");
     expect(evidenceFor(candidate).readings.map((r) => r.key)).toEqual([ATE]);
@@ -158,8 +140,6 @@ describe("the card a state selects", () => {
   it("shows the correction card for a word the engine reads elsewhere", () => {
     const candidate = read("chocolate", "docked", DOCKED, "needs-correction");
     expect(cardFor(candidate)).toBe("correction");
-    // The evidence the correction card turns on, and nothing else: a word that
-    // already reads is never offered relatives (`gatherEvidence`).
     expect(candidate.state === "needs-correction" && candidate.readings).toHaveLength(1);
   });
 
@@ -198,19 +178,6 @@ describe("the card a state selects", () => {
   });
 });
 
-/**
- * The rule #180 states about the screen, held to account away from the screen: a
- * correction card shows direct readings and no relatives, and a derivation card
- * shows relatives and no direct reading. It is `evidenceFor`'s and not
- * `CandidateQueueView`'s precisely so this file can ask it.
- *
- * Both directions are asserted over a Candidate carrying **both** kinds of
- * evidence, which is the only way the assertion is not vacuous: a real
- * `needs-correction` Candidate has no relatives because `gatherEvidence` never
- * searches for them, so a fixture that also had none would pass with the
- * selection deleted. The rule under test is that the card drops what its own
- * case does not turn on, whatever it was handed.
- */
 describe("the evidence a card shows", () => {
   const READING = { phonemes: ["CH", "AO1", "K", "L", "AH0", "T"], key: "AH T" };
   const RELATIVE = {
@@ -241,8 +208,8 @@ describe("the evidence a card shows", () => {
   it("shows a derivation card the relatives and no direct reading", () => {
     const base = read("overjoy", "joy", "OY", "addable");
     if (base.state !== "addable") throw new Error("expected an addable Candidate");
-    // Handed a direct reading it has no business showing, so that dropping it is
-    // something this test can see rather than something the fixture arranged.
+    // Handed a direct reading it has no business showing, so that this test can see it
+    // dropped.
     const candidate: ReadCandidate = {
       ...base,
       readings: [READING],

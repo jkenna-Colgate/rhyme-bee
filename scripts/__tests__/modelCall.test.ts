@@ -17,7 +17,7 @@ import {
   type ClaudeOutput,
 } from "../modelCall.ts";
 
-// The lines a real `claude -p --output-format stream-json --verbose` call printed (#286), trimmed.
+// Lines a real `claude -p --output-format stream-json --verbose` call printed, trimmed.
 const INIT = JSON.stringify({ type: "system", subtype: "init", session_id: "s" });
 const ASSISTANT = JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "ok" }] } });
 function rateLimit(fiveHour: number | undefined, sevenDay: number | undefined, status = "allowed"): string {
@@ -186,7 +186,6 @@ describe("inParallel", () => {
   beforeEach(clearUsageStop);
   afterEach(clearUsageStop);
 
-  /** A job that resolves when its gate is opened, recording that it started and finished. */
   function gated(log: string[], name: string) {
     let open!: () => void;
     const gate = new Promise<void>((r) => (open = r));

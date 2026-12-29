@@ -1,9 +1,3 @@
-/**
- * The Seed Word test (#264): a word can be a Seed Word only if it is heard one
- * way, is an Answer, and is not an Unconfirmed Rhyme. Asserted over the mini
- * fixture index, whose `tear` is the homograph GLOSSARY.md names.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import { chooseRepresentative } from "../curation.ts";
@@ -18,8 +12,7 @@ describe("a Seed Word is heard one way", () => {
   });
 
   it("fails a word whose other reading rhymes with a word its pinned reading does not", () => {
-    // Pinned to `IH R`, `tear` is the one in your eye; the player who hears
-    // the other `tear` hunts for `care`, which the day rejects.
+    // On `IH R` it is the tear in your eye; the other `tear` rhymes with `care`.
     const test = testSeedWord(index, "tear", "IH R");
     expect(test).toMatchObject({ passes: false, reason: "not-heard-one-way" });
     expect(test.passes === false && test.reason === "not-heard-one-way" && test.strays).toEqual([
@@ -28,8 +21,7 @@ describe("a Seed Word is heard one way", () => {
   });
 
   it("passes a twin-key word whose two Rhyme Keys hold the same words", () => {
-    // `fiction` said with and without the schwa before its final n: two Rhyme
-    // Keys, one family, so nobody hunting either way is turned away.
+    // `fiction` with and without the schwa before its final n: two Rhyme Keys, one family.
     const twins = makeTestIndex({
       pronunciations: [
         ["fiction", [["F", "IH1", "K", "SH", "AH0", "N"], ["F", "IH1", "K", "SH", "N"]]],
@@ -44,7 +36,6 @@ describe("a Seed Word is heard one way", () => {
   });
 
   it("passes a word whose other reading rhymes with nothing the pinned one misses", () => {
-    // A second reading whose family is the word alone takes no rhyme away.
     const lone = makeTestIndex({
       pronunciations: [["hat", [["HH", "AE1", "T"], ["HH", "OY1", "ZH"]]]],
     });
@@ -59,7 +50,7 @@ describe("a Seed Word is an Answer", () => {
   });
 
   it("fails a word with no knownness at all", () => {
-    // `sate` is absent from the prevalence data, so it defaults to Bonus.
+    // `sate` has no prevalence row in the fixture.
     expect(testSeedWord(index, "sate", "EY T")).toMatchObject({ passes: false, reason: "not-an-answer" });
   });
 });
@@ -81,8 +72,7 @@ describe("a Seed Word is not an Unconfirmed Rhyme", () => {
 
 describe("the family's Seed Word is its best-ranked word that passes", () => {
   it("passes over a word that fails, to the next one the ranking holds", () => {
-    // `sate` carries `EY T` on its main stress, which ranks it above
-    // `impregnate`, but nobody's knownness vouches for it.
+    // `sate` carries `EY T` on its main stress, which ranks it first, but it has no knownness.
     const words = ["impregnate", "sate"];
     expect(chooseRepresentative(words, index, "EY T")).toBe("sate");
     expect(seedWordFor(words, index, "EY T")).toBe("impregnate");

@@ -1,15 +1,3 @@
-/**
- * The Weak Rhyme (GLOSSARY.md, ADR-0020 as amended on #232): a word that is no
- * Rhyme, whose last syllable has the Seed Word's last syllable's rime, stressed
- * in one of the two words and unstressed in the other. It is accepted without
- * Points and shown exactly as a Bonus Word.
- *
- * The pairs below are the ones the maintainer ruled by name on #232, each in
- * both orders, since the rule holds in either. Readings are CMUdict's own, and
- * the fixture is built by the shipped build call, so every Normalisation runs
- * over them first.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { Pronunciation } from "../phonology.ts";
@@ -49,10 +37,7 @@ const index = makeTestIndex({
   words: READINGS.map(([word]) => word),
 });
 
-/**
- * A Seed Word by name. `delusion` and `muffin` gain a syllabic reading, so each
- * has two Rhyme Keys and is pinned to the one the dictionary wrote.
- */
+/** `delusion` and `muffin` gain a syllabic reading, so each is pinned to the key the dictionary wrote. */
 function seed(word: string): SeedWord {
   const written: Record<string, string> = { delusion: "UW ZH AH N", muffin: "AH F AH N" };
   return index.pinSeed(word, written[word]);
@@ -94,14 +79,12 @@ describe("a Weak Rhyme, ruled by name on #232", () => {
   });
 
   it("has no substitution property", () => {
-    // Each is a Weak Rhyme for `trick`, and not for each other.
     expect(verdictOf("trick", "academic").outcome).toBe("weak");
     expect(verdictOf("magic", "academic")).toMatchObject({ reason: "does-not-rhyme" });
   });
 
   it("reads the weak vowel as the dictionary wrote it", () => {
-    // The known fault accepted on #232: the weak-vowel Normalisation reads
-    // `aspirin`'s "ih" as "uh" in a Rhyme, and a Weak Rhyme must not see that.
+    // A Rhyme reads `aspirin`'s "ih" as "uh", and a Weak Rhyme must not (ADR-0020).
     expect(verdictOf("win", "aspirin").outcome).toBe("weak");
     expect(verdictOf("win", "muffin")).toMatchObject({ reason: "does-not-rhyme" });
   });

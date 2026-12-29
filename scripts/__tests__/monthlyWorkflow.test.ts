@@ -1,17 +1,8 @@
-/**
- * The monthly workflow (#274, ADR-0021 amended 2026-10-26), read as text.
- *
- * GitHub runs it and nothing here can. These tests hold what an edit could
- * quietly undo: the steps' order, the one step allowed to fail, the alarm
- * that marks such a run failed, and the keepalive pointing at this file.
- */
-
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(new URL("../../.github/workflows/monthly.yml", import.meta.url), "utf8");
 
-/** The step block (from its `- name:` line to the next one) that runs `command`. */
 function stepRunning(command: string): string {
   const step = workflow.split(/^(?=\s*- name:)/m).find((block) => block.includes(command) && /^\s*run:/m.test(block));
   if (step === undefined) throw new Error(`No step runs \`${command}\`.`);

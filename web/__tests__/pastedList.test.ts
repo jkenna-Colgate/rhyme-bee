@@ -1,16 +1,3 @@
-/**
- * The join a pasted third-party rhyme list gets against the day (#188).
- *
- * Pure — text in, piles out — so every case here is a literal input and a
- * literal expectation, with no browser, no network and no fixture server. That
- * is the shape `dayCandidates.test.ts`, `demote.test.ts` and `decline.test.ts`
- * established for the editor's browser-side modules, and this follows it.
- *
- * The tests assert on what the join returns and never on how it got there: the
- * parse, the dedupe and the set membership are the module's own business, and a
- * test that reached into one would be a second implementation of it.
- */
-
 import { describe, expect, it } from "vitest";
 import type { DayWord, ScheduledDayReadout } from "../../scripts/editorDay.ts";
 import type { Pronunciation } from "../../src/phonology.ts";
@@ -27,7 +14,6 @@ import {
 const DATE = "2026-08-15";
 const IDIOTIC = "AA T IH K";
 
-/** `n` as lower-case letters, so a generated list holds no two of the same. */
 function letters(n: number): string {
   return n
     .toString(26)
@@ -40,11 +26,6 @@ function word(spelling: string, knownness: number | null = 0.5): DayWord {
   return { word: spelling, length: spelling.length, knownness };
 }
 
-/**
- * A day with the two lists the join reads and the rest of the payload filled in
- * plausibly. Only `answers` and `bonusWords` are ever varied: nothing else on a
- * readout is a fact about what the Puzzle covers.
- */
 function day(answers: string[], bonusWords: string[] = []): ScheduledDayReadout {
   const facts = { answerCount: answers.length, maxScore: 100, difficulty: 0.4 };
   return {
@@ -168,8 +149,6 @@ describe("joinPastedList", () => {
   });
 
   it("accepts a paste of any size, with no cap in the tool", () => {
-    // Five thousand *distinct* spellings, so nothing here is absorbed by the
-    // dedupe and the count can only be shortened by a cap. There is none.
     const entries = Array.from({ length: 5000 }, (_, i) => `word${letters(i)}`);
     const joined = joinPastedList(entries.join("\n"), day(["chaotic"]));
 
@@ -178,9 +157,6 @@ describe("joinPastedList", () => {
   });
 
   it("drops a space-separated paste entire, rather than reading it as words", () => {
-    // The cost of separating on newlines and commas but never on spaces, which
-    // is what keeps `hard hat` detectable as a phrase. The panel is what tells
-    // the editor this happened; the join just reports nothing found.
     const joined = joinPastedList("chaotic necrotic biotic", day(["chaotic"]));
 
     expect(joined).toEqual({ pasted: 0, covered: 0, residue: [], lookup: [], piles: null });
@@ -200,18 +176,6 @@ describe("joinPastedList", () => {
   });
 });
 
-/**
- * The facts the endpoint answers with, built by hand.
- *
- * This is the second adapter the evidence seam has, and the reason it is shaped
- * as evidence rather than as piles: the whole of #189's rule is expressible as
- * a literal here, with no browser, no network and no fixture server, because
- * nothing in the join reads a file.
- *
- * The default is the residue's overwhelming case on the measured `idiotic`
- * day — a word with wordhood, no reading of its own and no split that reaches
- * the key — so each test below states only the fact it is about.
- */
 function facts(word: string, over: Partial<WordFacts> = {}): WordFacts {
   return {
     word,
@@ -231,7 +195,6 @@ function evidence(words: WordFacts[], rhymeKey = IDIOTIC): EvidenceReply {
   return { rhymeKey, words };
 }
 
-/** A composed reading that landed on `key`, as `composeReading` would return it. */
 function composed(phonemes: Pronunciation, key = IDIOTIC) {
   return {
     phonemes,
@@ -283,9 +246,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("keeps a word with no prevalence row in the main pile, ordered last", () => {
-    // The rule the pile is shaped around: a word with no row already resolves
-    // to a Bonus Word in the Rhyme Index, so filtering on knownness would hide
-    // exactly the finds a player digs for. Knownness sorts; it never shortens.
     const joined = joinPastedList(
       "zymotic\ncirrhotic\nnecrotic",
       day(["chaotic"]),
@@ -339,11 +299,8 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("drops a composed reading that landed on some other key", () => {
-    // `composeReading` puts every candidate through `verifyReading`, which is
-    // exact equality against the target, so nothing upstream should offer this.
-    // The rule that a word is resolvable *only* on the day's key is the
-    // feature's, ADR-0014 is what it costs to get wrong, and it is read off here
-    // rather than trusted to whoever supplied the facts.
+    // `composeReading` puts every candidate through `verifyReading`, exact equality
+    // against the target (ADR-0014), so nothing upstream should offer this.
     const joined = joinPastedList(
       "robotic",
       day(["chaotic"]),
@@ -384,10 +341,7 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("offers a name the word list still holds as a name all the same", () => {
-    // `data/words.txt` and `data/names.txt` overlap — `kate` is in both — and the
-    // evidence context applies no demotions, so a name nobody has demoted yet
-    // reads as having wordhood. That is the demotion worth making, not a word to
-    // put in the pile of things to add.
+    // `data/words.txt` and `data/names.txt` overlap: `kate` is in both.
     const joined = joinPastedList(
       "kate",
       day(["chaotic"]),
@@ -401,9 +355,7 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("orders a word measured below zero above one with no row at all", () => {
-    // `data/prevalence.csv` is not a 0–1 scale: 1,531 rows sit below −1. A
-    // sentinel would file those under a word nobody has measured, which is the
-    // one thing this ordering promises not to do.
+    // `data/prevalence.csv` is not a 0–1 scale: 1,531 rows sit below −1.
     const joined = joinPastedList(
       "zymotic\nazotic",
       day(["chaotic"]),
@@ -452,9 +404,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("offers no pile at all for a word the demotion list already names", () => {
-    // A dismissal has to stick, and the durable half of that is
-    // `data/demotions.txt`: the word has no wordhood on any day, so there is
-    // nothing left to add it as and nothing left to demote it for.
     const joined = joinPastedList(
       "kate\nnecrotic",
       day(["chaotic"]),
@@ -467,10 +416,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("keeps a demoted word out of the main pile too, not just the demotions", () => {
-    // The evidence context applies no demotions, so a demoted word still reads
-    // as having wordhood. Taking the demotion list at its word here is what
-    // stops the tool asking an agent for a reading for a word the game has
-    // already refused to serve.
     const joined = joinPastedList(
       "lbs",
       day(["chaotic"]),
@@ -487,9 +432,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("counts a demoted word in the residue all the same", () => {
-    // The residue is what the evidence reply is asked about, and the reply is
-    // refused unless it answers about all of it. Shortening the residue on a
-    // dismissal would take every pile off the screen with the dismissed row.
     const joined = joinPastedList(
       "kate\nnecrotic",
       day(["chaotic"]),
@@ -513,9 +455,7 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("refuses evidence gathered against another Rhyme Key", () => {
-    // Composition is aimed at one target (ADR-0014), so facts fetched for a day
-    // the editor has since navigated away from would mark the wrong words
-    // resolvable. The screen goes back to "not looked up", which is what is true.
+    // Composition is aimed at one target (ADR-0014).
     const joined = joinPastedList(
       "necrotic",
       day(["chaotic"]),
@@ -537,10 +477,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("refuses evidence that does not answer about the whole residue", () => {
-    // The editor typed into the box after asking, or a rebuild made the day
-    // longer. A partial split is worse than none: the words it silently left out
-    // are the ones nobody would then think to look at, and a pile short of a
-    // word reads as a word the tool considered and rejected.
     const joined = joinPastedList(
       "necrotic\nbiotic",
       day(["chaotic"]),
@@ -552,9 +488,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 
   it("spends evidence that answers about more than the residue", () => {
-    // The other direction, and the ordinary one: an add rebuilt the index and a
-    // word the lookup asked about is now an Answer. The rest of the reply is
-    // still about the rest of the list.
     const joined = joinPastedList(
       "chaotic\nnecrotic",
       day(["chaotic"]),
@@ -565,15 +498,6 @@ describe("joinPastedList: the residue, split on wordhood", () => {
   });
 });
 
-/**
- * The bulk accept (#190): which of the main pile one gesture may carry, and
- * which reading it already tried and could not use.
- *
- * Pure, like the join above, and tested the same way — a literal pile and a
- * literal outcome in, a literal batch out. The gesture that posts the batch is
- * the add route's own and is tested where that route is; what is tested here is
- * only the rule about *what goes in it*.
- */
 function pile(...words: (string | WordWithoutReading)[]): WordWithoutReading[] {
   return words.map((entry) =>
     typeof entry === "string" ? { word: entry, knownness: 0.5, composed: null } : entry,
@@ -584,12 +508,10 @@ function outcome(words: WordOutcome[], target = IDIOTIC): AddOutcome {
   return { target, provenance: "the day", seed: "idiotic", words };
 }
 
-/** A word the agent proposed a reading for that did not land on the target. */
 function failed(word: string, proposed: Pronunciation): WordOutcome {
   return { outcome: "deferred", word, reason: "agent-reading-failed-verification", proposed };
 }
 
-/** A word an add gave a reading to — the outcome that settles it for good. */
 function written(word: string): WordOutcome {
   return {
     outcome: "written",
@@ -599,20 +521,8 @@ function written(word: string): WordOutcome {
   };
 }
 
-/**
- * The one pile that runs the other way: day **Answers** the pasted list leaves
- * out (#192).
- *
- * Read-only and framed neutrally by design — a third party's omission is
- * sometimes a signal that our reading is wrong and sometimes just an omission —
- * so what is asserted here is only membership, ordering and the respelling. No
- * verdict travels on these rows, and there is none to test.
- *
- * The respellings are literals rather than calls to `respell`, which would be a
- * second copy of the thing under test. `kay-AH-tih-k` is what
- * `K EY0 AA1 T IH0 K` respells to.
- */
 describe("joinPastedList: the day's Answers the list omits", () => {
+  /** `kay-AH-tih-k` is what `K EY0 AA1 T IH0 K` respells to. */
   const CHAOTIC: Pronunciation = ["K", "EY0", "AA1", "T", "IH0", "K"];
   const HYPNOTIC: Pronunciation = ["HH", "IH0", "P", "N", "AA1", "T", "IH0", "K"];
 
@@ -642,9 +552,6 @@ describe("joinPastedList: the day's Answers the list omits", () => {
   });
 
   it("leaves Bonus Words out of the pile entirely", () => {
-    // The pile asks whether a word we serve as part of the Puzzle is one a
-    // third party would not. A Bonus Word is already the game saying almost
-    // nobody knows this, so a rhyme list omitting one is the expected case.
     const joined = joinPastedList(
       "chaotic",
       day(["chaotic"], ["zymotic"]),
@@ -699,8 +606,6 @@ describe("joinPastedList: the day's Answers the list omits", () => {
   });
 
   it("leaves out an Answer the game no longer holds", () => {
-    // On its way out of the Puzzle at the next rebuild, so asking the editor to
-    // weigh our reading of it is asking about a word that will not be there.
     const joined = joinPastedList(
       "necrotic",
       day(["chaotic", "algiers"]),
@@ -722,16 +627,11 @@ describe("joinPastedList: the day's Answers the list omits", () => {
   });
 
   it("asks about nothing at all when the paste held no words", () => {
-    // With no third-party list there is no third party to disagree with, and
-    // every Answer would otherwise read as omitted by a list that does not exist.
     expect(joinPastedList("", day(["chaotic"])).lookup).toEqual([]);
     expect(joinPastedList("chaotic necrotic biotic", day(["chaotic"])).lookup).toEqual([]);
   });
 
   it("splits the residue even when the evidence is short of an absent Answer", () => {
-    // The asymmetry with the residue is deliberate. Refusing the whole split —
-    // the accepts, the demotions — because a read-only comparison came up short
-    // would trade the pile the editor acts on for the one they only read.
     const joined = joinPastedList(
       "necrotic",
       day(["chaotic"]),
@@ -801,9 +701,6 @@ describe("pileToAccept", () => {
     expect(pileToAccept(pile("necrotic", "orthotic"), new Map()).composes).toBe(0);
   });
 
-  // The count is a partition of the batch and not of the pile: it is printed
-  // under the button as a claim about the words the request carries, so a word
-  // held back cannot be counted among the ones about to be written.
   it("does not count a composing word the refusals held back", () => {
     const composes: WordWithoutReading = {
       word: "robotic",
@@ -876,13 +773,6 @@ describe("refusedReadings", () => {
   });
 });
 
-/**
- * Refusals survive more than one request (#190).
- *
- * The hook holds the map and this is the whole of what it does to it, so the
- * rule is tested here over literals — a held map and an outcome in, the map as
- * it now stands out — for the reason every other rule in this feature is.
- */
 describe("mergeRefusals", () => {
   it("holds nothing before any add has run", () => {
     expect(mergeRefusals(new Map(), null, IDIOTIC)).toEqual(new Map());
@@ -898,9 +788,6 @@ describe("mergeRefusals", () => {
     expect([...merged.keys()]).toEqual(["necrotic"]);
   });
 
-  // The case the accumulation exists for: a second accept, or any typed Submit
-  // on the day tab, replaces the outcome on the hook. A refusal read off that
-  // alone would last exactly one round.
   it("keeps a refusal an earlier request made when a later one says nothing about it", () => {
     const held = new Map([["necrotic", "neh-KROT-ik"]]);
 
@@ -921,8 +808,6 @@ describe("mergeRefusals", () => {
     expect([...merged.keys()]).toEqual(["necrotic", "orthotic"]);
   });
 
-  // What makes "Ask again" honest: the agent is not deterministic, a second ask
-  // can land, and a word that now reads has nothing left to judge.
   it("clears the mark on a word this outcome wrote a reading for", () => {
     const held = new Map([["necrotic", "neh-KROT-ik"]]);
 

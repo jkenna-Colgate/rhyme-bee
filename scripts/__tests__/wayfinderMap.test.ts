@@ -11,7 +11,6 @@ import {
   type WayfinderGitHub,
 } from "../wayfinderMap.ts";
 
-/** A sub-issue as the sub_issues endpoint returns it, trimmed to what is read. */
 function child(
   number: number,
   over: Partial<MapChild> = {},
@@ -189,7 +188,6 @@ describe("lineDiff", () => {
   });
 });
 
-/** A fake GitHub holding one map body and a set of children, recording writes. */
 function fakeGitHub(opts: {
   body?: string;
   children?: MapChild[];

@@ -1,12 +1,3 @@
-/**
- * The primary suite: a verdict table. Every case argued during design is a row,
- * because each one encodes a decision someone would otherwise re-litigate. The
- * unit of testing is a (Seed Word, Submission) -> verdict triple; nothing here
- * reaches into phoneme parsing, stress scanning, or lemmatisation. Swapping the
- * fixture for another pronunciation source with equivalent content would leave
- * every assertion standing.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { RejectionReason, Tier } from "../verdict.ts";

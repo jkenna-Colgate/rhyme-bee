@@ -1,9 +1,3 @@
-/**
- * Re-sorting each week of the Schedule by Difficulty (#312, ADR-0012 amended
- * 2026-11-10): every played week except the one holding today runs Monday
- * easiest to Sunday hardest again, and every Seed Word stays in its week.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -22,18 +16,14 @@ function day(date: string, seed: string): ScheduleDay {
   return { date, weekday: weekdayOf(date), week, seed, rhymeKey: `K ${seed}`, answerCount: 30, difficulty: 0 };
 }
 
-/**
- * A Schedule shaped like the committed one: a spare on Monday 2026-08-03, then
- * a lap of three weeks from Tuesday 2026-08-04 to Monday 2026-08-24, so the
- * last listed day is the Monday of the week the next lap opens.
- */
+// A spare on Monday 2026-08-03, then a lap of three weeks from Tuesday 2026-08-04, so the last listed day
+// is the Monday of the week the next lap opens.
 function schedule(): Schedule {
   const days = [day("2026-08-03", "spare")];
   for (let i = 0; i < 21; i++) days.push(day(addDays("2026-08-04", i), `s${i}`));
   return { startDate: "2026-08-03", lapStart: "2026-08-04", days };
 }
 
-/** Each listed day's Difficulty now, by date, read off the Seed Word's number. */
 function measured(s: Schedule, difficultyOf: (seed: string) => number): Map<string, Measured> {
   return new Map(s.days.map((d) => [d.date, { answerCount: 40, difficulty: difficultyOf(d.seed) }]));
 }
@@ -49,7 +39,7 @@ const n = (seed: string) => Number(seed.slice(1));
 describe("re-sorting the weeks", () => {
   it("turns a week in reverse round, Monday easiest to Sunday hardest", () => {
     const before = schedule();
-    // The week of Monday 2026-08-10 holds s6..s12; make s6 the hardest and s12 the easiest.
+    // The week of Monday 2026-08-10 holds s6 to s12.
     const after = resortWeeks(before, measured(before, (s) => (s === "spare" ? 0 : -n(s))), "2026-08-03");
 
     expect(seedsFrom(after, "2026-08-10", "2026-08-16")).toEqual(["s12", "s11", "s10", "s9", "s8", "s7", "s6"]);
@@ -65,7 +55,6 @@ describe("re-sorting the weeks", () => {
 
   it("keeps a tie in the order it was in", () => {
     const before = schedule();
-    // s7..s12 tie, and s6 is the hardest: it goes to Sunday and the rest keep their order.
     const after = resortWeeks(before, measured(before, (s) => (s === "s6" ? 0.5 : 0.1)), "2026-08-03");
 
     expect(seedsFrom(after, "2026-08-10", "2026-08-16")).toEqual(["s7", "s8", "s9", "s10", "s11", "s12", "s6"]);
@@ -76,13 +65,12 @@ describe("re-sorting the weeks", () => {
     const after = resortWeeks(before, measured(before, (s) => (s === "spare" ? 0 : -n(s))), "2026-08-12");
 
     expect(seedsFrom(after, "2026-08-10", "2026-08-16")).toEqual(["s6", "s7", "s8", "s9", "s10", "s11", "s12"]);
-    // The week of 2026-08-17 is ahead of today, and re-sorted.
+    // The week of 2026-08-17 is ahead of today, and is re-sorted too.
     expect(seedsFrom(after, "2026-08-17", "2026-08-23")).toEqual(["s19", "s18", "s17", "s16", "s15", "s14", "s13"]);
   });
 
   it("records the week holding today at the figures measured now, as every other week is", () => {
     const before = schedule();
-    // The week of 2026-08-10 holds today; its days were dealt at 30 Answers and Difficulty 0.
     const after = resortWeeks(before, measured(before, (s) => (s === "spare" ? 0 : n(s) / 100 + 0.00001)), "2026-08-12");
 
     expect(after.days.find((d) => d.date === "2026-08-10")).toEqual({
@@ -102,9 +90,7 @@ describe("re-sorting the weeks", () => {
     // s20 is the listed Monday 2026-08-24, played in the week that opens each later lap.
     const after = resortWeeks(before, measured(before, (s) => (s === "spare" ? 0 : -n(s))), "2026-08-12");
 
-    // The second lap opens on Tuesday 2026-08-25; that week's Monday is 2026-08-24.
     expect(seedsFrom(after, "2026-08-24", "2026-08-30")).toEqual(["s20", "s5", "s4", "s3", "s2", "s1", "s0"]);
-    // Every Seed Word stays in its week, the spare before the lap is left alone, and the loop still reads.
     expect(after.days[0]).toEqual(before.days[0]);
     expect(new Set(after.days.map((d) => d.seed))).toEqual(new Set(before.days.map((d) => d.seed)));
     expect(parseSchedule(after)).toEqual(after);

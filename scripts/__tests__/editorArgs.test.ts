@@ -3,8 +3,6 @@ import { parseEditorArgs, tomorrow } from "../editorArgs.ts";
 
 describe("parseEditorArgs", () => {
   it("reads a bare command as tomorrow's Daily Puzzle", () => {
-    // No date and no Seed. The thing the editor runs every night is the
-    // shortest thing to type, and the script fills in tomorrow.
     expect(parseEditorArgs(["read"])).toEqual({ command: "read" });
   });
 
@@ -75,15 +73,12 @@ describe("parseEditorArgs", () => {
   });
 
   it("refuses a date and a Seed Word together", () => {
-    // Two different questions: an audition has no date, so there is nothing
-    // sensible to print for both at once.
     expect(() => parseEditorArgs(["read", "2026-08-20", "placeholder"])).toThrow(/not both/);
   });
 });
 
 describe("parseEditorArgs for the add command", () => {
   it("takes several words in one invocation", () => {
-    // A night's findings should be one command.
     expect(parseEditorArgs(["add", "--words=placeholder,toothache"])).toEqual({
       command: "add",
       words: ["placeholder", "toothache"],
@@ -91,9 +86,6 @@ describe("parseEditorArgs for the add command", () => {
   });
 
   it("trims whitespace and drops empty entries from the list", () => {
-    // The comma-list convention was pinned in two places until #182 retired the
-    // other one; this is the surviving parser that still has to honour it, and
-    // a shell that mangles a list into " a , b ,," must not produce a word "".
     expect(parseEditorArgs(["add", "--words= placeholder , toothache ,,"])).toEqual({
       command: "add",
       words: ["placeholder", "toothache"],
@@ -137,8 +129,6 @@ describe("parseEditorArgs for the add command", () => {
   });
 
   it("refuses a date and a Rhyme Key together", () => {
-    // The date resolves to a key, so two ways of naming the target can only
-    // disagree with each other.
     expect(() =>
       parseEditorArgs(["add", "--words=earache", "--date=2026-08-20", "--rhymeKey=EY K"]),
     ).toThrow(/not both/);

@@ -1,19 +1,3 @@
-/**
- * The share gesture, through its interface: both branches and the outcome each
- * reports (#196, #204).
- *
- * The module exists in order to be testable at all. Sharing is two paths — a
- * native share sheet where the browser has one, a clipboard copy where it does
- * not — and neither is reachable from a test if the code reads `navigator` for
- * itself. So the capabilities arrive as arguments, and everything below is a
- * fake pair of them plus an assertion about what the caller is told afterwards.
- *
- * The URL is never spelled out here. Every case that has one compares against
- * `shareTargets`, because a URL asserted as a literal in this file would agree
- * with a gesture that had drifted from the build — which is precisely the
- * failure #201 exists to make impossible.
- */
-
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_RANK_LADDER, type LadderRank } from "../../src/scoring.ts";
 import { shareRank, type ShareContext } from "../src/share/shareGesture.ts";
@@ -22,14 +6,12 @@ import { shareTargetFor, shareTargets } from "../src/share/shareTargets.ts";
 const ORIGIN = "https://example.test";
 const LAUREATE = { label: "Laureate" };
 
-/** The URL the build wrote for a Rank, derived rather than written out. */
 function urlFor(label: string, ladder: LadderRank[] = DEFAULT_RANK_LADDER): string {
   const target = shareTargetFor(ladder, ORIGIN, label);
   if (target === undefined) throw new Error(`no share target for ${label}`);
   return target.url;
 }
 
-/** A browser with both gestures, either of which a case may drop or fail. */
 function shareContext(overrides: Partial<ShareContext> = {}): ShareContext {
   return {
     origin: ORIGIN,
@@ -40,7 +22,6 @@ function shareContext(overrides: Partial<ShareContext> = {}): ShareContext {
   };
 }
 
-/** A rejection shaped like the one a cancelled share sheet produces. */
 function abortError(): Error {
   const error = new Error("Share canceled");
   error.name = "AbortError";
@@ -61,8 +42,6 @@ describe("shareRank", () => {
 
       await shareRank(LAUREATE, shareContext({ share }));
 
-      // Not `toMatchObject`: the claim is that nothing accompanies the link,
-      // which is a claim about the keys that are absent as much as the one present.
       expect(share).toHaveBeenCalledWith({ url: urlFor("Laureate") });
     });
 
@@ -81,7 +60,6 @@ describe("shareRank", () => {
       });
 
       await expect(shareRank(LAUREATE, shareContext({ share, copy }))).resolves.toBe("dismissed");
-      // A player who backed out of the sheet did not ask for a copy instead.
       expect(copy).not.toHaveBeenCalled();
     });
 
@@ -149,8 +127,6 @@ describe("shareRank", () => {
   it("does nothing at all for a Rank the ladder does not hold", async () => {
     const deps = shareContext();
 
-    // No badge and no page were written for a Rank off the ladder, so there is
-    // no URL to send: a link to one would 404 rather than unfurl.
     await expect(shareRank({ label: "Poet Laureate of Mars" }, deps)).resolves.toBe("failed");
     expect(deps.share).not.toHaveBeenCalled();
     expect(deps.copy).not.toHaveBeenCalled();

@@ -1,16 +1,3 @@
-/**
- * A word's final vowel, when the data marks it unstressed but it is a full vowel
- * sitting in a closed syllable, carries real secondary stress in ordinary
- * General American — `module` is "MODJ-ool", not "MODJ-ə-l" — so normalisation
- * gives such a reading a second reading with the stress marked (ADR-0010).
- *
- * The rule *appends*, so it can only ever turn a rejection into an acceptance —
- * every reading the index had before is still there, still first.
- *
- * These tests assert a reading or a verdict, never the rule's internals. Each
- * limit pinned below is measured in ADR-0010's appendix, the figures' one home.
- */
-
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
@@ -22,7 +9,6 @@ function target(entries: [string, Pronunciation[]][] = []) {
   return { pronunciations: new Map(entries) };
 }
 
-/** Every Rhyme Key in an index, with the wordhood-valid words that share it. */
 function familiesOf(index: RhymeIndex): Map<RhymeKey, string[]> {
   const families = new Map<RhymeKey, string[]>();
   for (const [word] of index.wordhoodEntries()) {
@@ -45,8 +31,7 @@ describe("a final unstressed full vowel in a closed syllable", () => {
   });
 
   it("promotes the `-ate` of `candidate`, which ADR-0001 already rhymes on", () => {
-    // The same claim `impregnate` rests on: a full `EY` in a closed final
-    // syllable is stress-bearing, whatever digit the data happens to carry.
+    // A full EY in a closed final syllable carries stress, whatever digit the data gives it.
     const data = target([["candidate", [["K", "AE1", "N", "D", "AH0", "D", "EY0", "T"]]]]);
     applyNormalisation(data);
 
@@ -56,8 +41,8 @@ describe("a final unstressed full vowel in a closed syllable", () => {
   });
 
   it("appends variants after every base reading, in the order they arrived", () => {
-    // Load-bearing: a Seed Word is spoken and respelled in its first reading, so
-    // a variant must never displace the reading the data actually asserts.
+    // A Seed Word is respelled in its first reading on the pinned Rhyme Key, so a variant must come after the
+    // data's own.
     const data = target([
       ["module", [["M", "AA1", "JH", "UW0", "L"], ["M", "AA1", "D", "UW0", "L"]]],
     ]);
@@ -80,10 +65,8 @@ describe("a final unstressed full vowel in a closed syllable", () => {
 });
 
 describe("a word-final vowel is never promoted", () => {
-  // The load-bearing limit. Promoting a word-final vowel yields a Rhyme Key of a
-  // single phoneme, and admitting the `-y` ending that way collapses every `-y`
-  // word into one family. A closed final syllable is genuinely unreduced; a
-  // word-final unstressed vowel is the classic reduction position.
+  // A word-final unstressed vowel is where English reduces. Promoted, it would be a Rhyme Key of one sound,
+  // and every `-y` word would share it.
 
   it("leaves `happy` alone, so it keeps a Rhyme Key of its own", () => {
     const data = target([["happy", [["HH", "AE1", "P", "IY0"]]]]);
@@ -100,7 +83,7 @@ describe("a word-final vowel is never promoted", () => {
     ]);
     applyNormalisation(data);
 
-    // One reading, no variant. Its "a" before r and a vowel is written "eh" (#263).
+    // The "a" of `arrow`, before r and a vowel, is written "eh".
     expect(data.pronunciations.get("arrow")).toEqual([["EH1", "R", "OW0"]]);
     expect(data.pronunciations.get("menu")).toEqual([["M", "EH1", "N", "Y", "UW0"]]);
     expect(data.pronunciations.get("viceroy")).toEqual([["V", "AY1", "S", "R", "OY0"]]);
@@ -118,10 +101,7 @@ describe("a word-final vowel is never promoted", () => {
   });
 
   it("leaves no single-phoneme Rhyme Key in the index but the legitimate `AY` and `ER`", () => {
-    // The regression that pins the blow-up. Its signature is a bare-vowel key
-    // swallowing a whole ending, so assert the shape directly: every
-    // single-phoneme key in the index, and who is in it. `ER` is `fur`, a
-    // stressed word-final vowel the glide-before-r guardrails (#261) brought in.
+    // `ER` is `fur`, whose word-final vowel is stressed.
     const single = new Map(
       [...familiesOf(makeTestIndex())].filter(([key]) => !key.includes(" ")),
     );
@@ -132,10 +112,7 @@ describe("a word-final vowel is never promoted", () => {
   });
 
   it("keeps every family far below the scale the unconstrained rule reached", () => {
-    // The scale half of the same claim: unconstrained, one key held most of the
-    // words in the lexicon. The fixture is small, so this is the loose guard and
-    // the single-phoneme assertion above is the sharp one — but a family that
-    // ever swallows a quarter of the words is the blow-up returning.
+    // Loose, because the fixture is small: the single-phoneme test above is the sharp one.
     const families = familiesOf(makeTestIndex());
     const largest = Math.max(...[...families.values()].map((m) => m.length));
     const lexicon = new Set([...families.values()].flat()).size;
@@ -144,8 +121,6 @@ describe("a word-final vowel is never promoted", () => {
   });
 
   it("keeps the legitimate one-phoneme key `AY` shared by `high`, `buy` and `eye`", () => {
-    // The fix is a following consonant, never a minimum key length: a key can be
-    // one phoneme long and perfectly real.
     const index = makeTestIndex();
 
     expect(index.rhymeKeysOf("high")).toEqual(["AY"]);
@@ -157,8 +132,7 @@ describe("a word-final vowel is never promoted", () => {
 });
 
 describe("a reducible vowel is never promoted", () => {
-  // A genuine schwa is the contrast everybody hears, and excluding it is what
-  // preserves the `chocolate` / `ate` rejection ADR-0001 rests on.
+  // Promoted, the schwa of `chocolate` would make it a Rhyme for `hut` (ADR-0001).
 
   it("leaves the schwa of `chocolate` alone", () => {
     const data = target([["chocolate", [["CH", "AA1", "K", "L", "AH0", "T"]]]]);
@@ -179,9 +153,7 @@ describe("a reducible vowel is never promoted", () => {
   });
 
   it("leaves the reduced `IH` and `ER` alone", () => {
-    // `ER0` is the r-coloured schwa. Leaving it out is also what keeps the
-    // hand-authored `bratwurst` correction (ADR-0009) a deliberate judgement
-    // about one loanword rather than something this rule silently duplicates.
+    // `ER0` is the r-coloured schwa.
     const data = target([
       ["bratwurst", [["B", "R", "AE1", "T", "W", "ER0", "S", "T"]]],
       ["accurate", [["AE1", "K", "Y", "ER0", "AH0", "T"]]],
@@ -195,8 +167,7 @@ describe("a reducible vowel is never promoted", () => {
     expect(data.pronunciations.get("accurate")).toEqual([
       ["AE1", "K", "Y", "ER0", "AH0", "T"],
     ]);
-    // Its written "ih" is read as "uh" by the weak-vowel merge (#260), and
-    // still carries no stress.
+    // The weak-vowel merge writes its "ih" as "uh".
     expect(data.pronunciations.get("forfeit")).toEqual([
       ["F", "AO1", "R", "F", "AH0", "T"],
     ]);
@@ -204,17 +175,14 @@ describe("a reducible vowel is never promoted", () => {
 });
 
 describe("a lone inflectional coda does not close a syllable", () => {
-  // Measured, not reasoned. After a vowel the regular `-s` is always voiced to
-  // `Z` and the regular `-ed` to `D`, so a lone one of those is an ending stuck
-  // on a word whose own final vowel was word-final — the reduction position the
-  // rule refuses. Without the limit the rule had `arrows` rhyming with `nose`,
-  // `cities` with `bees` and `married` with `deed`.
+  // After a vowel the regular `-s` is said Z and the regular `-ed` D, so the rule takes a lone one for an
+  // ending. Where it is not (`thyroid`, `victimize`), the supplement gives the stressed reading (#353).
 
   it("does not let `arrows` rhyme with `nose`", () => {
     const data = target([["arrows", [["AE1", "R", "OW0", "Z"]]]]);
     applyNormalisation(data);
 
-    // One reading, no variant. Its "a" before r and a vowel is written "eh" (#263).
+    // The "a" of `arrows`, before r and a vowel, is written "eh".
     expect(data.pronunciations.get("arrows")).toEqual([["EH1", "R", "OW0", "Z"]]);
   });
 
@@ -225,14 +193,13 @@ describe("a lone inflectional coda does not close a syllable", () => {
     ]);
     applyNormalisation(data);
 
-    // One reading, unpromoted; its t is the tap (#262), read as d.
+    // The t of `cities` is the tap, written D.
     expect(data.pronunciations.get("cities")).toEqual([["S", "IH1", "D", "IY0", "Z"]]);
     expect(data.pronunciations.get("married")).toEqual([["M", "EH1", "R", "IY0", "D"]]);
   });
 
   it("still promotes a coda of more than one consonant", () => {
-    // `modules` is `module` with the same inflection, and its coda is `L Z` — a
-    // consonant of the stem before the ending, so the syllable really is closed.
+    // The L of `modules` belongs to the stem, so the syllable is closed before the ending.
     const data = target([["modules", [["M", "AA1", "JH", "UW0", "L", "Z"]]]]);
     applyNormalisation(data);
 
@@ -244,9 +211,7 @@ describe("a lone inflectional coda does not close a syllable", () => {
   it("does not score `arrows` for `nose` end to end", () => {
     const index = makeTestIndex();
 
-    // No Rhyme, so no Points. Its last syllable is `nose`'s rime unstressed,
-    // which makes it a Weak Rhyme (ADR-0020, as narrowed on #232): accepted
-    // without Points, as a Bonus Word is shown.
+    // Its last syllable is `nose`'s rime unstressed, which makes it a Weak Rhyme (ADR-0020).
     expect(index.adjudicate(index.pinSeed("nose"), "arrows")).toMatchObject({ outcome: "weak" });
   });
 });

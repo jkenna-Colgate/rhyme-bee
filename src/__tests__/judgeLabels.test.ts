@@ -1,11 +1,3 @@
-/**
- * Label sets and the Judge's score against them (#250). A label set is the
- * maintainer's verdicts as authored input, one file per set in
- * `data/judge-labels/`; the scorer never knows whose labels it reads, so every
- * figure is stated per labeller, and the rules fill in only the pairs no person
- * ruled.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeRuling, WordhoodRuling } from "../judge.ts";
 import { parseLabelSet, scoreRhymes, scoreWordhood, standingVerdict, type LabelVerdict, type RuledPair } from "../judgeLabels.ts";

@@ -1,14 +1,3 @@
-/**
- * The Appeal, widened (#258, ADR-0020): any Submission the game did not count
- * as an Answer can be Appealed, a rejection, a Bonus Word, a Weak Rhyme and an
- * Unconfirmed Rhyme alike. The player cannot tell the last three apart on
- * screen, so the control cannot differ between them.
- *
- * Each case plays a word, asks what the Appeal would say of the verdict, and
- * sends that through the validation an untrusted report meets, so the control a
- * client offers is one the capture path will take.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import { candidateFromReport } from "../supplementCandidate.ts";

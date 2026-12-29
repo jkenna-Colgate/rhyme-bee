@@ -1,10 +1,3 @@
-/**
- * The Seed Word test run once over the whole Schedule (#264): every day whose
- * Seed Word fails goes through the Continuity repair, and every day whose Seed
- * Word carries its Rhyme Key on a secondary stress is re-seeded in its own
- * family when the ranking holds a word on the main stress.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { ScheduleDay } from "../schedule.ts";
@@ -33,8 +26,7 @@ describe("the run over the Schedule", () => {
   });
 
   it("repairs only a failing day unless the re-rank is asked for by name, so a hand fix stands", () => {
-    // The ranking ran once over the Schedule, in #264. A later run is a repair:
-    // a passing day on a secondary stress is not the run's to move.
+    // `makeup` has the key on a secondary stress and still passes the test.
     const days = [day("2026-10-22", "makeup", "AH P"), day("2026-09-07", "objurgate", "EY T")];
     const run = runSeedWordTest(days, index);
     expect(run.days[0]).toEqual(days[0]);
@@ -66,8 +58,7 @@ describe("the run over the Schedule", () => {
   });
 
   it("does not re-seed onto a word another day holds as its Seed Word", () => {
-    // Two days on one key is #228's one-place collision, reported elsewhere;
-    // the re-seed does not add a second one by taking `cup`.
+    // `cup` ranks above `pup`, but the other day holds it.
     const run = runSeedWordTest([day("2026-10-01", "cup", "AH P"), day("2026-10-22", "makeup", "AH P")], index, { reRank: true });
     expect(run.days[1]).toMatchObject({ seed: "pup", rhymeKey: "AH P" });
   });

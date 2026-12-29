@@ -1,25 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass asks what is true of a list of words
- * through (#189). What the evidence *is* is `src/supplementEvidence.ts` and is
- * tested there; what is tested here is the transport around it — that the facts
- * reach the browser one record per word, that the route decides nothing of its
- * own, and that the parse refuses everything it says it refuses.
- *
- * The parse is `web/editorEvidenceRequest.ts`'s, kept out of the plugin for the
- * reason `editorAddRequest.ts` and `editorDemotionRequest.ts` are, and driven
- * here through the middleware because that is where its refusals become a status
- * and a sentence. No dev server stands up for any of it.
- *
- * The socket ceremony this route shares with the other eight — the body cap, and
- * that no path falls through — is `web/editorRoute.ts`'s and is tested in
- * `editorRoute.test.ts`. What stays here is this route's own 405 *sentence* and
- * its own cap, neither of which is shared.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost; this follows the
- * shape `editorCandidatesEndpoint.test.ts` took.
- */
-
 import { describe, expect, it } from "vitest";
 import type { Pronunciation } from "../../src/phonology.ts";
 import { evidenceContextFrom, type EvidenceContext } from "../../src/supplementEvidence.ts";
@@ -31,19 +9,8 @@ import { callRoute as call } from "./routeCall.ts";
 
 const ATE = "EY T";
 
-/**
- * A pinned world small enough to read: five readings, four words and one name.
- *
- * Built through `evidenceContextFrom` rather than by hand, so the context the
- * route is handed is assembled exactly as `pinnedEvidenceContext` assembles the
- * real one — Normalisation applied, and the `Derivation` built last over the
- * normalised map.
- *
- * `outdate` is the composition case and is deliberately **not** given a reading:
- * `out` (`AW1 T`) and `date` (`D EY1 T`) both read, so the split composes
- * `AW1 T D EY2 T`, whose last stressed vowel is the secondary `EY2` and whose
- * Rhyme Key is therefore the target's.
- */
+// `outdate` is deliberately not given a reading: the split composes `AW1 T D EY2 T`,
+// whose last stressed vowel is the secondary `EY2`, so its Rhyme Key is the target's.
 function context(): EvidenceContext {
   const pronunciations = new Map<string, Pronunciation[]>([
     ["out", [["AW1", "T"]]],
@@ -58,19 +25,12 @@ function context(): EvidenceContext {
   });
 }
 
-/**
- * The norms, as three rows and everything else absent. `outdate` sits at a
- * measured zero on purpose: a row saying a word is as unknown as the norms go is
- * a different fact from having no row at all, and the browser orders the two
- * differently.
- */
 const PREVALENCE = new Map([
   ["plate", 0.9],
   ["carrot", 0.8],
   ["outdate", 0],
 ]);
 
-/** The route as connect sees it, with its own 405 sentence and cap included. */
 function endpoint(over: Partial<EditorEvidenceDeps> = {}) {
   return editorMiddleware(
     editorEvidenceSpec({ context, prevalence: () => PREVALENCE, ...over }),
@@ -98,9 +58,6 @@ describe("the dev-only evidence endpoint", () => {
   });
 
   it("names the Rhyme Key it held the words against", async () => {
-    // It travels back so the browser can check the facts are still about the day
-    // on screen. Composition is aimed at one key, so evidence gathered for a day
-    // the editor has navigated away from would mark the wrong words resolvable.
     expect((await lookup(["plate"])).rhymeKey).toBe(ATE);
   });
 
@@ -123,8 +80,8 @@ describe("the dev-only evidence endpoint", () => {
   });
 
   it("composes nothing when no split reaches the target", async () => {
-    // The same word against another key. `verifyReading` is exact equality
-    // (ADR-0014), so a split that landed elsewhere is not offered at all.
+    // `verifyReading` is exact equality (ADR-0014), so a split that landed elsewhere
+    // is not offered at all.
     const reply = await lookup(["outdate"], "AA T IH K");
 
     expect(factsFor(reply, "outdate").composed).toBeNull();
@@ -142,9 +99,6 @@ describe("the dev-only evidence endpoint", () => {
   });
 
   it("answers about a word with no wordhood rather than refusing it", async () => {
-    // The demotable pile is made of these, so a name has to come back with
-    // its facts on it — not be dropped for failing a test this route does not
-    // apply. Wordhood is the browser's line to draw, not the wire's.
     const reply = await lookup(["kate"]);
 
     expect(reply.words).toHaveLength(1);
@@ -158,8 +112,6 @@ describe("the dev-only evidence endpoint", () => {
   });
 
   it("answers an empty list with an empty reply rather than an error", async () => {
-    // A residue of nothing is the day covering the whole paste, which is the
-    // best outcome the tool has and not a malformed request.
     expect(await lookup([])).toEqual({ rhymeKey: ATE, words: [] });
   });
 

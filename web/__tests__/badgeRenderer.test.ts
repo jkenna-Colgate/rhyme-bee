@@ -1,21 +1,13 @@
-/**
- * The Rank badge, judged where a test can judge it: its size, that the name
- * stays inside the flower's centre, and the ways a badge could ship empty or in
- * the wrong colours without anybody seeing it. How it looks is judged by eye.
- */
-
 import { Resvg } from "@resvg/resvg-js";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderBadge } from "../badgeRenderer.tsx";
 import { SKY, YOLK } from "../src/palette.ts";
 
-/** Width and height as a PNG header states them, big-endian after the IHDR. */
 function pngSize(png: Buffer): { width: number; height: number } {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
 
-/** A decoded picture, read one pixel at a time as `#rrggbb`. */
 function decode(png: Buffer) {
   const { width, height } = pngSize(png);
   const pixels = new Resvg(
@@ -36,7 +28,6 @@ function decode(png: Buffer) {
 /** Where the flower's centre is drawn, and the radius of the thin rule inside its rim. */
 const CENTRE = { x: 592, y: 328, rule: 195 };
 
-/** How far from the centre each pixel of the name lies, and how big the name is. */
 function nameInk(label: string) {
   const badge = decode(renderBadge(label));
   const distances: number[] = [];
@@ -110,8 +101,8 @@ describe("renderBadge", () => {
   });
 
   it("still sets a Rank the face has no glyphs for, rather than refusing", () => {
-    // Tofu is a badge somebody can look at and fix; a blank one is not, and
-    // only the second is worth failing a build over.
+    // Tofu is a badge somebody can look at and fix; a blank one is not, and only the
+    // second is worth failing a build over.
     expect(pngSize(renderBadge("段"))).toEqual({ width: 1200, height: 630 });
   });
 });

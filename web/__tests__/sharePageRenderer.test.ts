@@ -1,18 +1,3 @@
-/**
- * The landing page's head, through the renderer's interface (#196, #203).
- *
- * The rendered page is judged by looking at it, so nothing here checks how it
- * is laid out. What is checked is the card's metadata, because that is the part
- * nobody looks at: it is read by a scraper, in somebody else's message thread,
- * and a wrong or relative image URL produces a card with no badge and no way to
- * find out short of sending one.
- *
- * The two negative assertions carry as much weight as the positive ones. A
- * description would change the card's shape from graphic-and-title to a
- * paragraph beside a thumbnail; a Seed Word, a date or a Score on the page would
- * spoil a recipient's own game or go stale behind Apple's preview cache.
- */
-
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RANK_LADDER } from "../../src/scoring.ts";
 import { shareTargets, type ShareTarget } from "../src/share/shareTargets.ts";
@@ -25,7 +10,6 @@ const TARGETS = shareTargets(DEFAULT_RANK_LADDER, ORIGIN);
 
 const FONTS = { title: "/assets/title-1a2b.woff2", text: "/assets/text-3c4d.woff2" };
 
-/** The `content` of a `<meta>` carrying the given `property` or `name`. */
 function metaContent(html: string, key: string): string | null {
   const tag = new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`).exec(html)?.[0];
   return tag === undefined ? null : (/\scontent="([^"]*)"/.exec(tag)?.[1] ?? null);
@@ -90,11 +74,6 @@ describe("renderSharePage", () => {
 
   it("names no date and no Score, so it can neither spoil a day nor go stale", () => {
     const html = renderSharePage(TARGETS[0]!, FONTS);
-    // The Seed Word is deliberately not checked for, and could not be: this
-    // module is handed a Rank and never sees a schedule, so there is no word
-    // here to look for. What is checkable is that none of the vocabulary of a
-    // Session or of a date reached the page, which is what a stray edit adding
-    // "you scored 42 today" would trip.
     expect(html).not.toMatch(/\b(score|points?|answers?)\b/i);
     expect(html).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b/);
     expect(html).not.toMatch(/\b(today|yesterday|tomorrow)\b/i);

@@ -1,10 +1,3 @@
-/**
- * The gate on whether an agent's reply is a reading at all. Pure, and the sole
- * thing standing between an agent's prose and the deferred queue, so it is
- * tested apart from the invocation that produces the text — which stays
- * untested, as the rest of the Editor's Pass shell does.
- */
-
 import { describe, expect, it } from "vitest";
 import { parseReading } from "../editorReading.ts";
 
@@ -14,8 +7,6 @@ describe("parseReading", () => {
   });
 
   it("takes the reading out from under a preamble", () => {
-    // Asked for phonemes and nothing else, an agent still sometimes explains
-    // itself first. The reading is the last line it settles on.
     const reply = "Sure — here is the pronunciation:\n\nP L EY2 S HH OW2 L D ER0";
     expect(parseReading(reply)).toEqual(["P", "L", "EY2", "S", "HH", "OW2", "L", "D", "ER0"]);
   });
@@ -45,8 +36,6 @@ describe("parseReading", () => {
   });
 
   it("yields nothing when the last line holds a token that is not ARPAbet", () => {
-    // Prose in the position a reading was asked for. Rejecting it defers the
-    // word, which is the safe direction: `verifyReading` would refuse it anyway.
     expect(parseReading("EY1 T (as in 'ate')")).toBeNull();
     expect(parseReading("I cannot pronounce that word.")).toBeNull();
   });

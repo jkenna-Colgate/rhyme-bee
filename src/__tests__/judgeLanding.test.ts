@@ -1,9 +1,3 @@
-/**
- * The Judge's landing step (#266): each row of ADR-0017's table, from a reply
- * written out by hand the way a model sends it, through the classification, to
- * what lands. Nothing here calls a model or writes a file.
- */
-
 import { describe, expect, it } from "vitest";
 import { parseCmudict } from "../cmudict.ts";
 import { classifyRuling, judgeQuestion, parseRhymeReply, parseWordhoodReply, type WordFacts } from "../judge.ts";
@@ -29,10 +23,6 @@ const rhymeReply = (word: string, verdict: string, reading: string | null, confi
 const wordhoodReply = (word: string, verdict: string, confidence = "high") =>
   JSON.stringify([{ word, verdict, confidence, why: "stubbed" }]);
 
-/**
- * One Candidate through the Judge's leg as `runJudge` runs it: the question,
- * the rhyme reply, and the wordhood reply only for a ruling that would act.
- */
 function judged(word: string, seedWord: string, rhymeKey: RhymeKey, facts: WordFacts, rhyme: string, wordhood?: string): RuledCandidate {
   const question = judgeQuestion(facts, rhymeKey);
   if (!("ask" in question)) throw new Error(`${word} is not sent: ${question.setAside}`);

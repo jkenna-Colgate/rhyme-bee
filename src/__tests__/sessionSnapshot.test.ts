@@ -1,11 +1,3 @@
-/**
- * The session-snapshot suite. The claim under test is the one the whole
- * persistence design exists for: what is stored is the raw Submissions, never
- * the verdicts, so a Session replayed through a corrected judge *heals* — a word
- * wrongly rejected on Monday starts counting the next time the player opens the
- * game, with no action from them.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
@@ -14,7 +6,6 @@ import { resume, snapshot, snapshotKey } from "../sessionSnapshot.ts";
 
 const DATE = "2026-08-10";
 
-/** Drive a Session through a list of Submissions, as the shell's hook does. */
 function play(index: RhymeIndex, seed: string, submissions: string[]): Session {
   let session = Session.start(index, index.pinSeed(seed));
   for (const word of submissions) session = session.submit(word).session;
@@ -22,9 +13,6 @@ function play(index: RhymeIndex, seed: string, submissions: string[]): Session {
 }
 
 describe("healing: a corrected judge reaches a Session already played", () => {
-  // `prate` rhymes with `ate` and is a word the player knows. The judge that
-  // rejected it had no reading for it; the maintainer judges one into the
-  // supplement and rebuilds. Nothing else about the two indexes differs.
   const withoutReading = makeTestIndex({ words: ["prate"], prevalence: [["prate", 2.2]] });
   const withReading = makeTestIndex({
     words: ["prate"],
@@ -47,14 +35,10 @@ describe("healing: a corrected judge reaches a Session already played", () => {
   });
 });
 
-// --- Totality: every unusable input is a fresh Session, never an error --------
-
 describe("resume always returns a playable Session", () => {
   const index = makeTestIndex();
   const seed = index.pinSeed("ate");
 
-  // A snapshot of a real Session, taken apart to make each malformed case out of
-  // something that was once valid rather than out of invented noise.
   const good = snapshot(
     { session: play(index, "ate", ["late", "eight"]), submissions: ["late", "eight"] },
     { date: DATE },
@@ -77,18 +61,13 @@ describe("resume always returns a playable Session", () => {
     expect(resumed.session.ended).toBe(false);
     expect(resumed.session.score()).toBe(0);
     expect(resumed.submissions).toEqual([]);
-    // Playable, not merely constructed: it still takes a Submission.
     expect(resumed.session.submit("late").session.foundAnswers).toEqual(["late"]);
   });
 });
 
-// --- The round trip: a resumed Session is the one the player left ------------
-
 describe("a Session comes back as it was left", () => {
   const index = makeTestIndex();
   const seed = index.pinSeed("ate");
-  // Answers, a Bonus Word, and a rejection in the middle — the rejection is the
-  // reason the log is stored raw, so it has to survive the round trip too.
   const submissions = ["late", "objurgate", "hat", "defenestrate"];
   const left = play(index, "ate", submissions);
 
@@ -112,11 +91,7 @@ describe("a Session comes back as it was left", () => {
   });
 
   it("replays silently: it hands back state, never verdicts to render", () => {
-    // The four Submissions above produced four `SubmissionResult`s when they were
-    // first played, one of them a Rank change. A resume returns none of them —
-    // there is nowhere in its result for a verdict to travel — so a returning
-    // player is not shown a burst of stale feedback, and the shell has nothing to
-    // advance its per-Submission sequence counter with.
+    // With no other key, there is nowhere for an old verdict to travel, so none is shown to the player again.
     expect(Object.keys(resumed).sort()).toEqual(["session", "submissions"]);
   });
 
@@ -145,8 +120,6 @@ describe("the Reveal survives a reload", () => {
     expect(resumed.session.rank()).toEqual(given.rank());
   });
 });
-
-// --- The key: derived from the schedule date, and from nothing else ----------
 
 describe("the snapshot key derives from the schedule date", () => {
   it("gives each scheduled day its own key", () => {

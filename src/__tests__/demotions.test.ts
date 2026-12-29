@@ -1,12 +1,3 @@
-/**
- * The committed demotion list is the human override for the *wordhood* gate
- * (ADR-0011, amended): the upstream word list carries surnames and placenames,
- * and a word it wrongly calls a word is corrected here rather than by hand in an
- * uncommitted file. A name that rhymes must be told it is a name — a silent
- * refusal reads as a bug (GLOSSARY.md), and being served `algiers` as an Answer
- * reads as a worse one.
- */
-
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -44,8 +35,6 @@ describe("applyDemotions", () => {
   });
 
   it("takes wordhood off a non-word without calling it a name", () => {
-    // `lbs` is junk with wordhood, not a Proper Noun: it must fail as
-    // not-a-known-word, or the game claims an abbreviation is somebody's name.
     const data = target({ words: ["lbs"] });
     applyDemotions("lbs not-a-known-word", data);
 
@@ -54,8 +43,7 @@ describe("applyDemotions", () => {
   });
 
   it("demotes a name the upstream names list already holds", () => {
-    // The leak `marx` exhibits: it is in *both* upstream lists, and the wordhood
-    // gate is tested first, so being a known name never saved it.
+    // `marx` is in both upstream lists, and the engine tests wordhood before name-hood.
     const data = target({ words: ["marx"], names: ["marx"] });
     applyDemotions("marx proper-noun", data);
 
@@ -87,13 +75,6 @@ describe("applyDemotions", () => {
   });
 });
 
-/**
- * The write half of the format, held against the read half. The Editor's Pass
- * appends to `data/demotions.txt` (#160), and a serialiser that spelled a line
- * differently from the way `parseDemotions` reads one would put a word in the
- * file that never reaches the wordhood gate — the exact defect the file exists
- * to fix, arrived at from the other end.
- */
 describe("serialiseDemotion", () => {
   it.each(DEMOTION_REASONS)("round-trips a %s through the parser", (reason) => {
     const demotion: Demotion = { word: "algiers", reason };
@@ -125,7 +106,6 @@ describe("serialiseDemotion", () => {
 });
 
 describe("a demoted index adjudicates", () => {
-  /** The upstream leak, reproduced: names carrying wordhood and a reading. */
   const LEAKED: [string, Pronunciation][] = [
     ["kate", ["K", "EY1", "T"]],
     ["heinz", ["HH", "AY1", "N", "Z"]],
@@ -134,13 +114,11 @@ describe("a demoted index adjudicates", () => {
     ["troy", ["T", "R", "OY1"]],
   ];
 
-  /** Not names: foreign forms and interjections that must keep their wordhood. */
   const KEPT: [string, Pronunciation][] = [
     ["zounds", ["Z", "AW1", "N", "D", "Z"]],
     ["congrats", ["K", "AH0", "N", "G", "R", "AE1", "T", "S"]],
   ];
 
-  /** The leak as pinned inputs: every one of them a word with a reading. */
   const leak: TestInputs = {
     pronunciations: [...LEAKED, ...KEPT].map(([word, pron]) => [word, [pron]]),
     words: [...LEAKED, ...KEPT].map(([word]) => word),
@@ -149,16 +127,12 @@ describe("a demoted index adjudicates", () => {
   const demotions = LEAKED.map(([word]) => `${word} proper-noun`).join("\n");
 
   it("serves a leaked name as a valid rhyme until it is demoted", () => {
-    // The defect itself (#51, #90), asserted so the fix cannot be mistaken for a
-    // test that was always green: `kate` rhymes with `ate`, the Tutorial's Seed.
     const index = makeTestIndex(leak);
 
     expect(index.adjudicate(index.pinSeed("ate"), "kate").outcome).not.toBe("rejected");
   });
 
   it.each(LEAKED.map(([word]) => word))("rejects %s with reason proper-noun", (word) => {
-    // Through the composed build, so the demotion stage runs where it really
-    // runs — first, ahead of the supplement's refusal to launder a name (#106).
     const index = makeTestIndex({ ...leak, demotions });
 
     expect(index.adjudicate(index.pinSeed("ate"), word)).toMatchObject({
@@ -194,12 +168,11 @@ describe("the committed demotion list", () => {
     expect(entries.find((e) => e.word === word)?.reason).toBe("proper-noun");
   });
 
-  // #284: names the word list held, which scored for `tree` on a stray IY2.
+  // Names the word list held, which scored for `tree` on a stray final IY2.
   it.each(["hawaii", "jeremy", "maggie", "djibouti", "tuskegee"])("holds %s as a name (#284)", (word) => {
     expect(entries.find((e) => e.word === word)?.reason).toBe("proper-noun");
   });
 
-  // #284: ruled not a name, so the reading is fixed and the word stays a word.
   it.each(["roundtree", "spanky"])("leaves %s a word (#284)", (word) => {
     expect(entries.find((e) => e.word === word)).toBeUndefined();
   });

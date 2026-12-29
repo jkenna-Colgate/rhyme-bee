@@ -18,7 +18,6 @@ function appeal(word: string, timestamp: string, over: Partial<SupplementCandida
   };
 }
 
-/** Every word is a Missing Reading unless it is named here. */
 function asker(setAside: Record<string, "already-rhymes" | "not-on-word-list"> = {}) {
   return (word: string): JudgeQuestion => (setAside[word] ? { setAside: setAside[word]! } : { ask: "missing-reading" });
 }

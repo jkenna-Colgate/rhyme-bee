@@ -1,13 +1,3 @@
-/**
- * The Continuity check run at every index build, and the repair it runs on a
- * day whose Seed Word no longer pins (#256, decided in #225 and #228).
- *
- * Asserted over the mini fixture index, which holds the two shapes the shipped
- * index fails on today: a Seed whose family moved to another Rhyme Key (any
- * Seed recorded on a key spelled the old way), and #208's Seed that leads its
- * own family and still cannot be pinned to it (`cool` on `UW AH L`).
- */
-
 import { describe, expect, it } from "vitest";
 import { checkContinuity, continuityLines } from "../continuity.ts";
 import { measureAnswers } from "../curation.ts";
@@ -16,7 +6,6 @@ import { makeTestIndex } from "../__fixtures__/index.ts";
 
 const index = makeTestIndex();
 
-/** What the Editor's Pass reads off a day: the same measurement, not a new one. */
 function figuresOf(seed: string, rhymeKey: string) {
   const facts = measureAnswers(index.buildPuzzle(index.pinSeed(seed, rhymeKey)).answers);
   return { answerCount: facts.answerCount, difficulty: Number(facts.difficulty.toFixed(4)) };
@@ -49,8 +38,8 @@ describe("step 1: the same Seed Word on its current Rhyme Key", () => {
   });
 
   it("re-pins a Seed that sits in two families on the one of them it can be pinned to", () => {
-    // `power` is written with "er" only, and glide-r files it under `AW R` as
-    // well (#261), so it is in two families and pins only on `AW ER`.
+    // `power` is written with "er" only, and Normalisation files it under `AW R` as well, so it pins only on
+    // `AW ER`.
     const glide = makeTestIndex({
       pronunciations: [
         ["power", [["P", "AW1", "ER0"]]],
@@ -193,9 +182,7 @@ describe("the one-place rule is reported and never blocks a repair (2026-10-27)"
   });
 
   it("does not count a spare in front of the lap as holding a place", () => {
-    // As in the case above, but the other `eight` is a spare: step 1 is free to
-    // take. The spare is listed after the stale day so that it is still `eight`
-    // when the stale day is repaired (it does not pin, and is repaired in turn).
+    // The spare is listed after the stale day, so that it is still `eight` when that day is repaired.
     const stale = day("2026-09-07", "eight", "EY AH T");
     const spare = day("2026-08-03", "eight", "AE T");
     const repairOf = (lapStart?: string) =>
@@ -233,9 +220,8 @@ describe("the one-place check", () => {
   });
 
   it("reports two days whose Puzzles hold the same Answers under two Rhyme Key spellings", () => {
-    // Glide-r appends the other spelling to every word, so `AW ER` and `AW R`
-    // file one family, and `flour`, transcribed with plain r, pins on `AW R`:
-    // one Puzzle under two keys, as the appending rule made `purifier` and `expire`.
+    // Normalisation gives each word both endings, so `AW ER` and `AW R` file one family. `flour` is given
+    // plain r only here, so it pins on `AW R`.
     const twice = makeTestIndex({
       pronunciations: [
         ["hour", [["AW1", "ER0"]]],
@@ -257,7 +243,6 @@ describe("the one-place check", () => {
   });
 
   it("counts no place for a spare in front of the lap, which never plays again (#265)", () => {
-    // `lopsided` was the spare on 2026-08-03 and fills a place in the loop.
     const spare = day("2026-08-03", "ate", "EY T");
     const placed = day("2027-03-29", "ate", "EY T");
     const loop = day("2026-08-04", "hat", "AE T");

@@ -1,12 +1,3 @@
-/**
- * The deployed general-note endpoint. What a valid note is lives in the pure
- * module and is tested there; what is tested here is the transport around it —
- * that a good note reaches the tracker as an issue the maintainer's triage will
- * see, that a refused one never calls the tracker at all, that an unusable
- * credential is named in the Worker's log rather than a mystery, and that
- * nothing about the environment leaks out in a response.
- */
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deriveTitle } from "../../src/feedback/feedbackIssue.ts";
 import { handleFeedback } from "../feedbackRoute.ts";
@@ -20,13 +11,6 @@ interface Called {
   body: { title: string; body: string; labels: string[] };
 }
 
-/**
- * An env with a stubbed `fetch` standing in for GitHub, recording what it was
- * asked. `reply` is what GitHub says back; a function is thrown instead, which
- * is how an unreachable tracker shows up. `token` of `null` means the secret was
- * never set at all, which is a different state from its being empty. `allow` of
- * `false` is a caller already over the limit.
- */
 function tracker(reply: Response | (() => never), token: string | null = TOKEN, allow = true) {
   const calls: Called[] = [];
   const limitKeys: string[] = [];
@@ -81,7 +65,6 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
-/** Empties the log as it reads, so each round of a looped test checks only its own lines. */
 const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
 function logged(): string {
   const lines = errorLog.mock.calls.map((args) => args.join(" ")).join("\n");
@@ -189,8 +172,6 @@ describe("the general-note endpoint", () => {
   });
 
   it("refuses over the limit even when the body is one the cap would have caught", async () => {
-    // The limit is checked before the body is read, so a flood costs no read:
-    // an oversize body from a limited caller is a 429, never a 413.
     const { env } = tracker(filed(), TOKEN, false);
     const response = await handleFeedback(post({ text: "a".repeat(20_000), context: CONTEXT }), env);
 
@@ -198,8 +179,6 @@ describe("the general-note endpoint", () => {
   });
 
   it("refuses over the limit before noticing the credential is unset", async () => {
-    // Both are refusals, but the limit is the cheaper one and comes first — a
-    // flood must not turn into a per-request check of the environment.
     const { env } = tracker(filed(), null, false);
     expect((await handleFeedback(post({ text: "a note", context: CONTEXT }), env)).status).toBe(429);
   });

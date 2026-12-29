@@ -1,12 +1,3 @@
-/**
- * The Batch's ruling list and the Rhyme Index (#322): no rebuild between items,
- * one on demand when a word that was given a reading comes up again, and one at
- * the end of the sitting, after which the Seed Word test runs.
- *
- * The terminal loop is not under test. These are the two things it asks: which
- * index an item is shown on, and what the end of the sitting does.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeKey } from "../../src/phonology.ts";
 import type { Schedule } from "../../src/schedule.ts";
@@ -19,7 +10,6 @@ const after = makeTestIndex({ supplement: "gate G EY1 T\ngate(2) G AE1 T" });
 const ateKey = before.pinSeed("ate").rhymeKey;
 const hatKey = before.pinSeed("hat").rhymeKey;
 
-/** A build that counts its runs, and an index that is the new one once it has run. */
 function builds(result: RebuildResult = { ok: true }) {
   let runs = 0;
   let built = false;
@@ -80,7 +70,6 @@ describe("the index a ruling list item is shown on", () => {
     const shown = index.showing("gate");
     expect(shown.readingsOf("gate").map((r) => r.pronunciation.join(" "))).toContain("G AE1 T");
     expect(build.runs()).toBe(1);
-    // The rebuild folded in every reading written so far, so neither word asks for another.
     expect(index.showing("gate")).toBe(shown);
     expect(index.showing("hat")).toBe(shown);
     expect(build.runs()).toBe(1);
@@ -94,7 +83,6 @@ describe("the index a ruling list item is shown on", () => {
     expect(index.showing("gate")).toBe(before);
     expect(said.join("\n")).toContain("the Continuity check failed");
     expect(said.join("\n")).toContain("data/supplement.dict");
-    // It would fail the same way again, so the word's next appearance does not try.
     index.showing("gate");
     expect(build.runs()).toBe(1);
   });
@@ -157,7 +145,7 @@ describe("the rebuild at the end of the sitting", () => {
 
   it("runs the Seed Word test on the rebuilt index for a reading written to a scheduled Seed Word", () => {
     const end = rebuildAfterSitting([confirmedGate], { ...builds(), schedule: gateDay }, () => {});
-    // Joined, `gate` is heard two ways: on AE T it rhymes with `hat`, which EY T does not.
+    // With the reading added, `gate` is heard two ways: on AE T it rhymes with `hat`, and on EY T it does not.
     expect(end.seedWordLines).toHaveLength(1);
     expect(end.seedWordLines[0]).toContain("2026-09-04, Seed Word gate");
     expect(end.seedWordLines[0]).toContain("seeds:test");

@@ -1,26 +1,3 @@
-/**
- * The Tier picker's arithmetic, held against the engine's.
- *
- * The picker's whole promise is that a verdict clicked in the browser moves the
- * day's figures to **exactly** where a rebuild would put them (#159). The way
- * that promise fails is a browser that reimplements the formula, so the cases
- * here do not assert figures typed out by hand: each one builds the fixture
- * index twice — once plain, once with the very override under test in
- * `data/tier-overrides.csv`'s own format — and asserts that what `retierDay`
- * produced from the plain day equals what the rebuilt index produces from
- * scratch. The rebuild is the independent source of truth, and it is the same
- * source of truth the acceptance criterion names.
- *
- * `web/editorTierPayload.ts` builds the state the browser resolves against, so
- * it is exercised here too: a payload naming the wrong lemma candidates would
- * break these cases in the same breath.
- *
- * Everything is built at the **shipped** Answer line, for the reason
- * `src/__tests__/tierOverride-build.test.ts` gives: the four verdicts' values
- * are sentinels calibrated against the shipped configuration (ADR-0015). Since
- * the Tier sitting (#310) that line is 1.0, the fixture's own.
- */
-
 import { describe, expect, it } from "vitest";
 import { measureAnswers } from "../../src/curation.ts";
 import type { PuzzleEntry, RhymeIndex } from "../../src/rhymeIndex.ts";
@@ -30,20 +7,15 @@ import { buildTestIndex, makeTestIndex } from "../../src/__fixtures__/index.ts";
 import { tierPickerState } from "../editorTierPayload.ts";
 import { retierDay, type DayLists } from "../src/editor/retier.ts";
 
-/** See `tierOverride-build.test.ts`: the sentinels are calibrated for this. */
+/** The Tier override sentinels are calibrated for this line (ADR-0015). */
 const SHIPPED_THRESHOLD = ANSWER_LINE;
 
-/** The fixture's `-ate` family — the widest one it has, and the Tutorial's Seed. */
 const ATE = { seed: "ate", key: "EY T" };
 
-/**
- * The `-ates` family. It exists here for one word: `gates` carries no prevalence
- * row of its own and tiers on `gate`'s, and `gate` lives in a *different* family
- * — which is the lemma reach, seen from the day it actually shows up on.
- */
+// The family `gates` is in: it has no prevalence row and tiers on `gate`'s, from a
+// *different* family.
 const ATES = { seed: "plates", key: "EY T S" };
 
-/** The measured norms, unpatched — what `data/prevalence.csv` says. */
 const MEASURED = buildTestIndex().data.prevalence;
 
 function index(overrides = "", moves = ""): RhymeIndex {
@@ -67,7 +39,6 @@ function overrideFile(...rows: string[]): string {
   return [TIER_OVERRIDE_HEADER, ...rows, ""].join("\n");
 }
 
-/** The state the endpoint would send for this day, over the fixture's own data. */
 function stateFor(built: RhymeIndex, lists: DayLists, overrides: string, moves = "") {
   return tierPickerState({
     date: "2026-08-09",
@@ -141,7 +112,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const built = index();
     const lists = listsOf(built, ATE);
     // `sate` is deliberately absent from the fixture's prevalence data, so it
-    // defaults to a Bonus Word and its judgement records an empty `measured`.
+    // defaults to a Bonus Word.
     const file = overrideFile("sate,answer-common,,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
@@ -152,13 +123,6 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     expect(retiered.facts).toEqual(measureAnswers(rebuilt.answers));
   });
 
-  /**
-   * The lemma-family reach the maintainer has ruled accepted: `gates` carries no
-   * prevalence row and tiers on `gate`'s, so a verdict on `gate` — a word this
-   * day does not contain — moves `gates`, which it does. If the browser did not
-   * follow the same lemma walk the build does, this is where it would part
-   * company with a rebuild.
-   */
   it("follows an override on a lemma into the derived form the day actually holds", () => {
     const built = index();
     const lists = listsOf(built, ATES);
@@ -182,17 +146,13 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const gates = retiered.bonusWords.find((w) => w.word === "gates")!;
 
-    // The file never named `gates`, so it carries no verdict of its own.
     expect(gates.verdict).toBeNull();
     expect(gates.source).toBe("gate");
     expect(gates.sourceVerdict).toBe("bonus");
   });
 
-  /**
-   * Withdrawal and reversal are different acts (ADR-0015). `none` must put the
-   * word back where prevalence had it, not pin it above the rare cutoff — which
-   * is what "undoing" with `answer-common` would have done.
-   */
+  // `none` withdraws a verdict; undoing with `answer-common` would pin the word as
+  // common (ADR-0015).
   it("restores the measured value on `none`, matching a rebuild with the same two rows", () => {
     const built = index();
     const lists = listsOf(built, ATE);

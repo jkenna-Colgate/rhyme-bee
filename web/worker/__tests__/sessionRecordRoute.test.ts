@@ -1,10 +1,4 @@
-/**
- * The Session Record endpoint (ADR-0019). What a valid record is lives in the
- * pure `src/sessionRecord.ts` and is tested there; what is tested here is the
- * transport: method handling, the limiter, the body cap and the refusal path,
- * that a resend overwrites, and that the client IP goes to the limiter and
- * nowhere else.
- */
+// The Session Record endpoint (ADR-0019).
 
 import { describe, expect, it } from "vitest";
 import { MAX_RECORD_BYTES, parseSessionRecord } from "../../../src/sessionRecord.ts";

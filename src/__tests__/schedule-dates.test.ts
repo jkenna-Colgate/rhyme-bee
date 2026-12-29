@@ -1,14 +1,3 @@
-/**
- * Slice: reading the committed schedule artifact and resolving a calendar date
- * to that day's Puzzle. The deal (`schedule.test.ts`) writes the artifact; this
- * is the other end of it — what a player's browser does with the file on the
- * morning they open the game.
- *
- * The artifact under test is the real `data/schedule.json`, not a fixture. It is
- * a reviewed artifact (ADR-0012) and the thing that actually ships, so a test
- * that parsed a hand-written stand-in would pass on a file nobody plays.
- */
-
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -69,22 +58,13 @@ describe("a date resolves to that day's Seed Word, pinned to its Rhyme Key", () 
   });
 
   it("pins the Seed Word to the schedule's Rhyme Key rather than leaving it raw", () => {
-    // A bare word would let an ambiguous Seed be read the other way; the pin is
-    // what makes the Puzzle the one the reviewer signed off.
     const seed = seedForDate(schedule, first.date);
     expect(seed?.rhymeKey).toBe(first.rhymeKey);
   });
 
   it("shows sea on 2026-11-11 (#289, #311), and kennel and sentimental on no day (#264)", () => {
-    // sentimental sat in both the t-said and t-dropped families; leading the
-    // second as well showed and spoke the same word twice (ADR-0012). It is
-    // not heard one way either, so its first day went to incidental. The
-    // t-dropped `-ental` readings are gone (ADR-0011, 2026-11-02), which left
-    // kennel's family far below the band, so its day went to fetid. `fetid`
-    // then fell below the Answer line the Tier sitting placed, and the Seed
-    // Word test re-seeded the day in its own family, on `regretted` (#311).
-    // That family has no native Answer and restates other days (#315), so the
-    // maintainer gave the day `sea` from the unscheduled Seed pool.
+    // `incidental` holds the one place their shared Rhyme Key has, so `sentimental` takes none. `kennel`'s
+    // family is far under the size band without the t-dropped `-ental` readings.
     expect(seedForDate(schedule, "2026-11-11")).toEqual({ word: "sea", rhymeKey: "IY" });
     expect(seedForDate(schedule, "2026-08-17")).toEqual({ word: "incidental", rhymeKey: "EH N T AH L" });
     expect(days.filter((day) => day.seed === "sentimental" || day.seed === "kennel")).toEqual([]);
@@ -92,9 +72,8 @@ describe("a date resolves to that day's Seed Word, pinned to its Rhyme Key", () 
 });
 
 describe("the Schedule loops: a date past the last listed day repeats a lap earlier (#257)", () => {
-  // ADR-0012 (amended 2026-10-11): the first loop is the last 259 days, 37
-  // whole weeks from Tuesday 2026-08-04 to Monday 2027-04-19. `lopsided`, on
-  // 2026-08-03, falls outside it and is a spare.
+  // The lap is the last 259 days, 2026-08-04 to 2027-04-19. `lopsided`, on 2026-08-03, is a spare before it
+  // (ADR-0012).
   const schedule = parseSchedule(artifact);
   const cage = { word: "cage", rhymeKey: "EY JH" };
   const fake = { word: "fake", rhymeKey: "EY K" };
@@ -128,9 +107,7 @@ describe("the Schedule loops: a date past the last listed day repeats a lap earl
   });
 
   it("refuses a lap start that does not mark out whole weeks", () => {
-    // Eight days, Monday 2026-08-03 to Monday 2026-08-10. A lap from the
-    // Tuesday is one week; a lap from the Monday would be eight days, and would
-    // carry each Seed Word one weekday later on every lap.
+    // Eight days, Monday to Monday: a lap of all eight would carry each Seed Word a weekday later every time.
     const eight = Array.from({ length: 8 }, (_, i) => ({
       date: `2026-08-${String(3 + i).padStart(2, "0")}`,
       weekday: (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const)[i % 7],
@@ -147,9 +124,6 @@ describe("the Schedule loops: a date past the last listed day repeats a lap earl
 });
 
 describe("a listed day's next date on or after today (#257)", () => {
-  // What the Editor's Pass names for a Rhyme Key: once the first lap has gone,
-  // a listed date is in the past, and the day the editor can still act on is the
-  // next time the lap brings it round.
   const schedule = parseSchedule(artifact)!;
   const day = (seed: string) => schedule.days.find((d) => d.seed === seed)!;
 
@@ -196,10 +170,8 @@ describe("a date outside the schedule resolves to nothing", () => {
 });
 
 describe("today is the player's local calendar date", () => {
-  // Every hour of one local day must read as that day. Under any timezone other
-  // than UTC some of these hours fall on a different *UTC* date, so a
-  // resolution built on `toISOString` fails here — which is the whole point:
-  // the rollover is local midnight, not London's.
+  // Outside UTC some of these hours fall on another UTC date, so `toISOString` would fail here. On a machine
+  // set to UTC the two agree, and these tests cannot tell them apart.
   it.each(Array.from({ length: 24 }, (_, hour) => hour))(
     "reads %i:00 local on 10 August 2026 as 2026-08-10",
     (hour) => {

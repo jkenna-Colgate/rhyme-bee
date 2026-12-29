@@ -1,24 +1,3 @@
-/**
- * The Corrected Day: the two corrections composed, and the rules that sit
- * between them.
- *
- * `retier.test.ts` and `demote.test.ts` each hold one correction against a
- * genuine rebuild. This file is about what neither of them owns — the order the
- * two run in, the date guard that decides whether a picker state may be applied
- * to this day at all, and `moved`, which withdraws the band verdicts. Those
- * rules used to live in `DayReadoutView`'s render body, out of reach of a suite
- * with no DOM environment.
- *
- * The technique is `retier.test.ts`'s and no figure is typed out by hand: a case
- * that expects the day to have moved builds the fixture index a second time with
- * the very correction under test written in the file format it belongs to, and
- * asserts the browser's arithmetic landed where the rebuild did.
- *
- * Everything is built at the shipped Answer line, for the reason
- * `retier.test.ts` gives: the verdict sentinels are calibrated for it
- * (ADR-0015). Since the Tier sitting (#310) it is 1.0, the fixture's own.
- */
-
 import { describe, expect, it } from "vitest";
 import type { ScheduledDayReadout } from "../../scripts/editorDay.ts";
 import { measureAnswers } from "../../src/curation.ts";
@@ -31,29 +10,19 @@ import { tierPickerState } from "../editorTierPayload.ts";
 import { correctedDay } from "../src/editor/correctedDay.ts";
 import type { DayLists, TierPickerState } from "../src/editor/retier.ts";
 
-/** See `retier.test.ts`: the override sentinels are calibrated for this. */
+/** The Tier override sentinels are calibrated for this line (ADR-0015). */
 const SHIPPED_THRESHOLD = ANSWER_LINE;
 
-/** The fixture's `-ate` family — the widest one it has, and the Tutorial's Seed. */
 const ATE = { seed: "ate", key: "EY T" };
 
 const DATE = "2026-08-09";
 
-/**
- * `demote.test.ts`'s leak, reproduced: `kate` is a name `data/words.txt` also
- * calls a word, so until it is demoted the day serves it as an ordinary Answer.
- * It is the word this file demotes, and — in the ordering case — also judges.
- */
+// `kate` is a name `data/words.txt` also calls a word, so until it is demoted the
+// day serves it as an ordinary Answer.
 const LEAK: TestInputs = { words: ["kate"], prevalence: [["kate", 2.5]] };
 
 const KATE: Demotion = { word: "kate", reason: "proper-noun" };
 
-/**
- * The measured norms, unpatched — what `data/prevalence.csv` says, `kate`'s own
- * row included. The leak has to be in here: a payload that could not measure a
- * word the day contains would tier it to Bonus on a technicality, and the days
- * below would move for a reason no correction caused.
- */
 const MEASURED = buildTestIndex(LEAK).data.prevalence;
 
 function index(inputs: TestInputs = {}): RhymeIndex {
@@ -79,11 +48,6 @@ function demotionFile(...demotions: Demotion[]): string {
   return demotions.map(serialiseDemotion).join("");
 }
 
-/**
- * The day as the endpoint would send it. `correctedDay` reads four fields of
- * this — `date`, `facts` and the two lists — and the rest is the payload's
- * identity and drift, filled in here only because the type carries them.
- */
 function readoutFor(built: RhymeIndex, date = DATE): ScheduledDayReadout {
   const lists = listsOf(built, ATE);
   const facts = measureAnswers(lists.answers);
@@ -113,7 +77,6 @@ function readoutFor(built: RhymeIndex, date = DATE): ScheduledDayReadout {
   };
 }
 
-/** The picker state the endpoint would send for `date`, over the fixture's data. */
 function stateFor(
   built: RhymeIndex,
   lists: DayLists,
@@ -149,12 +112,6 @@ describe("a day nobody has corrected", () => {
     expect(all.every((w) => w.verdict === null)).toBe(true);
   });
 
-  /**
-   * The exactness `moved` rests on. A live state carrying no standing verdict
-   * sends the day down `retierDay`'s re-measuring path rather than the
-   * untouched one, and the figures must still come back bit-identical — which
-   * is why `sameFigures` compares Difficulty with `===` and wants no epsilon.
-   */
   it("has not moved when a live state stands over it with nothing in it", () => {
     const built = index();
     const readout = readoutFor(built);
@@ -169,13 +126,6 @@ describe("a day nobody has corrected", () => {
 });
 
 describe("a picker state fetched for another day", () => {
-  /**
-   * `useTierPicker` drops a superseded *reply* but never clears `state` when the
-   * date changes, so between a new date being typed and its fetch landing the
-   * hook still holds the previous day's verdicts. Applying them would be
-   * Monday's judgements over Tuesday's words, and would look exactly like a
-   * correctly rendered day.
-   */
   it("is not applied, leaving the day as if no state had arrived at all", () => {
     const built = index();
     const readout = readoutFor(built, "2026-08-10");
@@ -194,15 +144,6 @@ describe("a picker state fetched for another day", () => {
 });
 
 describe("the two corrections composed", () => {
-  /**
-   * The order. A demotion withdraws wordhood, so the word leaves the Puzzle
-   * rather than moving between its lists — and re-tiering it afterwards would
-   * be asking which Tier a non-word is. `kate` here is demoted *and* carries a
-   * standing verdict, so a composition that re-tiered first would be putting it
-   * through the picker on its way out. What is asserted is the contract that
-   * outlives the ordering: the word is gone from both lists, and the figures
-   * are a rebuild of both files.
-   */
   it("drops a word that is both demoted and judged, and matches a rebuild of both", () => {
     const overrides = overrideFile("kate,bonus,2.5,2026-08-09T10:00:00.000Z,");
     const built = index();
@@ -248,12 +189,6 @@ describe("the two corrections composed", () => {
     expect(corrected.moved).toBe(true);
   });
 
-  /**
-   * Demoting a **Bonus Word** removes it from the day without touching a single
-   * figure, because the three are measured over the Answers alone. The day has
-   * changed and has not *moved*, and the band verdicts stay: they were decided
-   * against figures that are still current.
-   */
   it("has not moved when the demoted word was a Bonus Word", () => {
     const built = index();
     const readout = readoutFor(built);

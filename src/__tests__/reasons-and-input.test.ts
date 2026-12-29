@@ -1,9 +1,3 @@
-/**
- * Slice: rejection reasons that need no data beyond CMUdict, plus input hygiene.
- * Every rejection carries a machine-readable reason from the closed set, and
- * formatting is never the reason a Submission is wrong.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 
@@ -34,9 +28,7 @@ describe("rejection reasons (CMUdict-only)", () => {
 
 describe("a known word with no pronunciation (issue #28)", () => {
   it("rejects it as not-a-known-word, not does-not-rhyme", () => {
-    // `grates` passes the wordhood gate but is absent from CMUdict, so the
-    // engine has no pronunciation to rhyme-test. Claiming does-not-rhyme would
-    // be untruthful — it never got a rhyme test.
+    // `grates` has wordhood and no reading, so it never gets a rhyme test.
     expect(index.adjudicate(plates, "grates")).toMatchObject({
       outcome: "rejected",
       reason: "not-a-known-word",
@@ -44,8 +36,6 @@ describe("a known word with no pronunciation (issue #28)", () => {
   });
 
   it("still rejects a word that has a pronunciation but genuinely does not rhyme", () => {
-    // The contrast: `hat` has a pronunciation and simply does not rhyme, so
-    // does-not-rhyme is the truthful reason and stays unchanged.
     expect(index.adjudicate(ate, "hat")).toMatchObject({
       outcome: "rejected",
       reason: "does-not-rhyme",

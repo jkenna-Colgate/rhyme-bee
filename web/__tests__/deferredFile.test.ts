@@ -1,20 +1,3 @@
-/**
- * The deferred readings file's **file**, as opposed to its format: what
- * `readDeferredReadings` comes back with for each state a real
- * `data/deferred-readings.jsonl` can be in (#181).
- *
- * The format is `scripts/editorDeferred.ts`'s and is tested there. What is
- * tested here is the pair of states the ticket names as the ones that must not
- * be failures — a file with nothing in it, which is the file's state in the
- * repository today, and no file at all, which is a fresh clone that has never
- * run an add. Both are "no deferrals", and getting either of them wrong is a
- * section that refuses to render over the ordinary case.
- *
- * The real path is not exercised: the point of the injected path is that a test
- * stands in for the file, which is `AddDeps.deferredPath`'s own argument on the
- * writing side of the same file.
- */
-
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -65,8 +48,6 @@ describe("reading the deferred readings back", () => {
     expect(records[1]!.proposed).toEqual(HECTOLITER);
   });
 
-  // The live case: the file is zero bytes in the repository, and an empty
-  // section is the good news rather than a fault.
   it("reads an empty file as no deferrals rather than throwing", () => {
     writeFileSync(path, "");
 

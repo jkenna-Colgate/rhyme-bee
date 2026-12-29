@@ -1,10 +1,3 @@
-/**
- * The Judge as an instrument (#250): the prompts it is sent, how its replies are
- * read, the reading check, which Candidates it is asked about, and where a
- * ruling *would* land. Nothing here calls a model or writes a file; the replies
- * are written out by hand, the way a model sends them.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   classifyRuling,
@@ -99,7 +92,6 @@ describe("the wordhood question", () => {
     const prompt = wordhoodPrompt(["heinz", "sue"]);
 
     expect(prompt.startsWith("You are checking words for Rhyming Bee")).toBe(true);
-    // The question comes first and the words last, as the prototype asked it.
     expect(prompt.endsWith("\nWords:\n- heinz\n- sue")).toBe(true);
     expect(prompt).toContain('"verdict": "word" | "name" | "not-a-word"');
   });
@@ -124,7 +116,6 @@ describe("the Tier question", () => {
 
     expect(prompt.startsWith("You are helping Tier words for Rhyming Bee")).toBe(true);
     expect(prompt).toContain("would an ordinary player think of this word, unprompted, when hunting rhymes for that Seed Word?");
-    // Recognition is named as the thing not asked about, with the compound it over-promotes.
     expect(prompt).toContain("producing the word, not recognising it");
     expect(prompt).toContain('"unignited"');
     expect(prompt).toContain('"verdict": "answer" | "bonus"');
@@ -148,7 +139,7 @@ Wait, that is wrong.
     expect(parseTierReply(retracted, ["meathook"])).toEqual([{ word: "meathook", verdict: "bonus", confidence: "low", why: "rare" }]);
 
     const noRuling = { word: "meathook", verdict: "no-ruling", confidence: "low", why: "unparseable reply" };
-    // A verdict of another question's.
+    // A verdict that belongs to the rhyme question.
     expect(parseTierReply(`[{"word": "meathook", "verdict": "rhyme", "confidence": "high", "why": "x"}]`, ["meathook"])).toEqual([noRuling]);
     expect(parseTierReply(`[{"word": "meathook", "verdict": "Answer", "confidence": "high", "why": "x"}]`, ["meathook"])).toEqual([noRuling]);
     expect(parseTierReply("I cannot help with that.", ["meathook"])).toEqual([noRuling]);

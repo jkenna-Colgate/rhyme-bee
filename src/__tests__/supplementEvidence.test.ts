@@ -1,10 +1,3 @@
-/**
- * The evidence a supplement judge needs for one word against one target Rhyme
- * Key: wordhood, name status, any direct reading it already carries, and its
- * inflectional relatives' readings — the same evidence the queue-driven report
- * has always shown, pulled out so a supplied word list can get it too (#70).
- */
-
 import { describe, expect, it } from "vitest";
 import {
   composeReading,
@@ -42,9 +35,7 @@ describe("gatherEvidence", () => {
   });
 
   it("finds an inflectional relative, whose own Rhyme Key includes the inflection", () => {
-    // overjoyed's own Rhyme Key is "OY D" (the -ed's D is part of it) — the
-    // judge still has to strip the inflection by hand to compare against a
-    // bare target like "OY"; this evidence reports the relative's key as-is.
+    // The D of the -ed is part of `overjoyed`'s key, so it is `OY D` and not `OY`.
     const ctx = context({
       pronunciations: [["overjoyed", [["OW2", "V", "ER0", "JH", "OY1", "D"]]]],
     });
@@ -70,10 +61,7 @@ describe("gatherEvidence", () => {
   });
 
   it("reports a word with a direct reading as a correction case, rhyming or not", () => {
-    // viceroy's stress currently lands on its first syllable, so the reading's
-    // last STRESSED vowel is AY1, not the unstressed final OY0 — the Rhyme Key
-    // runs from there: "AY S R OY", not "OY". A misplaced-stress correction
-    // case exactly like the ones the Editor's Pass offers a correction for.
+    // This reading's last stressed vowel is AY1, so its key is `AY S R OY` and not `OY`.
     const ctx = context({
       pronunciations: [["viceroy", [["V", "AY1", "S", "R", "OY0"]]]],
       words: ["viceroy"],
@@ -85,8 +73,6 @@ describe("gatherEvidence", () => {
       { phonemes: ["V", "AY1", "S", "R", "OY0"], key: "AY S R OY" },
     ]);
     expect(evidence.rhymesDirectly).toBe(false);
-    // A word with a direct reading is never sent looking for relatives — the
-    // correction case and the derivation case are mutually exclusive.
     expect(evidence.relatives).toEqual([]);
   });
 
@@ -111,15 +97,6 @@ describe("gatherEvidence", () => {
   });
 });
 
-/**
- * Composition: a reading for a word the pinned sources do not read, built from
- * a compound split so the editor never hand-authors ARPAbet (ADR-0014).
- *
- * The rule is the one the existing supplement entries were authored under by
- * hand — head, plus tail with its stress demoted to secondary — and the whole
- * safety of it rests on the last assertion in each pair: a proposal is accepted
- * only when its computed Rhyme Key equals the target, whoever proposed it.
- */
 describe("composing a reading", () => {
   const compounds = {
     place: [["P", "L", "EY1", "S"]] as Pronunciation[],
@@ -136,8 +113,6 @@ describe("composing a reading", () => {
   });
 
   it("demotes every primary stress in the tail to secondary", () => {
-    // The whole point of the rule: `holder` keeps its vowel but not its primary
-    // stress, which is what makes the compound's Rhyme Key come out right.
     const composed = composeReading("placeholder", "OW L D ER", ctx);
     expect(composed?.phonemes).toEqual(["P", "L", "EY1", "S", "HH", "OW2", "L", "D", "ER0"]);
     expect(composed?.tail).toEqual({ word: "holder", phonemes: ["HH", "OW1", "L", "D", "ER0"] });
@@ -150,8 +125,6 @@ describe("composing a reading", () => {
   });
 
   it("rejects a split that produces the wrong Rhyme Key rather than returning it", () => {
-    // `place` + `holder` composes perfectly well; it just does not rhyme on the
-    // target it was asked for, and an unverified reading is never handed back.
     expect(composeReading("placeholder", "EY K", ctx)).toBeNull();
   });
 
@@ -160,8 +133,7 @@ describe("composing a reading", () => {
   });
 
   it("searches every reading of both parts, not only the first", () => {
-    // `read` has two readings and only the second reaches the target. Taking
-    // each part's first reading alone would lose the word silently.
+    // Only the second reading of `read` reaches the target.
     const twoReadings = context({
       pronunciations: [
         ["proof", [["P", "R", "UW1", "F"]]],
@@ -179,8 +151,6 @@ describe("verifying a reading", () => {
   });
 
   it("rejects an arbitrary supplied reading that misses the target", () => {
-    // The agent path rests on exactly this: authorship is delegated, the check
-    // is not, and a returned reading is held to the same bar as a composed one.
     expect(verifyReading(["HH", "AE1", "N", "D", "B", "R", "EY2", "K"], "OW L D ER")).toBe(false);
   });
 
@@ -191,9 +161,6 @@ describe("verifying a reading", () => {
 
 describe("what composition is not for", () => {
   it("leaves a word that already has a reading alone, however wrong that reading", () => {
-    // A word with a non-rhyming direct reading is a *correction*, not an add:
-    // overriding an upstream pronunciation by machine is a bigger claim than
-    // filling a gap, and stays the deliberate hand-edit it is today.
     const ctx = context({
       pronunciations: [
         ["candleholder", [["K", "AE1", "N", "D", "AH0", "L", "HH", "OW0", "L", "D", "ER0"]]],
@@ -221,12 +188,6 @@ describe("what composition is not for", () => {
 });
 
 describe("assembling a context from the pinned inputs", () => {
-  // A context assembled any other way adjudicates under a different phonology
-  // from the built Rhyme Index, and the target Rhyme Key always comes from the
-  // Index side. Every divergence is a false negative — verification stays exact
-  // equality — so the words it loses are recorded as composition failures they
-  // were not.
-
   it("merges the cot–caught vowel, as the Index build does", () => {
     const ctx = evidenceContextFrom({
       pronunciations: new Map([["walk", [["W", "AO1", "K"]]]]),
@@ -246,9 +207,7 @@ describe("assembling a context from the pinned inputs", () => {
   });
 
   it("composes a reading carrying the unmerged vowel against a merged target", () => {
-    // `cross` + `walk` are both `AO` in the pinned data; the scheduled target
-    // is post-Normalisation and so is `AA`. Composed under the raw inputs the
-    // split reaches `AO2 K` and is deferred as a miss it never was.
+    // `cross` and `walk` both have AO in CMUdict, and the target, after Normalisation, has AA.
     const inputs = {
       pronunciations: new Map([
         ["cross", [["K", "R", "AO1", "S"]]],
@@ -264,10 +223,7 @@ describe("assembling a context from the pinned inputs", () => {
   });
 
   it("carries the readings Normalisation appends, not only the ones it replaces", () => {
-    // `crewel` is `K R UW1 AH0 L` in the data and `K R UW1 L` out of most
-    // mouths; the Index holds both, so the word already reads on `UW L`. A
-    // context missing the appended reading calls it a non-rhyming reading —
-    // a CORRECTION the editor never asked for.
+    // `crewel` reaches `UW L` only on the syllabic reading Normalisation appends.
     const ctx = evidenceContextFrom({
       pronunciations: new Map([["crewel", [["K", "R", "UW1", "AH0", "L"]]]]),
       words: new Set(["crewel"]),
@@ -283,11 +239,7 @@ describe("assembling a context from the pinned inputs", () => {
   });
 
   it("composes through a part that reaches the target only on an appended reading", () => {
-    // The path that actually feeds the deferred queue. `gruel` is
-    // `G R UW1 AH0 L` in the data, and the Index also holds the syllabic
-    // `G R UW1 L` — so a compound ending in it reaches `UW L` on the appended
-    // reading and `UW AH L` on the base one. Without the append the split
-    // misses, and the word is recorded as a composition failure it never was.
+    // `gruel` reaches `UW L` only on the syllabic reading Normalisation appends.
     const ctx = evidenceContextFrom({
       pronunciations: new Map([
         ["water", [["W", "AO1", "T", "ER0"]]],
@@ -298,14 +250,12 @@ describe("assembling a context from the pinned inputs", () => {
     });
     const evidence = gatherEvidence("watergruel", "UW L", ctx);
 
-    // `water` arrives normalised: the merged vowel, and its t read as d (#262).
+    // `water` arrives normalised: the merged vowel, and its t read as d.
     expect(evidence.composed?.phonemes).toEqual(["W", "AA1", "D", "ER0", "G", "R", "UW2", "L"]);
     expect(evidence.composed?.tail.phonemes).toEqual(["G", "R", "UW1", "L"]);
   });
 
   it("derives relatives from the normalised readings", () => {
-    // The derivation is built over the same map, after the rewrite rather than
-    // before it, so nothing downstream sees the pre-Normalisation readings.
     const ctx = evidenceContextFrom({
       pronunciations: new Map([["balked", [["B", "AO1", "K", "T"]]]]),
       words: new Set(["balk", "balked"]),

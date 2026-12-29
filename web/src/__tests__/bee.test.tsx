@@ -1,9 +1,3 @@
-/**
- * One bee (#331). The drawing is judged by looking at it. What is checked here is
- * that both titles show that drawing, and that its colours are the game's. The
- * link preview and the icons are covered in `web/__tests__/frontPage.test.ts`.
- */
-
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -17,7 +11,6 @@ import { shareTargets } from "../share/shareTargets.ts";
 const drawing = /<svg[^>]*>(.*)<\/svg>/s.exec(renderToStaticMarkup(<Bee />))![1]!;
 const stylesheet = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 
-/** What is inside the page's `<h1>`. */
 function title(html: string): string {
   return /<h1[^>]*>(.*?)<\/h1>/s.exec(html)![1]!;
 }

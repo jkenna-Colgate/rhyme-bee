@@ -1,9 +1,3 @@
-/**
- * The trial that scores the Judge on Answers only Normalisation puts on the
- * Rhyme Key (#296; ADR-0021, 2026-11-02 amendment) against the maintainer's
- * rulings, as pure functions.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeRuling } from "../../src/judge.ts";
 import {
@@ -82,7 +76,6 @@ describe("the maintainer's given rulings", () => {
 describe("scoreTrial", () => {
   const KEYS: Record<string, string> = { chess: "EH S", event: "EH N T", shoot: "UW T", lawn: "AA N", hire: "AY ER", cool: "UW L" };
   const judge = (verdict: RhymeRuling["verdict"], confidence: RhymeRuling["confidence"]): RhymeRuling => ({ verdict, confidence, reading: null, why: "" });
-  /** What the Judge is taken to have said of each given pair, for the test. */
   const SAID: Record<string, RhymeRuling> = {
     gutless: judge("no-rhyme", "high"),
     flavorless: judge("no-rhyme", "medium"),
@@ -112,7 +105,7 @@ describe("scoreTrial", () => {
   });
 
   it("says what the hunt would do: how many false accepts its ruling list catches, and how many Rhymes it puts on the list", () => {
-    // Only a high-confidence no Rhyme goes on the list, as rulingList puts it.
+    // Only a ruling of no Rhyme at high confidence goes on the list.
     expect(score.falseAcceptsListed).toEqual([3, 6]);
     expect(score.rhymesListed).toEqual([1, 3]);
   });

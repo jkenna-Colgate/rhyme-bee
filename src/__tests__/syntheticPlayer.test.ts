@@ -1,10 +1,3 @@
-/**
- * The Synthetic Player as an instrument (#250): its prompt, how its word list is
- * read, and its play loop, which submits every word to the real engine through
- * `session.ts` and hands on the Candidates. Played on the fixture `ate` Puzzle,
- * whose Answers and points `session.test.ts` sets out.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import { DEFAULT_SCORING_CONFIG, startSession } from "../session.ts";
