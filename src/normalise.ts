@@ -26,12 +26,7 @@ import {
   type Pronunciation,
 } from "./phonology.ts";
 
-/**
- * The build's `pronunciations` map, mutated in place. Wordhood is absent on
- * purpose: normalisation restates how a word sounds, never whether it is one.
- */
 export interface NormalisationTarget {
-  /** Surface form -> its pronunciations (mutated in place). */
   pronunciations: Map<string, Pronunciation[]>;
   /**
    * Filled if given: each word the `scoringOnly` rules changed -> its readings
@@ -41,14 +36,12 @@ export interface NormalisationTarget {
 }
 
 export interface NormalisationRule {
-  /** Stable identifier; it keys the rule's line in the Judge's prompt (`NORMALISATION_LINES`). */
   name: string;
   /**
    * True for a rule that decides a Rhyme but must not reach the reading a Weak
    * Rhyme is worked out from (ADR-0020).
    */
   scoringOnly?: boolean;
-  /** Rewrite one word's readings, replacing them or appending variants. */
   apply(readings: readonly Pronunciation[]): Pronunciation[];
 }
 
@@ -112,16 +105,12 @@ const LIQUIDS = new Set(["L", "R"]);
  * The `ER` and `EY` limit and the liquid limit stand provisional (ADR-0018).
  * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
  * the supplement writes their "oo" unstressed.
- *
- * A word it reaches has two Rhyme Keys, so it cannot be a Seed Word without an
- * explicit key.
  */
 const syllabicConsonant: NormalisationRule = {
   name: "syllabic-consonant",
   apply: (readings) => [...readings, ...readings.flatMap(syllabicVariantsOf)],
 };
 
-/** The syllabic reading of one reading, or none if the schwa is not droppable. */
 function syllabicVariantsOf(reading: Pronunciation): Pronunciation[] {
   const sonorant = reading.at(-1);
   const schwa = reading.at(-2);
@@ -137,7 +126,6 @@ function syllabicVariantsOf(reading: Pronunciation): Pronunciation[] {
     } else if (LIQUIDS.has(bareSound(preceding))) return [];
   }
 
-  // A variant with no stressed vowel has no Rhyme Key and could never match.
   const variant = [...reading.slice(0, -2), sonorant];
   return rhymeKeyOf(variant) === null ? [] : [variant];
 }
@@ -198,10 +186,6 @@ function isLoneInflectionalCoda(coda: Pronunciation): boolean {
  *     syllable (`arrows` must not rhyme with `nose`). A lone `S` is promoted: it
  *     closes real syllables (`earpiece`, `invoice`). It refuses some real
  *     rhymes too (`thyroid` for `void`): a rule sees readings, never the word.
- *
- * No guard stops it giving a word its first Rhyme Key. A word it reaches has two
- * Rhyme Keys, so `isAmbiguous` flips and `pinSeed` wants an explicit key where it
- * used to infer one.
  */
 const stressPromotion: NormalisationRule = {
   name: "stress-promotion",
@@ -213,15 +197,10 @@ const stressPromotion: NormalisationRule = {
   ],
 };
 
-/**
- * True if `reading` is the syllabic consonant's variant of an earlier reading,
- * so the last vowel stress promotion would judge had the schwa after it.
- */
 function exposedBySyllabicConsonant(reading: Pronunciation, earlier: readonly Pronunciation[]): boolean {
   return earlier.some((source) => isSyllabicConsonantVariantOf(reading, source));
 }
 
-/** The promoted reading of one reading, or none if its final vowel is not eligible. */
 function promotedVariantsOf(reading: Pronunciation): Pronunciation[] {
   const vowelIndex = lastVowelIndex(reading);
   if (vowelIndex === null) return [];
@@ -239,7 +218,6 @@ function promotedVariantsOf(reading: Pronunciation): Pronunciation[] {
   return [variant];
 }
 
-/** The index of the reading's last vowel, or null if it has none. */
 function lastVowelIndex(reading: Pronunciation): number | null {
   for (let i = reading.length - 1; i >= 0; i--) {
     if (isVowel(reading[i]!)) return i;
@@ -268,10 +246,6 @@ const weakVowelMerge: NormalisationRule = {
   apply: (readings) => readings.map(mergeWeakVowels),
 };
 
-/**
- * One reading through this rule alone. Exported so the adjudicator finds a Seed
- * Word's unmerged readings on its pinned Rhyme Key by the rule, not a restatement.
- */
 export function mergeWeakVowels(reading: Pronunciation): Pronunciation {
   const stressed = lastStressedIndex(reading);
   if (stressed === null) return reading;
@@ -300,10 +274,9 @@ const SYLLABIC_N_VOWELS = new Set([SCHWA, WEAK_IH]);
  * tapped: `shouted` / `crowded`), and not before a syllabic n, said with a
  * glottal stop (`button` / `sudden`).
  *
- * It replaces, so `water` respells "WAH-dur". The syllabic consonant's variant
- * keeps its t (`metal` read "met-l"), harmless since the full reading carries the
- * join. Not `scoringOnly`, harmlessly: the tap opens the syllable after it, so it
- * is never in the last-syllable rime a Weak Rhyme compares.
+ * It replaces, so `water` respells "WAH-dur". Not `scoringOnly`, harmlessly: the
+ * tap opens the syllable after it, so it is never in the last-syllable rime a
+ * Weak Rhyme compares.
  */
 const tap: NormalisationRule = {
   name: "tap",
@@ -358,7 +331,6 @@ const glideR: NormalisationRule = {
   apply: (readings) => [...readings, ...readings.flatMap(glideRVariantsOf)],
 };
 
-/** The reading with its post-glide "er" and `r` swapped, or none if it has neither. */
 function glideRVariantsOf(reading: Pronunciation): Pronunciation[] {
   const stressed = lastStressedIndex(reading);
   if (stressed === null) return [];
@@ -441,13 +413,8 @@ const RULES: readonly NormalisationRule[] = [
   glideR,
 ];
 
-/** Every shipped rule by name, in the order it runs, as the Judge's prompt states them. */
 export const NORMALISATION_NAMES: readonly string[] = RULES.map((rule) => rule.name);
 
-/**
- * The readings of one word after every rule, duplicates collapsed: a replacing
- * rule can make two of a word's readings one.
- */
 function normaliseReadings(
   readings: readonly Pronunciation[],
   rules: readonly NormalisationRule[] = RULES,
@@ -464,15 +431,12 @@ function normaliseReadings(
   });
 }
 
-/** Every rule a Weak Rhyme's reading goes through: all but the scoring-only ones. */
 const UNMERGED_RULES = RULES.filter((rule) => !rule.scoringOnly);
 
-/** True if two lists of readings are the same readings in the same order. */
 function sameReadings(a: readonly Pronunciation[], b: readonly Pronunciation[]): boolean {
   return a.length === b.length && a.every((reading, i) => reading.join(" ") === b[i]!.join(" "));
 }
 
-/** Normalise an index build's pronunciations in place. */
 export function applyNormalisation(target: NormalisationTarget): void {
   for (const [word, readings] of target.pronunciations) {
     const normalised = normaliseReadings(readings);
