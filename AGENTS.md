@@ -53,6 +53,9 @@ functions and tests; when a block seems to need explaining, rename or extract it
 Keep a comment to a line or two. History, alternatives tried and the ticket's
 reasoning belong in the commit message and the pull request.
 
+A quirk of English, its sounds or rhyming earns its place, because no code can
+reshape it. So does a short pointer to an ADR.
+
 ## Scratch scripts
 
 A throwaway script or measurement goes in `.scratch/<issue>/` (or
