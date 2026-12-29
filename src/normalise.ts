@@ -26,6 +26,10 @@ import {
   type Pronunciation,
 } from "./phonology.ts";
 
+/**
+ * Wordhood is absent on purpose: normalisation restates how a word sounds, never
+ * whether it is one.
+ */
 export interface NormalisationTarget {
   pronunciations: Map<string, Pronunciation[]>;
   /**
