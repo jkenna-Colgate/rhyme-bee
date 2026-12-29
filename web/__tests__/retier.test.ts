@@ -12,8 +12,8 @@ const SHIPPED_THRESHOLD = ANSWER_LINE;
 
 const ATE = { seed: "ate", key: "EY T" };
 
-// `gates` carries no prevalence row of its own and tiers on `gate`'s, and `gate`
-// lives in a *different* family.
+// The family `gates` is in: it has no prevalence row and tiers on `gate`'s, from a
+// *different* family.
 const ATES = { seed: "plates", key: "EY T S" };
 
 const MEASURED = buildTestIndex().data.prevalence;
@@ -151,7 +151,8 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     expect(gates.sourceVerdict).toBe("bonus");
   });
 
-  // Withdrawal and reversal are different acts (ADR-0015).
+  // `none` withdraws a verdict; undoing with `answer-common` would pin the word as
+  // common (ADR-0015).
   it("restores the measured value on `none`, matching a rebuild with the same two rows", () => {
     const built = index();
     const lists = listsOf(built, ATE);

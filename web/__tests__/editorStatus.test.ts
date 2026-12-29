@@ -117,7 +117,6 @@ describe("what each written file's state is", () => {
     expect(stateOf(writtenStatus(new Map(), present), "data/demotions.txt")).toBe("clean");
   });
 
-  // ADR-0015 fixes a missing override layer as a legitimate no-op.
   it("answers absent for a file no pass has written yet", () => {
     expect(stateOf(writtenStatus(new Map(), present), "data/tier-overrides.csv")).toBe("absent");
   });

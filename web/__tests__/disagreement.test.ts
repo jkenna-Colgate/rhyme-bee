@@ -20,6 +20,7 @@ const SEED_KEY = "EY T";
 /** The fixture's own CMUdict reads this on `EY T S`. */
 const HELD_ELSEWHERE = "plates";
 
+/** Two readings on two different keys, neither of them the day's. */
 const TWO_READINGS: [string, string[][]] = [
   "bluebeard",
   [
@@ -86,6 +87,7 @@ describe("the disagreement recorded for a word held on another key", () => {
     const report = disagreementReport(word, evidence.direct, SEED, SEED_KEY);
 
     expect(report.engineRespelling).toBe((verdict as { respelling?: string }).respelling);
+    // The two readings do not respell alike, so the assertion above had a way to fail.
     expect(respell(evidence.direct[0]!.phonemes)).not.toBe(
       respell(evidence.direct[1]!.phonemes),
     );
@@ -136,7 +138,6 @@ describe("the report the existing endpoint is sent", () => {
     expect(outcome.candidate.engineRespelling).not.toBeNull();
   });
 
-  // The longest word the validator will take is 45 letters.
   it("fits the endpoint's body cap at the longest word it would accept", () => {
     const long = "a".repeat(45);
     const report = disagreementReport(long, [], long, "AH N T EY SH AH N");

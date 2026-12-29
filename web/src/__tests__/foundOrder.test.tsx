@@ -88,6 +88,8 @@ describe("the found-word order", () => {
     expect(sortToggle()!.getAttribute("aria-pressed")).toBe("false");
 
     click(buttonNamed("Free play"));
+    // The same Seed Word in a new Session, which is the case a key on the Seed Word
+    // would miss.
     expect(seedWord()).toBe("ate");
     expect(sortToggle()).toBeNull();
     type("late");

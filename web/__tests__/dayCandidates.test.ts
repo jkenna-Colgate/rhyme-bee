@@ -208,6 +208,8 @@ describe("the evidence a card shows", () => {
   it("shows a derivation card the relatives and no direct reading", () => {
     const base = read("overjoy", "joy", "OY", "addable");
     if (base.state !== "addable") throw new Error("expected an addable Candidate");
+    // Handed a direct reading it has no business showing, so that this test can see it
+    // dropped.
     const candidate: ReadCandidate = {
       ...base,
       readings: [READING],

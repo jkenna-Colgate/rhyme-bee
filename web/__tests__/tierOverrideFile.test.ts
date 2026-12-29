@@ -63,7 +63,8 @@ describe("appending a judgement to the override file", () => {
     ]);
   });
 
-  // `data/tier-overrides.csv` can never be regenerated (ADR-0015).
+  // One fused row makes the parser throw on the whole file, which can never be
+  // regenerated (ADR-0015).
   it("repairs a missing trailing newline instead of fusing two rows", () => {
     writeFileSync(
       path,
@@ -121,8 +122,7 @@ describe("appending a judgement to the override file", () => {
     const parsed = parseTierOverrides(readFileSync(path, "utf8"));
     expect(parsed[0]!.measured).toBeNull();
     expect(parsed[1]!.measured).toBe(1.2119);
-    // Empty is the file's own way of saying the lemmatiser never had a row for this
-    // (ADR-0015).
+    // Empty means no prevalence row (ADR-0015).
     expect(readFileSync(path, "utf8")).toContain("bussed,bonus,,");
   });
 });

@@ -101,6 +101,8 @@ describe("renderBadge", () => {
   });
 
   it("still sets a Rank the face has no glyphs for, rather than refusing", () => {
+    // Tofu is a badge somebody can look at and fix; a blank one is not, and only the
+    // second is worth failing a build over.
     expect(pngSize(renderBadge("段"))).toEqual({ width: 1200, height: 630 });
   });
 });

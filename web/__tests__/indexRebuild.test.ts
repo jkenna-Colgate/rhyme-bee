@@ -19,6 +19,8 @@ class FakeChild extends EventEmitter {
 
 const NEVER = 60_000;
 
+// The build is faked: `scripts/build-index.ts` ignores cwd, so from a temp root a
+// real one would fail or rebuild the repository's own index.
 function harness(timeoutMs = NEVER) {
   const child = new FakeChild();
   const spawnArgs: unknown[][] = [];
@@ -50,6 +52,8 @@ function harness(timeoutMs = NEVER) {
   return { child, rebuild, spawnArgs, killed, forgets: () => forgets };
 }
 
+// ADR-0016: every figure the Editor's Pass shows comes off the real artifact, so a
+// rebuild must drop the loaded index.
 describe("makeRebuild", () => {
   it("forgets the loaded index when the build exits 0", async () => {
     const { child, rebuild, spawnArgs, forgets } = harness();

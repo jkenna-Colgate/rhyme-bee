@@ -23,7 +23,6 @@ describe("which modes a correction offers", () => {
   });
 
   it("names the cost of each mode before either is clicked", () => {
-    // What each sentence must carry is the *other* half of the trade.
     expect(CORRECTION_MODE_CONSEQUENCE.replace).toContain("legitimate second pronunciation");
     expect(CORRECTION_MODE_CONSEQUENCE.join).toContain("either pronunciation");
     expect(CORRECTION_MODE_CONSEQUENCE.join).toContain("simply wrong");
