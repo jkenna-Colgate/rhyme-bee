@@ -84,7 +84,6 @@ const phones = {
 const layouts = { "a computer": computer(), ...phones };
 const kinds: FlightKind[] = ["lands", "underlines", "crosses"];
 
-/** The most the line turns, in degrees, between one 2px step along it and the next. */
 function sharpestTurn(track: Track): number {
   const points = Array.from({ length: Math.floor(track.length / 2) + 1 }, (_, i) => track.at(i * 2));
   let sharpest = 0;
@@ -170,7 +169,6 @@ describe("a flight on a phone", () => {
     { x: x + width, y: y + height },
   ];
 
-  /** The lowest the space the bee fills, its dotted trail or its ink reaches, at any moment from the tap. */
   function lowestPoint(kind: FlightKind, scene: Scene): number {
     const flight = planFlight(kind, scene);
     let lowest = -Infinity;

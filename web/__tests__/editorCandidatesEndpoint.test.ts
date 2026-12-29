@@ -1,21 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass reads the Candidate Queue through.
- * What the queue *is* is `scripts/editorCandidates.ts` and is tested there; what
- * is tested here is the transport around it — that the whole readout reaches the
- * browser with its states already resolved, and that the route decides nothing
- * of its own.
- *
- * The socket ceremony this route shares with the other five — the body cap, and
- * that no path falls through — is `web/editorRoute.ts`'s and is tested in
- * `editorRoute.test.ts`. What stays here is this route's own 405 *sentence*,
- * which is not shared and says what this route is for, and the cap it hands the
- * skeleton, which is this route's own number.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost; this follows the
- * shape `editorDayEndpoint.test.ts` took.
- */
-
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -64,11 +46,6 @@ const QUEUE: SupplementCandidate[] = [
   jot("undocked", "shellshocked", "2026-08-07T18:30:00.000Z"),
 ];
 
-/**
- * The fixture's pinned inputs, which is where the cot–caught merger lives. Every
- * word counts as an Answer: Tiers are the queue's business
- * (`scripts/__tests__/editorCandidates.test.ts`), and this file is transport.
- */
 function context(): CandidateQueueContext {
   const raw = makeTestData();
   return {
@@ -82,13 +59,6 @@ function context(): CandidateQueueContext {
   };
 }
 
-/**
- * A temp file for the queue's second section, which is the one dependency this
- * route takes as a **path** rather than as a thunk (#181) — so standing in for
- * it is standing in for the file, exactly as it is on the add path that writes
- * the real one. The route reads `data/deferred-readings.jsonl` when it is not
- * given one, which no test here relies on.
- */
 let dir: string;
 let deferredPath: string;
 
@@ -101,12 +71,6 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-/**
- * The endpoint with everything it depends on stubbed and nothing loaded, driven
- * through the shared skeleton so that what is tested is the route as mounted —
- * its own 405 sentence included. `read` records which deps were reached, which
- * is how a refusal is shown to have done nothing.
- */
 function endpoint(overrides: Partial<Parameters<typeof editorCandidatesSpec>[0]> = {}) {
   const read: string[] = [];
   const handler = editorMiddleware(
@@ -121,8 +85,7 @@ function endpoint(overrides: Partial<Parameters<typeof editorCandidatesSpec>[0]>
         read.push("context");
         return context();
       },
-      // The temp file by default, so no case here reaches the repository's own
-      // `data/` — including the ones that never mention the second section.
+      // The route reads `data/deferred-readings.jsonl` when it is not given one.
       deferredPath,
       ...overrides,
     }),
@@ -171,7 +134,6 @@ describe("the dev-only Candidate Queue endpoint", () => {
     });
   });
 
-  // The queue's second section, read from a path this route is handed (#181).
   it("answers with the deferred readings beside the Candidates", async () => {
     writeFileSync(
       deferredPath,
@@ -196,8 +158,6 @@ describe("the dev-only Candidate Queue endpoint", () => {
     });
   });
 
-  // The live case: the file is zero bytes in the repository, and a fresh clone
-  // has never written one at all. Neither is a failure.
   it("answers a deferred file that was never written with an empty section", async () => {
     const { handler } = endpoint({ deferredPath: join(dir, "never-written.jsonl") });
     const answered = await call(handler, { url: "/" });
@@ -220,9 +180,6 @@ describe("the dev-only Candidate Queue endpoint", () => {
     expect(body.outstanding).toBe(0);
   });
 
-  // The mechanism is `web/editorRoute.ts`'s and is tested there. The sentence
-  // is this route's own, and says what the route is *for* rather than what it
-  // refused — so it is asserted here, where changing it would be noticed.
   it("answers anything but GET with this route's own refusal, reading nothing", async () => {
     const { handler, read } = endpoint();
     for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
@@ -238,9 +195,6 @@ describe("the dev-only Candidate Queue endpoint", () => {
     expect(read).toEqual([]);
   });
 
-  // The cap is the route's own number, enforced by the shared skeleton. A `GET`
-  // carries no body, so a body arriving at all is already a request nobody
-  // meant — and it is refused before the pinned sources are opened.
   it("refuses a body over the cap without reading the queue", async () => {
     const { handler, read } = endpoint();
     const answered = await call(handler, {

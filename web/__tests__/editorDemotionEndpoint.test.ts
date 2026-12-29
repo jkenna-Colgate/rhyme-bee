@@ -1,22 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass demotes a word through. What a
- * demotion *means* is `src/demotions.ts`, what it does to the day on screen is
- * `web/__tests__/demote.test.ts`, and what happens to the file underneath it is
- * `web/__tests__/demotionFile.test.ts`; what is tested here is the transport
- * around them — that every refusal writes nothing, and that an accepted
- * demotion reaches the file with the reason the editor chose.
- *
- * The socket ceremony this route shares with the other four — the verb check,
- * the body cap, and that no path falls through — is `web/editorRoute.ts`'s and
- * is tested in `editorRoute.test.ts`. What stays here is this route's own 405
- * *sentence*, and every claim about what a refusal does to `data/demotions.txt`.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost;
- * `web/__tests__/editorTierEndpoint.test.ts` is the shape those tests took and
- * the shape these follow.
- */
-
 import { describe, expect, it } from "vitest";
 import { serialiseDemotion, type Demotion } from "../../src/demotions.ts";
 import { MAX_DEMOTION_BODY_BYTES, demotionWriteRequest } from "../editorDemotionRequest.ts";
@@ -24,8 +5,6 @@ import { editorDemotionSpec } from "../editorDemotionPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
 
-
-/** The endpoint with the file replaced by a string, so nothing touches `data/`. */
 function endpoint(options: { file?: string; append?: (demotion: Demotion) => void } = {}) {
   const written: Demotion[] = [];
   let text = options.file ?? "";
@@ -78,11 +57,6 @@ describe("writing a demotion", () => {
     expect(written).toEqual([{ word: "kate", reason: "proper-noun" }]);
   });
 
-  /**
-   * Both reasons the format allows must land as chosen. The second column is the
-   * rejection the player actually receives, so a route that collapsed the two
-   * would tell a player an abbreviation is somebody's name.
-   */
   it("writes the other reason as the other reason, never a default", async () => {
     const { handler, written } = endpoint();
     await call(handler, post({ word: "lbs", reason: "not-a-known-word" }));
@@ -114,8 +88,6 @@ describe("writing a demotion", () => {
 });
 
 describe("what the endpoint refuses, and writes nothing for", () => {
-  // The mechanism is `web/editorRoute.ts`'s and is tested there. The sentence
-  // is this route's own, and naming both verbs is how it says there is no third.
   it("answers anything but GET or POST with this route's own refusal", async () => {
     const { handler, written } = endpoint();
     for (const method of ["PUT", "DELETE", "PATCH"]) {
@@ -134,11 +106,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(written).toEqual([]);
   });
 
-  /**
-   * There is no un-demote anywhere in the tool, and the route is where that is
-   * enforced rather than merely unbuilt: a DELETE is refused as a method, so a
-   * reversal stays the hand edit the ticket makes it.
-   */
   it("offers no verb that removes an entry", async () => {
     const { handler, written } = endpoint({ file: "kate proper-noun\n" });
     const answered = await call(handler, { method: "DELETE", body: JSON.stringify({ word: "kate" }) });
@@ -178,15 +145,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(written).toEqual([]);
   });
 
-  /**
-   * `applyDemotions` (`src/demotions.ts`) would not actually let a second line
-   * decide the player's rejection — `words.delete` and `names.add` are
-   * idempotent, so a `proper-noun` line anywhere in the file wins regardless of
-   * where a second line for the same word sits. What a second line *would* do is
-   * sit there inertly, breaking the "lists each word once" invariant
-   * `src/__tests__/demotions.test.ts` holds of the committed file for no effect
-   * on adjudication. The refusal keeps the file at one row per word.
-   */
   it("refuses a word the file already demotes rather than writing it twice", async () => {
     const { handler, written } = endpoint({ file: "kate proper-noun\n" });
     const answered = await call(handler, post({ word: "kate", reason: "not-a-known-word" }));
@@ -194,20 +152,10 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(answered.status).toBe(409);
     const error: string = JSON.parse(answered.body).error;
     expect(error).toMatch(/already demoted, as proper-noun/);
-    // The sentence says the word has no wordhood; the client appends its own
-    // "still a word" reassurance to every *other* refusal, and must not find
-    // an excuse to on this one — see `showsDemotionReassurance` in
-    // `web/src/editor/demote.ts`.
     expect(error).not.toMatch(/still a word/);
     expect(written).toEqual([]);
   });
 
-  /**
-   * A demotion the file refused is a demotion that did not happen, and the
-   * screen must not show it as made. The failure is relayed whole for the reason
-   * the Tier route relays its own: the reader is the maintainer, and the paths
-   * are their own.
-   */
   it("relays a file it could not write to, rather than reporting success", async () => {
     const { handler } = endpoint({
       append: () => {
@@ -220,11 +168,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(JSON.parse(answered.body).error).toContain("EACCES");
   });
 
-  /**
-   * A demotion list that will not parse is the build's own failure, met here
-   * first. It must not be answered with an empty list, which would read as "this
-   * word is not demoted" and invite an append onto a broken file.
-   */
   it("relays an unreadable demotion list rather than reading it as empty", async () => {
     const { handler, written } = endpoint({ file: "heinz\n" });
     const answered = await call(handler, post({ word: "kate", reason: "proper-noun" }));

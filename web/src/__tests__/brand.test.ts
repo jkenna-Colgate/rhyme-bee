@@ -1,14 +1,3 @@
-/**
- * The wordmark, and the two literals that cannot import it.
- *
- * `GAME_NAME` is the source of truth for every surface that names the game to a
- * player (#199), and the React ones read it. `index.html` and `editor.html`
- * cannot — they are static documents Vite serves before any module runs — so
- * they repeat the string, and this file is what stops the repetition drifting.
- * A build plugin injecting one word into two files would be more machinery than
- * the drift it prevents; a test that reads the two titles is not.
- */
-
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GAME_NAME } from "../brand.ts";

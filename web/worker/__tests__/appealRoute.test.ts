@@ -1,11 +1,3 @@
-/**
- * The deployed Appeal endpoint. The interesting decisions live in the pure
- * module and are tested there; what is tested here is the transport around
- * them — that a good report reaches the bucket in the shape the pull-down
- * expects, that a refused one never touches it at all, and that nothing about
- * the environment leaks out in a response.
- */
-
 import { describe, expect, it } from "vitest";
 import { parseCandidates } from "../../../src/supplementCandidate.ts";
 import { handleAppeal } from "../appealRoute.ts";
@@ -16,11 +8,6 @@ interface Written {
   value: string;
 }
 
-/**
- * A stand-in bucket that records what it was asked to write, and a stand-in
- * limiter that records the keys it was asked about. `allow` of `false` is a
- * caller already over the limit.
- */
 function bucket(onPut?: () => never, allow = true) {
   const writes: Written[] = [];
   const limitKeys: string[] = [];
@@ -146,8 +133,6 @@ describe("the should-have-counted endpoint", () => {
   });
 
   it("refuses over the limit even when the body is one the cap would have caught", async () => {
-    // The limit is checked before the body is read, so a flood costs no read:
-    // an oversize body from a limited caller is a 429, never a 413.
     const { env } = bucket(undefined, false);
     const response = await handleAppeal(post({ ...report, word: "a".repeat(4000) }), env);
 

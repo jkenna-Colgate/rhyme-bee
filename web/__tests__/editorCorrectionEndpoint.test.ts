@@ -1,21 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass corrects a reading through. What a
- * correction *is* — the proposal, the replace-versus-join write and the
- * union-of-keys recheck — is `scripts/__tests__/editorCorrection.test.ts`, and
- * the browser-side rules are `web/__tests__/correction.test.ts`. What is tested
- * here is the transport around them: that every refusal writes nothing, that the
- * proposal ask **writes nothing either**, and that an approval reaches the file.
- *
- * The route stays thin because the module does the work, which is the shape the
- * queue route already takes. The socket ceremony this route shares with the
- * others — the verb check, the body cap, and that no path falls through — is
- * `web/editorRoute.ts`'s and is tested in `editorRoute.test.ts`; what stays here
- * is this route's own 405 sentence and every claim about `data/supplement.dict`.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -61,7 +43,6 @@ const schedule: Schedule = {
   ],
 };
 
-/** The pinned-source context, with `cat` reading on a key that is not `EY T`. */
 function context(): EvidenceContext {
   const pronunciations = new Map<string, Pronunciation[]>([["cat", [["K", "AE1", "T"]]]]);
   const words = new Set(["cat"]);
@@ -92,7 +73,6 @@ function endpoint(author: () => Promise<Pronunciation | null> = async () => ["K"
 
 const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
 
-/** What is on disk now — the only claim worth making about a write. */
 const supplement = () => readFileSync(supplementPath, "utf8");
 
 describe("asking for a proposal", () => {
@@ -111,8 +91,6 @@ describe("asking for a proposal", () => {
       key: "EY T",
       reaches: true,
     });
-    // The whole guarantee of the two-step: a proposal the editor disagrees with
-    // costs nothing, so asking for one leaves the file byte for byte as it was.
     expect(supplement()).toBe(before);
   });
 

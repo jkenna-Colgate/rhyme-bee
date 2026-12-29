@@ -1,13 +1,3 @@
-/**
- * The add queue, which is the whole of what "costing nothing until Submit"
- * means in code: a `string[]` in the browser, and two pure functions over it.
- *
- * These are the assertions that hold the ticket's own promise — a word can be
- * queued, a word can be taken back out before it costs anything, and a word that
- * would waste a batch is refused at the moment it is typed rather than a whole
- * Submit later.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   MAX_QUEUED_WORDS,
@@ -17,7 +7,6 @@ import {
   unqueueAdd,
 } from "../src/editor/add.ts";
 
-/** Queue a run of words, asserting each one lands. */
 function queueAll(words: string[]): string[] {
   let queue: string[] = [];
   for (const word of words) {
@@ -55,11 +44,6 @@ describe("queueing a word", () => {
     expect(asked).toEqual({ ok: false, error: "bust is already queued." });
   });
 
-  /**
-   * A typo with a stray character in it would reach the endpoint, be refused
-   * there, and take the rest of the batch down with it. Refusing at the keypress
-   * is what keeps the promise that a mistake costs nothing.
-   */
   it("refuses anything that is not a word, in letters", () => {
     for (const typed of ["", "   ", "counter-thrust", "bust!", "b2st", "two words"]) {
       expect(queueAdd([], typed).ok).toBe(false);
@@ -67,7 +51,6 @@ describe("queueing a word", () => {
   });
 
   it("refuses the word past the cap, and says what to do instead", () => {
-    // Distinct words made of letters alone, since that is all the queue takes.
     const full = queueAll(Array.from({ length: MAX_QUEUED_WORDS }, (_, n) => "w" + "a".repeat(n + 1)));
     expect(full).toHaveLength(MAX_QUEUED_WORDS);
 
@@ -90,15 +73,6 @@ describe("taking a word back out", () => {
   });
 });
 
-/**
- * A queue is bound to one aim, and this is the assertion that the binding is
- * what stops a batch landing on a Rhyme Key nothing on screen named.
- *
- * There are two aims — a day, whose key the endpoint resolves from the date, and
- * a Rhyme Key a Candidate supplied outright (#178) — and `aimClash` is the one
- * rule that says which words may join which queue. `useAdder` gates queueing on
- * it and `AddQueueView` shuts the entry on it; both read this one function.
- */
 describe("what a queue is aimed at", () => {
   const monday = { kind: "day", date: "2026-08-10" } as const;
   const tuesday = { kind: "day", date: "2026-08-11" } as const;
@@ -114,22 +88,11 @@ describe("what a queue is aimed at", () => {
     expect(aimClash(monday, monday)).toBeNull();
   });
 
-  /**
-   * An empty queue is aimed at nothing, which is what lets an editor who has just
-   * submitted — or emptied the queue by hand — start a fresh one wherever they
-   * are, rather than being sent back to a day they have finished with.
-   */
   it("takes anything when the queue is aimed at nothing", () => {
     expect(aimClash(null, tuesday)).toBeNull();
     expect(aimClash(null, docked)).toBeNull();
   });
 
-  /**
-   * The two aims do not mix. A word typed on a day cannot join a batch raised
-   * from the Candidate Queue, and the sentence names the key it is aimed at
-   * rather than a date, because there may be no date — most Candidates belong to
-   * no scheduled day at all.
-   */
   it("refuses a typed word against a queue raised from the Candidate Queue", () => {
     const clash = aimClash(docked, monday);
     expect(clash).not.toBeNull();
@@ -142,13 +105,6 @@ describe("what a queue is aimed at", () => {
   });
 });
 
-/**
- * Submit asks a narrower question than queueing does. What stops a day-aimed
- * queue being submitted from another day is not that the aim would be wrong —
- * the aim travels with the request — but that the answer re-reads the day it
- * wrote to and would replace the screen with a day the editor was not looking
- * at. A key-aimed queue re-reads nothing of the sort, so nothing holds it.
- */
 describe("when a queue may be submitted", () => {
   const monday = "2026-08-10";
   const tuesday = "2026-08-11";
@@ -167,13 +123,6 @@ describe("when a queue may be submitted", () => {
     expect(aimHeldFor(null, tuesday)).toBeNull();
   });
 
-  /**
-   * The property that makes the one-gesture add reach the whole queue. Most
-   * Candidates belong to no scheduled day, so a Submit gate that asked which day
-   * they were on could only ever answer "not this one" — the words would be
-   * queueable and never submittable, which is the failure #178's first
-   * acceptance criterion is about.
-   */
   it("holds a queue raised from the Candidate Queue on no day at all", () => {
     expect(aimHeldFor({ kind: "key", rhymeKey: "AA K T" }, monday)).toBeNull();
     expect(aimHeldFor({ kind: "key", rhymeKey: "AA K T" }, tuesday)).toBeNull();

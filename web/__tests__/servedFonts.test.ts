@@ -1,9 +1,3 @@
-/**
- * Which of a build's files the shared Rank pages are set in (#329). The pages are
- * written outside the bundle, so nothing but this keeps the names they use and
- * the files that ship the same.
- */
-
 import { Resvg } from "@resvg/resvg-js";
 import { describe, expect, it } from "vitest";
 import { pageFonts, RASTER_FONT_FILES } from "../servedFonts.ts";

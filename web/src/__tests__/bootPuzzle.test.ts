@@ -1,18 +1,3 @@
-/**
- * Boot policy: which Puzzle a player opens, and why. Extracted out of
- * `PuzzleView` (#124), which had grown the whole decision in place — the Daily
- * Puzzle for the player's own local date, falling back to Free Play when the
- * schedule has nothing for that date or disagrees with the built index. The
- * Tutorial that used to precede both is switched off for the playtest (#130),
- * so these assert the policy with it off *and* that it is still there to switch
- * back on.
- *
- * The fixture index (`makeTestIndex`) stands in for the built Rhyme Index; a
- * hand-built `Schedule` stands in for the committed artifact, so every branch
- * of the decision table is reachable without depending on which real dates
- * `data/schedule.json` happens to cover.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { playableSeeds } from "../../../src/curation.ts";
@@ -31,7 +16,6 @@ const pool = playableSeeds(index, { min: 1, max: 100 });
 const SCHEDULED_DATE = "2026-01-01";
 const UNSCHEDULED_DATE = "2099-01-01";
 
-/** A schedule whose one day is pinnable against the fixture index. */
 const schedule = parseSchedule({
   startDate: SCHEDULED_DATE,
   days: [
@@ -47,8 +31,6 @@ const schedule = parseSchedule({
   ],
 }) as Schedule;
 
-/** A schedule whose one day names a Seed the fixture index does not carry —
- * the schedule/index disagreement `dailyPuzzle` must fall back from. */
 const mismatchedSchedule = parseSchedule({
   startDate: SCHEDULED_DATE,
   days: [
@@ -84,7 +66,6 @@ describe("dailyPuzzle", () => {
   });
 
   it("carries the calendar date on a lap past the first, so two laps stay two Sessions (#257)", () => {
-    // One week, Thursday 2026-01-01 onward, looping from its first day.
     const week = Array.from({ length: 7 }, (_, i) => ({
       date: `2026-01-0${i + 1}`,
       weekday: (["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"] as const)[i],
@@ -133,15 +114,8 @@ describe("freePlayPuzzle", () => {
 });
 
 describe("openingPuzzle: the boot decision table", () => {
-  // `daily` is resolved once by the caller (mirroring `PuzzleView`, which
-  // needs the same answer again for the "Today's Puzzle" control) and handed
-  // in already computed — `dailyPuzzle`'s own tests above cover how it gets
-  // resolved from a schedule and a date.
   const scheduledDaily = dailyPuzzle(index, schedule, SCHEDULED_DATE);
 
-  // The Tutorial is switched off for the playtest (#130), so the first-visit
-  // flag no longer changes which Puzzle opens — the four cases below are two
-  // cases played twice. That is the assertion: `firstVisit` is inert.
   it("a first ever visit gets the Daily Puzzle, not the Tutorial", () => {
     expect(openingPuzzle(index, pool, scheduledDaily, true)).toEqual({
       kind: "daily",
@@ -179,8 +153,6 @@ describe("openingPuzzle: the boot decision table", () => {
     }
   });
 
-  // The Tutorial is dormant, not deleted: it stays buildable so that flipping
-  // the one constant back brings it home rather than starting a rewrite.
   it("keeps the Tutorial itself intact behind the constant", () => {
     expect(tutorialPuzzle(index).kind).toBe("tutorial");
   });

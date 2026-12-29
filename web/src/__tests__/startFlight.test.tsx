@@ -17,7 +17,6 @@ let now = 0;
 let frames = new Map<number, FrameRequestCallback>();
 let lastFrame = 0;
 
-/** Moves the clock on, a frame at a time, as a browser would. */
 function advance(ms: number) {
   const end = now + ms;
   act(() => {
@@ -48,7 +47,6 @@ const answerBox = () => document.querySelector<HTMLInputElement>(".entry__input"
 const flight = () => document.querySelector(".flight");
 const seedWord = () => document.querySelector(".seed__word .visually-hidden")!.textContent;
 
-/** What is left on the page that the flight put there. */
 function leftovers(): string[] {
   const styled = [...document.querySelectorAll<HTMLElement>(".shell [style]")].filter(
     (element) => element.style.opacity || element.style.visibility || element.style.top || element.style.transform,

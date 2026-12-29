@@ -1,10 +1,4 @@
-/**
- * The sending rule for Session Records (ADR-0019, #230): on load and when the
- * page is hidden, send every stored Daily Puzzle Session that is new or has
- * grown since it was last sent. Tested through the sender's own interface, with
- * an in-memory store standing in for `localStorage` and a stand-in route in
- * place of the network.
- */
+// The sending rule for Session Records (ADR-0019).
 
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
@@ -32,7 +26,6 @@ function memoryStorage(): RecordStorage & { map: Map<string, string> } {
   };
 }
 
-/** Store a Daily Puzzle Session the way `usePuzzleSession` does. */
 function store(storage: RecordStorage, date: string, submissions: string[], ended = false): void {
   let session = Session.start(index, index.pinSeed("ate"));
   for (const word of submissions) session = session.submit(word).session;
@@ -40,10 +33,6 @@ function store(storage: RecordStorage, date: string, submissions: string[], ende
   storage.set(snapshotKey(date), snapshot({ session, submissions }, { date }));
 }
 
-/**
- * A stand-in route that keeps what it accepts by date and id, as the bucket
- * does, and accepts at most `budget` requests before refusing like the limiter.
- */
 function route(options: { budget?: number; down?: boolean } = {}) {
   const kept = new Map<string, SessionRecord>();
   const requests: { body: string; keepalive: boolean }[] = [];
@@ -230,7 +219,6 @@ describe("sending Session Records", () => {
 });
 
 describe("when the load's sends start", () => {
-  /** An idle queue the test runs by hand, standing in for `requestIdleCallback`. */
   function idleQueue() {
     const queued: (() => void)[] = [];
     return {
@@ -239,7 +227,6 @@ describe("when the load's sends start", () => {
     };
   }
 
-  /** Whether a promise has settled, after letting every pending callback run. */
   async function settled(promise: Promise<unknown>): Promise<boolean> {
     let done = false;
     void promise.then(() => (done = true));

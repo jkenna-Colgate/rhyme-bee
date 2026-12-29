@@ -1,25 +1,3 @@
-/**
- * The socket ceremony the five dev-only editor routes share, tested once
- * instead of five times.
- *
- * What is under test here is the part `web/editorRoute.ts` took over: the verb
- * check and its `Allow` header, the body cap, that `next()` is never called on
- * any path, and that a route always answers even when its own handler does not.
- * The per-route suites keep their own 405 *sentence* — the sentences differ and
- * saying what a route is for is the point of them — and keep everything about
- * the work each route does. Only the mechanism moved here.
- *
- * This is also the first test `web/editorTransport.ts` has ever had. Its
- * `readCappedBody` was covered five times over as a side effect of testing five
- * routes, which is coverage of a shared function by accident rather than on
- * purpose; the two 413 paths it distinguishes — the `Content-Length` claim and
- * the byte count that catches a claim that lied — are asserted below as its own
- * behaviour.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost.
- */
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ServerResponse } from "node:http";
 import type { Plugin } from "vite";
@@ -27,11 +5,6 @@ import { editorMiddleware, editorRoute, type EditorRouteSpec } from "../editorRo
 import { relayCause } from "../editorTransport.ts";
 import { callRoute as call } from "./routeCall.ts";
 
-
-/**
- * A route that records what reached it, so "the handler was never entered" is
- * asserted rather than inferred from the status code.
- */
 function route(overrides: Partial<EditorRouteSpec> = {}) {
   const reached: string[] = [];
   const spec: EditorRouteSpec = {
@@ -93,8 +66,6 @@ describe("the verb a route answers", () => {
   });
 
   it("reads a request with no method at all as a GET", async () => {
-    // Connect always sets one; the two-verb routes already took this reading,
-    // and a request with no method is not a request some other verb was meant by.
     const { middleware } = route();
     const answered = await call(middleware, { method: undefined });
 
@@ -131,8 +102,6 @@ describe("the body cap", () => {
   });
 
   it("refuses an oversize body that declared itself small", async () => {
-    // `Content-Length` is the sender's claim about the sender's own body, so
-    // the count is what actually holds the ceiling.
     const { middleware, reached } = route({ verbs: ["POST"] });
     const answered = await call(middleware, {
       method: "POST",
@@ -160,8 +129,6 @@ describe("the body cap", () => {
   });
 
   it("reads and discards the body of a GET, which is what the cap is there for", async () => {
-    // Day and status answer `GET` and use no body; the read is only ever the
-    // cap being enforced against a stream connect hands them regardless.
     const { middleware, reached } = route();
     const within = await call(middleware, { method: "GET", body: "x".repeat(8) });
     expect(within.status).toBe(200);
@@ -173,7 +140,6 @@ describe("the body cap", () => {
 });
 
 describe("a route that does not answer for itself", () => {
-  /** The backstop writes its cause here, so every test below reads it. */
   function console_() {
     return vi.spyOn(console, "error").mockImplementation(() => {});
   }
@@ -212,11 +178,6 @@ describe("a route that does not answer for itself", () => {
   });
 
   it("says nothing about the environment, which is what status withholds", async () => {
-    // The backstop is the one catch that does not know which route it caught
-    // for. Status's uncaught `porcelain` read arrives here, and its causes
-    // quote absolute paths and PATH lookups — the exact thing that route's 500
-    // exists to keep out of a response. A backstop that relayed would relay it
-    // from underneath the route that decided not to.
     const logged = console_();
     const cause = new Error(
       "spawn git ENOENT: no 'git' on PATH, running in /home/maintainer/rhyme-bee",
@@ -228,7 +189,6 @@ describe("a route that does not answer for itself", () => {
     expect(answered.body).not.toContain("PATH");
     expect(answered.body).not.toContain("/home/maintainer");
     expect(answered.body).not.toContain("git");
-    // Withheld from the reply, not thrown away: the maintainer reads it whole.
     expect(logged).toHaveBeenCalledWith(expect.stringContaining("/api/editor/example"), cause);
   });
 
@@ -246,14 +206,11 @@ describe("a route that does not answer for itself", () => {
 
     expect(answered.status).toBe(200);
     expect(JSON.parse(answered.body)).toEqual({ outcome: "day" });
-    // Nothing can be said on a socket that is already closed, so the console is
-    // the only trace this bug leaves — and it is not swallowed.
     expect(logged).toHaveBeenCalledWith(expect.any(String), cause);
   });
 });
 
 describe("relaying a cause", () => {
-  /** A response that only records, since `relayCause` is called outside a route. */
   function recorder() {
     const wrote: { status: number; body: string } = { status: 0, body: "" };
     const res = {
@@ -288,8 +245,6 @@ describe("relaying a cause", () => {
   });
 
   it("adds no remedy of its own, which is the whole reason it exists", async () => {
-    // The causes already name their file and their remedy. A second sentence
-    // guessing at one reads as two diagnoses of a single problem.
     const { res, wrote } = recorder();
     relayCause(res, "Could not add those words", new Error("data/supplement.txt is read-only."));
 
@@ -323,7 +278,6 @@ describe("the plugin the spec becomes", () => {
       middlewares: { use: (path: string, fn: unknown) => mounted.push([path, fn]) },
     };
 
-    // `configureServer` is the hook Vite calls, and only during `npm run dev`.
     await (plugin.configureServer as (s: unknown) => void)(server);
 
     expect(mounted).toHaveLength(1);

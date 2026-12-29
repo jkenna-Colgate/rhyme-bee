@@ -1,21 +1,3 @@
-/**
- * The Declines file's **file**, as opposed to its format: what happens when a
- * ruling is appended to whatever is already on disk.
- *
- * `src/declines.ts` owns the format and is tested there. What is tested here is
- * the round trip through a real file — serialise, append, parse — because that
- * is where a ruling can be lost, and lost *silently*: `parseDeclines` drops a
- * line it cannot read rather than throwing over it, so a row that fuses onto an
- * unterminated last line takes both rulings with it and nothing anywhere says
- * so. The editor simply finds the Candidates they declined still on the queue.
- *
- * That is the mirror of `demotionFile.test.ts`'s hazard, which is loud — a fused
- * demotion stops the index building — and it is a live one for the same reason:
- * there is no un-decline in the tool, so reversing a ruling is a hand edit, the
- * file is designed to be opened in an editor between two machine appends, and an
- * editor that trims the last newline is all it takes.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,13 +41,6 @@ describe("appending a Decline to the standing rulings", () => {
     ]);
   });
 
-  /**
-   * The hazard this suite exists for, and the reason it is worth a suite even
-   * though nothing here can stop a build. Fused, the two rulings read as one
-   * ruling for `docked` on a key no Candidate will ever be aimed at — so both
-   * are gone, no error is raised, and the only symptom is a queue that will not
-   * stay worked.
-   */
   it("repairs a missing trailing newline instead of fusing two rulings", () => {
     writeFileSync(path, "# already ruled on\ndocked AA K T");
 
@@ -77,13 +52,6 @@ describe("appending a Decline to the standing rulings", () => {
     ]);
   });
 
-  /**
-   * The same fusion one step nastier, and the one this file is *most* exposed
-   * to: the ruling itself records only that a Candidate was declined, so why it
-   * was is written as a hand gloss — which means an unterminated last line
-   * routinely ends inside a comment, and an entry appended after it is swallowed
-   * whole.
-   */
   it("does not append into the tail of a hand-written comment", () => {
     writeFileSync(path, "docked AA K T   # heard as a rhyme for `dock`; the reading is right");
 
@@ -123,11 +91,6 @@ describe("appending a Decline to the standing rulings", () => {
     expect(readFileSync(path, "utf8")).toBe("docked AA K T\n");
   });
 
-  /**
-   * The pair is the key, and it survives the file. Two rulings for one word
-   * against two Rhyme Keys are two rulings, and a file that collapsed them would
-   * hide a Candidate nobody had ruled on.
-   */
   it("keeps one word's two rulings apart, because the key is the pair", () => {
     appendDecline(path, { word: "docked", rhymeKey: "AA K T" });
     appendDecline(path, { word: "docked", rhymeKey: "AA K" });

@@ -1,18 +1,3 @@
-/**
- * The Decline gesture as a value: which of the three rulings writes which file,
- * what the editor is told before taking one, and which acts a Candidate's state
- * offers at all.
- *
- * All of it is pure and none of it is transport — the endpoint is
- * `editorDeclineEndpoint.test.ts`, the file is `declinesFile.test.ts`, the
- * format is `src/__tests__/declines.test.ts`. What is held to account here is
- * the part that would otherwise live only inside JSX, where nothing could reach
- * it: `showsDemotionReassurance` in `demote.ts` is the same split for the same
- * reason, and the Proper Noun warning is why it matters here — a sentence the
- * ticket requires the editor to read *before* they click is worth a test that
- * fails when it stops being said.
- */
-
 import { describe, expect, it } from "vitest";
 import { isOutstanding, type ReadCandidate } from "../../scripts/editorCandidates.ts";
 import { DEMOTION_REASONS } from "../../src/demotions.ts";
@@ -71,11 +56,6 @@ describe("the three rulings the gesture offers", () => {
     expect(DECLINE_CHOICES).toEqual([...DEMOTION_REASONS, "reason-is-correct"]);
   });
 
-  /**
-   * The ticket's central constraint: two of the three are the *existing* demote
-   * gesture and the third is the only one the new file records. Nothing here may
-   * ever write both.
-   */
   it("sends a Proper Noun and junk to the demotion list, and nothing else there", () => {
     expect(declineWrites("proper-noun")).toBe("demotion");
     expect(declineWrites("not-a-known-word")).toBe("demotion");
@@ -100,24 +80,11 @@ describe("the three rulings the gesture offers", () => {
 });
 
 describe("what the editor is told before taking a ruling", () => {
-  /**
-   * The warning the ticket names. A Candidate is one player's report about one
-   * Puzzle, and declining it as a Proper Noun takes the word's wordhood from
-   * every day — so the reach has to be on the button, not in the banner
-   * afterwards.
-   */
   it("says a Proper Noun decline takes the word's wordhood on every day", () => {
     expect(DECLINE_CONSEQUENCE["proper-noun"]).toContain("every day");
     expect(DECLINE_CONSEQUENCE["proper-noun"]).toContain("data/demotions.txt");
   });
 
-  /**
-   * The second half of what that ruling costs, and the half an editor would
-   * otherwise learn by watching the first act appear not to work.
-   * `gatherEvidence.isName` asks the names data, which a demotion does not
-   * change, so the card comes back reading `is-a-name` and clearing it takes a
-   * second Decline.
-   */
   it("says the Proper Noun decline leaves the Candidate on the queue", () => {
     expect(DECLINE_CONSEQUENCE["proper-noun"]).toContain("stays on the queue");
   });
@@ -127,10 +94,6 @@ describe("what the editor is told before taking a ruling", () => {
     expect(DECLINE_CONSEQUENCE["not-a-known-word"]).toContain("data/demotions.txt");
   });
 
-  /**
-   * And the opposite for the third, which is the whole reason the two files are
-   * two files: a demotion changes adjudication and a Decline changes nothing.
-   */
   it("says the already-correct decline writes the Declines file and nothing else", () => {
     expect(DECLINE_CONSEQUENCE["reason-is-correct"]).toContain("data/declines.txt");
     expect(DECLINE_CONSEQUENCE["reason-is-correct"]).not.toContain("data/demotions.txt");
@@ -150,8 +113,6 @@ describe("which acts a Candidate's state offers", () => {
   });
 
   it("offers no add where the engine already holds a reading", () => {
-    // A correction, which is #180's. An add here would write a second reading
-    // over a pronunciation nobody had approved replacing.
     expect(offersAdd(candidate("needs-correction"))).toBe(false);
     expect(offersAdd(candidate("resolved"))).toBe(false);
     expect(offersAdd(candidate("is-a-name"))).toBe(false);
@@ -159,17 +120,9 @@ describe("which acts a Candidate's state offers", () => {
   });
 
   it("offers no Candidate add on a listed pair, whose confirm is the line's own", () => {
-    // `confirmGesture` decides that one, so the card does not offer two adds.
     expect(offersAdd(candidate("unconfirmed-rhyme"))).toBe(false);
   });
 
-  /**
-   * The Decline is offered on `isOutstanding` directly — there is no predicate
-   * of its own for it, because there is nothing for one to decide. All three
-   * rulings are reachable from every outstanding state on purpose: a name the
-   * names data does not hold reads `addable` and is exactly the case the
-   * demotion list exists for, and any state can turn out to be junk.
-   */
   it("offers the Decline to every Candidate that still wants a ruling", () => {
     expect(isOutstanding(candidate("addable"))).toBe(true);
     expect(isOutstanding(candidate("needs-correction"))).toBe(true);

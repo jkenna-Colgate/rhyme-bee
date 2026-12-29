@@ -8,8 +8,7 @@ import { PuzzleView } from "../PuzzleView.tsx";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
 // The fixture index is too small for the shipped size band, so Free Play is given
-// the `ate` family alone: the next Puzzle has the same Seed Word in a new Session,
-// which is the case a key on the Seed Word would miss.
+// the `ate` family alone.
 vi.mock("../../../src/curation.ts", async (importOriginal) => {
   const curation = await importOriginal<typeof import("../../../src/curation.ts")>();
   return {
@@ -51,7 +50,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2000, 0, 1));
   localStorage.clear();
-  // Reduced motion, so the start tap opens the page with no flight to step through.
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
   const container = document.createElement("main");
   container.className = "shell";

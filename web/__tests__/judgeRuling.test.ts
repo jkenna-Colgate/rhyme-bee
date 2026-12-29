@@ -1,11 +1,3 @@
-/**
- * What the Editor's Pass shows of the Judge's work (#269): the sentence beside
- * a Candidate it ruled on, the suggested Demotion, the day's Unconfirmed
- * Rhymes, and the proposal a Confirm approves. The readout itself is
- * `scripts/__tests__/editorCandidates.test.ts`'s; this is what the browser
- * makes of it.
- */
-
 import { describe, expect, it } from "vitest";
 import type {
   CandidateQueueReadout,
@@ -122,12 +114,6 @@ describe("the day's Unconfirmed Rhymes", () => {
   });
 });
 
-/**
- * Which gesture confirms a line. The correction route answers
- * `nothing-to-correct` for a word with no reading without asking anyone, so a
- * Missing Reading with nothing proposed would be stuck on an ask; its confirm
- * is the add instead.
- */
 describe("how an Unconfirmed Rhyme is confirmed", () => {
   it("approves the Judge's reading when there is one, whatever the engine reads", () => {
     expect(confirmGesture(listed("clique", "IY K"))).toBe("approve");
@@ -143,10 +129,6 @@ describe("how an Unconfirmed Rhyme is confirmed", () => {
   });
 });
 
-/**
- * A Candidate on a listed pair reads `unconfirmed-rhyme` and carries the line,
- * so the pair is drawn on the Candidate's card and left off the day's list.
- */
 describe("a Candidate on a listed pair", () => {
   const line = listed("clique", "IY K");
   const appealed: ReadCandidate = { word: "clique", candidate: CAPTURED, judged: record(), state: "unconfirmed-rhyme", listed: line };

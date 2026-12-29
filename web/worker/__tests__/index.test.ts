@@ -1,9 +1,3 @@
-/**
- * The Worker's routing table. The one thing that must never regress is that
- * adding an endpoint cannot take the game down with it: everything but a known
- * path is the game, and goes to the assets untouched.
- */
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../index.ts";
 import { SHARE_PATH_PREFIX } from "../../src/share/shareTargets.ts";
@@ -86,13 +80,6 @@ describe("the deployed Worker", () => {
     expect(asked).toEqual([]);
   });
 
-  /**
-   * Share pages are named after the Ranks, and Ranks get renamed. A link that
-   * has already been sent cannot be edited, so the day a Rank is renamed every
-   * message carrying its URL must still land somewhere that explains the game
-   * (#196, #203). The asset that *does* exist is untouched: it never reaches
-   * this Worker at all in production, and must not be second-guessed here.
-   */
   describe("a share page the build never wrote", () => {
     it("falls through to the game's front page rather than a 404", async () => {
       const { env, asked } = envServing("the game", (pathname) => pathname === "/");
@@ -121,8 +108,6 @@ describe("the deployed Worker", () => {
         env,
       );
 
-      // A scraper that asked for an image and was handed HTML under a 200 caches
-      // a broken card, on a URL this design never changes.
       expect(response.status).toBe(404);
       expect(asked).toEqual([`${SHARE_PATH_PREFIX}beginner.png`]);
     });

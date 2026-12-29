@@ -1,13 +1,3 @@
-/**
- * What the front page gives to anything that links to it or files it away: a
- * link preview, a browser tab and a phone's home screen (#331).
- *
- * This builds the real `index.html`, because the tags are worth nothing in any
- * other form. A missing picture or a relative address has no symptom on the site
- * itself. It shows up in somebody else's message thread, and stays there, since
- * previews are cached. How the pictures look is judged by opening them.
- */
-
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,23 +31,19 @@ beforeAll(async () => {
   html = files.get("/index.html")!.toString("utf8");
 }, 60_000);
 
-/** The content of one meta tag, by whichever attribute names it. */
 function meta(name: string): string | undefined {
   return new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`).exec(html)?.[1];
 }
 
-/** The file a `<link>` of this kind points at. */
 function linked(rel: string): string | undefined {
   return new RegExp(`<link rel="${rel}"[^>]* href="([^"]*)"`).exec(html)?.[1];
 }
 
-/** Width and height as a PNG header states them. */
 function pngSize(png: Buffer): [number, number] {
   expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 }
 
-/** How solid each pixel of a picture is, from 0 for see-through to 255. */
 function alphas(png: Buffer): number[] {
   const [width, height] = pngSize(png);
   const picture =

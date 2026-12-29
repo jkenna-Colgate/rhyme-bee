@@ -1,23 +1,3 @@
-/**
- * The dev-only endpoint the Editor's Pass sets a word's Tier through. What a
- * verdict *means* is `src/tierOverride.ts` and what a re-tiered day looks like is
- * `web/__tests__/retier.test.ts`; what is tested here is the transport around
- * them — that every refusal writes nothing, and that a judgement that is
- * accepted reaches the file with the prevalence measured at that moment beside
- * it.
- *
- * The socket ceremony this route shares with the other four — the verb check,
- * the body cap, and that no path falls through — is `web/editorRoute.ts`'s and
- * is tested in `editorRoute.test.ts`. What stays here is this route's own 405
- * *sentence*, and every claim about what a refusal does to
- * `data/tier-overrides.csv`.
- *
- * `AGENTS.md` records that the Worker routes were tested despite a convention
- * calling transport untested, and that the convention lost;
- * `web/__tests__/editorDayEndpoint.test.ts` is the shape those tests took and
- * the shape these follow.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { Schedule } from "../../src/schedule.ts";
@@ -43,12 +23,6 @@ const SCHEDULE: Schedule = {
   ],
 };
 
-/**
- * Enough of a `RhymeIndex` for the endpoint: a day it can build, a lemma walk,
- * and a vocabulary to compute a judgement's reach over. Typed through `unknown`
- * for the reason the day endpoint's stub is — standing up a real index here
- * would test `buildPuzzle` rather than the transport.
- */
 function stubIndex(): RhymeIndex {
   return {
     pinSeed: (word: string, rhymeKey?: string) => ({ word, rhymeKey: rhymeKey ?? "EY T" }),
@@ -71,8 +45,6 @@ function stubIndex(): RhymeIndex {
   } as unknown as RhymeIndex;
 }
 
-
-/** The endpoint with the file replaced by an array, so nothing touches `data/`. */
 function endpoint(overrides: Partial<Parameters<typeof editorTierSpec>[0]> = {}) {
   const written: TierOverrideRow[] = [];
   let text = "";
@@ -163,11 +135,7 @@ describe("writing a judgement", () => {
     ]);
   });
 
-  /**
-   * ADR-0015: an empty `measured` means the word had no prevalence row at all —
-   * a lemmatiser coverage gap — which is a different population from a genuine
-   * disagreement with the data, and the file has to keep them apart.
-   */
+  // ADR-0015: an empty `measured` means the word had no prevalence row at all.
   it("records a word with no prevalence row as empty rather than as a number", async () => {
     const { handler, written } = endpoint();
     await call(handler, {
@@ -178,11 +146,6 @@ describe("writing a judgement", () => {
     expect(written[0]!.measured).toBeNull();
   });
 
-  /**
-   * The measured value is the word's *own* row, never the lemma's. `sedates` has
-   * no row and would tier on `sedate`'s 0.2 — but recording 0.2 against
-   * `sedates` would claim the data had measured a word it never saw.
-   */
   it("records the word's own row and never the lemma's it tiers on", async () => {
     const { handler, written } = endpoint();
     await call(handler, {
@@ -211,11 +174,6 @@ describe("writing a judgement", () => {
     ]);
   });
 
-  /**
-   * The lemma-family reach, which the maintainer has ruled accepted and which
-   * must not be a surprise. `sedates` has no prevalence row of its own, so it
-   * tiers on `sedate`'s — and moves with it.
-   */
   it("names the other words the judgement now governs", async () => {
     const { handler } = endpoint();
     const answered = await call(handler, {
@@ -263,8 +221,6 @@ describe("the editor's lock (#270)", () => {
   });
 
   it("keeps the word's lock when a verdict is picked without naming one", async () => {
-    // Picking a verdict is not unlocking: a re-pick on a locked word that dropped
-    // the lock would let the next run move the word the editor locked.
     const { handler, written } = endpoint();
     await call(handler, { ...post({ word: "sedate", verdict: "bonus", locked: true }) });
     const answered = await call(handler, { ...post({ word: "sedate", verdict: "answer-rare" }) });
@@ -304,8 +260,6 @@ describe("the editor's lock (#270)", () => {
 });
 
 describe("what the endpoint refuses, and writes nothing for", () => {
-  // The mechanism is `web/editorRoute.ts`'s and is tested there. The sentence
-  // is this route's own, and naming both verbs is how it says there is no third.
   it("answers anything but GET or POST with this route's own refusal", async () => {
     const { handler, written } = endpoint();
     for (const method of ["PUT", "DELETE", "PATCH"]) {
@@ -351,12 +305,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(written).toEqual([]);
   });
 
-  /**
-   * A judgement the file refused is a judgement that did not happen, and the
-   * screen must not show it as made. The failure is relayed whole for the reason
-   * the day endpoint relays its own: the reader is the maintainer, and the paths
-   * are their own.
-   */
   it("relays a file it could not write to, rather than reporting success", async () => {
     const { handler } = endpoint({
       append: () => {

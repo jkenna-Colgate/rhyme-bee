@@ -104,7 +104,6 @@ describe("resolveTitle", () => {
   });
 
   it("takes the derived title when no generated one is supplied at all", async () => {
-    // The deployed Worker's path: it has no titler, so it supplies none.
     const text = "the reveal ended my session without asking\nand I lost the rank";
     expect(await resolveTitle(text, async () => null)).toBe(deriveTitle(text));
   });
