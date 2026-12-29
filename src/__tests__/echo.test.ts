@@ -1,16 +1,8 @@
-/**
- * The Echo test (#315, ADR-0008 amended 2026-11-12): a Daily Puzzle with no
- * native Answer, more than half of whose Answers are derived from words in
- * other scheduled Puzzles. Small hand-built families throughout, so each
- * verdict can be read off the words in the test.
- */
-
 import { describe, expect, it } from "vitest";
 import { Derivation, IndexDataSource } from "../derivation.ts";
 import { derivedFrom, echoesIn, echoLines, testEcho, type EchoLexicon, type EchoPuzzle } from "../echo.ts";
 import { rhymeKeyOf, type Pronunciation } from "../phonology.ts";
 
-/** A lexicon over `readings`, every word in it holding wordhood. */
 function lexicon(readings: Record<string, string | string[]>): EchoLexicon {
   const pronunciations = new Map<string, Pronunciation[]>(
     Object.entries(readings).map(([w, r]) => [w, (Array.isArray(r) ? r : [r]).map((p) => p.split(" "))]),
@@ -78,9 +70,8 @@ describe("testEcho", () => {
     });
     const port = puzzle("2026-11-02", "port", "AO R T", ["fort", "sort"]);
     const bid = puzzle("2026-11-03", "bid", "IH D", ["kid", "lid"]);
-    // Two of five from `port` and two of five from `bid`: neither day alone is
-    // more than half, and together they are four in five. (The words are made
-    // to share a key here; the test reads the derivations, not the sounds.)
+    // Two of five from each day: neither alone is more than half, and together they are four in five. The
+    // words do not rhyme; only their derivations are read.
     const sordid = puzzle("2026-11-04", "sordid", "AO R D IH D", ["ported", "sorted", "kidded", "lidded", "chided"]);
     const test = testEcho(sordid, [port, bid], lex);
     expect(test.echo).toBe(true);
@@ -238,7 +229,6 @@ describe("echoLines", () => {
   });
 
   it("does not credit a change with an Echo that was there before it", () => {
-    // `air` swapped for another Seed Word on its own key: `airs` echoed it already.
     const before = echoesIn([air, airs], lex);
     const lines = echoLines(echoesIn([{ ...air, seedWord: "chair", answers: ["air", "stair"] }, airs], lex), {
       joining: ["2026-11-02"],

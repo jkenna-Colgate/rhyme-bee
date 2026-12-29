@@ -1,12 +1,3 @@
-/**
- * Slice: the review a person reads before signing off a schedule (ADR-0012).
- *
- * The gate is a human, which makes the summary they read load-bearing rather
- * than decorative — and it used to live inside a print loop in an untested
- * script. As values it can be asserted: the ramp per weekday, the short final
- * week, and the days flagged as worth reading first.
- */
-
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -22,7 +13,6 @@ import {
 
 const MONDAY = "2026-08-03";
 
-/** A pool of `count` families, Difficulty spread evenly over 0…1. */
 function pool(count: number, overrides: Partial<Reviewable>[] = []): Reviewable[] {
   return Array.from({ length: count }, (_, i) => ({
     rhymeKey: `K${String(i).padStart(3, "0")}`,
@@ -47,9 +37,6 @@ describe("the ramp", () => {
   });
 
   it("ramps monotonically Monday to Sunday across the dealt pool", () => {
-    // The deal cuts non-overlapping Difficulty bands, so this holds by
-    // construction — which is exactly why it is worth asserting: it is the one
-    // property the whole weekday scheme rests on.
     for (let i = 1; i < ramp.length; i++) {
       expect(ramp[i]!.min).toBeGreaterThan(ramp[i - 1]!.max);
     }
@@ -62,8 +49,6 @@ describe("the ramp", () => {
   });
 
   it("omits a weekday the pool never reaches", () => {
-    // Three families fill Monday, Tuesday and Wednesday and no more. A band
-    // with no members has no range, so it is absent rather than infinite.
     expect(review(3).ramp.map((b) => b.weekday)).toEqual(["Mon", "Tue", "Wed"]);
   });
 });
@@ -92,9 +77,6 @@ describe("the short final week", () => {
 });
 
 describe("the days flagged as worth reading first", () => {
-  // A Seed is shown *and spoken* to the player, so a representative that is not
-  // a recognisable word is the failure the review exists to catch. Three
-  // families, one tripping on each condition and one on neither.
   const { flagged } = review(3, [
     { representative: "ers", nativeCount: 20 }, // trips on length
     { representative: "beard", nativeCount: 2 }, // trips on native content
@@ -134,17 +116,6 @@ describe("the days flagged as worth reading first", () => {
   });
 });
 
-/**
- * The other half of ADR-0012: review binds the calendar, not what a Puzzle
- * contains. A rebuild can move a scheduled Seed's Answer count out of the size
- * band or shift its Difficulty off the weekday step it was dealt for, and the
- * Editor's Pass is what surfaces that the night before it ships.
- *
- * The bands come from the real committed artifact, as `schedule-dates.test.ts`
- * does — a drift check that agreed with a hand-written stand-in would be
- * checking days nobody plays. The drifted and un-drifted cases are constructed,
- * because they are about the arithmetic and not about any particular day.
- */
 describe("the drift check", () => {
   const artifact: unknown = JSON.parse(
     readFileSync(fileURLToPath(new URL("../../data/schedule.json", import.meta.url)), "utf8"),
@@ -154,7 +125,6 @@ describe("the drift check", () => {
   const monday = schedule.days.find((d) => d.weekday === "Mon")!;
   const mondayBand = bands.weekday.find((b) => b.weekday === "Mon")!;
 
-  /** The Puzzle a day was recorded as, so a test can move one figure at a time. */
   const asRecorded = (day = monday) => ({
     answerCount: day.answerCount,
     maxScore: 180,
@@ -224,9 +194,7 @@ describe("the drift check", () => {
   });
 
   it("does not call the artifact's own rounding a drift", () => {
-    // Difficulty is recorded to four decimal places, so a day sitting exactly on
-    // its band edge is half a step outside it as often as not. That is
-    // arithmetic, not a Puzzle that moved.
+    // Difficulty is recorded to four decimal places, so a day on its band's edge can be half a step outside it.
     const drift = checkDayDrift(
       monday,
       { ...asRecorded(), difficulty: mondayBand.min - 0.00004 },
@@ -236,9 +204,7 @@ describe("the drift check", () => {
   });
 
   it("still reports a day that has moved further than the rounding explains", () => {
-    // The slack is half a step of four-decimal rounding and no more: 6e-5 is
-    // outside anything `toFixed(4)` can account for, so it is a Puzzle that
-    // moved. A wider tolerance would swallow this.
+    // `toFixed(4)` moves a figure by at most 5e-5, so 6e-5 is a real move.
     for (const difficulty of [mondayBand.min - 0.00006, mondayBand.max + 0.00006]) {
       const drift = checkDayDrift(monday, { ...asRecorded(), difficulty }, bands);
       expect(drift.reasons).toEqual(["difficulty-out-of-band"]);
@@ -246,13 +212,8 @@ describe("the drift check", () => {
   });
 
   it("holds every committed day inside the bands it was dealt from, except the ones under the size band", () => {
-    // This is the baseline the check is read against: anything new in it is a
-    // real change. The re-sort of the weeks (#312) recorded each day's figures
-    // at the moved Answer line, where 42 days held fewer than the band's 20
-    // Answers; 39 still do, the other three being Echoes #316 replaced. #316
-    // drew its 31 replacements with the floor lowered to 14, and 23 of them
-    // hold 14 to 19. #307 accepts a day of 10 to 19, so every one of the 62 is
-    // outside on its Answer count alone, and none under 10.
+    // The 62 hold 10 to 19 Answers where the band asks for 20: 39 lost theirs when the Answer line moved, and
+    // 23 were drawn later with the floor at 14.
     const drifted = schedule.days
       .map((day) => checkDayDrift(day, asRecorded(day), bands))
       .filter((drift) => drift.drifted);
@@ -265,8 +226,6 @@ describe("the drift check", () => {
   });
 
   it("constrains only the size band when the artifact records no weekday for it", () => {
-    // A weekday the run never fills has no band to be outside of, so the day is
-    // reported with a null band rather than the check inventing one.
     const sunday = { ...monday, weekday: "Sun" as const };
     const drift = checkDayDrift(sunday, asRecorded(), { weekday: [], size: bands.size });
     expect(drift.weekdayBand).toBeNull();

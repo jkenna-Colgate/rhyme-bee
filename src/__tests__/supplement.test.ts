@@ -1,9 +1,3 @@
-/**
- * The committed supplement is the human override layer merged over the pinned
- * upstream inputs at build time (ADR-0009). It both adds missing words and
- * corrects upstream pronunciations, and its entries must survive a rebuild.
- */
-
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -61,23 +55,17 @@ describe("applySupplement", () => {
     const data = target({ names: ["hyundai"] });
     applySupplement("hyundai HH Y UH1 N D EY2", data);
 
-    // The pronunciation may be asserted, but wordhood is never granted to a name.
     expect(data.words.has("hyundai")).toBe(false);
   });
 });
 
 describe("a supplemented index adjudicates", () => {
   function indexWith(supplement: string): RhymeIndex {
-    // Through the composed build, so these are the verdicts a real build
-    // produces — the supplement runs after demotions and before coverage, and
-    // its readings reach the index via normalisation (ADR-0010).
     return makeTestIndex({ supplement });
   }
 
   it("accepts an added word, absent upstream, as a Bonus rhyme", () => {
-    // `skate` is in neither the fixture wordhood set nor its CMUdict — without
-    // the supplement it would be `not-a-known-word`. With a reading it rhymes
-    // with `gate` (EY T), and with no prevalence it tiers as a Bonus Word.
+    // `skate` has no wordhood, reading or prevalence row in the fixture.
     const index = indexWith("skate S K EY1 T");
     const verdict = index.adjudicate(index.pinSeed("gate"), "skate");
 
@@ -85,9 +73,7 @@ describe("a supplemented index adjudicates", () => {
   });
 
   it("overrides a reading rather than appending it — the old reading is gone", () => {
-    // The fixture's `tear` reads two ways: T IH1 R (rhymes with `beer`) and
-    // T EH1 R (rhymes with `care`). A correction to the single T EH1 R reading
-    // must replace both, so `tear` stops rhyming with `beer`.
+    // The fixture's `tear` reads T IH1 R, for `beer`, and T EH1 R, for `care`.
     const index = indexWith("tear T EH1 R");
 
     expect(index.adjudicate(index.pinSeed("care"), "tear").outcome).toBe("answer");
@@ -99,12 +85,8 @@ describe("a supplemented index adjudicates", () => {
 });
 
 describe("the hurricane correction (#96)", () => {
-  /**
-   * The upstream pair, reproduced. The second reading's `AH1 R` first syllable
-   * is a legitimate US variant; only its trailing `Z` is wrong, and that `Z`
-   * puts `hurricane` in the plural key `EY N Z`, where it is the lone native
-   * member (ADR-0008).
-   */
+  // Only the second reading's trailing Z is wrong: its AH1 R is a real US variant. The Z puts `hurricane` on
+  // the plural key `EY N Z`.
   const UPSTREAM: Pronunciation[] = [
     ["HH", "ER1", "AH0", "K", "EY2", "N"],
     ["HH", "AH1", "R", "AH0", "K", "EY2", "N", "Z"],
@@ -116,7 +98,7 @@ describe("the hurricane correction (#96)", () => {
     "hurricane(1) HH AH1 R AH0 K EY2 N",
   ].join("\n");
 
-  /** `cane` (EY N) and `planes` (EY N Z) — one key either side of the defect. */
+  /** `cane` is on `EY N` and `planes` on `EY N Z`. */
   const upstream: TestInputs = {
     pronunciations: [
       ["hurricane", UPSTREAM],
@@ -128,9 +110,6 @@ describe("the hurricane correction (#96)", () => {
   };
 
   it("serves hurricane as a rhyme for planes, until the supplement corrects it", () => {
-    // The defect itself, asserted so the fix cannot be mistaken for a test that
-    // was always green: the spurious reading is enough on its own, because a
-    // Submission rhymes if *any* of its Rhyme Keys matches (ADR-0001).
     const index = makeTestIndex(upstream);
 
     expect(index.adjudicate(index.pinSeed("planes"), "hurricane").outcome)
@@ -148,8 +127,6 @@ describe("the hurricane correction (#96)", () => {
   });
 
   it("keeps both readings — it removes the Z, it does not pick a first syllable", () => {
-    // The stage on its own: what the supplement did to the readings, before any
-    // later stage has had a chance to touch them.
     const data = makeTestData();
     data.pronunciations.set("hurricane", UPSTREAM);
     applySupplement(CORRECTION, data);
@@ -162,14 +139,8 @@ describe("the hurricane correction (#96)", () => {
 });
 
 describe("the -os plurals correction (#85)", () => {
-  /**
-   * Two representative upstream defects, reproduced. `burritos` reaches the
-   * `OW S` family (representative word `dose`) only via stress promotion — its
-   * bad reading is unstressed, `OW0 S`. `altos`'s bad reading is its *second*
-   * upstream reading, and it is already stressed (`OW2 S`), so it reaches
-   * `OW S` without any promotion at all — the case the issue's stress-promotion
-   * story doesn't cover, and why it is pinned separately from `burritos`.
-   */
+  // `burritos` reaches `dose`'s key only by stress promotion, its wrong S coming after OW0. `altos` has its
+  // wrong S in a second reading, already stressed (OW2 S), and needs no promotion.
   const BURRITOS_UPSTREAM: Pronunciation[] = [["B", "ER0", "IY1", "T", "OW0", "S"]];
   const ALTOS_UPSTREAM: Pronunciation[] = [
     ["AE1", "L", "T", "OW0", "Z"],
@@ -195,8 +166,6 @@ describe("the -os plurals correction (#85)", () => {
   };
 
   it("serves burritos and altos as rhymes for dose, until the supplement corrects them", () => {
-    // The defect itself, asserted so the fix cannot be mistaken for a test that
-    // was always green.
     const index = makeTestIndex(upstream);
     const dose = index.pinSeed("dose");
 
@@ -221,12 +190,7 @@ describe("the -os plurals correction (#85)", () => {
 });
 
 describe("the -ule family sweep (#71)", () => {
-  /**
-   * The six Answer-tier words from the 38-word `-ule` sweep, as
-   * `data/supplement.dict` carries them. All 38 were absent from CMUdict
-   * entirely (not a stress defect, a missing reading), so every Submission
-   * below is `not-a-known-word` until the supplement is applied.
-   */
+  /** As `data/supplement.dict` carries them. CMUdict has none of these words. */
   const ADDITIONS = [
     "macromolecule M AE2 K R OW0 M AA1 L AH0 K Y UW2 L",
     "globule G L AA1 B Y UW0 L",
@@ -234,8 +198,7 @@ describe("the -ule family sweep (#71)", () => {
     "reticule R EH1 T AH0 K Y UW0 L",
     "glandule G L AE1 N JH UW0 L",
     "ampoule AE1 M P UW2 L",
-    // A Bonus-tier word from the same sweep, carried with no prevalence
-    // override below — it should rhyme, but never outrank a Bonus verdict.
+    // `bascule` has no prevalence row below, so it is a Bonus Word.
     "bascule B AE1 S K Y UW0 L",
   ].join("\n");
 
@@ -245,9 +208,6 @@ describe("the -ule family sweep (#71)", () => {
 
   const upstream: TestInputs = {
     words: [...ANSWER_TIER, "bascule"],
-    // Above the fixture's KNOWNNESS_THRESHOLD (1.0), so each tiers as an
-    // Answer once it has a reading at all. `bascule` is deliberately absent
-    // here — it has wordhood but no prevalence, the ordinary Bonus default.
     prevalence: ANSWER_TIER.map((word): [string, number] => [word, 2.0]),
   };
 
@@ -280,8 +240,6 @@ describe("the -ule family sweep (#71)", () => {
   });
 
   it("leaves the chocolate/ate guardrail alone", () => {
-    // The addition touches only the `-ule` words; it must not perturb the
-    // guardrail ADR-0001 is built on.
     const index = makeTestIndex({ ...upstream, supplement: ADDITIONS });
 
     expect(index.adjudicate(index.pinSeed("ate"), "chocolate")).toMatchObject({
@@ -324,18 +282,15 @@ describe("the committed supplement", () => {
   });
 
   it("keeps anglos and altos to the reading count the fix claims (#85)", () => {
-    // `anglos`'s upstream second reading duplicates its first once the S is
-    // fixed, so it collapses to one; `altos`'s two readings stay genuinely
-    // distinct pronunciations, so both survive — the same shape the hurricane
-    // correction above is pinned on (`toHaveLength`, not just the tail phoneme).
+    // With its S corrected, `anglos`'s second reading is the same as its first. `altos`'s two differ in the
+    // first vowel.
     expect(entries.get("anglos")).toHaveLength(1);
     expect(entries.get("altos")).toHaveLength(2);
   });
 
   it("holds only ARPAbet: a stress digit on every vowel and on no consonant (#240)", () => {
-    // A malformed reading can still reach its Rhyme Key by luck, as `effaced`,
-    // `absume` and `kumkum` did, so nothing downstream notices it. The Batches
-    // now write this file unattended, which is the route a new one arrives by.
+    // A malformed reading can still reach its Rhyme Key by luck, as `effaced`'s did, and the Judge writes to
+    // this file with nobody reviewing it (ADR-0011).
     const CONSONANTS = new Set("B CH D DH F G HH JH K L M N NG P R S SH T TH V W Y Z ZH".split(" "));
     const wellFormed = (p: string) =>
       CONSONANTS.has(p) || (/^[A-Z]{2}[012]$/.test(p) && isVowelSound(p.slice(0, 2)));
@@ -386,20 +341,14 @@ describe("the committed supplement", () => {
 });
 
 describe("the hand-written readings of #253", () => {
-  /**
-   * Each ruled word as CMUdict writes it, beside a partner on the Rhyme Key the
-   * ruling sends it to. Built once without the committed supplement and once
-   * with it, so each row shows the defect and then the fix.
-   */
+  /** Each ruled word as CMUdict writes it, beside a word on the Rhyme Key the ruling gives it. */
   const UPSTREAM: [string, Pronunciation[]][] = [
-    // #232: the plain -s and -ed forms the one-syllable reading missed.
     ["dialed", [["D", "AY1", "AH0", "L", "D"]]],
     ["wild", [["W", "AY1", "L", "D"]]],
     ["fuels", [["F", "Y", "UW1", "AH0", "L", "Z"]]],
     ["mules", [["M", "Y", "UW1", "L", "Z"]]],
     ["royals", [["R", "OY1", "AH0", "L", "Z"]]],
     ["boils", [["B", "OY1", "L", "Z"]]],
-    // #232: three wrong source readings, and `gruel`.
     ["skier", [["S", "K", "AY1", "R"], ["S", "K", "IY1", "ER0"]]],
     ["freer", [["F", "R", "IY1", "ER0"]]],
     ["fire", [["F", "AY1", "ER0"]]],
@@ -408,7 +357,7 @@ describe("the hand-written readings of #253", () => {
     ["car", [["K", "AA1", "R"]]],
     ["gruel", [["G", "R", "UW1", "IH0", "L"]]],
     ["cool", [["K", "UW1", "L"]]],
-    // #233: a beat on the last syllable that CMUdict does not mark.
+    // CMUdict marks no beat on the last syllable of the ruled words.
     ["heretic", [["HH", "EH1", "R", "AH0", "T", "IH0", "K"]]],
     ["pyramid", [["P", "IH1", "R", "AH0", "M", "IH0", "D"]]],
     ["grid", [["G", "R", "IH1", "D"]]],
@@ -419,7 +368,7 @@ describe("the hand-written readings of #253", () => {
     ["lookup", [["L", "UH1", "K", "AH0", "P"]]],
     ["cup", [["K", "AH1", "P"]]],
     ["magic", [["M", "AE1", "JH", "IH0", "K"]]],
-    // `-ship` carries a beat (ruled 2026-10-28); `worship` is "WUR-shup".
+    // `-ship` carries a beat; `worship` is "WUR-shup".
     ["friendship", [["F", "R", "EH1", "N", "D", "SH", "IH0", "P"], ["F", "R", "EH1", "N", "SH", "IH0", "P"]]],
     ["hardship", [["HH", "AA1", "R", "D", "SH", "IH0", "P"]]],
     ["amidships", [["AH0", "M", "IH1", "D", "SH", "IH0", "P", "S"]]],
@@ -476,7 +425,6 @@ describe("the hand-written readings of #253", () => {
     expect(before.rhymeKeysOf("friendship")).not.toContain("IH P");
     for (const word of ["friendship", "hardship"]) expect(after.rhymeKeysOf(word)).toEqual(["IH P"]);
     expect(after.rhymeKeysOf("amidships")).toEqual(["IH P S"]);
-    // Both of friendship's readings, with and without the D, carry the beat.
     const friendship = after.readingsOf("friendship").map((r) => r.pronunciation.join(" "));
     expect(friendship).toHaveLength(2);
     for (const reading of friendship) expect(reading).toMatch(/SH IH2 P$/);
@@ -485,24 +433,20 @@ describe("the hand-written readings of #253", () => {
   });
 
   it("leaves a last syllable said with no beat unscored", () => {
-    // Out of scope by the ruling: `magic` is a Weak Rhyme for `trick`, never an Answer.
+    // `magic` is a Weak Rhyme for `trick`, never an Answer.
     expect(after.adjudicate(after.pinSeed("trick"), "magic").outcome).not.toBe("answer");
   });
 });
 
 describe("the stray final stress of #284", () => {
-  /**
-   * CMUdict marks the unstressed final "-ee" of these words IY2, which gives
-   * them the bare Rhyme Key IY. Built once without the committed supplement and
-   * once with it, as #253's rows are.
-   */
+  /** CMUdict marks the unstressed final "-ee" of these words IY2, which gives them the bare Rhyme Key IY. */
   const UPSTREAM: [string, Pronunciation[]][] = [
     ["thirty", [["TH", "ER1", "D", "IY2"], ["TH", "ER1", "T", "IY2"]]],
     ["dirty", [["D", "ER1", "T", "IY0"]]],
     ["apology", [["AH0", "P", "AA1", "L", "AH0", "JH", "IY2"]]],
     ["geology", [["JH", "IY0", "AA1", "L", "AH0", "JH", "IY0"]]],
     ["companies", [["K", "AH1", "M", "P", "AH0", "N", "IY2", "Z"]]],
-    // Ruled said with a beat at the end, so no line is written for it.
+    // Ruled said with a beat at the end, so the supplement has no line for it.
     ["bumblebee", [["B", "AH1", "M", "B", "AH0", "L", "B", "IY2"]]],
     ["tree", [["T", "R", "IY1"]]],
     ["trees", [["T", "R", "IY1", "Z"]]],
@@ -543,12 +487,7 @@ describe("the stray final stress of #284", () => {
 });
 
 describe("the weak endings stress promotion stressed (#298)", () => {
-  /**
-   * CMUdict writes these endings with a full vowel, unstressed, and stress
-   * promotion stresses it: `gutless` scored for `chess` and `comment` for
-   * `event`. Built once without the committed supplement and once with it, as
-   * #284's rows are.
-   */
+  /** CMUdict writes these endings with a full, unstressed vowel, and stress promotion stresses it. */
   const UPSTREAM: [string, Pronunciation[]][] = [
     ["gutless", [["G", "AH1", "T", "L", "EH0", "S"]]],
     ["thankfulness", [["TH", "AE1", "NG", "K", "F", "AH0", "L", "N", "EH0", "S"]]],
@@ -578,7 +517,7 @@ describe("the weak endings stress promotion stressed (#298)", () => {
         ["D", "AA1", "R", "N", "EH0", "S", "T"],
       ],
     ],
-    // Ruled right, or said with a beat on the ending, so no line is written.
+    // Ruled right, or said with a beat on the ending, so the supplement has no line for them.
     ["empress", [["EH1", "M", "P", "R", "EH0", "S"]]],
     ["portent", [["P", "AO1", "R", "T", "EH0", "N", "T"]]],
     ["foment", [["F", "OW1", "M", "EH0", "N", "T"]]],

@@ -1,8 +1,3 @@
-/**
- * The pipeline parsers turn pinned raw inputs into index data. Tested on small
- * inline samples so they need no committed data files.
- */
-
 import { describe, expect, it } from "vitest";
 import { parsePrevalenceCsv, parseWordList } from "../pipeline.ts";
 

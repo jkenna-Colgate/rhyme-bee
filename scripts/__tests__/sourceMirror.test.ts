@@ -1,11 +1,3 @@
-/**
- * The source mirror's checksum check (#272): the laptop build and the CI fetch
- * refuse to use a source file whose bytes are not the ones committed.
- *
- * Expected digests are the published SHA-256 test vectors (FIPS 180-2), not
- * values recomputed the way the module computes them.
- */
-
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +13,7 @@ import {
   withChecksum,
 } from "../sourceMirror.ts";
 
-/** SHA-256 of the three bytes `abc`. */
+/** SHA-256 of `abc`, from the published test vectors (FIPS 180-2). */
 const ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 /** SHA-256 of no bytes at all. */
 const EMPTY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
@@ -31,7 +23,6 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** A `data/` directory holding the given files. */
 function dataDir(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), "source-mirror-"));
   dirs.push(dir);
@@ -116,8 +107,6 @@ describe("the fetch", () => {
   };
 
   it("writes the four index sources from the mirror's prefix when every one matches, and nothing else", async () => {
-    // CI fetches before every deploy and monthly run, and builds from the four
-    // alone: it must not need, or download, the Wiktionary extract.
     const dir = dataDir({ "sources.sha256": PINNED });
     const { asked, download } = mirror({
       "sources/cmudict.dict": "abc",

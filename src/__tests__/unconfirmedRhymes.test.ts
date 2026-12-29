@@ -1,13 +1,3 @@
-/**
- * The Unconfirmed Rhyme list (#259): a word the Judge ruled a Rhyme on one
- * Rhyme Key, accepted there without Points until the Editor's Pass confirms or
- * Declines it (GLOSSARY.md, ADR-0017 amended).
- *
- * Played through the session over a fixture built by the shipped build call, so
- * every case asserts what a player would see: the verdict, the Points, the
- * Score, and the Reveal.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import { checkContinuity } from "../continuity.ts";
@@ -50,8 +40,7 @@ function play(seed: string, word: string, list: string) {
 
 describe("an Unconfirmed Rhyme, played", () => {
   it("is accepted without Points on its Rhyme Key, counted as a Bonus Word", () => {
-    // `hat` is /AE T/: the engine holds a reading that misses `ate`'s key, so
-    // this is the Overrule shape.
+    // `hat` is /AE T/, so the game holds a reading that misses `ate`'s key: an Overrule.
     const { context, state, result } = play("ate", "hat", line({}));
 
     expect(result.verdict.outcome).toBe("unconfirmed");
@@ -61,7 +50,6 @@ describe("an Unconfirmed Rhyme, played", () => {
   });
 
   it("is rejected as today on another Rhyme Key", () => {
-    // `hat` listed for `ate` is nothing for `bed`.
     const { result } = play("bed", "hat", line({}));
 
     expect(result.verdict).toMatchObject({ outcome: "rejected", reason: "does-not-rhyme" });
@@ -72,7 +60,7 @@ describe("an Unconfirmed Rhyme, played", () => {
   });
 
   it("accepts a word the game holds no reading for, the Missing Reading shape", () => {
-    // `grates` has wordhood and no reading, so today it is not a known word.
+    // `grates` has wordhood and no reading.
     expect(play("ate", "grates", "").result.verdict).toMatchObject({ reason: "not-a-known-word" });
 
     const listed = play("ate", "grates", line({ word: "grates", ruling: "missing-reading", confidence: "medium" }));
@@ -86,7 +74,6 @@ describe("an Unconfirmed Rhyme, played", () => {
   });
 
   it("gives way to a Demotion, whose reason the player receives", () => {
-    // A Demotion is the editor's ruling and a line is the Judge's.
     const junk = makeTestIndex({ demotions: "hat not-a-known-word\n", unconfirmedRhymes: line({}) });
     expect(junk.adjudicate(junk.pinSeed("ate"), "hat")).toMatchObject({ reason: "not-a-known-word" });
 
@@ -95,8 +82,7 @@ describe("an Unconfirmed Rhyme, played", () => {
   });
 
   it("accepts a word outside the word list that no Demotion names", () => {
-    // `zate` has no wordhood and no reading: a Missing Reading the Judge
-    // vouched for as a word.
+    // `zate` has no wordhood and no reading.
     const { result } = play("ate", "zate", line({ word: "zate", ruling: "missing-reading", confidence: "medium" }));
 
     expect(result.verdict.outcome).toBe("unconfirmed");
@@ -137,8 +123,6 @@ describe("the Unconfirmed Rhyme list, at index build", () => {
   }
 
   it("drops a line whose word now rhymes on its key by itself, and says so", () => {
-    // Confirming a line is the ordinary add, which gives `eight` the reading
-    // that reaches the key; the line is then stale.
     const { data, unconfirmed } = build(line({}) + line({ word: "eight" }));
 
     expect(unconfirmed.stale.map((entry) => entry.word)).toEqual(["eight"]);
@@ -186,7 +170,6 @@ describe("Seed Words and Unconfirmed Rhymes, kept apart", () => {
     const family = ["ate", "eight", "late"];
     expect(chooseRepresentative(family, makeTestIndex(), "EY T")).toBe("ate");
 
-    // `ate` listed for `hat`'s key loses its family's Seed Word to the next best.
     const listed = makeTestIndex({ unconfirmedRhymes: line({ word: "ate", rhymeKey: "AE T" }) });
     expect(chooseRepresentative(family, listed, "EY T")).toBe("late");
   });

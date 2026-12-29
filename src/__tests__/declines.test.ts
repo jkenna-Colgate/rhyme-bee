@@ -1,14 +1,3 @@
-/**
- * The Declines file's format: the one thing an editor's ruling on a Candidate
- * writes, keyed on the word and the Rhyme Key together (#176).
- *
- * Follows `demotions.test.ts` as prior art — round-tripping, comments and
- * blanks, the lookup — and departs from it in one place on purpose: a malformed
- * line here is dropped rather than thrown over, because a Decline changes no
- * verdict and refusing to read the file would cost every standing ruling to
- * spare one typo.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   declineKey,
@@ -58,10 +47,10 @@ describe("the Declines format", () => {
 
   it("drops a malformed line rather than throwing over the whole file", () => {
     const text = [
-      "docked",              // no key at all
-      "docked aa k t",       // not a Rhyme Key
-      "docked AA K T",       // the one good line
-      "docked 42",           // not a Rhyme Key either
+      "docked",
+      "docked aa k t",
+      "docked AA K T",
+      "docked 42",
     ].join("\n");
 
     expect(parseDeclines(text)).toEqual([{ word: "docked", rhymeKey: "AA K T" }]);
@@ -72,13 +61,6 @@ describe("the Declines format", () => {
   });
 });
 
-/**
- * The parser's own test for a Rhyme Key, exported so the write route
- * (`web/editorDeclineRequest.ts`) refuses exactly what the parser would drop. A
- * ruling the route accepted and the parser then dropped would be one the editor
- * watched land and that never came back — silently, since a malformed line here
- * is dropped rather than thrown over.
- */
 describe("what is spelled like a Rhyme Key", () => {
   it("takes space-separated ARPABET with the stress digits stripped", () => {
     expect(isRhymeKeyShape("AA K T")).toBe(true);

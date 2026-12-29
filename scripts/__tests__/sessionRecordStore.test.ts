@@ -1,9 +1,3 @@
-/**
- * Where pulled Session Records are kept on the maintainer's machine, and which
- * of the bucket's objects a pull must fetch (ADR-0019, #230). The network half,
- * `pull-session-records.ts`, is thin and untested, as `pull-appeals.ts` is.
- */
-
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,8 +42,7 @@ describe("which records a pull fetches", () => {
   });
 
   it("fetches again a held record whose date some player may still be playing", () => {
-    // A date is still being played somewhere until it is over in every time
-    // zone, so a record for today or yesterday may have grown since.
+    // A date is still being played somewhere until it is over in every time zone.
     expect(keysToFetch(keys, new Set(keys), today)).toEqual(keys.slice(0, 2));
   });
 

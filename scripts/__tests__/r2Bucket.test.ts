@@ -1,14 +1,3 @@
-/**
- * Signing and listing are the two places the pull can fail without saying
- * anything useful: a byte wrong in the canonical request is an opaque
- * `SignatureDoesNotMatch`, and a listing parsed loosely quietly returns fewer
- * keys than the bucket holds. Both are pure, so both are pinned here.
- *
- * The expected signature is a golden value computed independently (a separate
- * SigV4 implementation over the same inputs), not a value this module produced.
- * A test that re-derived it the way the code does would agree with any bug.
- */
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { R2Credentials } from "../appealPull.ts";
 import { listObjects, parseListing, signGet, uriEncode } from "../r2Bucket.ts";
@@ -153,12 +142,8 @@ describe("reading a listing", () => {
   });
 });
 
-/**
- * The one place the network is stubbed. A SigV4 signature names a host, so a
- * redirect can only ever lead somewhere the credentials were not signed for —
- * following one would be the request leaving the destination this module fixes
- * by construction, carrying an `Authorization` header with it.
- */
+// A signature is for one host, so following a redirect would carry the `Authorization` header somewhere
+// it was not signed for.
 describe("fetching, which follows nothing", () => {
   afterEach(() => vi.unstubAllGlobals());
 

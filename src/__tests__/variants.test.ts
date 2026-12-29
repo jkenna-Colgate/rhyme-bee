@@ -1,9 +1,3 @@
-/**
- * Slice: variant pronunciations and asymmetric matching. A Submission rhymes if
- * *any* of its Rhyme Keys matches; the Seed Word is pinned to exactly one. The
- * accepted verdict reports the reading that justified it, not an alternate.
- */
-
 import { describe, expect, it } from "vitest";
 import { isTiered } from "../verdict.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
@@ -34,17 +28,12 @@ describe("pinning a Seed Word", () => {
   });
 
   it("refuses an explicit key that is not one of the word's Rhyme Keys", () => {
-    // A mistyped key would otherwise silently build an incoherent Puzzle.
     expect(() => index.pinSeed("ate", "IH R")).toThrow(/not one of its Rhyme Keys/);
   });
 });
 
 describe("a Seed is never pinned to a generated variant (#75)", () => {
-  // `gruel` (syllabic-consonant, issue #74) and `module` (stress-promotion,
-  // issue #73) each carry one dictionary reading and one normalisation
-  // appended alongside it, so each is ambiguous the same way `tear` is — but
-  // only one of the two keys was ever actually transcribed. ADR-0002 makes the
-  // Seed's spoken audio load-bearing, so pinning must never land on the other.
+  // `gruel` and `module` each have one dictionary reading and one Normalisation appended.
 
   it("pins `gruel` to its dictionary reading", () => {
     expect(index.pinSeed("gruel", "UW AH L").rhymeKey).toBe("UW AH L");
@@ -63,8 +52,6 @@ describe("a Seed is never pinned to a generated variant (#75)", () => {
   });
 
   it("still lets `gruel` and `module` rhyme wherever they are Submissions, not Seeds", () => {
-    // The restriction is on the Seed's pronunciation choice only — adjudication
-    // for every other Submission is unchanged.
     const cool = index.pinSeed("cool", "UW L");
     expect(index.adjudicate(cool, "gruel").outcome).toBe("answer");
     expect(index.adjudicate(cool, "module").outcome).toBe("answer");
@@ -86,7 +73,6 @@ describe("asymmetric matching", () => {
   it("accepts read for bed on the strength of its second pronunciation", () => {
     const verdict = index.adjudicate(index.pinSeed("bed"), "read");
     expect(verdict.outcome).toBe("answer");
-    // The reported reading is R EH1 D, the one that matched — not R IY1 D.
     if (isTiered(verdict)) expect(verdict.pronunciation).toEqual(["R", "EH1", "D"]);
   });
 

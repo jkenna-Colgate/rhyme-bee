@@ -1,9 +1,3 @@
-/**
- * The rules of #232 by machine (#250): the labelling tool that decides the pairs
- * a person need not rule on. Worked examples from #232 and the prototype's own
- * labels, on a hand-written lexicon.
- */
-
 import { describe, expect, it } from "vitest";
 import { decide, type RulesLexicon } from "../judgeRules.ts";
 

@@ -1,8 +1,3 @@
-/**
- * Appending a Normalisation Exception to its file (#323): the line the build
- * reads back, after whatever the maintainer wrote there by hand.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

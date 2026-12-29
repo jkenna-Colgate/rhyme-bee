@@ -1,18 +1,3 @@
-/**
- * Slice: correcting a reading the engine already holds (#180). The proposal, the
- * replace-versus-join write, and the recheck that follows the union of the
- * word's Rhyme Keys before and after.
- *
- * Built the way `editorAdd.test.ts` is, because it is the same seam: the
- * pinned-source context is assembled by hand rather than read off `data/`, and
- * the agent is a stub rather than a subprocess. What is new here is the second
- * half — the write and the rebuild — which is driven over a temp file and two
- * fixture indexes, the second built with the correction's own lines merged in.
- * That is what makes "a word corrected by join is accepted on either
- * pronunciation" an assertion against the *real* parser and the real
- * adjudication rather than a comment claiming they were not modified.
- */
-
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,9 +33,8 @@ function context(overrides: {
 
 const TARGET: RhymeKey = "EY T";
 
-// `cat` is the correction case: the engine reads it, and not on the target.
-// `gate` already reaches the target, and `gleeb` has no reading at all — the two
-// cases that are *not* corrections.
+// `cat` is read, but not on the target: the correction case. `gate` already reaches it, and `gleeb` has
+// no reading.
 const ctx = context({
   pronunciations: [
     ["cat", [["K", "AE1", "T"]]],
@@ -59,7 +43,6 @@ const ctx = context({
   words: ["cat", "gate"],
 });
 
-/** Never called for a word `proposeCorrection` must not reach an agent for. */
 const unreachable = vi.fn(async ({ word }: WordEvidence): Promise<Pronunciation | null> => {
   throw new Error(`agent should not have been asked about "${word}"`);
 });
@@ -93,8 +76,6 @@ describe("proposeCorrection", () => {
   });
 
   it("reports a proposal that misses the target rather than refusing it", async () => {
-    // The honest reading: the player was wrong, and this is what the word really
-    // sounds like. Approving it is the Decline, and it is the same value.
     const author = vi.fn(async () => ["K", "AA1", "T"] as Pronunciation);
     const outcome = await proposeCorrection("cat", TARGET, ctx, author);
     expect(outcome).toMatchObject({
@@ -191,17 +172,6 @@ describe("what replace and join write", () => {
   });
 });
 
-/**
- * The acceptance criterion, asserted against the shipped build rather than
- * described: the lines a join writes go into `makeTestIndex`'s supplement, which
- * runs the same four stages `npm run build:index` runs, and the word comes back
- * in **both** Puzzles.
- *
- * Nothing here reaches past the index's own interface. If `parseCmudict`'s
- * alternate merge or `applySupplement` had been modified to make this pass, the
- * replace case below would have stopped passing in the same breath — which is
- * why both are asserted and not only the interesting one.
- */
 describe("a word corrected by join, through a real build", () => {
   const joined = makeTestIndex({
     supplement: correctionLines({
@@ -246,7 +216,6 @@ describe("a word corrected by join, through a real build", () => {
 });
 
 describe("a replace that keeps several readings, through a real build (#292)", () => {
-  // `environmental` keeps its two readings with the t; the two without go.
   const kept = makeTestIndex({
     supplement: correctionLines({
       word: "environmental",
@@ -300,7 +269,7 @@ describe("the days a correction is rechecked over", () => {
       "2026-09-08",
       "2026-09-02",
     ]);
-    // A Schedule that does not loop plays a past day never again.
+    // This one does not loop, so a past day is never played again.
     expect(daysOnKeys(week, ["EY T", "AE T"], "2026-09-02").map((day) => day.date)).toEqual([
       "2026-09-02",
     ]);
@@ -333,9 +302,6 @@ describe("what counts as a day having moved", () => {
   });
 
   it("moves when the word arrives as a Bonus Word, which moves no figure at all", () => {
-    // Bonus Words are celebrated and not counted (GLOSSARY.md), so `facts` is
-    // identical either side. The word is still on a Puzzle it was not on, which
-    // is exactly the change a figures-only comparison would report as silence.
     const before = dayReadout({ facts, answers: ["late"], bonusWords: [] });
     const after = dayReadout({ facts, answers: ["late"], bonusWords: ["gate"] });
     expect(movementOf("gate", day, before, after)).toMatchObject({
@@ -359,11 +325,6 @@ describe("what counts as a day having moved", () => {
   });
 });
 
-/**
- * The whole approved correction, over a temp supplement and two fixture indexes
- * — the second built with the very lines the first half wrote, which is what the
- * dev server's rebuild does to `dist-data/` between the two reads.
- */
 describe("applyCorrection", () => {
   let dir: string;
   let supplementPath: string;
@@ -388,7 +349,6 @@ describe("applyCorrection", () => {
     { date: "2026-09-03", seed: "bed", rhymeKey: before.pinSeed("bed").rhymeKey },
   ]);
 
-  /** The dev server's own arrangement: `openIndex` answers differently after a rebuild. */
   function deps(joinLines: string) {
     let rebuilt = false;
     const after = makeTestIndex({ supplement: joinLines });
@@ -435,8 +395,7 @@ describe("applyCorrection", () => {
     expect(result.keysBefore).toEqual([ateKey]);
     expect(result.keysAfter).toEqual([ateKey, hatKey]);
     expect(result.rechecked).toEqual([ateKey, hatKey]);
-    // The third day is on neither key and is not rechecked — the whole reason
-    // 260 days cost a handful of reads rather than 260.
+    // The third day is on neither key.
     expect(result.days.map((day) => day.date)).toEqual(["2026-09-01", "2026-09-02"]);
   });
 
@@ -450,7 +409,6 @@ describe("applyCorrection", () => {
     const moved = result.days.find((day) => day.date === "2026-09-02")!;
     const unmoved = result.days.find((day) => day.date === "2026-09-01")!;
     expect(moved).toMatchObject({ seed: "hat", heldBefore: false, heldAfter: true, moved: true });
-    // The join left the word where it was, which is the point of a join.
     expect(unmoved).toMatchObject({ seed: "ate", heldBefore: true, heldAfter: true, moved: false });
   });
 
@@ -470,12 +428,6 @@ describe("applyCorrection", () => {
     expect(readFileSync(supplementPath, "utf8")).not.toContain("gate(2)");
   });
 
-  /**
-   * The honest reading, approved off a proposal the add path made and
-   * verification refused. There is no reading to join to and no correction being
-   * made — the write is the whole of the act, and what it buys is wordhood plus
-   * a reading, which is what turns "not a word we know" into "not on our rhyme list".
-   */
   it("writes an honest reading for a word the engine reads not at all", async () => {
     let rebuilt = false;
     const result = await applyCorrection(
@@ -497,16 +449,10 @@ describe("applyCorrection", () => {
     expect(result.keysBefore).toEqual([]);
     expect(result.keysAfter).toEqual(["IY B"]);
     expect(readFileSync(supplementPath, "utf8")).toContain("gleeb G L IY1 B");
-    // No scheduled day sits on `IY B`, so the recheck reaches nothing — a real
-    // outcome rather than an empty one, and what the screen says instead.
+    // No scheduled day is on `IY B`.
     expect(result.days).toEqual([]);
   });
 
-  /**
-   * #264: a reading given to a scheduled Seed Word is one of the times the Seed
-   * Word test runs, and a correction is such a reading as much as an add is.
-   * Run off the rebuilt index, because that is the one holding the reading.
-   */
   it("runs the Seed Word test when it gives a scheduled Seed Word a reading", async () => {
     const lines = correctionLines({
       word: "gate",
@@ -560,13 +506,11 @@ describe("applyCorrection", () => {
   });
 });
 
-/** A schedule over the days a test names, with figures nothing here asserts on. */
 function scheduleOf(days: { date: string; seed: string; rhymeKey: RhymeKey }[]): Schedule {
   return {
     startDate: days[0]!.date,
     band: { min: 1, max: 500 },
-    // The recorded figures are deliberately not the real ones: drift is reported
-    // on the readout rather than refusing it, and this suite asserts on movement.
+    // Not the real figures: a day that has drifted is still read, and this suite asserts only on movement.
     days: days.map((day) => ({
       ...day,
       weekday: "Tue" as const,
@@ -577,7 +521,6 @@ function scheduleOf(days: { date: string; seed: string; rhymeKey: RhymeKey }[]):
   };
 }
 
-/** One built day, narrowed to what `movementOf` reads off it. */
 function dayReadout({
   facts,
   answers,
@@ -614,11 +557,6 @@ function dayReadout({
   };
 }
 
-/**
- * #322: a Batch's ruling list writes each ruling as it is made and rebuilds once,
- * at the end of the sitting, so its write is the correction without the rebuild
- * and without the days read on either side of it.
- */
 describe("writeCorrection", () => {
   let dir: string;
   let supplementPath: string;

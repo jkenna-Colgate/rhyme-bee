@@ -1,8 +1,3 @@
-/**
- * The respelling is user-facing (stories 20-21): a plain-English reading with
- * the stressed syllable marked, and never a phonetic symbol or a stress digit.
- */
-
 import { describe, expect, it } from "vitest";
 import { respell } from "../respelling.ts";
 
@@ -10,7 +5,7 @@ describe("respelling", () => {
   it("reads back a pronunciation without phonetic symbols or digits", () => {
     const text = respell(["IH0", "M", "P", "R", "EH1", "G", "N", "EY2", "T"]);
     expect(text).not.toMatch(/[0-9]/);
-    expect(text.toLowerCase()).toBe(text.toLowerCase()); // sanity: plain letters
+    expect(text.toLowerCase()).toBe(text.toLowerCase());
   });
 
   it("marks the stressed syllable by upper-casing it", () => {
@@ -20,14 +15,12 @@ describe("respelling", () => {
   });
 
   it("upper-cases the primary-stressed syllable specifically", () => {
-    // adjudicate: primary stress on JU (UW1), secondary on -nate (EY2).
+    // Primary stress on -ju- (UW1), secondary on -cate (EY2).
     const text = respell(["AH0", "JH", "UW1", "D", "IH0", "K", "EY2", "T"]);
-    expect(text).toMatch(/JOO/); // the UW1 syllable, upper-cased
+    expect(text).toMatch(/JOO/);
   });
 
   describe("a vowel and the r after it are one unit (#240)", () => {
-    // Respelled one sound at a time, `beard` read "BIH-rd", which a player
-    // reads cold as "bird", and one vowel showed two ways (`HEE-r`, `BIH-r`).
     it.each([
       ["beard", ["B", "IH1", "R", "D"], "BEER-d"],
       ["fierce", ["F", "IH1", "R", "S"], "FEER-s"],

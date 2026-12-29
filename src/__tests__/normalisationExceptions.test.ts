@@ -1,12 +1,3 @@
-/**
- * Normalisation Exceptions (#323), through the whole manufacture: a line takes
- * one reading Normalisation appended off one word, and nothing else.
- *
- * `flower` is written `F L AW1 ER0` and the glide-r rule appends `F L AW1 R`,
- * which is what puts it in `scour`'s family. `tear` holds two readings the
- * dictionary wrote, and `caught` one the cot-caught merger replaced.
- */
-
 import { describe, expect, it } from "vitest";
 import { manufactureIndexData } from "../manufacture.ts";
 import {
@@ -62,7 +53,7 @@ describe("a Normalisation Exception in the build", () => {
     expect(readings("flower")).toEqual(["F L AW1 ER0"]);
     expect(readings("power")).toEqual(["P AW1 ER0", "P AW1 R"]);
     expect(excepted.applied).toEqual([{ word: "flower", reading: "F L AW1 R".split(" ") }]);
-    // The key only the excepted reading gave it: flower is out of scour's family, power is still in.
+    // `F L AW1 R` is all that put `flower` in `scour`'s family.
     expect(index.rhymeKeysOf("flower")).toEqual(["AW ER"]);
     expect(index.rhymeKeysOf("power")).toContain("AW R");
   });
@@ -110,7 +101,7 @@ describe("a Normalisation Exception in the build", () => {
   });
 
   it("takes the reading a Weak Rhyme is worked out from as well", () => {
-    // The weak-vowel merge rewrites baptism, so the index keeps its unmerged readings apart, place for place.
+    // The weak-vowel merge rewrites `baptism`, so the index keeps its unmerged readings too, place for place.
     const before = build();
     expect(before.readings("baptism")).toEqual(["B AE1 P T AH0 Z AH0 M", "B AE1 P T AH0 Z M"]);
     expect(before.index.unmergedReadingsOf("baptism").map((r) => r.join(" "))).toEqual(["B AE1 P T IH0 Z AH0 M", "B AE1 P T IH0 Z M"]);

@@ -1,9 +1,3 @@
-/**
- * The Tier move from Session Records (#270, ADR-0015 amended): the confidence
- * test, the pooling, the guards, and the run report's Reachability lines. The
- * precedence the build merges the moves under is `tierOverride.test.ts`'s.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   daysUnderFloor,
@@ -38,7 +32,6 @@ describe("the one-sided 95% lower bound on a find share", () => {
   });
 });
 
-/** A replayed Session, as the pooling reads one. */
 function played(id: string, held: string[], found: string[]): PlayedSession {
   return { id, held, found };
 }
@@ -54,7 +47,7 @@ describe("pooling finds per word", () => {
   });
 
   it("pools one word over every day it is in, so a word on two Rhyme Keys gets one verdict", () => {
-    // `excuse` on a `booze` day and on a `juice` day.
+    // `excuse` is on `booze`'s Rhyme Key as the verb and on `juice`'s as the noun.
     const pooled = poolFinds([
       played("a", ["booze", "excuse"], ["excuse"]),
       played("b", ["juice", "excuse"], []),
@@ -64,13 +57,12 @@ describe("pooling finds per word", () => {
   });
 
   it("counts a find however the word was tiered when it was found", () => {
-    // `found` is every word the Session accepted, Answer and Bonus Word alike.
     const pooled = poolFinds([played("a", ["booze", "excuse"], ["excuse"])]);
     expect(pooled.get("excuse")).toEqual({ finds: 1, sessions: 1 });
   });
 
   it("does not count an accepted word the Puzzle does not hold", () => {
-    // A Weak Rhyme or an Unconfirmed Rhyme is accepted and holds no Tier.
+    // `magic` is a Weak Rhyme for `trick`: accepted, and no part of the Puzzle.
     const pooled = poolFinds([played("a", ["trick"], ["magic"])]);
     expect(pooled.has("magic")).toBe(false);
   });
@@ -85,7 +77,7 @@ describe("pooling finds per word", () => {
 });
 
 describe("deciding the moves", () => {
-  /** Three of three clears a share of 0.2 (bound 0.368); one of one does not (0.05). */
+  /** Three of three has a lower bound of 0.368, over the share of 0.2; one of one has 0.05. */
   function input(over: Partial<MoveInput>): MoveInput {
     return {
       pooled: new Map([
@@ -110,7 +102,6 @@ describe("deciding the moves", () => {
   });
 
   it("does not move a word whose bound sits under the share, however high its raw share", () => {
-    // One of one is a find share of 100%, and says almost nothing.
     const decided = decideMoves(input({}));
     expect(decided.moves.some((m) => m.word === "recluse")).toBe(false);
   });

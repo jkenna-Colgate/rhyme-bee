@@ -1,15 +1,3 @@
-/**
- * The deploy workflow (#273, ADR-0013 amended 2026-10-26), read as text.
- *
- * What it promises is GitHub's to keep: a step that fails stops every step
- * after it. These tests hold the things an edit to the file could quietly
- * undo, each one a line somebody adds while chasing a red build: a check moved
- * after the deploy, a `continue-on-error` on a flaky step, a background build
- * whose failure nobody waits for, and an artifact upload of `data/` or
- * `dist-data/` for debugging, which would publish the prevalence norms the
- * amendment keeps private.
- */
-
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,7 +11,6 @@ const workflow = readFileSync(
 
 interface Step {
   block: string;
-  /** The `run:` script, one-line or block scalar, or "" for a `uses:` step. */
   script: string;
 }
 
@@ -47,7 +34,6 @@ function runScript(block: string): string {
   return body.join("\n").trim();
 }
 
-/** Each simple command in a script, redirections dropped, comment lines skipped. */
 function commands(script: string): string[] {
   return script
     .split("\n")
@@ -57,7 +43,6 @@ function commands(script: string): string[] {
     .filter(Boolean);
 }
 
-/** The index of the step whose script runs `command`. */
 function stepIndexRunning(command: string): number {
   const index = steps.findIndex(({ script }) => commands(script).includes(command));
   if (index === -1) throw new Error(`No step runs \`${command}\`.`);
@@ -80,11 +65,7 @@ function bash(): string {
   return resolve(gitCore, "../../../bin/bash.exe");
 }
 
-/**
- * Run the step that builds the index under `bash -e`, as GitHub does, with
- * `npm`, `npx` and `git` stubbed so the commands named in `failing` exit 1. A
- * name ending `#n` fails only that command's nth run.
- */
+/** `failing` names the stubbed commands that exit 1; a name ending `#n` fails only that command's nth run. */
 function runBuildStep(failing: string[]): { status: number | null; ran: string[] } {
   const dir = mkdtempSync(join(tmpdir(), "rhyme-bee-deploy-step-")).replaceAll("\\", "/");
   try {

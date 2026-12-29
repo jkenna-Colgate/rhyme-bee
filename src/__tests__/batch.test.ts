@@ -1,9 +1,3 @@
-/**
- * A Batch's rules (#267), as pure functions: when a Synthetic Player's run has
- * misheard its Seed Word, what is done about it, and the Trust gate's verdict
- * on a day (GLOSSARY.md, Batch; ADR-0021; #225, #252).
- */
-
 import { describe, expect, it } from "vitest";
 import {
   batchBlock,
@@ -27,7 +21,6 @@ import type { JudgeRulingRecord } from "../judgeLanding.ts";
 import type { Schedule } from "../schedule.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 
-/** A tiny lexicon: each word's Rhyme Keys, as the index would read them. */
 const KEYS: Record<string, string[]> = {
   bird: ["ER D"], heard: ["ER D"], word: ["ER D"], third: ["ER D"], nerd: ["ER D"], herd: ["ER D"],
   laird: ["EH R D"], cared: ["EH R D"], shared: ["EH R D"],
@@ -37,7 +30,7 @@ const keysOf = (w: string) => KEYS[w] ?? [];
 
 describe("whether a run misheard its Seed Word", () => {
   it("counts the words on the Seed Word's own key against the most common other key", () => {
-    // Sonnet on `laird`: 36 words, nearly all on /ɜrd/.
+    // Sonnet's run on `laird`: 36 words, nearly all on /ɜrd/.
     const count = keyCount(["bird", "heard", "word", "third", "nerd", "herd", "cared"], "EH R D", keysOf);
     expect(count).toEqual({ withReading: 7, onKey: 1, topOther: { rhymeKey: "ER D", words: 6 }, offKey: true });
   });
@@ -183,8 +176,6 @@ describe("the Seed Words of a Batch, from a date range", () => {
 });
 
 describe("the Seed Words of a Batch, named rather than scheduled", () => {
-  // #271 grows the Schedule from Seed Words that passed a Batch and hold no
-  // place, so a Batch has to be able to take a word the Schedule does not hold.
   const index = makeTestIndex({
     pronunciations: [
       ["deer", [["D", "IH1", "R"]]],
@@ -224,10 +215,8 @@ describe("what a Batch costs, before any call is made", () => {
     expect(batchCost(plan, { player: "claude-sonnet-5-5", judge: "claude-haiku-5-5" })).toEqual([
       // Two looks at least, three at most, each played again once when off key.
       { model: "claude-sonnet-5-5", fewest: 6, most: 18, opus: false },
-      // At fewest the looks need no Judge, write nothing in, and the hunt's three calls are made;
-      // at most every look takes 30 rhyme calls and a wordhood call per 20 of its 240 Candidates,
-      // and the Tier question, asked once after the looks, takes a call per 20 of all 720,
-      // should every one be written in with no knownness.
+      // Fewest: the hunt's three calls alone. Most: each of three looks takes 30 rhyme calls and a wordhood
+      // call per 20 of its 240 Candidates, then the Tier question takes one per 20 of all 720.
       { model: "claude-haiku-5-5", fewest: 3, most: 3 + 3 * (30 + 12) + 36, opus: false },
     ]);
   });
@@ -282,7 +271,6 @@ describe("the committed record of which Seed Words have been through a Batch", (
     const text = serialiseBatchRecord(record);
     expect(text.indexOf('"bed"')).toBeLessThan(text.indexOf('"trick"'));
     expect(text.endsWith("\n")).toBe(true);
-    // One line per Batch, so a second Batch on a Seed Word is a one-line diff.
     expect(text.split("\n").filter((l) => l.includes('"trust"'))).toHaveLength(2);
   });
 
@@ -339,12 +327,10 @@ describe("what a look counts as a Trust failure", () => {
   });
 
   it("counts a Candidate ruled in an earlier look or Batch the same way, from its record", () => {
-    // Ruled a Rhyme at low confidence before, so it landed nothing and is still a Candidate.
     expect(failures([{ word: "fjord", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" } }])).toEqual(["fjord"]);
   });
 
   it("excuses a Rhyme the game accepts as a Bonus Word whose knownness measures it as rare, and says so", () => {
-    // `hod` for `nod`: the game is right not to score it, which is its Tier's question and not Trust's.
     expect(trustFailures([
       { word: "hod", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.2, byVerdict: false } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
@@ -352,14 +338,12 @@ describe("what a look counts as a Trust failure", () => {
   });
 
   it("counts a Rhyme the game accepts as a Bonus Word with no knownness, which is how a common word ends up one by accident", () => {
-    // `fool` for `cool`, missing from the prevalence data.
     expect(trustFailures([
       { word: "fool", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: null, byVerdict: false } },
     ], LINE)).toEqual({ failures: ["fool"], excused: [] });
   });
 
   it("excuses a Rhyme the game accepts as a Bonus Word by an editor's Tier verdict, and says so", () => {
-    // `guardianship` for `ship`: the editor has judged players would not come up with it, whatever its knownness.
     expect(trustFailures([
       { word: "guardianship", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.9, byVerdict: true } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
@@ -373,7 +357,6 @@ describe("what a look counts as a Trust failure", () => {
   });
 
   it("counts a Rhyme the look fixed into an Answer, in that look", () => {
-    // `nightgown` for `down`: it had no reading, one was written in, and the rebuild made it an Answer.
     expect(trustFailures([
       { word: "nightgown", ruling: { verdict: "rhyme", reachesKey: true, landed: "reading" }, game: { outcome: "answer" } },
     ], LINE)).toEqual({ failures: ["nightgown"], excused: [] });
@@ -395,7 +378,6 @@ describe("what a look counts as a Trust failure", () => {
 });
 
 describe("the Judge's undecided rhymes, put to the maintainer in the sitting", () => {
-  /** A ruling as `data/judge-rulings.jsonl` records it, with what a test does not care about filled in. */
   const ruling = (r: Partial<JudgeRulingRecord> & Pick<JudgeRulingRecord, "word" | "seedWord" | "rhymeKey">): JudgeRulingRecord => ({
     date: "2026-11-01", model: "claude-sonnet-5-5", knew: "overrule", verdict: "rhyme",
     reading: null, confidence: "medium", why: "rhymes", landed: "nothing", ...r,
@@ -404,7 +386,6 @@ describe("the Judge's undecided rhymes, put to the maintainer in the sitting", (
 
   it("lists every Rhyme ruling that landed nothing, whatever its confidence, with what the maintainer is shown", () => {
     const barbar = ruling({ word: "barbar", seedWord: "guitar", rhymeKey: "AA R", knew: "missing-reading", confidence: "low", reading: "B AA1 R B AA2 R" });
-    // A high-confidence Overrule held back because the word is a scheduled Seed Word landed nothing too.
     const heldBack = ruling({ word: "cause", seedWord: "bras", rhymeKey: "AA Z", confidence: "high", reading: "K AA1 Z", heldBack: "scheduled-seed-word" });
     expect(undecidedRhymes([house, barbar, heldBack])).toEqual([
       { word: "house", seedWord: "arouse", rhymeKey: "AW Z", knew: "overrule", confidence: "medium", heard: "HH AW1 Z", reading: ["HH", "AW1", "Z"], why: "the verb, /haʊz/" },
@@ -447,7 +428,6 @@ describe("the written-in words with no knownness, put to the maintainer to Tier"
     date: "2026-11-01", model: "claude-sonnet-5-5", word, seedWord, rhymeKey, knew: "missing-reading", verdict: "rhyme",
     reading: null, confidence: "high", why: "rhymes", landed: l,
   });
-  /** Knownness as the index gives it: `nightgown` and `takedown` have a value, the rest none. */
   const KNOWNNESS: Record<string, number> = { nightgown: 1.4, takedown: -0.8 };
   const knownness = (word: string) => KNOWNNESS[word] ?? null;
 
@@ -485,7 +465,6 @@ describe("the written-in words that score, put to the maintainer to keep or make
     date: "2026-11-12", model: "claude-sonnet-5-5", word, seedWord, rhymeKey, knew: "missing-reading", verdict: "rhyme",
     reading: null, confidence: "high", why: "rhymes", landed: l,
   });
-  /** The Answer line is 0.5: `afterschool` and `meringue` are above it, `creased` on it, `retool` below, `throwdown` has none. */
   const KNOWNNESS: Record<string, number> = { afterschool: 1.33, meringue: 2.1, creased: 0.5, retool: 0.2 };
   const knownness = (word: string) => KNOWNNESS[word] ?? null;
 

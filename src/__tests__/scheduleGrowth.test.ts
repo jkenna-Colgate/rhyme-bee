@@ -1,10 +1,3 @@
-/**
- * Growing the Schedule by whole weeks (#271, ADR-0012 amended 2026-10-11): new
- * weeks go in after the week in progress, the lap's start moves so that no
- * earlier date changes, and a place already given keeps its weekday and comes
- * round no sooner than before.
- */
-
 import { describe, expect, it } from "vitest";
 import { addDays, nextDateOf, parseSchedule, seedForDate, type Schedule, type ScheduleDay, type Weekday } from "../schedule.ts";
 import { growSchedule, placeWeeks, weekAfter } from "../scheduleGrowth.ts";
@@ -22,17 +15,13 @@ function day(date: string, seed: string, startDate = "2026-08-03"): ScheduleDay 
   return { date, weekday: weekdayOfDate(date), week: Math.floor(offset / 7) + 1, seed, rhymeKey: `K ${seed}`, answerCount: 30, difficulty: 0 };
 }
 
-/**
- * A Schedule shaped like the committed one: a spare on Monday 2026-08-03, then
- * a lap of three weeks from Tuesday 2026-08-04 to Monday 2026-08-24.
- */
+/** A spare on Monday 2026-08-03, then a lap of three weeks, Tuesday 2026-08-04 to Monday 2026-08-24. */
 function schedule(): Schedule {
   const days = [day("2026-08-03", "spare")];
   for (let i = 0; i < 21; i++) days.push(day(addDays("2026-08-04", i), `old${i}`));
   return { startDate: "2026-08-03", lapStart: "2026-08-04", days };
 }
 
-/** One new week dealt from a Monday, as the deal hands it over. */
 function newWeek(monday: string, prefix = "new"): ScheduleDay[] {
   return Array.from({ length: 7 }, (_, i) => day(addDays(monday, i), `${prefix}${i}`));
 }
@@ -59,7 +48,6 @@ describe("placing new weeks", () => {
 
     expect(seedsFrom(after, "2026-08-03", "2026-08-16")).toEqual(seedsFrom(before, "2026-08-03", "2026-08-16"));
     expect(seedsFrom(after, "2026-08-17", "2026-08-23")).toEqual(["new0", "new1", "new2", "new3", "new4", "new5", "new6"]);
-    // The rest of the lap follows a week later than it did.
     expect(seedsFrom(after, "2026-08-24", "2026-08-31")).toEqual(seedsFrom(before, "2026-08-17", "2026-08-24"));
     expect(after.lapStart).toBe("2026-08-04");
     expect(parseSchedule(after)).toEqual(after);
@@ -92,7 +80,6 @@ describe("placing new weeks in a later lap", () => {
 });
 
 describe("a place already given", () => {
-  /** The first two dates on or after `from` that play `seed`. */
   function nextTwo(s: Schedule, seed: string, from: string): string[] {
     const found: string[] = [];
     for (let date = from; found.length < 2; date = addDays(date, 1)) {
@@ -134,9 +121,7 @@ describe("what placing refuses", () => {
   });
 });
 
-// ---- growing: which Seed Words may join, and the deal ------------------------
-
-/** Nine small families on keys the mini fixture does not use, every word an Answer. */
+/** On keys the shared fixture does not use. */
 const FAMILIES: [string, string[], string[]][] = [
   ["IH NG", ["ring", "sing", "king"], ["R", "S", "K"]],
   ["AA P", ["shop", "stop", "drop"], ["SH", "S T", "D R"]],
@@ -174,7 +159,6 @@ function batch(
   };
 }
 
-/** Every family's lead word, passed on its key. */
 function passedAll(): BatchRecord {
   return { seeds: Object.fromEntries(FAMILIES.map(([key, [lead]]) => [lead!, [batch(key)]])) };
 }
@@ -220,7 +204,7 @@ describe("a Seed Word refused", () => {
     expect(growth.refused).toEqual([
       { seed: "hat", named: true, reasons: ["hat has been through no Batch, so it has not been checked."] },
     ]);
-    // A word the maintainer named is refused, so nothing is written until they look.
+    // A refused word the maintainer named stops the growth; one only found in the record is passed over.
     expect(growth.grown).toBeNull();
   });
 
@@ -269,7 +253,6 @@ describe("a Seed Word refused", () => {
     expect(growth.refused[0]!.reasons).toEqual([
       expect.stringMatching(/holds 2 Answers, outside the size band \[3, 120\]\.$/),
     ]);
-    // Found in the record and not named, so they are passed over rather than blocking.
     expect(growth.refused.every((r) => !r.named)).toBe(true);
   });
 
@@ -285,7 +268,6 @@ describe("a Seed Word refused", () => {
       },
     ]);
 
-    // A Seed Word already scheduled, named again: it holds its own key's place too.
     const again = schedule();
     again.days[9] = { ...again.days[9]!, seed: "boat", rhymeKey: "OW T" };
     const named = grow(passedAll(), ["boat"], again);
@@ -301,7 +283,6 @@ describe("a Seed Word refused", () => {
     ]);
     expect(named.grown).toBeNull();
 
-    // Between two words joining, the one named keeps its claim.
     const twice = grow({ seeds: { ...passedAll().seeds, sing: [batch("IH NG")] } }, ["sing"]);
     expect(twice.refused).toEqual([
       { seed: "ring", named: false, reasons: ["ring on IH NG: Rhyme Key IH NG is sing's too, and sing comes first."] },

@@ -1,15 +1,3 @@
-/**
- * Coverage derivation: the build stage that gives a known word a reading by
- * composing it from a known stem's reading (issue #76, the first slice of the
- * Tier 1 coverage epic). It runs after the committed supplement and before
- * normalisation.
- *
- * The slice shipped here is **prefix** derivation, which cannot change a rhyme
- * verdict: the Rhyme Key runs from the last stressed vowel, which lies in the
- * stem, so a prefix's phonemes never enter the key. The tests below assert the
- * readings and the verdicts, not which prefixes happen to be configured.
- */
-
 import { describe, expect, it } from "vitest";
 import { applyCoverage, derivationTargets } from "../coverage.ts";
 import { applySupplement } from "../supplement.ts";
@@ -62,8 +50,6 @@ describe("applyCoverage composes a reading from a prefix and a stem", () => {
   });
 
   it("gives the prefix no primary stress, so the stem still carries the word", () => {
-    // The respelling layer upper-cases the primary-stressed syllable. A prefix
-    // that took primary stress would move the emphasis off the rhyming stem.
     const data = target({
       pronunciations: [["docked", [DOCKED]]],
       words: ["docked", "undocked"],
@@ -77,8 +63,6 @@ describe("applyCoverage composes a reading from a prefix and a stem", () => {
   });
 
   it("carries a stem's several pronunciations through to several derived ones", () => {
-    // ADR-0001: a Submission rhymes if *any* of its readings rhymes, so a stem
-    // that reads two ways must hand both readings on to the derived word.
     const data = target({
       pronunciations: [["read", [["R", "IY1", "D"], ["R", "EH1", "D"]]]],
       words: ["read", "misread"],
@@ -94,8 +78,6 @@ describe("applyCoverage composes a reading from a prefix and a stem", () => {
 
 describe("the derivation target set", () => {
   it("skips a word that is absent from the prevalence norms", () => {
-    // Restricting to the norms bounds derivation to attested vocabulary and
-    // guarantees every derived word arrives with a knownness to tier on.
     const data = target({
       pronunciations: [["docked", [DOCKED]]],
       words: ["docked", "undocked"],
@@ -143,8 +125,6 @@ describe("the derivation target set", () => {
   });
 
   it("never overwrites a hand-authored supplement reading", () => {
-    // Ordering contract: the committed supplement runs first, so its reading is
-    // already present by the time this stage looks — and stays untouched.
     const data = target({
       pronunciations: [["docked", [DOCKED]]],
       words: ["docked"],
@@ -165,16 +145,13 @@ describe("the derivation target set", () => {
       prevalence: [["docked", 2.0], ["undocked", 2.0], ["untalked", 0.4]],
     });
 
-    // `docked` already reads; `untalked` is a target even though no rule in this
-    // slice need reach it — the candidate set is not the affix inventory.
+    // `untalked` is a target whether or not any affix rule reaches it.
     expect([...derivationTargets(data)]).toEqual(["undocked", "untalked"]);
   });
 });
 
 describe("the stem must itself be a known, already-read word", () => {
   it("refuses a stem the wordhood set does not hold", () => {
-    // A CMUdict entry is not enough: a stem must be a real word, or a surname
-    // or an artefact of the raw dictionary could father a family of readings.
     const data = target({
       pronunciations: [["floop", [["F", "L", "UW1", "P"]]]],
       words: ["unfloop"],
@@ -186,8 +163,7 @@ describe("the stem must itself be a known, already-read word", () => {
   });
 
   it("is a single pass — a derived reading is not itself a stem in the build", () => {
-    // `understand` derives from `stand`; `misunderstand` would have to stand on
-    // `understand`, which has no reading yet, and so waits for a later build.
+    // `misunderstand` would need `understand`, which has no reading when the pass starts.
     const data = target({
       pronunciations: [["stand", [["S", "T", "AE1", "N", "D"]]]],
       words: ["stand", "understand", "misunderstand"],
@@ -231,21 +207,15 @@ describe("a derived index adjudicates", () => {
   const docked = index.pinSeed("docked");
 
   it("accepts `undocked` as an Answer for the Seed Word `docked`", () => {
-    // The headline case: the game already holds a reading for `docked`, and
-    // `undocked` is an ordinary word. Before this stage it was not-a-known-word.
     expect(index.adjudicate(docked, "undocked").outcome).toBe("answer");
   });
 
   it("tiers a low-prevalence derived word as a Bonus Word, by the ordinary threshold", () => {
-    // No Bonus-default special case: `outwalked` tiers on its own knownness,
-    // which sits below the threshold, exactly as an underived word would.
     expect(index.adjudicate(docked, "outwalked").outcome).toBe("bonus");
   });
 
   it("still rejects a word the wordhood gate does not hold", () => {
-    // `unwalked` has a prevalence score and a stem the index reads, and would
-    // be derived on wordhood alone. It has none, so no reading is composed for
-    // it and the rejection is unchanged — derivation cannot introduce a word.
+    // `unwalked` has a prevalence row and a stem with a reading; only wordhood is missing.
     expect(index.adjudicate(docked, "unwalked")).toMatchObject({
       outcome: "rejected",
       reason: "not-a-known-word",
@@ -265,17 +235,14 @@ describe("a derived index adjudicates", () => {
 
 describe("coverage derivation runs before normalisation", () => {
   it("hands the derived reading to the accent specification, not around it", () => {
-    // `outwalked` is composed from `walked` (W AO1 K T) while the reading still
-    // carries the unmerged vowel; normalisation then merges it, so the derived
-    // word lands on the same Rhyme Key as `docked` rather than beside it.
+    // `walked` is W AO1 K T: the reading is composed with the unmerged vowel, and Normalisation merges it.
     const index = makeTestIndex();
 
     expect(index.rhymeKeysOf("outwalked")).toEqual(["AA K T"]);
   });
 
   it("leaves a word whose stem the fixture has no reading for alone", () => {
-    // `grates` passes the wordhood gate with no pronunciation and no prefix, so
-    // it is still the truthful no-reading rejection (issue #28) after this stage.
+    // `grates` has wordhood, no reading and no prefix.
     const index = makeTestIndex();
     expect(index.adjudicate(index.pinSeed("plates"), "grates")).toMatchObject({
       outcome: "rejected",

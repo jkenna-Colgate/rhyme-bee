@@ -1,16 +1,3 @@
-/**
- * Suffix derivation (issue #77, the second slice of the Tier 1 coverage epic):
- * a word ending in a configured stress-neutral suffix, whose stripped stem the
- * build already reads, gains the stem's reading with the suffix's phonemes on
- * the end.
- *
- * Unlike the prefix slice, **the suffix's phonemes are inside the Rhyme Key** —
- * the key runs from the last stressed vowel, which a stress-neutral suffix
- * leaves in the stem, so the key runs through the suffix to the end of the word.
- * A wrong suffix reading is therefore a wrong rhyme verdict, which is why the
- * readings below are asserted phoneme by phoneme and not merely for their shape.
- */
-
 import { describe, expect, it } from "vitest";
 import { AFFIX_RULES, SUFFIXES } from "../affixes.ts";
 import { applyCoverage } from "../coverage.ts";
@@ -33,7 +20,6 @@ function target(
   };
 }
 
-/** Derive `word` from a one-stem build and return its single reading. */
 function derived(
   word: string,
   stem: string,
@@ -59,9 +45,8 @@ describe("a stress-neutral suffix composes onto the stem's reading", () => {
   });
 
   it("runs the Rhyme Key through the suffix, unlike a prefix", () => {
-    // The prefix slice asserts the key is *unchanged*. Here it must change: the
-    // key is the stem's key with the suffix's sounds on the end, so `abolisher`
-    // rhymes with `polisher` and not with `abolish`.
+    // A suffix's sounds are inside the Rhyme Key and a prefix's are not, so `abolisher` rhymes with `polisher`
+    // and not with `abolish`.
     const reading = derived("abolisher", "abolish", ABOLISH)!;
     expect(rhymeKeyOf(reading)).toBe("AA L IH SH ER");
     expect(rhymeKeyOf(reading)).toBe(`${rhymeKeyOf(ABOLISH)} ER`);
@@ -96,9 +81,7 @@ describe("a suffix declines a stem whose readings are two different words", () =
     ["AA0", "R", "T", "IH1", "K", "Y", "AH0", "L", "AH0", "T"];
 
   it("refuses a stem whose readings disagree about where the stress falls", () => {
-    // `articulate` is a verb ending in a stressed `EY2 T` and an adjective ending
-    // in an unstressed schwa — the contrast ADR-0001 is built on. `-ly` attaches
-    // to the adjective, and nothing in a pronunciation says which is which, so
+    // The verb `articulate` ends in EY2 T and the adjective in a schwa. `-ly` attaches to the adjective, and
     // deriving on both would make `articulately` rhyme with `lately`.
     const data = target({
       pronunciations: [["articulate", [ARTICULATE_VERB, ARTICULATE_ADJ]]],
@@ -111,8 +94,7 @@ describe("a suffix declines a stem whose readings are two different words", () =
   });
 
   it("still composes on a stem that is one word said two ways", () => {
-    // `arid` reads `AE1 R AH0 D` or `EH1 R AH0 D` — the same word, same stress, so
-    // both readings are genuinely the word's and both are carried through.
+    // `arid` is one word with either first vowel, and the stress does not move.
     const data = target({
       pronunciations: [["arid", [["AE1", "R", "AH0", "D"], ["EH1", "R", "AH0", "D"]]]],
       words: ["arid", "aridly"],
@@ -127,8 +109,7 @@ describe("a suffix declines a stem whose readings are two different words", () =
   });
 
   it("lets a prefix compose on a stem a suffix would decline", () => {
-    // The asymmetry is the point: a prefix's phonemes sit outside the key, so
-    // both derived readings carry one of the stem's own genuine keys (#76).
+    // A prefix's sounds are outside the Rhyme Key, so both derived readings keep a key the stem has.
     const data = target({
       pronunciations: [["articulate", [ARTICULATE_VERB, ARTICULATE_ADJ]]],
       words: ["articulate", "rearticulate"],
@@ -142,8 +123,7 @@ describe("a suffix declines a stem whose readings are two different words", () =
 
 describe("degemination collapses a doubled consonant at the seam", () => {
   it("gives `zestfully` a single L before the `-ly` vowel", () => {
-    // The bug a scratch prototype shipped: `zestful` ends in L and `-ly` starts
-    // with one, and the two are a single sound in any mouth.
+    // `zestful` ends in L and `-ly` starts with one, and the two are said as one.
     const reading = derived("zestfully", "zestful", ZESTFUL)!;
     expect(reading).toEqual(["Z", "EH1", "S", "T", "F", "AH0", "L", "IY0"]);
     expect(reading.filter((phoneme) => phoneme === "L")).toHaveLength(1);
@@ -164,8 +144,7 @@ describe("degemination collapses a doubled consonant at the seam", () => {
   });
 
   it("keeps two identical unstressed vowels, which are two syllables", () => {
-    // `murderer` really is `M ER1 D ER0 ER0` — collapsing a repeated vowel would
-    // delete a syllable, so degemination is a consonant rule only.
+    // `murderer` is said M ER1 D ER0 ER0.
     const murder: Pronunciation = ["M", "ER1", "D", "ER0"];
     expect(derived("murderer", "murder", murder)).toEqual([...murder, "ER0"]);
   });
@@ -235,9 +214,7 @@ describe("orthographic stem candidates are tried in a fixed order", () => {
 
 describe("the longest matching affix wins", () => {
   it("reads `unhappiness` as `unhappy` + `-ness`, not `un-` + `happiness`", () => {
-    // Both segmentations reach a stem the build reads. `-ness` is the longer
-    // spelling, so it wins and the more specific segmentation is the one
-    // reported — the same rule the prefix slice states for `under-` over `un-`.
+    // Both stems have a reading. `-ness` is the longer spelling, so it wins.
     const data = target({
       pronunciations: [
         ["unhappy", [["AH0", "N", "HH", "AE1", "P", "IY0"]]],
@@ -264,9 +241,7 @@ describe("the longest matching affix wins", () => {
 
 describe("the suffix inventory is configuration, not code", () => {
   it("gives no configured suffix a stressed vowel", () => {
-    // "No stress is inferred" is the whole safety argument for deriving this
-    // class mechanically: a stressed suffix vowel would become the word's last
-    // stressed one and the Rhyme Key would stop running from the stem.
+    // A stressed suffix vowel would become the word's last stressed one, and the Rhyme Key would start there.
     for (const { spelling, phonemes } of SUFFIXES) {
       const stressed = phonemes.filter((p) => isVowel(p) && stressOf(p) !== 0);
       expect(stressed, `suffix:${spelling}`).toEqual([]);
@@ -299,19 +274,17 @@ describe("a derived index adjudicates the words the issue names", () => {
   });
 
   it("accepts `abashedly` for a Seed Word on `AE SH AH D L IY`", () => {
-    // `unabashedly` carries the dictionary's own reading here, so this asserts
-    // agreement with CMUdict rather than two derivations sharing a mistake.
+    // `unabashedly` has CMUdict's own reading here, so this checks the derived one against the dictionary.
     expect(index.adjudicate(index.pinSeed("unabashedly"), "abashedly").outcome).toBe("answer");
   });
 
   it("gives `abashedly` the syllabic `-ed` the dictionary gives it", () => {
-    // The written "ih" of the `-ed` is read as "uh" in a Rhyme Key (#260).
+    // The "ih" of the `-ed` is read as "uh" in a Rhyme Key.
     expect(index.rhymeKeysOf("abashedly")).toEqual(["AE SH AH D L IY"]);
   });
 
   it("does not let `cussedly` rhyme with `justly`", () => {
-    // The participle route composed `-ly` onto `cussed` (`K AH1 S T`) and landed
-    // `cussedly` on `AH S T L IY`. Deriving from `cuss` keeps the two apart.
+    // Derived from `cussed` (K AH1 S T), it would land on `justly`'s key, `AH S T L IY`.
     expect(index.rhymeKeysOf("cussedly")).toEqual(["AH S AH D L IY"]);
     expect(index.adjudicate(index.pinSeed("justly"), "cussedly")).toMatchObject({
       outcome: "rejected",
@@ -320,13 +293,10 @@ describe("a derived index adjudicates the words the issue names", () => {
   });
 
   it("accepts `yodeler`, tiered a Bonus Word by the ordinary threshold", () => {
-    // Low knownness, so it tiers Bonus on the same rule any underived word
-    // does — accepted and celebrated, with no special case for derived words.
     expect(index.adjudicate(index.pinSeed("yodeller"), "yodeler").outcome).toBe("bonus");
   });
 
   it("degeminates through the whole build, so `zestfully` has one L", () => {
-    // End-to-end: two L phonemes would read `EH S T F AH L L IY` here.
     expect(index.rhymeKeysOf("zestfully")).toEqual(["EH S T F AH L IY"]);
   });
 
@@ -343,14 +313,10 @@ describe("a derived index adjudicates the words the issue names", () => {
 });
 
 describe("a participle base belongs only to the `-ed` suffix variants", () => {
-  // Adverbial `-ed` is syllabic where the participle's is not, so `-ly` and
-  // `-ness` refuse a base spelled `…ed` outright. Where `-edly`/`-edness` cannot
-  // reach a stem either, the word stays underived rather than wrongly read.
+  // The `-ed` of an adverb is a syllable (`abashedly`) where the participle's is not (`abashed`).
   const index = makeTestIndex();
 
   it("leaves a word underived rather than reading it from the participle", () => {
-    // `absentmindedly` has no `absentmind` stem, so nothing derives it — and it
-    // must not fall through to `-ly` on `absentminded`.
     expect(index.adjudicate(index.pinSeed("justly"), "absentmindedly")).toMatchObject({
       outcome: "rejected",
     });

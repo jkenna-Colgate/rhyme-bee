@@ -1,16 +1,3 @@
-/**
- * Slice: the Candidate Queue read as a value (#177). This is the seam that
- * carries the behaviour — the state union, the Rhyme Key grouping, the day
- * match, the orphan groups and the derived resolution — and everything above it
- * renders what it returns.
- *
- * Every case is over the fixture's own pinned inputs with nothing read from
- * disk, following `editorDay.test.ts`'s shape: the evidence context arrives as
- * an argument, so the module can be asked about a queue that exists only in this
- * file. What is asserted is what a caller can observe through the interface —
- * the state a Candidate comes back in — never how that state was derived.
- */
-
 import { describe, expect, it, vi } from "vitest";
 import { KNOWNNESS_THRESHOLD, makeTestData, makeTestIndex } from "../../src/__fixtures__/index.ts";
 import type { Decline } from "../../src/declines.ts";
@@ -27,15 +14,7 @@ import {
   type JudgeLeftovers,
 } from "../editorCandidates.ts";
 
-/**
- * `node:fs`'s write surface, replaced for the whole file.
- *
- * "Nothing is written" is the claim this slice makes loudest, and an assertion
- * that cannot fail does not carry it. Nothing under test opens a file, so a call
- * that lands here is the defect rather than a side effect worth passing through
- * — the stubs are deliberately inert, which means a regression is caught instead
- * of performed against the real `data/`.
- */
+/** The stubs are inert, so a write is caught here and never reaches the real `data/`. */
 const fsWrites = vi.hoisted(() => ({
   writeFileSync: vi.fn(),
   appendFileSync: vi.fn(),
@@ -60,14 +39,9 @@ vi.mock("node:fs", async (importOriginal) => {
 
 /** `docked`'s key in the fixture, and the family the cot–caught Appeals aimed at. */
 const DOCKED = "AA K T";
-/** The fixture's widest family. */
 const ATE = "EY T";
 
-/**
- * A two-day run: one day on the `ate` family, one on the `shellshocked` family
- * whose Rhyme Key is `docked`'s. Every other key a Candidate names below is
- * deliberately absent from it, which is the 17-of-33 case.
- */
+/** No other Rhyme Key a Candidate names below is scheduled, on purpose. */
 const SCHEDULE: Schedule = {
   startDate: "2026-09-01",
   band: { min: 1, max: 500 },
@@ -77,24 +51,16 @@ const SCHEDULE: Schedule = {
   ],
 };
 
-/** The fixture index, for the lemma walk a word's knownness is looked up by. */
 const LEMMA_INDEX = makeTestIndex();
 
 interface Extra {
   pronunciations?: [string, Pronunciation[]][];
   words?: string[];
   names?: string[];
-  /** `data/tier-overrides.csv` as text. Absent means no verdict stands. */
   overrides?: string;
 }
 
-/**
- * The fixture's pinned inputs as an evidence context, Normalisation applied the
- * way the index build applies it — which is what makes the cot–caught merger
- * live here rather than something this test has to simulate. Its Tiers are the
- * fixture's prevalence with the standing verdicts applied, over the fixture
- * index's own lemma walk and threshold.
- */
+/** Normalised as the build does it, so the cot–caught merger is live here. */
 function contextFor(extra: Extra = {}): CandidateQueueContext {
   const raw = makeTestData();
   for (const [word, prons] of extra.pronunciations ?? []) raw.pronunciations.set(word, prons);
@@ -119,7 +85,6 @@ function contextFor(extra: Extra = {}): CandidateQueueContext {
 
 let jotted = 0;
 
-/** One captured Candidate, with a timestamp that increases in capture order. */
 function candidate(
   word: string,
   seedWord: string,
@@ -138,19 +103,12 @@ function candidate(
   };
 }
 
-/** The one Candidate a readout holds, when a case puts exactly one on the queue. */
 function only(readout: CandidateQueueReadout) {
   expect(readout.groups).toHaveLength(1);
   expect(readout.groups[0]!.candidates).toHaveLength(1);
   return readout.groups[0]!.candidates[0]!;
 }
 
-/**
- * An Appeal says the word should have been an Answer (GLOSSARY.md, Appeal), so
- * a Candidate is resolved when its word is now an Answer on its Rhyme Key and
- * not merely when it rhymes there. Since #258 a Bonus Word can be Appealed, and
- * one rhymes on arrival.
- */
 describe("a Candidate is resolved only by its word becoming an Answer", () => {
   it("keeps a Bonus Word Appeal outstanding until a Tier verdict makes it an Answer", () => {
     // `objurgate` rhymes on `ate`'s key and sits below the knownness line.
@@ -173,8 +131,7 @@ describe("a Candidate is resolved only by its word becoming an Answer", () => {
   });
 
   it.each([
-    // Each word's reading misses the key, as a Weak Rhyme's and an Overrule's
-    // always does: no Rhyme, so no Answer.
+    // Each word reads on another key, as a Weak Rhyme and an Overrule always do.
     ["a Weak Rhyme", "climate", "weak"],
     ["an Unconfirmed Rhyme", "hat", "unconfirmed"],
   ] as const)("keeps %s Appeal outstanding", (_, word, reason) => {
@@ -201,12 +158,6 @@ describe("a Candidate whose word now rhymes", () => {
     expect(read.state === "resolved" && read.readings.map((r) => r.key)).toContain(DOCKED);
   });
 
-  /**
-   * The regression the whole feature exists to stop recurring. These five were
-   * fixed when the cot–caught merger landed in Normalisation and have been
-   * carried as outstanding work ever since, because clearing the queue was a
-   * manual archive step nobody ran. Pinned by name.
-   */
   it("retires the five cot–caught Candidates on first render", () => {
     const words = ["talked", "hawked", "walked", "balked", "stalked"];
     const readout = readCandidateQueue(
@@ -227,10 +178,6 @@ describe("a Candidate whose word now rhymes", () => {
   it("records no Decline for it, and writes nothing at all", () => {
     for (const write of Object.values(fsWrites)) write.mockClear();
 
-    // Resolution is derived: the only file this feature ever writes is the
-    // Declines file, a resolved Candidate does not reach it, and slice 2 is what
-    // writes it in any case. Run the whole union rather than the resolved case
-    // alone — the claim is about the function, not about one branch of it.
     const readout = readCandidateQueue(
       [
         candidate("walked", "docked", DOCKED),
@@ -250,8 +197,6 @@ describe("a Candidate whose word now rhymes", () => {
   });
 
   it("is not resolved by rhyming alone when the word has no wordhood", () => {
-    // Reads `AA K T` and rhymes, but the wordhood gate refuses it — so the
-    // player is still being told no, and the Candidate still wants an add.
     const read = only(
       readCandidateQueue(
         [candidate("bawked", "docked", DOCKED)],
@@ -320,7 +265,6 @@ describe("grouping by Rhyme Key", () => {
   it("sinks a fully worked group below one that still wants a ruling", () => {
     const readout = readCandidateQueue(
       [
-        // `AA K T` is the earlier-dated day, and is entirely resolved.
         candidate("talked", "docked", DOCKED),
         candidate("grates", "ate", ATE),
       ],
@@ -334,9 +278,7 @@ describe("grouping by Rhyme Key", () => {
 });
 
 describe("a group's day once the first lap has gone (#257)", () => {
-  // One week, looping: `ate` on Tuesday 2026-09-01, `shellshocked` on the
-  // Wednesday. On Wednesday the Tuesday has gone, and comes round again on
-  // 2026-09-08; the Wednesday is today.
+  // On Wednesday 2026-09-02 the `ate` day has gone, and it comes round again on 2026-09-08.
   const WEEK: Schedule = {
     ...SCHEDULE,
     lapStart: "2026-09-01",
@@ -392,17 +334,11 @@ describe("a standing Decline", () => {
 
     const byKey = new Map(readout.groups.map((g) => [g.rhymeKey, g.candidates[0]!]));
     expect(byKey.get(DOCKED)!.state).toBe("declined");
-    // The same word, the same file, a different target — and still outstanding.
     expect(byKey.get(ATE)!.state).toBe("needs-correction");
   });
 
-  /**
-   * The one state a Decline is the *only* way out of. A demotion does not change
-   * the names data the evidence is read from, so a name Candidate left below the
-   * name branch would read `is-a-name` on every render for ever, already ruled
-   * on and unable to say so. Pinned because the ordering it depends on is not
-   * visible from any other case.
-   */
+  // A Demotion leaves the names data as it is, so without the Decline the word would read `is-a-name` on
+  // every render.
   it("settles a name Candidate, which no other gesture can", () => {
     const read = only(
       readCandidateQueue(
@@ -436,9 +372,7 @@ describe("a standing Decline", () => {
 
 describe("the ruling a Candidate's evidence asks for", () => {
   it("is a name when the word is in the names data, however well it rhymes", () => {
-    // `stockholm` is given a reading that rhymes on the target *and* wordhood,
-    // which is the shape the demotion list exists for: the engine accepts it
-    // today, and a name is never valid (GLOSSARY.md).
+    // Given a reading on the key and wordhood, so that only the names data stops it.
     const read = only(
       readCandidateQueue(
         [candidate("stockholm", "docked", DOCKED, { reason: "does-not-rhyme" })],
@@ -479,8 +413,6 @@ describe("the ruling a Candidate's evidence asks for", () => {
 
     expect(read.state).toBe("addable");
     if (read.state !== "addable") throw new Error("expected an addable Candidate");
-    // The correction card's evidence and the derivation card's are mutually
-    // exclusive by `gatherEvidence`'s own construction, and stay so here.
     expect(read.readings).toEqual([]);
     expect(read.relatives.map((r) => r.word)).toEqual(["overjoyed"]);
   });
@@ -498,7 +430,7 @@ describe("the ruling a Candidate's evidence asks for", () => {
   });
 
   it("is an add with nothing to offer when the word has wordhood and no reading", () => {
-    // `grates` is in the fixture's word list and in no dictionary it reads.
+    // `grates` is in the fixture's word list and has no reading.
     const read = only(
       readCandidateQueue([candidate("grates", "ate", ATE)], SCHEDULE, [], contextFor()),
     );
@@ -544,9 +476,6 @@ describe("the readout as a whole", () => {
       total: 0,
       outstanding: 0,
       newest: null,
-      // The second section (#181) is read from a file of its own and defaults
-      // to none, so a caller asking about Candidates alone gets an empty one.
-      // What it holds when there *is* one is `editorDeferred.test.ts`'s.
       deferred: { entries: [], outstanding: 0 },
       unconfirmedRhymes: [],
     });
@@ -565,18 +494,11 @@ describe("the readout as a whole", () => {
 
     expect(readout.deferred.entries.map((d) => [d.word, d.state])).toEqual([["zorp", "unreached"]]);
     expect(readout.deferred.outstanding).toBe(1);
-    // A deferred reading is not a Candidate: it was never Appealed, and the
-    // queue's own counts do not move for one.
     expect(readout.total).toBe(0);
     expect(readout.outstanding).toBe(0);
   });
 });
 
-/**
- * What the Judge left for the Editor's Pass (#269): its ruling beside each
- * Candidate it ruled on, a suggested Demotion with the Judge's reason, and the
- * Unconfirmed Rhymes that stand, each with the ruling that wrote it.
- */
 describe("what the Judge left", () => {
   const ruling = (word: string, rhymeKey: string, over: Partial<JudgeRulingRecord> = {}): JudgeRulingRecord => ({
     date: "2026-10-28",
@@ -658,11 +580,6 @@ describe("what the Judge left", () => {
     expect([listed!.judged, listed!.proposal]).toEqual([null, null]);
   });
 
-  /**
-   * A line stands by the build's own rule: confirming one writes a reading,
-   * after which the word rhymes by itself and the line is stale; a Demotion
-   * overrules it; and a Decline has taken it off the list.
-   */
   it("leaves out a line that is stale, demoted or Declined", () => {
     const read = (j: Partial<JudgeLeftovers>, declines: Decline[] = [], extra: Extra = {}) =>
       readCandidateQueue([], SCHEDULE, declines, contextFor(extra), [], judge({ unconfirmed: LISTED_HAT, ...j })).unconfirmedRhymes;
@@ -673,12 +590,6 @@ describe("what the Judge left", () => {
     expect(read({}, [{ word: "hat", rhymeKey: ATE }])).toEqual([]);
   });
 
-  /**
-   * A Candidate on a standing line is that line's to rule on, so it reads
-   * `unconfirmed-rhyme` and carries it, rather than asking for a correction
-   * beside it (`hat`'s reading misses `EY T`, so it would otherwise read
-   * `needs-correction`).
-   */
   it("reads a Candidate whose pair is a standing Unconfirmed Rhyme as that line", () => {
     const record = ruling("hat", ATE);
     const readout = readCandidateQueue([candidate("hat", "ate", ATE)], SCHEDULE, [], contextFor(), [], judge({ rulings: [record], unconfirmed: LISTED_HAT }));

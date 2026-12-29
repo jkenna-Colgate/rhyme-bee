@@ -1,10 +1,3 @@
-/**
- * Slice: the shape of the Rank ladder. The labels are tuneable configuration
- * and are deliberately not asserted here — what is pinned is the structure a
- * relabelling could break without anyone noticing, since Rank is read off the
- * ladder by threshold and nothing else validates it at load.
- */
-
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RANK_LADDER, DEFAULT_SCORING_CONFIG } from "../scoring.ts";
 

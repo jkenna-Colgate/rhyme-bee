@@ -1,19 +1,3 @@
-/**
- * Schwa Twins at the index and curation seams (issue #110): `EH K SH AH N`
- * (`rejection`) and `EH K SH N` (its own generated variant, and the only
- * reading `subsection` has anywhere near this sound) are pinned as one
- * defect, the way `demotions.test.ts` pins the leaked-name defect — a test
- * that fails against today's curation and passes once Schwa Twins are merged.
- *
- * `subsection` is written here with the syllabic n, the way a source
- * transcribing /ˈsʌbˌsɛkʃn̩/ writes it, so its only Rhyme Key is `EH K SH N`.
- * That is not `EH K SH AH N`, which is the whole of the bug: on a Seed pinned
- * there, `subsection` had nothing to match. The fixture used to be CMUdict's
- * own reading, which reached `EH K SH N` only through stress promotion of the
- * syllabic consonant rule's reading; promotion no longer reads those (#290),
- * and the real word is now corrected in `data/supplement.dict` instead.
- */
-
 import { describe, expect, it } from "vitest";
 import { buildSlice } from "../__fixtures__/build.ts";
 import { curate } from "../curation.ts";
@@ -26,7 +10,7 @@ function makeSubsectionIndex(): RhymeIndex {
   const pronunciations = new Map<string, Pronunciation[]>([
     ["rejection", p("R", "IH0", "JH", "EH1", "K", "SH", "AH0", "N")],
     ["objection", p("AH0", "B", "JH", "EH1", "K", "SH", "AH0", "N")],
-    // `subsection` with the syllabic n written, and no schwa before it.
+    // The syllabic n is written in, unlike CMUdict's reading, so that `EH K SH N` is its only Rhyme Key.
     ["subsection", p("S", "AH1", "B", "S", "EH2", "K", "SH", "N")],
   ]);
   return buildSlice(
@@ -56,7 +40,7 @@ describe("Schwa Twins collapse into one family (issue #110)", () => {
     const keys = report.families.map((f) => f.rhymeKey);
 
     expect(keys).toContain("EH K SH AH N");
-    expect(keys).not.toContain("EH K SH N"); // absorbed into the schwa-ful key
+    expect(keys).not.toContain("EH K SH N");
   });
 
   it("the merged family's Answer count is the union, not just the schwa-ful side's own members", () => {
@@ -64,9 +48,7 @@ describe("Schwa Twins collapse into one family (issue #110)", () => {
     const report = curate(index, { sizeBand: { min: 1, max: 10 } });
     const family = report.families.find((f) => f.rhymeKey === "EH K SH AH N");
 
-    // Members: rejection, objection, subsection (3, deduplicated). One
-    // represents the family and is excluded from its own Answer count,
-    // leaving 2 — the schwa-ful side alone would leave only 1.
+    // Three words, one of them the Seed Word. The schwa-ful side alone would give 1.
     expect(family?.answerCount).toBe(2);
   });
 
@@ -88,16 +70,6 @@ describe("Schwa Twins collapse into one family (issue #110)", () => {
 });
 
 describe("adjudication is otherwise unchanged (guardrail)", () => {
-  // The originating ticket asked for "session still accepts passion as a
-  // rhyme" — but session (/ˈsɛʃən/, EH) and passion (/ˈpæʃən/, AE) do not
-  // share a Rhyme Key in General American, and no normalisation rule changes
-  // that (confirmed against the real index: `EH SH AH N`/`EH SH N` vs
-  // `AE SH AH N`/`AE SH N`). Asserting they rhyme would assert something
-  // false about English. Instead: session must still accept a genuine
-  // same-family rhyme — `aggression`, which really does share session's own
-  // Schwa Twin pair — and must still reject `passion`, proving the new twin
-  // fallback in `#matchingPronunciation` does not open a cross-vowel false
-  // accept.
   function makeSessionIndex(): RhymeIndex {
     const p = (...phonemes: string[]): Pronunciation[] => [phonemes];
     const pronunciations = new Map<string, Pronunciation[]>([

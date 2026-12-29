@@ -1,9 +1,3 @@
-/**
- * The pinned Wiktionary extract (#268): which transcriptions it keeps from a
- * Kaikki entry, and how a General American IPA transcription is read as the
- * ARPAbet the engine computes Rhyme Keys from.
- */
-
 import { describe, expect, it } from "vitest";
 import { extractLines, ipaReadings, parseWiktionaryExtract, serialiseWiktionaryExtract, wiktionaryReadings } from "../wiktionary.ts";
 
@@ -11,7 +5,7 @@ const read = (ipa: string) => ipaReadings(ipa).map((r) => r.join(" "));
 
 describe("reading a General American transcription as ARPAbet", () => {
   it("keeps the dictionary's stress marks, primary and secondary", () => {
-    // The research's example: CMUdict lacks the secondary stress on -mass.
+    // `biomass`: CMUdict has no secondary stress on the -mass.
     expect(read("/ˈbaɪoʊˌmæs/")).toEqual(["B AY1 OW0 M AE2 S"]);
     expect(read("/əˈbaʊt/")).toEqual(["AH0 B AW1 T"]);
   });

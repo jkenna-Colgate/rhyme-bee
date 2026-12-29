@@ -1,9 +1,3 @@
-/**
- * Slice: wordhood and Proper Noun exclusion. A name is never valid however well
- * it rhymes, and it must fail differently from a typo — the interface needs to
- * tell a rule from a bug, and a wrong guess from a misspelling.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 

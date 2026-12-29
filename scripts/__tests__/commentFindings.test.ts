@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { commentFindings } from "../commentFindings.ts";
 
-/** Checks `text` with every line counted as added, and lists each finding as `line rule: matches`. */
 function found(text: string, path = "src/example.ts"): string[] {
   const added = new Set(text.split("\n").map((_, i) => i + 1));
   return describeAll(path, text, added);

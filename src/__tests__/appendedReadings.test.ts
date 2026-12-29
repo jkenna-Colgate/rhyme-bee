@@ -1,9 +1,3 @@
-/**
- * The Answers that only Normalisation puts on a day's Rhyme Key (#296; ADR-0021,
- * 2026-11-02 amendment). The trial that scores the Judge on them is tested in
- * `scripts/__tests__/judgeTrial.test.ts`.
- */
-
 import { describe, expect, it } from "vitest";
 import { appendedOnlyAnswers, reachesKeyOnlyByAppended } from "../appendedReadings.ts";
 import type { Pronunciation } from "../phonology.ts";

@@ -1,14 +1,3 @@
-/**
- * Slice: the two facts the clients used to derive for themselves.
- *
- * The Session's outcome — in progress, complete, or given up — was computed one
- * way in the web shell and another in the REPL, and the shell's copy sat in the
- * least tested file in the repo. The plain-English rejection lines were worse:
- * they existed only inside a view, so the REPL printed the machine reason at the
- * player. Both now live in the core, which means both can be tested without a
- * browser. That is what this file is for.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import { Session } from "../session.ts";
@@ -16,7 +5,6 @@ import { REJECTION_MESSAGE, type RejectionReason } from "../verdict.ts";
 
 const index = makeTestIndex();
 
-/** Play every Answer of a Puzzle, in the Puzzle's own order. */
 function findEveryAnswer(session: Session): Session {
   let current = session;
   for (const answer of session.puzzle.answers) {
@@ -48,15 +36,11 @@ describe("a Session names its own outcome", () => {
   });
 
   it("stays complete when the Reveal is taken after finishing", () => {
-    // Asking for the Bonus Words having already found every Answer is not
-    // giving up, and the outcome must not call it that.
     const finished = findEveryAnswer(Session.start(index, "ate"));
     expect(finished.end().outcome()).toBe("complete");
   });
 
   it("is unmoved by a Bonus Word found after the last Answer", () => {
-    // The completion overlay is a rising edge on this value, so a Bonus Word
-    // collected afterwards must not take the outcome away and hand it back.
     const finished = findEveryAnswer(Session.start(index, "ate"));
     const bonus = finished.puzzle.bonusWords[0];
     expect(bonus).toBeDefined();
@@ -74,16 +58,12 @@ describe("a Session names its own outcome", () => {
   });
 
   it("reports a fresh Session for a different Puzzle as in progress", () => {
-    // Completion is per-Session: finishing `ate` says nothing about `bed`.
     findEveryAnswer(Session.start(index, "ate"));
     expect(Session.start(index, "bed").outcome()).toBe("in-progress");
   });
 });
 
 describe("one rejection-message table serves both clients", () => {
-  // The closed set, written out. `Record<RejectionReason, string>` already makes
-  // the table exhaustive at compile time; this asserts the union has not grown a
-  // member that slipped past review with a placeholder.
   const reasons: RejectionReason[] = [
     "is-the-seed-word",
     "already-submitted",
@@ -100,13 +80,10 @@ describe("one rejection-message table serves both clients", () => {
   it.each(reasons)("says something a player can read for %j", (reason) => {
     const message = REJECTION_MESSAGE[reason];
     expect(message).toBeTruthy();
-    // A machine reason leaking through is the failure this replaced.
     expect(message).not.toContain("-");
   });
 
   it("claims no more than that a word is missing from the list, for a word that does not rhyme", () => {
-    // Most rejected rhymes players Appeal are missing readings (#258), so the
-    // message says what the game knows rather than that the word cannot rhyme.
     expect(REJECTION_MESSAGE["does-not-rhyme"]).toBe("not on our rhyme list");
   });
 

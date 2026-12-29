@@ -1,14 +1,3 @@
-/**
- * Slice: reading one scheduled day as a value. The readout has never been
- * testable — it measured and then made five print calls — so these are the first
- * assertions about what the Editor's Pass actually sees on a day.
- *
- * The payload is asserted on contents and on *sufficiency*: the lists are fed
- * back through `measureAnswers`, the same function the readout used, because a
- * browser moving a word between the two lists has to land on the figure the
- * engine would. Approximately right is the failure this test exists to catch.
- */
-
 import { describe, expect, it, vi } from "vitest";
 import { measureAnswers } from "../../src/curation.ts";
 import type { Schedule, ScheduleDay } from "../../src/schedule.ts";
@@ -20,7 +9,6 @@ const seed = index.pinSeed("ate");
 const puzzle = index.buildPuzzle(seed);
 const facts = measureAnswers(puzzle.answers);
 
-/** A one-week run whose Tuesday is the `ate` Puzzle, dealt on its own figures. */
 function scheduleWith(...overrides: Partial<ScheduleDay>[]): Schedule {
   const days: ScheduleDay[] = [
     { date: "2026-09-01", weekday: "Tue", week: 1, seed: "ate", rhymeKey: seed.rhymeKey, answerCount: facts.answerCount, difficulty: facts.difficulty },
@@ -112,7 +100,6 @@ describe("a scheduled day", () => {
 });
 
 describe("a date past the first lap (#257)", () => {
-  /** A one-week loop from Tuesday 2026-09-01: `ate` on the Tuesday, `cool` on the rest. */
   function loopingSchedule(): Schedule {
     const cool = index.pinSeed("cool");
     const weekdays = ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"] as const;
@@ -155,12 +142,6 @@ describe("a date the run does not cover", () => {
     });
   });
 
-  /**
-   * The built index is fifteen megabytes and loading it can throw when no
-   * artifact has been built, which the CLI does not catch — so a mistyped date
-   * has to be answered without opening one. This is the regression that made
-   * the index a function rather than an index.
-   */
   it("never opens the index", () => {
     const openIndex = vi.fn(() => index);
     readScheduledDay(openIndex, scheduleWith(), "2027-01-01");
@@ -175,8 +156,7 @@ describe("a date the run does not cover", () => {
 });
 
 describe("a day whose Seed cannot be pinned", () => {
-  // `AA K T` is `docked`'s key: a real key in the fixture, and not one of the
-  // Seed's — the shape a mistyped or stale schedule entry actually takes.
+  // `AA K T` is `docked`'s key: real in the fixture, and not one of the Seed Word's.
   const readout = readScheduledDay(() => index, scheduleWith({ rhymeKey: "AA K T" }), "2026-09-01");
 
   it("is a case in the value rather than an exit", () => {

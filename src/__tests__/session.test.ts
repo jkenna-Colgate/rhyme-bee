@@ -1,28 +1,3 @@
-/**
- * The session suite. The primary test is one ordered play-through against the
- * fixture `ate` Puzzle: a single table whose state carries from row to row, each
- * row a Submission asserting the full player-visible tuple after it — verdict,
- * scoreDelta, cumulative Score, resolved Rank, and the presence/absence of a
- * Rank change — plus progress. It exercises `startSession -> applySubmission ->
- * score/rank/progress -> toResult` as one flow, catching composition bugs that
- * isolated unit tests cannot. Immutability of the input state rides along on
- * every row. Supporting tables use a synthetic, hand-built context to reach the
- * ladder boundaries and the `maxScore === 0` guard with controlled numbers.
- *
- * Everything is asserted through the module's public surface only — never its
- * internal representation — in the data-table style of `verdict-table.test.ts`.
- *
- * A Reveal suite then covers the end-of-game derivations and the ended Session:
- * both missed lists at their boundaries (nothing found, everything found) and as
- * exact complements of the finds, and what ending freezes — Score, Rank and the
- * refusal to adjudicate another word at all.
- *
- * A final suite covers the `Session` facade: it asserts each method matches the
- * free function it delegates to and that `submit` threads state immutably (a new
- * Session forward, `this` on a rejection) — the deep behaviour is already pinned
- * above, so the facade suite only checks delegation and value semantics.
- */
-
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 import type { PuzzleEntry, RhymeIndex, SeedWord } from "../rhymeIndex.ts";
@@ -46,15 +21,8 @@ import {
   type ScoringConfig,
 } from "../session.ts";
 
-// --- Primary suite: one ordered play-through of the fixture `ate` Puzzle -------
-
-// The `ate` Puzzle's 7 Answers (from the fixture): adjudicate(10,1.7),
-// collate(7,1.8), defenestrate(12,1.5), eight(5,2.5), gate(4,2.4),
-// impregnate(10,1.6), late(4,2.5); Bonus: objurgate, sate. The default rare
-// cutoff (1.278) sits below all seven, so it marks nothing rare on the fixture,
-// and we pin a fixture-appropriate cutoff of 1.55: only
-// `defenestrate` (1.5) is rare, giving a legible maxScore of 54:
-//   late 4 + defenestrate 12+2 + eight 5 + collate 7 + gate 4 + impregnate 10 + adjudicate 10
+// The Answers score late 4, defenestrate 12 + 2, eight 5, collate 7, gate 4, impregnate 10, adjudicate 10.
+// At 1.55 only `defenestrate` (1.5) is rare; the default line, 1.278, is below all seven.
 const PLAYTHROUGH_CONFIG: ScoringConfig = {
   ...DEFAULT_SCORING_CONFIG,
   rareKnownnessCutoff: 1.55,
@@ -69,21 +37,16 @@ interface PlayRow {
   submission: string;
   verdict: ExpectedVerdict;
   scoreDelta: number;
-  /** Cumulative Score after this Submission. */
   score: number;
-  /** Resolved Rank (its index on the ladder) after this Submission. */
   rankIndex: number;
-  /** Rank change this Submission triggered, by index on the ladder, if any. */
   rankChange?: { from: number; to: number };
-  /** Answers found and Bonus Words collected after this Submission. */
   found: number;
   foundBonus: number;
   note: string;
 }
 
-// Default ladder indices used below: 0 Beginner(0%), 2 Budding Poet(5%),
-// 5 Troubadour(25%), 6 Bard(40%), 7 Wordsmith(50%), 8 Laureate(70%),
-// 9 Shakespeare(100%).
+// Ranks by index: 0 Beginner (0%), 2 Budding Poet (5%), 5 Troubadour (25%), 6 Bard (40%), 7 Wordsmith (50%),
+// 8 Laureate (70%), 9 Shakespeare (100%).
 const script: PlayRow[] = [
   { submission: "late", verdict: { outcome: "answer" }, scoreDelta: 4, score: 4, rankIndex: 2, rankChange: { from: 0, to: 2 }, found: 1, foundBonus: 0, note: "accept an Answer" },
   { submission: "hat", verdict: { outcome: "rejected", reason: "does-not-rhyme" }, scoreDelta: 0, score: 4, rankIndex: 2, found: 1, foundBonus: 0, note: "non-rhyme rejection, state unchanged" },
@@ -119,19 +82,15 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
       const before = structuredClone(state);
       const { state: next, result } = applySubmission(context, state, row.submission);
 
-      // The input state is never mutated (immutability rides along every row).
       expect(state).toEqual(before);
 
-      // A live Session always judges the word; only an ended one declines (null).
       if (result === null) throw new Error(`declined a live Submission: ${row.submission}`);
 
-      // Verdict.
       expect(result.verdict.outcome).toBe(row.verdict.outcome);
       if (row.verdict.outcome === "rejected" && result.verdict.outcome === "rejected") {
         expect(result.verdict.reason).toBe(row.verdict.reason);
       }
 
-      // Points, Score, progress.
       expect(result.scoreDelta).toBe(row.scoreDelta);
       expect(score(context, next)).toBe(row.score);
       expect(progress(context, next)).toEqual({
@@ -140,7 +99,6 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
         foundBonus: row.foundBonus,
       });
 
-      // Resolved Rank and the Rank-change event.
       expect(rank(context, next).index).toBe(row.rankIndex);
       if (row.rankChange) {
         expect(result.rankChange).toBeDefined();
@@ -153,7 +111,6 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
       state = next;
     }
 
-    // The finished game snapshots into a durable result.
     const result = toResult(context, state, { date: "2026-07-23" });
     expect(result).toEqual({
       date: "2026-07-23",
@@ -166,8 +123,7 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
   });
 
   it("surfaces every rejection reason unchanged from adjudicate", () => {
-    // The play-through covers does-not-rhyme, proper-noun and already-submitted;
-    // these are the remaining reasons, passed through verbatim with zero delta.
+    // The play-through covers the other three reasons.
     const cases: { submission: string; reason: RejectionReason }[] = [
       { submission: "ate", reason: "is-the-seed-word" },
       { submission: "GA7!", reason: "malformed" },
@@ -180,17 +136,14 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
       if (result.verdict.outcome === "rejected") expect(result.verdict.reason).toBe(reason);
       expect(result.scoreDelta).toBe(0);
       expect(result.rankChange).toBeUndefined();
-      // A rejection leaves state untouched — the same object comes back.
       expect(state).toBe(emptyPlayState);
     }
   });
 
   it("reports the Answers not yet found, in the Puzzle's order", () => {
-    // Empty state misses every Answer; the reveal is the full Answer list.
     const allWords = context.puzzle.answers.map((a) => a.word);
     expect(missedAnswers(context, emptyPlayState).map((a) => a.word)).toEqual(allWords);
 
-    // After finding two, the reveal is exactly the remaining Answers.
     const afterLate = applySubmission(context, emptyPlayState, "late").state;
     const afterGate = applySubmission(context, afterLate, "gate").state;
     expect(missedAnswers(context, afterGate).map((a) => a.word)).toEqual(
@@ -206,8 +159,6 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
   });
 
   it("re-adjudicates a previously rejected word rather than masking it as a repeat", () => {
-    // `hat` was rejected (never stored), so re-typing it is judged afresh, not
-    // reported as already-submitted.
     const first = applySubmission(context, emptyPlayState, "hat");
     const second = applySubmission(context, first.state, "hat");
     expect(second.result?.verdict.outcome).toBe("rejected");
@@ -221,8 +172,6 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
     const snapshot = toResult(context, played, { date: "2026-07-23" });
     const before = structuredClone(snapshot);
 
-    // Re-score the same finds under a stingier config (no rare bonus): the live
-    // Score differs, but the already-taken snapshot is unchanged.
     const retuned = startSession(context.index, "ate", {
       ...PLAYTHROUGH_CONFIG,
       rareBonus: 0,
@@ -232,15 +181,12 @@ describe("session play-through (fixture `ate` Puzzle)", () => {
   });
 });
 
-// --- The Reveal: the two missed lists, and the ended Session -------------------
-
 describe("the Reveal (fixture `ate` Puzzle)", () => {
   const index = makeTestIndex();
   const context = startSession(index, "ate", PLAYTHROUGH_CONFIG);
   const allAnswers = context.puzzle.answers.map((a) => a.word);
   const allBonus = context.puzzle.bonusWords.map((b) => b.word);
 
-  /** Play a line of Submissions from empty, returning the state they reach. */
   function play(...submissions: string[]): PlayState {
     let state: PlayState = emptyPlayState;
     for (const word of submissions) state = applySubmission(context, state, word).state;
@@ -248,14 +194,12 @@ describe("the Reveal (fixture `ate` Puzzle)", () => {
   }
 
   it("misses no Answer once every one has been found", () => {
-    // The far boundary of `missedAnswers`; the empty-state one is asserted above.
     const state = play(...allAnswers);
     expect(state.foundAnswers).toEqual(allAnswers);
     expect(missedAnswers(context, state)).toEqual([]);
   });
 
   it("misses every Bonus Word when none has been collected", () => {
-    // The boundary the Reveal opens on for a player who found no Bonus Word.
     expect(missedBonusWords(context, emptyPlayState)).toEqual(context.puzzle.bonusWords);
   });
 
@@ -292,7 +236,6 @@ describe("the Reveal (fixture `ate` Puzzle)", () => {
     expect(ended.ended).toBe(true);
     expect(score(context, ended)).toBe(score(context, played));
     expect(rank(context, ended)).toEqual(rank(context, played));
-    // The finds survive: a Reveal shows the misses *beside* them.
     expect(ended.foundAnswers).toEqual(played.foundAnswers);
     expect(progress(context, ended)).toEqual(progress(context, played));
   });
@@ -305,8 +248,6 @@ describe("the Reveal (fixture `ate` Puzzle)", () => {
   });
 
   it("declines a Submission once ended, without reaching adjudication", () => {
-    // Poison the index: if an ended Session adjudicated, "the game is over" would
-    // have to become a rejection reason, and that set is closed by design.
     const poisoned: PuzzleContext = {
       ...context,
       index: {
@@ -336,8 +277,6 @@ describe("the Reveal (fixture `ate` Puzzle)", () => {
   });
 });
 
-// --- Supporting suite: ladder boundaries against a synthetic context -----------
-
 const LADDER: LadderRank[] = [
   { threshold: 0, label: "bottom" },
   { threshold: 25, label: "quarter" },
@@ -345,12 +284,6 @@ const LADDER: LadderRank[] = [
   { threshold: 100, label: "all" },
 ];
 
-/**
- * A hand-built context whose Answer points and maxScore are controlled exactly.
- * `PuzzleEntry.length` (not the word string) drives scoring, so lengths are
- * chosen to hit precise percentages. Selectors read only word/length/knownness,
- * so the index and pronunciations are inert placeholders.
- */
 function synthContext(
   answers: { word: string; length: number; knownness: number }[],
   maxScore: number,
@@ -364,7 +297,6 @@ function synthContext(
     respelling: "",
   }));
   const config: ScoringConfig = { rareKnownnessCutoff: 0.7, rareBonus: 2, rankLadder: LADDER };
-  // Not rare (knownness above the cutoff), so each Answer's points are its length.
   const answerScores = new Map(answers.map((a) => [a.word, a.length]));
   return {
     index: null as unknown as RhymeIndex,
@@ -376,8 +308,8 @@ function synthContext(
   };
 }
 
-// Four Answers worth 24 / 1 / 25 / 50 points (knownness above the cutoff, so no
-// rare bonus), maxScore 100 — chosen so found-subsets land on exact percentages.
+// Each `length` is the Answer's points and not its word's length, so that the finds land on exact
+// percentages of 100.
 const boundaryAnswers = [
   { word: "a", length: 24, knownness: 5 },
   { word: "b", length: 1, knownness: 5 },
@@ -421,11 +353,8 @@ describe("rank ladder boundaries (synthetic context)", () => {
   });
 });
 
-// --- The Session facade: delegation and value semantics ------------------------
-
 describe("Session facade over the core (fixture `ate` Puzzle)", () => {
   const index = makeTestIndex();
-  // The reference context/state the facade must match, method for free function.
   const context = startSession(index, "ate", PLAYTHROUGH_CONFIG);
 
   it("Session.start builds an empty Session over a fresh context", () => {
@@ -443,13 +372,11 @@ describe("Session facade over the core (fixture `ate` Puzzle)", () => {
     const session = Session.start(index, "ate", PLAYTHROUGH_CONFIG);
     const { session: next, result } = session.submit("late");
 
-    // The accepted Answer advances a brand-new Session...
     expect(next).not.toBe(session);
     expect(result?.verdict.outcome).toBe("answer");
     expect(next.foundAnswers).toEqual(["late"]);
     expect(next.score()).toBe(score(context, next.state));
 
-    // ...while the original Session is untouched (a value, not a mutable cell).
     expect(session.foundAnswers).toEqual([]);
     expect(session.score()).toBe(0);
   });
@@ -462,7 +389,6 @@ describe("Session facade over the core (fixture `ate` Puzzle)", () => {
   });
 
   it("every accessor matches its underlying free function for the same finds", () => {
-    // Play a short line through both the facade and the raw core, then compare.
     let session = Session.start(index, "ate", PLAYTHROUGH_CONFIG);
     let state: PlayState = emptyPlayState;
     for (const word of ["late", "defenestrate", "eight", "objurgate"]) {
@@ -490,11 +416,9 @@ describe("Session facade over the core (fixture `ate` Puzzle)", () => {
     expect(over).not.toBe(session);
     expect(over.ended).toBe(true);
     expect(over.state).toEqual(endSession(session.state));
-    // The Session it came from is a value, and stays playable.
     expect(session.ended).toBe(false);
     expect(session.submit("gate").result).not.toBeNull();
 
-    // Nothing more lands, and the frozen totals hold.
     const { session: after, result } = over.submit("gate");
     expect(result).toBeNull();
     expect(after).toBe(over);
@@ -519,8 +443,6 @@ describe("Session facade over the core (fixture `ate` Puzzle)", () => {
     expect(session.score()).toBe(score(context, saved));
   });
 });
-
-// --- The ladder as a player reads it -------------------------------------------
 
 describe("the Rank ladder of one Puzzle (fixture `ate`, 54 points in all)", () => {
   const index = makeTestIndex();
@@ -556,7 +478,6 @@ describe("the Rank ladder of one Puzzle (fixture `ate`, 54 points in all)", () =
   it("says how many points away the next Rank is", () => {
     expect(after().nextRank()).toEqual({ label: "First Verse", pointsAway: 2 });
     expect(after("late").nextRank()).toEqual({ label: "Rhymster", pointsAway: 1 });
-    // A Bonus Word is accepted and moves nothing.
     expect(after("late", "objurgate").nextRank()).toEqual({ label: "Rhymster", pointsAway: 1 });
   });
 

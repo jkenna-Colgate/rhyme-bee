@@ -1,11 +1,3 @@
-/**
- * The No False Accepts half of a Batch (#268), as pure functions: which scored
- * Answers the hunt puts to the Judge, which of the Judge's rulings go on the
- * maintainer's ruling list, and the gate's verdict once the maintainer has
- * ruled (GLOSSARY.md, Playability Bar; #225, #242). How a typed ruling is read
- * is tested in `rulingList.test.ts`.
- */
-
 import { describe, expect, it } from "vitest";
 import type { RhymeRuling, WordhoodRuling } from "../judge.ts";
 import {
@@ -23,17 +15,15 @@ import type { Pronunciation } from "../phonology.ts";
 
 const r = (s: string): Pronunciation => s.split(" ");
 
-/** Each word's Wiktionary readings, already normalised as the index would hold them. */
 const WIKTIONARY: Record<string, Pronunciation[]> = {
   freight: [r("F R EY1 T")],
   chocolate: [r("CH AA1 K L AH0 T")],
   candidate: [r("K AE1 N D AH0 D EY2 T"), r("K AE1 N D AH0 D AH0 T")],
   kate: [r("K EY1 T")],
-  // A schwa-ful reading that is the key's Schwa Twin reaches it (`trial` for `file`).
+  // `AY AH L` is the Schwa Twin of `AY L`, so `trial` is on `file`'s key.
   trial: [r("T R AY1 AH0 L")],
 };
 const NAMES = new Set(["kate", "grace", "chocolate"]);
-/** The game's readings, each marked if Normalisation appended it. */
 const source = (s: string): MarkedReading => ({ pronunciation: r(s), generated: false });
 const appended = (s: string): MarkedReading => ({ pronunciation: r(s), generated: true });
 const facts = {
@@ -69,13 +59,13 @@ describe("which scored Answers the hunt puts to the Judge", () => {
   });
 
   describe("an Answer only Normalisation puts on the key (#297)", () => {
-    // `event` /EH N T/: stress promotion appends a stressed final syllable to `comment` and `vestment`.
+    // `event` is on `EH N T`, a key stress promotion gives `comment` and `vestment` by stressing their last
+    // syllable.
     const WIKT: Record<string, Pronunciation[]> = { comment: [r("K AA1 M EH2 N T")], vestment: [r("V EH1 S T M AH0 N T")] };
     const GAME: Record<string, MarkedReading[]> = {
       vestment: [source("V EH1 S T M AH0 N T"), appended("V EH1 S T M EH2 N T")],
       comment: [source("K AA1 M EH0 N T"), appended("K AA1 M EH2 N T")],
       lament: [source("L AH0 M EH1 N T")],
-      // A reading a source transcribed reaches the key beside the appended one.
       segment: [source("S EH1 G M EH2 N T"), appended("S EH1 G M EH0 N T")],
     };
     const onEvent = { ...facts, wiktionaryReadings: (w: string) => WIKT[w] ?? [], readingsOf: (w: string) => GAME[w] ?? [] };
@@ -145,7 +135,6 @@ describe("the ruling list", () => {
 });
 
 describe("a day's group of Answers only Normalisation puts on the key (#297)", () => {
-  /** A ruling on `event` /EH N T/ unless another day is given. */
   const on = (word: string, reasons: HuntReason[], rhymeRuling: RhymeRuling, day = { seedWord: "event", rhymeKey: "EH N T" }): HuntRuling => ({
     ...day, answer: { word, reasons, wiktionaryKeys: [] }, rhyme: rhymeRuling,
   });
@@ -194,7 +183,6 @@ describe("a day's group of Answers only Normalisation puts on the key (#297)", (
     const { answers, groups } = huntListing([
       on("vestment", ["another-key", "appended-only"], rhyme("no-rhyme", "high")),
       on("comment", ["appended-only"], rhyme("rhyme", "high")),
-      // Doubted on the same day for another reason alone, so it is no member of the group.
       on("cement", ["another-key"], rhyme("no-rhyme", "high")),
     ]);
     expect(answers.map((a) => a.answer.word)).toEqual(["cement"]);

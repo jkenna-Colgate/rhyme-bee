@@ -1,13 +1,3 @@
-/**
- * The normalisation stage is the accent specification applied to the stored
- * readings at build time (ADR-0010). It runs after the committed supplement and
- * before any Rhyme Key is computed, so a hand-authored reading is an input to it
- * rather than an exemption from it.
- *
- * These tests assert a reading or a verdict, never a rule's internals — which
- * rules exist is implementation detail, but what a player may submit is not.
- */
-
 import { describe, expect, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
@@ -27,9 +17,7 @@ describe("applyNormalisation", () => {
   });
 
   it("replaces the reading rather than appending a variant", () => {
-    // Load-bearing: the respelling layer renders AA and AO differently, so only
-    // a replacement makes an accepted rhyme read as a rhyme on screen. It also
-    // keeps `talked` a one-Rhyme-Key word instead of an accidental homograph.
+    // A variant would leave the screen showing two vowels for one rhyme (ADR-0010).
     const data = target([["balked", [["B", "AO1", "K", "T"]]]]);
     applyNormalisation(data);
 
@@ -63,8 +51,6 @@ describe("applyNormalisation", () => {
   });
 
   it("collapses readings that the merge makes identical", () => {
-    // CMUdict lists some words both ways; after the merge they are one reading,
-    // and a duplicate would otherwise sit in the map forever.
     const data = target([["dog", [["D", "AO1", "G"], ["D", "AA1", "G"]]]]);
     applyNormalisation(data);
 
@@ -110,16 +96,13 @@ describe("a normalised respelling", () => {
   const docked = index.pinSeed("docked");
 
   it("shows the merged vowel, so an acceptance reads as a rhyme", () => {
-    // Story 8: the screen must not show two different vowels while calling them
-    // a rhyme. `talked` is "TAH-kt" against a Seed respelled "DAH-kt".
     const verdict = index.adjudicate(docked, "talked");
     expect(verdict).toMatchObject({ outcome: "answer", respelling: "TAH-kt" });
     expect(index.buildPuzzle(docked).seedRespelling).toBe("DAH-kt");
   });
 
   it("shares the rhyming tail of the Seed Word's respelling", () => {
-    // Story 7, stated without hard-coding a spelling: whatever the Seed reads
-    // as after its onset consonant, every accepted rhyme's respelling contains.
+    // Without the D of "DAH-kt", which is `docked`'s onset.
     const tail = index.buildPuzzle(docked).seedRespelling.slice(1).toLowerCase();
 
     for (const submission of ["talked", "walked", "balked", "stalked", "hawked"]) {
@@ -134,9 +117,6 @@ describe("a normalised respelling", () => {
 
 describe("normalisation runs after the committed supplement", () => {
   it("applies the accent specification to a hand-authored reading too", () => {
-    // A supplement entry asserts a *reading*; normalisation asserts the accent.
-    // `chalked` arrives with AO from the human override and is still merged, so
-    // the override is an input to the accent spec, not an exemption from it.
     const index = makeTestIndex({ supplement: "chalked  CH AO1 K T" });
 
     expect(index.adjudicate(index.pinSeed("docked"), "chalked").outcome).toBe("bonus");
@@ -144,8 +124,8 @@ describe("normalisation runs after the committed supplement", () => {
 });
 
 describe("weak ih and weak uh after the stressed vowel are one sound (#260)", () => {
-  // Readings exactly as the source dictionary writes them, which spells one
-  // ending both ways (ADR-0011, amendment of 2026-10-07).
+  // Readings from CMUdict, which spells one ending both ways (ADR-0011, 2026-10-07). `created` keeps only
+  // its weak "uh" one.
   const index = makeTestIndex({
     pronunciations: [
       ["facility", [["F", "AH0", "S", "IH1", "L", "IH0", "T", "IY0"]]],
@@ -182,8 +162,7 @@ describe("weak ih and weak uh after the stressed vowel are one sound (#260)", ()
   });
 
   it("hears `annotated` one way, so it pins with no key given", () => {
-    // Its two readings were two Rhyme Keys apart only on the weak vowel written.
-    // The t is tapped as well (#262).
+    // Its two readings differ in the Rhyme Key only by the weak vowel written, and the t is tapped.
     expect(index.rhymeKeysOf("annotated")).toEqual(["EY D AH D"]);
     expect(index.adjudicate(index.pinSeed("annotated"), "abated").outcome).toBe("answer");
   });
@@ -207,9 +186,7 @@ describe("weak ih and weak uh after the stressed vowel are one sound (#260)", ()
 });
 
 describe("the weak vowel a Weak Rhyme reads is the one the dictionary wrote (#260)", () => {
-  // ADR-0020 as narrowed on #232: the Weak Rhyme test sees the written weak
-  // vowel, so `aspirin` for `win` is accepted and `muffin` is not. The merge
-  // above must leave that reading reachable, beside the one a Rhyme reads.
+  // A Weak Rhyme reads the weak vowel as written, so `aspirin` is one for `win` and `muffin` is not (ADR-0020).
   const index = makeTestIndex({
     pronunciations: [
       ["aspirin", [["AE1", "S", "P", "R", "IH0", "N"]]],
@@ -234,9 +211,8 @@ describe("the weak vowel a Weak Rhyme reads is the one the dictionary wrote (#26
 });
 
 describe("after eye, ow or oy, er and plain r read as each other (#261)", () => {
-  // Readings exactly as the source dictionary writes them: `fire`, `hour` and
-  // `flour` both ways, `higher` and `power` with "er" only, and `expire` and
-  // `dower` with plain r only (ADR-0011, amendment of 2026-10-07).
+  // Readings as CMUdict writes them: some words both ways, some with "er" only, some with plain r only
+  // (ADR-0011, 2026-10-07).
   const index = makeTestIndex({
     pronunciations: [
       ["fire", [["F", "AY1", "ER0"], ["F", "AY1", "R"]]],
@@ -293,8 +269,8 @@ describe("after eye, ow or oy, er and plain r read as each other (#261)", () => 
 });
 
 describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)", () => {
-  // Readings exactly as the source dictionary writes them (ADR-0011, amendment
-  // of 2026-10-16). General American says the t and the d as the same tap.
+  // Readings as CMUdict writes them. General American says the t and the d as one tap (ADR-0011,
+  // 2026-10-16).
   const index = makeTestIndex({
     pronunciations: [
       ["latter", [["L", "AE1", "T", "ER0"]]],
@@ -330,11 +306,7 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
     ],
   });
 
-  /**
-   * The word pinned on the Rhyme Key of the reading the dictionary wrote. A word
-   * ending in a syllabic n or l also holds the syllabic rule's reading, so it
-   * cannot pin with no key given.
-   */
+  /** Pins on the reading the dictionary wrote: the syllabic rule gives some of these words a second Rhyme Key. */
   const pin = (word: string) =>
     index.pinSeed(word, rhymeKeyOf(index.readingsOf(word)[0]!.pronunciation)!);
 
@@ -364,7 +336,7 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
   });
 
   it("respells the tap as d", () => {
-    // An unstressed "er" respells as "ur": the ticket's "WAH-der" is this.
+    // An unstressed "er" respells as "ur".
     expect(index.buildPuzzle(pin("water")).seedRespelling).toBe("WAH-dur");
   });
 
@@ -375,10 +347,9 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
 });
 
 describe("a stressed vowel before r is written one way (#263)", () => {
-  // Readings exactly as the source dictionary writes them (ADR-0011, amendment
-  // of 2026-10-26). General American has no "ee" + r against "ih" + r, no "oo"
-  // + r against "uu" + r, no "ay" + r against "eh" + r, and before r and a
-  // vowel no "a" against "eh".
+  // Readings from CMUdict; `barbaric` keeps only its `AE1 R` one. Before r, General American has no "ee"
+  // against "ih", "oo" against "uu" or "ay" against "eh", and before r and a vowel no "a" against "eh"
+  // (ADR-0011, 2026-10-26).
   const index = makeTestIndex({
     pronunciations: [
       ["here", [["HH", "IY1", "R"]]],
@@ -446,10 +417,8 @@ describe("a stressed vowel before r is written one way (#263)", () => {
 });
 
 describe("stress promotion stops at a vowel the syllabic consonant rule exposed (#290, #86)", () => {
-  // Readings exactly as the source dictionary writes them. Dropping the schwa
-  // of `-ual` or `-man` leaves last a vowel that was never in a closed final
-  // syllable, and the maintainer ruled none of these a Rhyme on the key that
-  // promoting it would make (ADR-0011, amendment of 2026-11-02).
+  // Dropping the schwa of an ending such as `-ual` or `-man` leaves last a vowel that was never in a closed
+  // final syllable (ADR-0011, 2026-11-02).
   const keysOf = (word: string, readings: Pronunciation[]) => {
     const t = target([[word, readings]]);
     applyNormalisation(t);

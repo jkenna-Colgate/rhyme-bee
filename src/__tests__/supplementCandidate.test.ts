@@ -1,12 +1,3 @@
-/**
- * The supplement-candidate queue is append-only JSON Lines, jotted mid-play and
- * judged later. A corrupt line must never block judging the rest of the queue.
- *
- * Deployed, the same record arrives from a public endpoint, so the second half
- * of this file is about what an *untrusted* report is allowed to be, and about
- * the object key #120 has to be able to find these under.
- */
-
 import { describe, expect, it } from "vitest";
 import {
   candidateFromReport,
@@ -46,7 +37,6 @@ describe("supplement candidate queue", () => {
 
 const TIMESTAMP = "2026-08-05T19:00:00.000Z";
 
-/** What the game itself sends: the play context, minus the timestamp. */
 const report = {
   word: "Airburst",
   seedWord: "burst",

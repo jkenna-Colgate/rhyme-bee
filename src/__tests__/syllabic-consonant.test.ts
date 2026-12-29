@@ -1,16 +1,3 @@
-/**
- * The schwa before a word-final `L`, `N` or `M` is optional in ordinary General
- * American — `gruel` is two syllables in the data and one out of most mouths —
- * so normalisation gives a reading that carries it a second reading without it
- * (ADR-0010).
- *
- * The rule *appends*, so it can only ever turn a rejection into an acceptance —
- * every reading the index had before is still there, still first. That is what
- * makes it safe to state as a claim about the ear rather than about the data.
- *
- * These tests assert a reading or a verdict, never the rule's internals.
- */
-
 import { describe, expect, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
@@ -47,8 +34,7 @@ describe("a schwa before a word-final L, N or M", () => {
   });
 
   it("appends variants after every base reading, in the order they arrived", () => {
-    // Load-bearing: a Seed Word is spoken and respelled in its first reading, so
-    // a variant must never displace the reading the data actually asserts.
+    // A Seed Word is spoken and respelled in its first reading, so a variant must never come before it.
     const data = target([
       ["duel", [["D", "UW1", "AH0", "L"], ["D", "Y", "UW1", "AH0", "L"]]],
     ]);
@@ -63,9 +49,6 @@ describe("a schwa before a word-final L, N or M", () => {
   });
 
   it("collapses a variant the data already lists", () => {
-    // Some words arrive from CMUdict with both readings. The rule derives one
-    // that is already there, and a duplicate reading would sit in the map
-    // forever without ever mattering.
     const data = target([["duel", [["D", "UW1", "AH0", "L"], ["D", "UW1", "L"]]]]);
     applyNormalisation(data);
 
@@ -88,16 +71,13 @@ describe("the vowels the rule must not drop", () => {
     const data = target([["crayon", [["K", "R", "EY1", "AA0", "N"]]]]);
     applyNormalisation(data);
 
-    // Stated as "the vowel is still there" rather than as the whole reading
-    // list, because stress promotion (issue #73) appends a reading that marks
-    // that vowel `AA2`. What *this* rule must never do is delete it.
+    // CMUdict marks this vowel AA2; AA0 puts an unstressed full vowel before the rule. The whole list is not
+    // asserted, since stress promotion appends an AA2 reading.
     expect(data.pronunciations.get("crayon")?.[0]).toEqual(["K", "R", "EY1", "AA0", "N"]);
     expect(data.pronunciations.get("crayon")).not.toContainEqual(["K", "R", "EY1", "N"]);
   });
 
   it("leaves a schwa before any other consonant alone", () => {
-    // The `-ate` guardrail lives here: no sonorant follows, so nothing is
-    // syllabic and the schwa is the whole audible contrast.
     const data = target([["private", [["P", "R", "AY1", "V", "AH0", "T"]]]]);
     applyNormalisation(data);
 
@@ -107,8 +87,6 @@ describe("the vowels the rule must not drop", () => {
   });
 
   it("leaves a word-internal schwa alone, even before an L", () => {
-    // `chocolate`: the schwa in `-co-la-` is not syllable-final, and dropping it
-    // is a different claim about a different speech habit.
     const data = target([
       ["chocolate", [["CH", "AA1", "K", "AH0", "L", "AH0", "T"]]],
     ]);
@@ -120,8 +98,7 @@ describe("the vowels the rule must not drop", () => {
   });
 
   it("leaves a reading whose only vowel is that schwa alone", () => {
-    // Nothing would remain to anchor a Rhyme Key, so the variant would be a
-    // reading the index could never match on.
+    // Without it there would be no vowel to anchor a Rhyme Key.
     const data = target([["an", [["AH0", "N"]]]]);
     applyNormalisation(data);
 
@@ -164,12 +141,7 @@ describe("a full vowel still separates two words", () => {
   const index = makeTestIndex();
 
   it("does not turn `crayon` into `crane`", () => {
-    // `AA0` is unstressed but not reduced. Dropping it would be a claim about
-    // the ear that no General American listener would recognise.
-    //
-    // `crayon` is pinned explicitly because stress promotion (issue #73) gives
-    // it a second Rhyme Key on `AA N` — "cray-ON", which is how the real
-    // dictionary marks it — so it now reads as ambiguous.
+    // Stress promotion gives `crayon` a second key, `AA N`, so it is pinned by hand to the other.
     expect(index.adjudicate(index.pinSeed("crane"), "crayon")).toMatchObject({
       outcome: "rejected",
       reason: "does-not-rhyme",
@@ -182,12 +154,7 @@ describe("a full vowel still separates two words", () => {
 });
 
 describe("an unabsorbing vowel keeps its own syllable", () => {
-  // Measured, not reasoned. `IY` came first: without that limit the rule reached
-  // 99 words in the playable lexicon and got roughly half of them wrong, every
-  // error behind `IY`. `ER` and `EY` joined it in #209, on a second measurement
-  // taken over the words where the rule changes a rhyme verdict rather than
-  // every word it rewrites. The vowels that still absorb end in an offglide
-  // that swallows the schwa; these three do not, so the schwa stays audible.
+  // After IY, ER or EY the schwa stays audible (ADR-0010, appendix).
 
   it("does not let `museum` rhyme with `dream`", () => {
     const data = target([["museum", [["M", "Y", "UW0", "Z", "IY1", "AH0", "M"]]]]);
@@ -237,8 +204,6 @@ describe("an unabsorbing vowel keeps its own syllable", () => {
   });
 
   it("still absorbs the schwa after the offglide vowels", () => {
-    // The limit is the unabsorbing set alone — it must not cost the rule its
-    // target words, nor the uncontroversial cases behind `AW` and `AY`.
     const data = target([
       ["gruel", [["G", "R", "UW1", "AH0", "L"]]],
       ["towel", [["T", "AW1", "AH0", "L"]]],
@@ -252,8 +217,6 @@ describe("an unabsorbing vowel keeps its own syllable", () => {
   });
 
   it("still makes the consonant syllabic after a consonant", () => {
-    // `IY` is checked only where it actually precedes the schwa; the textbook
-    // syllabic-consonant case is untouched.
     const data = target([["ribbon", [["R", "IH1", "B", "AH0", "N"]]]]);
     applyNormalisation(data);
 
@@ -262,10 +225,8 @@ describe("an unabsorbing vowel keeps its own syllable", () => {
 });
 
 describe("a liquid before the schwa keeps its own syllable", () => {
-  // A liquid is at least as sonorous as the sonorant that would carry the
-  // syllable, so the schwa between them is the only thing separating two peaks.
-  // Unmeasured, this class was the larger half of #209: it put `forum` in the
-  // `storm` family, `baron` in `cairn`'s and `column` in `calm`'s.
+  // A liquid is at least as sonorous as the L, N or M after the schwa, so only the schwa keeps the two
+  // syllables apart.
 
   it("does not let `forum` rhyme with `storm`", () => {
     const data = target([["forum", [["F", "AO1", "R", "AH0", "M"]]]]);
@@ -289,8 +250,6 @@ describe("a liquid before the schwa keeps its own syllable", () => {
   });
 
   it("still absorbs the schwa after a consonant that is not a liquid", () => {
-    // The limit is about the liquid, not about the cluster it sits in: `spasm`
-    // and `session` are the textbook case and must survive.
     const data = target([
       ["spasm", [["S", "P", "AE1", "Z", "AH0", "M"]]],
       ["session", [["S", "EH1", "SH", "AH0", "N"]]],
@@ -303,10 +262,6 @@ describe("a liquid before the schwa keeps its own syllable", () => {
 });
 
 describe("after a vowel, only L absorbs the schwa", () => {
-  // A consonant before the schwa stays in the Rhyme Key and keeps it
-  // distinctive. A vowel leaves a two-phoneme key, and there the sonorant
-  // decides: L genuinely absorbs the schwa, the nasals do not.
-
   it("does not let `ruin` rhyme with `moon`", () => {
     const data = target([["ruin", [["R", "UW1", "AH0", "N"]]]]);
     applyNormalisation(data);
@@ -349,8 +304,6 @@ describe("after a vowel, only L absorbs the schwa", () => {
   });
 
   it("still makes a nasal syllabic after a consonant", () => {
-    // The nasal limit is about what precedes the schwa, not the nasal itself:
-    // `button` and `rhythm` are the textbook case and must survive.
     const data = target([
       ["button", [["B", "AH1", "T", "AH0", "N"]]],
       ["rhythm", [["R", "IH1", "DH", "AH0", "M"]]],
