@@ -357,7 +357,7 @@ describe("the hand-written readings of #253", () => {
     ["car", [["K", "AA1", "R"]]],
     ["gruel", [["G", "R", "UW1", "IH0", "L"]]],
     ["cool", [["K", "UW1", "L"]]],
-    // CMUdict marks no beat on the last syllable of the ruled words.
+    // CMUdict marks no beat on the last syllable of the ruled words from here on.
     ["heretic", [["HH", "EH1", "R", "AH0", "T", "IH0", "K"]]],
     ["pyramid", [["P", "IH1", "R", "AH0", "M", "IH0", "D"]]],
     ["grid", [["G", "R", "IH1", "D"]]],
@@ -439,7 +439,7 @@ describe("the hand-written readings of #253", () => {
 });
 
 describe("the stray final stress of #284", () => {
-  /** CMUdict marks the unstressed final "-ee" of these words IY2, which gives them the bare Rhyme Key IY. */
+  /** CMUdict marks the unstressed final "-ee" of the ruled words IY2, which puts them on the key of `tree` or `trees`. */
   const UPSTREAM: [string, Pronunciation[]][] = [
     ["thirty", [["TH", "ER1", "D", "IY2"], ["TH", "ER1", "T", "IY2"]]],
     ["dirty", [["D", "ER1", "T", "IY0"]]],
@@ -588,7 +588,7 @@ describe("the endings stress promotion's coda limit skips (#353)", () => {
     ["deed", [["D", "IY1", "D"]]],
     ["nose", [["N", "OW1", "Z"]]],
   ];
-  // No reading of its own: the build derives one from `victimize`.
+  // `before` derives `victimizer` from `victimize`; the supplement gives `after` a reading of its own.
   const words = [...UPSTREAM.map(([w]) => w), "victimizer"];
   const upstream: TestInputs = {
     pronunciations: UPSTREAM,

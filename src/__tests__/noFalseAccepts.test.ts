@@ -59,8 +59,8 @@ describe("which scored Answers the hunt puts to the Judge", () => {
   });
 
   describe("an Answer only Normalisation puts on the key (#297)", () => {
-    // `event` is on `EH N T`, a key stress promotion gives `comment` and `vestment` by stressing their last
-    // syllable.
+    // Without their supplement lines (#298), stress promotion puts `comment` and `vestment` on `event`'s key,
+    // `EH N T`.
     const WIKT: Record<string, Pronunciation[]> = { comment: [r("K AA1 M EH2 N T")], vestment: [r("V EH1 S T M AH0 N T")] };
     const GAME: Record<string, MarkedReading[]> = {
       vestment: [source("V EH1 S T M AH0 N T"), appended("V EH1 S T M EH2 N T")],
@@ -141,7 +141,7 @@ describe("a day's group of Answers only Normalisation puts on the key (#297)", (
   const words = (group: AppendedGroup) => group.members.map((m) => [m.answer.word, m.doubts]);
 
   it("lists every appended-only Answer on a day the Judge holds one, in one group, the held ones marked", () => {
-    // 2027-01-12: the Judge held `vestment` and passed `comment` and `document`, which have the same shape.
+    // The trial of 2026-11-03: the Judge held `vestment` and passed `comment` and `document`, which have the same shape.
     const { answers, groups } = huntListing([
       on("comment", ["appended-only"], rhyme("rhyme", "high")),
       on("document", ["appended-only"], rhyme("rhyme", "medium")),

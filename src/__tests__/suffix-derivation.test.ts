@@ -144,7 +144,6 @@ describe("degemination collapses a doubled consonant at the seam", () => {
   });
 
   it("keeps two identical unstressed vowels, which are two syllables", () => {
-    // `murderer` is said M ER1 D ER0 ER0.
     const murder: Pronunciation = ["M", "ER1", "D", "ER0"];
     expect(derived("murderer", "murder", murder)).toEqual([...murder, "ER0"]);
   });
@@ -214,7 +213,6 @@ describe("orthographic stem candidates are tried in a fixed order", () => {
 
 describe("the longest matching affix wins", () => {
   it("reads `unhappiness` as `unhappy` + `-ness`, not `un-` + `happiness`", () => {
-    // Both stems have a reading. `-ness` is the longer spelling, so it wins.
     const data = target({
       pronunciations: [
         ["unhappy", [["AH0", "N", "HH", "AE1", "P", "IY0"]]],

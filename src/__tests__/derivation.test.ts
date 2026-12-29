@@ -13,7 +13,7 @@ const dictionary = new Set<string>([
   "vie", "hogtie",
 ]);
 
-// The longer words above have no reading: only a three-letter `-s` form consults one.
+// The other words above have no reading: only a three-letter `-s` form consults one.
 const readings = new Map<string, Pronunciation[]>([
   ["ups", [["AH1", "P", "S"]]],
   ["up", [["AH1", "P"]]],

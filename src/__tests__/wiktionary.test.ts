@@ -48,7 +48,7 @@ describe("reading a General American transcription as ARPAbet", () => {
     expect(read("/beɪŋ/")).toEqual(["B AE1 NG"]);
     expect(read("/ˈsɛ̃ŋ/")).toEqual(["S AE1 NG"]);
     expect(read("[steəf]")).toEqual(["S T AE1 F"]);
-    // Before r it is the vowel of `care`.
+    // Before r, the raised vowel is the one in `care`.
     expect(read("/wɛəɹɚ/")).toEqual(["W EH1 R ER0"]);
   });
 

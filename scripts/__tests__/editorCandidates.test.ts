@@ -111,7 +111,7 @@ function only(readout: CandidateQueueReadout) {
 
 describe("a Candidate is resolved only by its word becoming an Answer", () => {
   it("keeps a Bonus Word Appeal outstanding until a Tier verdict makes it an Answer", () => {
-    // `objurgate` rhymes on `ate`'s key and sits below the knownness line.
+    // `objurgate` rhymes on `ate`'s key and sits below the Answer line.
     const appeal = () => [candidate("objurgate", "ate", ATE, { reason: "bonus" })];
 
     const before = readCandidateQueue(appeal(), SCHEDULE, [], contextFor());
@@ -430,7 +430,6 @@ describe("the ruling a Candidate's evidence asks for", () => {
   });
 
   it("is an add with nothing to offer when the word has wordhood and no reading", () => {
-    // `grates` is in the fixture's word list and has no reading.
     const read = only(
       readCandidateQueue([candidate("grates", "ate", ATE)], SCHEDULE, [], contextFor()),
     );

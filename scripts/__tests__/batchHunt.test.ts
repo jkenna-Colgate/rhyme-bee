@@ -145,7 +145,7 @@ describe("the rebuild at the end of the sitting", () => {
 
   it("runs the Seed Word test on the rebuilt index for a reading written to a scheduled Seed Word", () => {
     const end = rebuildAfterSitting([confirmedGate], { ...builds(), schedule: gateDay }, () => {});
-    // Joined, `gate` is heard two ways: on AE T it rhymes with `hat`, which EY T does not.
+    // With the reading added, `gate` is heard two ways: on AE T it rhymes with `hat`, and on EY T it does not.
     expect(end.seedWordLines).toHaveLength(1);
     expect(end.seedWordLines[0]).toContain("2026-09-04, Seed Word gate");
     expect(end.seedWordLines[0]).toContain("seeds:test");

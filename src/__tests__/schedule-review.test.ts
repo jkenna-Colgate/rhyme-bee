@@ -212,8 +212,8 @@ describe("the drift check", () => {
   });
 
   it("holds every committed day inside the bands it was dealt from, except the ones under the size band", () => {
-    // The 62 hold 10 to 19 Answers where the band asks for 20: 39 lost theirs when the Answer line moved, and
-    // 23 were drawn later with the floor at 14.
+    // The 62 hold 10 to 19 Answers where the band asks for 20: 39 are short at the Answer line as it moved,
+    // and 23 were drawn later with the floor at 14.
     const drifted = schedule.days
       .map((day) => checkDayDrift(day, asRecorded(day), bands))
       .filter((drift) => drift.drifted);

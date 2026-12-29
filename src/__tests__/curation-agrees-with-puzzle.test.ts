@@ -56,8 +56,8 @@ describe("curation's family tally agrees with buildPuzzle", () => {
 });
 
 describe("curation reaches every family in one traversal", () => {
-  // `buildPuzzle` scans the whole word list. Done once per Rhyme Key, that is 133,000 words thousands of
-  // times over on the real index.
+  // `buildPuzzle` scans every word that has a reading. Done once per Rhyme Key, that is about 134,000 words
+  // nearly 20,000 times over on the real index.
   it("scans the word list once, however many Rhyme Keys there are", () => {
     const index = makeTestIndex();
     let scans = 0;

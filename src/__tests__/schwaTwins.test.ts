@@ -5,7 +5,7 @@ describe("schwaTwinOf", () => {
   it.each([
     ["EH SH AH N", "EH SH N"], // session
     ["EH K SH AH N", "EH K SH N"], // rejection / subsection
-    ["AA JH IH K AH L", "AA JH IH K L"], // technological
+    ["AA JH IH K AH L", "AA JH IH K L"], // technological, as CMUdict writes it
     ["EY SH AH N AH L", "EY SH AH N L"], // operational (two AHs; only the last is touched)
     ["AH T AH N", "AH T N"], // button/mutton/glutton — schwa after a consonant
     ["UW L", "UW AH L"], // cool / gruel — vowel-preceded, but L absorbs it

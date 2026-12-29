@@ -41,7 +41,8 @@ describe("a final unstressed full vowel in a closed syllable", () => {
   });
 
   it("appends variants after every base reading, in the order they arrived", () => {
-    // A Seed Word is spoken and respelled in its first reading, so a variant must never come before it.
+    // A Seed Word is respelled in its first reading on the pinned Rhyme Key, so a variant must come after the
+    // data's own.
     const data = target([
       ["module", [["M", "AA1", "JH", "UW0", "L"], ["M", "AA1", "D", "UW0", "L"]]],
     ]);
@@ -131,7 +132,7 @@ describe("a word-final vowel is never promoted", () => {
 });
 
 describe("a reducible vowel is never promoted", () => {
-  // Leaving the schwa alone keeps `chocolate` from rhyming with `ate` (ADR-0001).
+  // Promoted, the schwa of `chocolate` would make it a Rhyme for `hut` (ADR-0001).
 
   it("leaves the schwa of `chocolate` alone", () => {
     const data = target([["chocolate", [["CH", "AA1", "K", "L", "AH0", "T"]]]]);
@@ -174,8 +175,8 @@ describe("a reducible vowel is never promoted", () => {
 });
 
 describe("a lone inflectional coda does not close a syllable", () => {
-  // After a vowel the regular `-s` is said Z and the regular `-ed` D, so a lone one is an ending on a word
-  // whose own last vowel was word-final.
+  // After a vowel the regular `-s` is said Z and the regular `-ed` D, so the rule takes a lone one for an
+  // ending. Where it is not (`thyroid`, `victimize`), the supplement gives the stressed reading (#353).
 
   it("does not let `arrows` rhyme with `nose`", () => {
     const data = target([["arrows", [["AE1", "R", "OW0", "Z"]]]]);

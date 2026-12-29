@@ -63,8 +63,8 @@ describe("a date resolves to that day's Seed Word, pinned to its Rhyme Key", () 
   });
 
   it("shows sea on 2026-11-11 (#289, #311), and kennel and sentimental on no day (#264)", () => {
-    // `sentimental` is not heard one way, its t being said or dropped. `kennel`'s family is far under the size
-    // band without the t-dropped `-ental` readings.
+    // `incidental` holds the one place their shared Rhyme Key has, so `sentimental` takes none. `kennel`'s
+    // family is far under the size band without the t-dropped `-ental` readings.
     expect(seedForDate(schedule, "2026-11-11")).toEqual({ word: "sea", rhymeKey: "IY" });
     expect(seedForDate(schedule, "2026-08-17")).toEqual({ word: "incidental", rhymeKey: "EH N T AH L" });
     expect(days.filter((day) => day.seed === "sentimental" || day.seed === "kennel")).toEqual([]);

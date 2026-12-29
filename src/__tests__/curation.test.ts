@@ -151,7 +151,8 @@ describe("a key whose only native member is a three-letter plural (issue #97)", 
   });
 
   it("leaves a family with no short plural in it untouched", () => {
-    // `bus` has no base to be a plural of; `plus` and `thus` are longer.
+    // `bus` has no base to be a plural of; `plus` and `thus` are longer than the three letters the
+    // rule reads.
     expect(family("AH S")?.nativeCount).toBe(3);
   });
 });

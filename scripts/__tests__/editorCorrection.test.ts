@@ -330,6 +330,7 @@ describe("applyCorrection", () => {
   let supplementPath: string;
 
   beforeEach(() => {
+    // A correction given no `supplementPath` is written to the repository's own `data/supplement.dict`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
     supplementPath = join(dir, "supplement.dict");
     writeFileSync(supplementPath, "# a committed supplement\n");
@@ -562,6 +563,7 @@ describe("writeCorrection", () => {
   let supplementPath: string;
 
   beforeEach(() => {
+    // A correction given no `supplementPath` is written to the repository's own `data/supplement.dict`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
     supplementPath = join(dir, "supplement.dict");
     writeFileSync(supplementPath, "# a committed supplement\n");

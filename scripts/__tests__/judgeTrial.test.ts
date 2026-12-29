@@ -105,7 +105,7 @@ describe("scoreTrial", () => {
   });
 
   it("says what the hunt would do: how many false accepts its ruling list catches, and how many Rhymes it puts on the list", () => {
-    // Only a high-confidence no Rhyme goes on the list.
+    // Only a ruling of no Rhyme at high confidence goes on the list.
     expect(score.falseAcceptsListed).toEqual([3, 6]);
     expect(score.rhymesListed).toEqual([1, 3]);
   });

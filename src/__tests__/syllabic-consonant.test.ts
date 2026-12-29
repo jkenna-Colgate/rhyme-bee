@@ -34,7 +34,8 @@ describe("a schwa before a word-final L, N or M", () => {
   });
 
   it("appends variants after every base reading, in the order they arrived", () => {
-    // A Seed Word is spoken and respelled in its first reading, so a variant must never come before it.
+    // A Seed Word is respelled in its first reading on the pinned Rhyme Key, so a variant must come after the
+    // data's own.
     const data = target([
       ["duel", [["D", "UW1", "AH0", "L"], ["D", "Y", "UW1", "AH0", "L"]]],
     ]);

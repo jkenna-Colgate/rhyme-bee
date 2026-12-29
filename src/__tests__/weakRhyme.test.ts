@@ -79,7 +79,6 @@ describe("a Weak Rhyme, ruled by name on #232", () => {
   });
 
   it("has no substitution property", () => {
-    // Each is a Weak Rhyme for `trick`, and not for each other.
     expect(verdictOf("trick", "academic").outcome).toBe("weak");
     expect(verdictOf("magic", "academic")).toMatchObject({ reason: "does-not-rhyme" });
   });

@@ -75,7 +75,6 @@ describe("the deferred file's format", () => {
     expect(parsed[0]!.proposed).toEqual(["Z", "AO1", "R", "P"]);
   });
 
-  // The older lines in the file have no `proposed` field.
   it("reads a line with no reading on it as one with nothing proposed", () => {
     const parsed = parseDeferredReadings(
       line({

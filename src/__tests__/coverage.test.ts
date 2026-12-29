@@ -145,7 +145,7 @@ describe("the derivation target set", () => {
       prevalence: [["docked", 2.0], ["undocked", 2.0], ["untalked", 0.4]],
     });
 
-    // `untalked` is a target whether or not any affix rule reaches it.
+    // A target needs a prevalence row, wordhood and no reading. Whether an affix rule reaches it is not asked.
     expect([...derivationTargets(data)]).toEqual(["undocked", "untalked"]);
   });
 });
