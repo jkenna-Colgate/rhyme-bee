@@ -131,9 +131,6 @@ export function schwaDropsBetween(before: Phoneme, sonorant: Phoneme): boolean {
  *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
  *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
  *     reach (`chocolate`'s schwa sits mid-word).
- *
- * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
- * the supplement writes their "oo" unstressed.
  */
 const syllabicConsonant: AppendingRule = {
   name: "syllabic-consonant",
@@ -429,7 +426,7 @@ function normaliseReadings(
   };
 }
 
-const UNMERGED_RULES = RULES.filter((rule) => !rule.scoringOnly);
+const WEAK_RHYME_RULES = RULES.filter((rule) => !rule.scoringOnly);
 
 function sameReadings(a: readonly Pronunciation[], b: readonly Pronunciation[]): boolean {
   return a.length === b.length && a.every((reading, i) => reading.join(" ") === b[i]!.join(" "));
@@ -440,7 +437,7 @@ export function applyNormalisation(target: NormalisationTarget): void {
     const { readings: normalised, madeFrom } = normaliseReadings(readings);
     if (madeFrom.length > 0) target.appendedFrom?.set(word, madeFrom);
     if (target.unmergedReadings) {
-      const unmerged = normaliseReadings(readings, UNMERGED_RULES).readings;
+      const unmerged = normaliseReadings(readings, WEAK_RHYME_RULES).readings;
       if (!sameReadings(unmerged, normalised)) target.unmergedReadings.set(word, unmerged);
     }
     target.pronunciations.set(word, normalised);

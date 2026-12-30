@@ -30,7 +30,7 @@ describe("a final unstressed full vowel in a closed syllable", () => {
     ]);
   });
 
-  it("promotes the `-ate` of `candidate`, which ADR-0001 already rhymes on", () => {
+  it("promotes the `-ate` of `candidate`, whose vowel is full", () => {
     // A full EY in a closed final syllable carries stress, whatever digit the data gives it.
     const data = target([["candidate", [["K", "AE1", "N", "D", "AH0", "D", "EY0", "T"]]]]);
     applyNormalisation(data);

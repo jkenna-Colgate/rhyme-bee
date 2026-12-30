@@ -181,8 +181,9 @@ describe("what makes one disagreement distinct from another", () => {
 
   it("cannot be made to collide by two pairs running into each other", () => {
     expect(disagreementKey("blue", "beardbust")).not.toBe(disagreementKey("bluebeard", "bust"));
-    // A word with a space in it never comes back from the endpoint, so it never
-    // reaches a key.
+  });
+
+  it("holds no word with a space in it, because a Candidate for one is refused", () => {
     const spaced = { ...disagreementReport("bluebeard", [], SEED, SEED_KEY), word: "blue beard" };
     expect(candidateFromReport(spaced, "2026-08-09T22:15:00.000Z").ok).toBe(false);
   });

@@ -3,6 +3,7 @@ import { addDays, nextDateOf, parseSchedule, seedForDate, type Schedule, type Sc
 import { growSchedule, placeWeeks, weekAfter } from "../scheduleGrowth.ts";
 import type { BatchEntry, BatchRecord } from "../batch.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
+import { scheduleDay, seedsFrom, threeWeekLap } from "../__fixtures__/schedule.ts";
 
 const WEEKDAYS: Weekday[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -10,26 +11,10 @@ function weekdayOfDate(date: string): Weekday {
   return WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]!;
 }
 
-function day(date: string, seed: string, startDate = "2026-08-03"): ScheduleDay {
-  const offset = daysFrom(startDate, date);
-  return { date, weekday: weekdayOfDate(date), week: Math.floor(offset / 7) + 1, seed, rhymeKey: `K ${seed}`, answerCount: 30, difficulty: 0 };
-}
-
-/** A spare on Monday 2026-08-03, then a lap of three weeks, Tuesday 2026-08-04 to Monday 2026-08-24. */
-function schedule(): Schedule {
-  const days = [day("2026-08-03", "spare")];
-  for (let i = 0; i < 21; i++) days.push(day(addDays("2026-08-04", i), `old${i}`));
-  return { startDate: "2026-08-03", lapStart: "2026-08-04", days };
-}
+const schedule = () => threeWeekLap("old");
 
 function newWeek(monday: string, prefix = "new"): ScheduleDay[] {
-  return Array.from({ length: 7 }, (_, i) => day(addDays(monday, i), `${prefix}${i}`));
-}
-
-function seedsFrom(s: Schedule, from: string, to: string): (string | undefined)[] {
-  const seeds: (string | undefined)[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) seeds.push(seedForDate(s, date)?.word);
-  return seeds;
+  return Array.from({ length: 7 }, (_, i) => scheduleDay(addDays(monday, i), `${prefix}${i}`));
 }
 
 describe("the week in progress", () => {
@@ -256,7 +241,7 @@ describe("a Seed Word refused", () => {
     expect(growth.refused.every((r) => !r.named)).toBe(true);
   });
 
-  it("whose Rhyme Key or Seed Word already holds a place", () => {
+  it("whose Rhyme Key already holds a place", () => {
     const s = schedule();
     s.days[5] = { ...s.days[5]!, seed: "sing", rhymeKey: "IH NG" };
     const growth = grow(passedAll(), [], s);
@@ -267,27 +252,31 @@ describe("a Seed Word refused", () => {
         reasons: [`ring on IH NG: Rhyme Key IH NG already holds a place, on ${s.days[5]!.date} (sing).`],
       },
     ]);
+  });
 
-    const again = schedule();
-    again.days[9] = { ...again.days[9]!, seed: "boat", rhymeKey: "OW T" };
-    const named = grow(passedAll(), ["boat"], again);
-    expect(named.refused).toEqual([
+  it("that already holds a place itself, and stops the growth when named", () => {
+    const s = schedule();
+    s.days[9] = { ...s.days[9]!, seed: "boat", rhymeKey: "OW T" };
+    const growth = grow(passedAll(), ["boat"], s);
+    expect(growth.refused).toEqual([
       {
         seed: "boat",
         named: true,
         reasons: [
-          `boat on OW T: Seed Word boat already holds a place, on ${again.days[9]!.date} (boat).`,
-          `boat on OW T: Rhyme Key OW T already holds a place, on ${again.days[9]!.date} (boat).`,
+          `boat on OW T: Seed Word boat already holds a place, on ${s.days[9]!.date} (boat).`,
+          `boat on OW T: Rhyme Key OW T already holds a place, on ${s.days[9]!.date} (boat).`,
         ],
       },
     ]);
-    expect(named.grown).toBeNull();
+    expect(growth.grown).toBeNull();
+  });
 
-    const twice = grow({ seeds: { ...passedAll().seeds, sing: [batch("IH NG")] } }, ["sing"]);
-    expect(twice.refused).toEqual([
+  it("whose Rhyme Key another joining Seed Word takes first, and lets the growth go on", () => {
+    const growth = grow({ seeds: { ...passedAll().seeds, sing: [batch("IH NG")] } }, ["sing"]);
+    expect(growth.refused).toEqual([
       { seed: "ring", named: false, reasons: ["ring on IH NG: Rhyme Key IH NG is sing's too, and sing comes first."] },
     ]);
-    expect(twice.grown).not.toBeNull();
+    expect(growth.grown).not.toBeNull();
   });
 });
 

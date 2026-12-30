@@ -1,57 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { measureAnswers } from "../../../../src/curation.ts";
-import type { PuzzleEntry, RhymeIndex } from "../../../../src/rhymeIndex.ts";
-import { TIER_OVERRIDE_HEADER } from "../../../../src/tierOverride.ts";
-import { ANSWER_LINE } from "../../../../src/verdict.ts";
-import { buildTestIndex, makeTestIndex } from "../../../../src/__fixtures__/index.ts";
-import { tierPickerState } from "../../../dev/editorTierPayload.ts";
-import { retierDay, type DayLists } from "../retier.ts";
-
-/** The Tier override sentinels are calibrated for this line (ADR-0015). */
-const SHIPPED_THRESHOLD = ANSWER_LINE;
-
-const ATE = { seed: "ate", key: "EY T" };
+import { retierDay } from "../retier.ts";
+import { ATE, index, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
 
 // The family `gates` is in: it has no prevalence row and tiers on `gate`'s, from a
 // *different* family.
 const ATES = { seed: "plates", key: "EY T S" };
-
-const MEASURED = buildTestIndex().data.prevalence;
-
-function index(overrides = "", moves = ""): RhymeIndex {
-  return makeTestIndex({
-    tierOverrides: overrides,
-    tierMoves: moves,
-    knownnessThreshold: SHIPPED_THRESHOLD,
-  });
-}
-
-function listsOf(built: RhymeIndex, family: { seed: string; key: string }): DayLists {
-  const puzzle = built.buildPuzzle(built.pinSeed(family.seed, family.key));
-  return { answers: puzzle.answers.map(toDayWord), bonusWords: puzzle.bonusWords.map(toDayWord) };
-}
-
-function toDayWord(entry: PuzzleEntry) {
-  return { word: entry.word, length: entry.length, knownness: entry.knownness };
-}
-
-function overrideFile(...rows: string[]): string {
-  return [TIER_OVERRIDE_HEADER, ...rows, ""].join("\n");
-}
-
-function stateFor(built: RhymeIndex, lists: DayLists, overrides: string, moves = "") {
-  return tierPickerState({
-    date: "2026-08-09",
-    lemmaCandidates: (word) => built.derivation.lemmaCandidates(word),
-    lists,
-    measured: MEASURED,
-    overrides,
-    moves,
-    knownnessThreshold: SHIPPED_THRESHOLD,
-  });
-}
-
-const words = (list: { word: string }[]) => list.map((w) => w.word).sort();
 
 describe("the picker reproduces the built index before any verdict is applied", () => {
   it("resolves every word in the day to the knownness the index gave it", () => {
@@ -83,7 +37,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const file = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
-    const rebuilt = listsOf(index(file), ATE);
+    const rebuilt = listsOf(index({ tierOverrides: file }), ATE);
 
     expect(words(retiered.bonusWords)).toContain("collate");
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
@@ -97,7 +51,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const file = overrideFile("adjudicate,answer-rare,1.7,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
-    const rebuilt = listsOf(index(file), ATE);
+    const rebuilt = listsOf(index({ tierOverrides: file }), ATE);
 
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
     expect(retiered.facts).toEqual(measureAnswers(rebuilt.answers));
@@ -116,7 +70,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const file = overrideFile("sate,answer-common,,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
-    const rebuilt = listsOf(index(file), ATE);
+    const rebuilt = listsOf(index({ tierOverrides: file }), ATE);
 
     expect(words(retiered.answers)).toContain("sate");
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
@@ -129,7 +83,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const file = overrideFile("gate,bonus,2.4,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
-    const rebuilt = listsOf(index(file), ATES);
+    const rebuilt = listsOf(index({ tierOverrides: file }), ATES);
 
     expect(words(lists.answers)).toContain("gates");
     expect(words(retiered.bonusWords)).toContain("gates");
@@ -162,7 +116,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     );
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
-    const rebuilt = listsOf(index(file), ATE);
+    const rebuilt = listsOf(index({ tierOverrides: file }), ATE);
 
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
     expect(retiered.facts).toEqual(measureAnswers(lists.answers));
@@ -218,8 +172,8 @@ describe("the job's moves and the editor's lock, as a rebuild applies them (#270
     const lists = listsOf(built, ATE);
     const file = overrideFile(BONUS);
 
-    const retiered = retierDay(lists, stateFor(built, lists, file, MOVES));
-    const rebuilt = listsOf(index(file, MOVES), ATE);
+    const retiered = retierDay(lists, stateFor(built, lists, file, { moves: MOVES }));
+    const rebuilt = listsOf(index({ tierOverrides: file, tierMoves: MOVES }), ATE);
 
     expect(words(retiered.answers)).toContain("collate");
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
@@ -231,8 +185,8 @@ describe("the job's moves and the editor's lock, as a rebuild applies them (#270
     const lists = listsOf(built, ATE);
     const file = overrideFile(LOCKED);
 
-    const retiered = retierDay(lists, stateFor(built, lists, file, MOVES));
-    const rebuilt = listsOf(index(file, MOVES), ATE);
+    const retiered = retierDay(lists, stateFor(built, lists, file, { moves: MOVES }));
+    const rebuilt = listsOf(index({ tierOverrides: file, tierMoves: MOVES }), ATE);
 
     expect(words(retiered.bonusWords)).toContain("collate");
     expect(words(retiered.bonusWords)).toEqual(words(rebuilt.bonusWords));
@@ -241,7 +195,7 @@ describe("the job's moves and the editor's lock, as a rebuild applies them (#270
   it("marks the word as locked, and as moved", () => {
     const built = index();
     const lists = listsOf(built, ATE);
-    const retiered = retierDay(lists, stateFor(built, lists, overrideFile(LOCKED), MOVES));
+    const retiered = retierDay(lists, stateFor(built, lists, overrideFile(LOCKED), { moves: MOVES }));
     const collate = retiered.bonusWords.find((w) => w.word === "collate")!;
 
     expect(collate).toMatchObject({ verdict: "bonus", locked: true, moved: true });

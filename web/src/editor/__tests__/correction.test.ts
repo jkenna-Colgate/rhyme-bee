@@ -51,8 +51,11 @@ describe("a proposal the add path already made", () => {
     expect(proposal.respelling.length).toBeGreaterThan(0);
   });
 
-  it("says it does not reach the target, which is why it is the honest reading", () => {
+  it("says a reading on another Rhyme Key does not reach the target", () => {
     expect(honestReading("gleeb", "EY T", AGENT_PROPOSED).reaches).toBe(false);
+  });
+
+  it("says a reading on the target's Rhyme Key reaches it", () => {
     expect(honestReading("gleeb", "IY B", AGENT_PROPOSED).reaches).toBe(true);
   });
 

@@ -116,30 +116,21 @@ describe("freePlayPuzzle", () => {
 describe("openingPuzzle: the boot decision table", () => {
   const scheduledDaily = dailyPuzzle(index, schedule, SCHEDULED_DATE);
 
-  it("a first ever visit gets the Daily Puzzle, not the Tutorial", () => {
-    expect(openingPuzzle(index, pool, scheduledDaily, true)).toEqual({
+  const VISITS: [string, boolean][] = [
+    ["a first ever visit", true],
+    ["a returning player", false],
+  ];
+
+  it.each(VISITS)("%s gets the Daily Puzzle when there is one", (_visit, firstVisit) => {
+    expect(openingPuzzle(index, pool, scheduledDaily, firstVisit)).toEqual({
       kind: "daily",
       date: SCHEDULED_DATE,
       seed: { word: "ate", rhymeKey: "EY T" },
     });
   });
 
-  it("a first ever visit gets Free Play when there is no Daily Puzzle to open", () => {
-    const opening = openingPuzzle(index, pool, null, true);
-    expect(opening.kind).toBe("free");
-    expect(opening.date).toBeNull();
-  });
-
-  it("a returning player gets the resolved Daily Puzzle when there is one", () => {
-    expect(openingPuzzle(index, pool, scheduledDaily, false)).toEqual({
-      kind: "daily",
-      date: SCHEDULED_DATE,
-      seed: { word: "ate", rhymeKey: "EY T" },
-    });
-  });
-
-  it("a returning player gets Free Play when there is no Daily Puzzle to open", () => {
-    const opening = openingPuzzle(index, pool, null, false);
+  it.each(VISITS)("%s gets Free Play when there is no Daily Puzzle to open", (_visit, firstVisit) => {
+    const opening = openingPuzzle(index, pool, null, firstVisit);
     expect(opening.kind).toBe("free");
     expect(opening.date).toBeNull();
   });

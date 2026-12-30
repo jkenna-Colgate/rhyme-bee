@@ -1,7 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { renderBadge } from "../badgeRenderer.tsx";
+import { CENTRE, renderBadge } from "../badgeRenderer.tsx";
 import { SKY, YOLK } from "../../src/palette.ts";
 
 function pngSize(png: Buffer): { width: number; height: number } {
@@ -24,9 +24,6 @@ function decode(png: Buffer) {
     },
   };
 }
-
-/** Where the flower's centre is drawn, and the radius of the thin rule inside its rim. */
-const CENTRE = { x: 592, y: 328, rule: 195 };
 
 function nameInk(label: string) {
   const badge = decode(renderBadge(label));

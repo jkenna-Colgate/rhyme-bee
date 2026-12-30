@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { PuzzleView } from "../PuzzleView.tsx";
 import { speak } from "../speech.ts";
+import { setTodayBeforeSchedule } from "./puzzleViewSetup.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
@@ -69,9 +70,7 @@ function type(word: string) {
 }
 
 beforeEach(() => {
-  // A day before the Schedule begins, so the game opens on a Puzzle the test index holds.
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(2000, 0, 1));
+  setTodayBeforeSchedule();
   localStorage.clear();
   now = 0;
   frames = new Map();

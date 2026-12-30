@@ -531,6 +531,29 @@ describe("the stray final stress of #284", () => {
   });
 });
 
+describe("the -ual words held off cool (#290)", () => {
+  /** CMUdict writes their "oo" with a stress, which puts them on the key of `cool`. */
+  const UPSTREAM: [string, Pronunciation[]][] = [
+    ["spiritual", [["S", "P", "IH1", "R", "IH0", "CH", "UW2", "AH0", "L"]]],
+    ["contextual", [["K", "AA2", "N", "T", "EH1", "K", "S", "CH", "UW2", "AH0", "L"]]],
+    ["textual", [["T", "EH1", "K", "S", "CH", "UW2", "AH0", "L"]]],
+    ["unusual", [["AH0", "N", "Y", "UW1", "ZH", "UW2", "AH0", "L"], ["AH0", "N", "Y", "UW1", "ZH", "W", "AH0", "L"]]],
+  ];
+  const words = UPSTREAM.map(([w]) => w);
+  const upstream: TestInputs = {
+    pronunciations: UPSTREAM,
+    words,
+    prevalence: words.map((w): [string, number] => [w, 2.4]),
+  };
+  const before = makeTestIndex(upstream);
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
+
+  it.each(words)("stops %s scoring for cool", (word) => {
+    expect(before.adjudicate(before.pinSeed("cool"), word).outcome).toBe("answer");
+    expect(after.adjudicate(after.pinSeed("cool"), word).outcome).not.toBe("answer");
+  });
+});
+
 describe("the weak endings stress promotion stressed (#298)", () => {
   /** CMUdict writes these endings with a full, unstressed vowel, and stress promotion stresses it. */
   const UPSTREAM: [string, Pronunciation[]][] = [

@@ -1,45 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { measureAnswers } from "../../../../src/curation.ts";
-import { serialiseDemotion, type Demotion } from "../../../../src/demotions.ts";
-import type { PuzzleEntry, RhymeIndex } from "../../../../src/rhymeIndex.ts";
-import { TIER_OVERRIDE_HEADER } from "../../../../src/tierOverride.ts";
-import { ANSWER_LINE } from "../../../../src/verdict.ts";
-import { buildTestIndex, makeTestIndex, type TestInputs } from "../../../../src/__fixtures__/index.ts";
-import { tierPickerState } from "../../../dev/editorTierPayload.ts";
+import type { Demotion } from "../../../../src/demotions.ts";
 import { demotedWords, showsDemotionReassurance, withoutDemoted } from "../demote.ts";
-import { retierDay, type DayLists } from "../retier.ts";
-
-/** The Tier override sentinels are calibrated for this line (ADR-0015). */
-const SHIPPED_THRESHOLD = ANSWER_LINE;
-
-const ATE = { seed: "ate", key: "EY T" };
-
-// `kate` is a name `data/words.txt` also calls a word, so until it is demoted the
-// day serves it as an ordinary Answer.
-const LEAK: TestInputs = { words: ["kate"], prevalence: [["kate", 2.5]] };
-
-const MEASURED = buildTestIndex().data.prevalence;
-
-function index(inputs: TestInputs = {}): RhymeIndex {
-  return makeTestIndex({ ...LEAK, ...inputs, knownnessThreshold: SHIPPED_THRESHOLD });
-}
-
-function listsOf(built: RhymeIndex, family: { seed: string; key: string }): DayLists {
-  const puzzle = built.buildPuzzle(built.pinSeed(family.seed, family.key));
-  return { answers: puzzle.answers.map(toDayWord), bonusWords: puzzle.bonusWords.map(toDayWord) };
-}
-
-function toDayWord(entry: PuzzleEntry) {
-  return { word: entry.word, length: entry.length, knownness: entry.knownness };
-}
-
-const words = (list: { word: string }[]) => list.map((w) => w.word).sort();
-
-function demotionFile(...demotions: Demotion[]): string {
-  return demotions.map(serialiseDemotion).join("");
-}
-
-const KATE: Demotion = { word: "kate", reason: "proper-noun" };
+import { retierDay } from "../retier.ts";
+import { ATE, demotionFile, index, KATE, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
 
 describe("a demotion takes the word out of the day", () => {
   it("removes a demoted Answer from the list, matching a rebuild", () => {
@@ -111,7 +75,7 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("composes with a standing Tier verdict, still matching a rebuild of both", () => {
-    const overrides = `${TIER_OVERRIDE_HEADER}\ncollate,bonus,1.8,2026-08-09T10:00:00.000Z,\n`;
+    const overrides = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
     const built = index();
     const lists = listsOf(built, ATE);
     const rebuilt = listsOf(
@@ -120,17 +84,7 @@ describe("a demotion takes the word out of the day", () => {
     );
 
     const shown = withoutDemoted(lists, measureAnswers(lists.answers), demotedWords([KATE]));
-    const retiered = retierDay(
-      shown.lists,
-      tierPickerState({
-        date: "2026-08-09",
-        lemmaCandidates: (word) => built.derivation.lemmaCandidates(word),
-        lists: shown.lists,
-        measured: MEASURED,
-        overrides,
-        knownnessThreshold: SHIPPED_THRESHOLD,
-      }),
-    );
+    const retiered = retierDay(shown.lists, stateFor(built, shown.lists, overrides));
 
     expect(words(retiered.answers)).toEqual(words(rebuilt.answers));
     expect(words(retiered.bonusWords)).toEqual(words(rebuilt.bonusWords));

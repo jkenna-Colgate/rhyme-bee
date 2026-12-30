@@ -130,6 +130,13 @@ describe("the index a ruling list item is shown on", () => {
     expect(index.showing("gate")).toBe(before);
     expect(said.join("\n")).toContain("the Continuity check failed");
     expect(said.join("\n")).toContain("data/supplement.csv");
+  });
+
+  it("does not try a failed rebuild again", () => {
+    const build = builds({ ok: false, error: "the Continuity check failed" });
+    const index = sittingIndex(before, build, () => {});
+    index.wroteReading("gate");
+    index.showing("gate");
     index.showing("gate");
     expect(build.runs()).toBe(1);
   });

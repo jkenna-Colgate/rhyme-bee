@@ -4,19 +4,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { PuzzleView } from "../PuzzleView.tsx";
+import { setTodayBeforeSchedule } from "./puzzleViewSetup.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
-// The fixture index is too small for the shipped size band, so Free Play is given
-// the `ate` family alone.
-vi.mock("../../../src/curation.ts", async (importOriginal) => {
-  const curation = await importOriginal<typeof import("../../../src/curation.ts")>();
-  return {
-    ...curation,
-    playableSeeds: (index: Parameters<typeof curation.playableSeeds>[0]) =>
-      curation.playableSeeds(index, { min: 1, max: 1000 }).filter((seed) => seed.representative === "ate"),
-  };
-});
+vi.mock("../../../src/curation.ts", async (importOriginal) =>
+  (await import("./puzzleViewSetup.ts")).curationWithOnlyAte(importOriginal),
+);
 
 let root: Root;
 
@@ -46,9 +40,7 @@ function type(word: string) {
 }
 
 beforeEach(() => {
-  // A day before the Schedule begins, so the game opens on a Puzzle the test index holds.
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(2000, 0, 1));
+  setTodayBeforeSchedule();
   localStorage.clear();
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
   const container = document.createElement("main");

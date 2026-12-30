@@ -15,8 +15,11 @@ import type { RebuildResult } from "../../../scripts/editor/rebuildResult.ts";
 import { MAX_ADD_BODY_BYTES, addWriteRequest } from "../editorAddRequest.ts";
 import { MAX_SUBMITTED_WORDS } from "../../src/editor/add.ts";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
+import { editorAddSpec } from "../editorAddPlugin.ts";
+import { editorMiddleware } from "../editorRoute.ts";
+import { callRoute as call, type Answered } from "./routeCall.ts";
 
-function spellings(n: number): string[] {
+function distinctWords(n: number): string[] {
   return Array.from({ length: n }, (_, at) =>
     "w" +
     at
@@ -26,9 +29,9 @@ function spellings(n: number): string[] {
       .join(""),
   );
 }
-import { editorAddSpec } from "../editorAddPlugin.ts";
-import { editorMiddleware } from "../editorRoute.ts";
-import { callRoute as call, type Answered } from "./routeCall.ts";
+
+/** The words pasted for the `idiotic` day, as measured (#190). */
+const MEASURED_PASTE_PILE = 197;
 
 const SCHEDULE: Schedule = {
   startDate: "2026-08-10",
@@ -633,7 +636,7 @@ describe("what counts as a Submit", () => {
 
   it("refuses more words than one Submit carries", () => {
     const asked = addWriteRequest(
-      JSON.stringify({ date: "2026-08-10", words: spellings(MAX_SUBMITTED_WORDS + 1) }),
+      JSON.stringify({ date: "2026-08-10", words: distinctWords(MAX_SUBMITTED_WORDS + 1) }),
     );
 
     expect(asked.ok).toBe(false);
@@ -643,17 +646,15 @@ describe("what counts as a Submit", () => {
   });
 
   it("admits the measured day's whole pile in one request", () => {
-    // The `idiotic` day's paste, as measured (#190). A literal, so changing the
-    // bound still has to admit it.
-    const words = spellings(197);
+    const words = distinctWords(MEASURED_PASTE_PILE);
     const asked = addWriteRequest(JSON.stringify({ date: "2026-08-10", words }));
 
     expect(asked.ok).toBe(true);
-    expect(asked.ok === true && asked.words).toHaveLength(197);
+    expect(asked.ok === true && asked.words).toHaveLength(MEASURED_PASTE_PILE);
   });
 
   it("reads a body that carries a paste-sized pile before the byte cap bites", () => {
-    const body = JSON.stringify({ date: "2026-08-10", words: spellings(197), appealed: [] });
+    const body = JSON.stringify({ date: "2026-08-10", words: distinctWords(MEASURED_PASTE_PILE), appealed: [] });
 
     expect(body.length).toBeLessThanOrEqual(MAX_ADD_BODY_BYTES);
   });

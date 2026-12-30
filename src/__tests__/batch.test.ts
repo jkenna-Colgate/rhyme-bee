@@ -19,6 +19,7 @@ import {
 } from "../batch.ts";
 import type { JudgeRulingRecord } from "../judgeLanding.ts";
 import type { Schedule } from "../schedule.ts";
+import { ANSWER_LINE } from "../verdict.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 
 const KEYS: Record<string, string[]> = {
@@ -305,9 +306,7 @@ describe("the committed record of which Seed Words have been through a Batch", (
 });
 
 describe("what a look counts as a Trust failure", () => {
-  /** The Answer line: a knownness at or above it makes an Answer. */
-  const LINE = 0.5;
-  const failures = (candidates: Parameters<typeof trustFailures>[0]) => trustFailures(candidates, LINE).failures;
+  const failures = (candidates: Parameters<typeof trustFailures>[0]) => trustFailures(candidates, ANSWER_LINE).failures;
 
   it("counts a Candidate the Judge rules a Rhyme with a reading that reaches the key", () => {
     expect(failures([
@@ -346,38 +345,38 @@ describe("what a look counts as a Trust failure", () => {
     expect(trustFailures([
       { word: "hod", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.2, byVerdict: false } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
-    ], LINE)).toEqual({ failures: ["snored"], excused: ["hod"] });
+    ], ANSWER_LINE)).toEqual({ failures: ["snored"], excused: ["hod"] });
   });
 
   it("counts a Rhyme the game accepts as a Bonus Word with no knownness, which is how a common word ends up one by accident", () => {
     expect(trustFailures([
       { word: "fool", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: null, byVerdict: false } },
-    ], LINE)).toEqual({ failures: ["fool"], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: ["fool"], excused: [] });
   });
 
   it("excuses a Rhyme the game accepts as a Bonus Word by an editor's Tier verdict, and says so", () => {
     expect(trustFailures([
-      { word: "guardianship", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.9, byVerdict: true } },
+      { word: "guardianship", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 1.8, byVerdict: true } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
-    ], LINE)).toEqual({ failures: ["snored"], excused: ["guardianship"] });
+    ], ANSWER_LINE)).toEqual({ failures: ["snored"], excused: ["guardianship"] });
   });
 
   it("excuses a Bonus Word with no knownness when an editor's Tier verdict put it there", () => {
     expect(trustFailures([
       { word: "meathook", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: null, byVerdict: true } },
-    ], LINE)).toEqual({ failures: [], excused: ["meathook"] });
+    ], ANSWER_LINE)).toEqual({ failures: [], excused: ["meathook"] });
   });
 
   it("counts a Rhyme the look fixed into an Answer, in that look", () => {
     expect(trustFailures([
       { word: "nightgown", ruling: { verdict: "rhyme", reachesKey: true, landed: "reading" }, game: { outcome: "answer" } },
-    ], LINE)).toEqual({ failures: ["nightgown"], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: ["nightgown"], excused: [] });
   });
 
   it("counts a Bonus Word whose knownness is at the Answer line, which the game could only have Tiered by mistake", () => {
     expect(trustFailures([
-      { word: "lard", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: LINE, byVerdict: false } },
-    ], LINE)).toEqual({ failures: ["lard"], excused: [] });
+      { word: "lard", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: ANSWER_LINE, byVerdict: false } },
+    ], ANSWER_LINE)).toEqual({ failures: ["lard"], excused: [] });
   });
 
   it("excuses nothing that was never a failure: a rare Bonus Word ruled no Rhyme, an Unconfirmed Rhyme, a Demotion", () => {
@@ -385,7 +384,7 @@ describe("what a look counts as a Trust failure", () => {
       { word: "pard", ruling: { verdict: "no-rhyme", reachesKey: false, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.1, byVerdict: false } },
       { word: "clique", ruling: { verdict: "rhyme", reachesKey: true, landed: "unconfirmed-rhyme" }, game: { outcome: "unconfirmed" } },
       { word: "marx", ruling: { verdict: "rhyme", reachesKey: true, landed: "suggested-demotion" }, game: { outcome: "bonus", knownness: 0.1, byVerdict: false } },
-    ], LINE)).toEqual({ failures: [], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: [], excused: [] });
   });
 });
 
