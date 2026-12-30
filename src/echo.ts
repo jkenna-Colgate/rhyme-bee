@@ -1,4 +1,4 @@
-import { PREFIX_SPELLINGS, SUFFIX_RULES } from "./affixes.ts";
+import { SUFFIX_RULES } from "./affixes.ts";
 import type { Derivation } from "./derivation.ts";
 import type { RhymeKey } from "./phonology.ts";
 import type { RhymeIndex } from "./rhymeIndex.ts";
@@ -57,19 +57,7 @@ export function derivedFrom(word: string, lex: EchoLexicon): string[] {
 }
 
 function directStems(w: string, lex: EchoLexicon): string[] {
-  const stems = new Set<string>();
-  const inflectionStems = (form: string) =>
-    lex.derivation.lemmaCandidates(form).filter((base) => base !== form && lex.hasWord(base));
-
-  for (const base of inflectionStems(w)) stems.add(base);
-  // As `Derivation#isDerived` reads a prefix: on a word, or on an inflection of one.
-  for (const prefix of PREFIX_SPELLINGS) {
-    if (!w.startsWith(prefix)) continue;
-    const base = w.slice(prefix.length);
-    if (base.length < 2) continue;
-    if (lex.hasWord(base)) stems.add(base);
-    else for (const lemma of inflectionStems(base)) stems.add(lemma);
-  }
+  const stems = new Set(lex.derivation.stemsOf(w));
   for (const rule of SUFFIX_RULES) {
     for (const stem of rule.stemsOf(w)) if (lex.hasWord(stem)) stems.add(stem);
   }

@@ -40,12 +40,14 @@ function shortSFormBase(w: string): string | null {
   return w.slice(0, -1);
 }
 
-/**
- * Shared with coverage derivation (see `PREFIXES`), but not its minimum stem
- * length: two letters are enough here, so that `redo` is derived from `do`. That
- * lets in false bases too (see `isDerived`).
- */
-const DERIVATIONAL_PREFIXES = PREFIX_SPELLINGS;
+const MIN_PREFIXED_BASE = 3;
+
+/** The word list holds `ad`, `al` and `it`, so `read`, `real` and `unit` would pass on spelling alone. */
+const SHORT_PREFIXED_BASES: ReadonlySet<string> = new Set(["do", "go"]);
+
+function canTakePrefix(base: string): boolean {
+  return base.length >= MIN_PREFIXED_BASE || SHORT_PREFIXED_BASES.has(base);
+}
 
 export class Derivation {
   readonly #source: DerivationSource;
@@ -75,25 +77,27 @@ export class Derivation {
    * Derived is a regular inflection or a common-prefix form of a dictionary word;
    * anything else is native (ADR-0008). Both passes are needed, or `unaided` passes
    * as native.
-   *
-   * Known fault: a prefix is matched by spelling alone, and the word list holds
-   * `ad`, `al` and `it`, so `read`, `real` and `unit` count as derived.
    */
   isDerived(word: string): boolean {
-    const w = word.trim().toLowerCase();
-    if (this.#isInflection(w)) return true;
-    for (const prefix of DERIVATIONAL_PREFIXES) {
-      if (!w.startsWith(prefix)) continue;
-      const base = w.slice(prefix.length);
-      if (base.length < 2) continue;
-      if (this.#source.hasWord(base) || this.#isInflection(base)) return true;
-    }
-    return false;
+    return this.stemsOf(word).length > 0;
   }
 
-  #isInflection(word: string): boolean {
-    return this.lemmaCandidates(word)
-      .some((base) => base !== word && this.#source.hasWord(base));
+  /** The words this one is a form of; none for a native word. */
+  stemsOf(word: string): string[] {
+    const w = word.trim().toLowerCase();
+    const stems = new Set(this.#inflectionStems(w));
+    for (const prefix of PREFIX_SPELLINGS) {
+      if (!w.startsWith(prefix)) continue;
+      const base = w.slice(prefix.length);
+      if (!canTakePrefix(base)) continue;
+      const baseStems = this.#source.hasWord(base) ? [base] : this.#inflectionStems(base);
+      for (const stem of baseStems) stems.add(stem);
+    }
+    return [...stems];
+  }
+
+  #inflectionStems(form: string): string[] {
+    return this.lemmaCandidates(form).filter((base) => base !== form && this.#source.hasWord(base));
   }
 
   #soundsInflected(form: string, base: string): boolean {
