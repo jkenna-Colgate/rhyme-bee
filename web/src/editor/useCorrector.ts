@@ -1,10 +1,6 @@
 /**
- * The correction gesture's data layer: the two calls the correction route
- * answers, and the proposal held between them. The proposal lives only in the
- * browser, since asking writes nothing (ADR-0017) and a server copy could
- * approve a reading the editor never saw. One at a time: a card shows it only
- * for its own word and Rhyme Key. A failure stays beside its proposal, because
- * a write that failed after landing leaves the reading on disk and not in the index.
+ * The proposal lives only in the browser: asking writes nothing (ADR-0017), and a server copy could
+ * approve a reading the editor never saw.
  */
 
 import { useCallback, useState } from "react";
@@ -18,24 +14,17 @@ import type {
 import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface Corrector {
-  /** The word a request is in flight for, so its card can say so. */
   busy: string | null;
-  /** A request that produced no answer, or a write the endpoint refused. */
   error: string | null;
-  /** The proposal on screen, written nowhere. Null until one is asked for. */
   proposal: CorrectionOutcome | null;
-  /** The last correction that landed: what was written, and what moved. */
   result: CorrectionWriteResult | null;
-  /** Ask an agent for a reading. Writes nothing. */
   propose: (word: string, rhymeKey: RhymeKey) => Promise<void>;
-  /** Approve one, replacing the engine's reading or joining it. */
   approve: (
     word: string,
     rhymeKey: RhymeKey,
     phonemes: Pronunciation,
     mode: CorrectionMode,
   ) => Promise<void>;
-  /** Put a proposal down without approving it. Nothing was written. */
   dismiss: () => void;
 }
 
@@ -70,8 +59,8 @@ export function useCorrector(): Corrector {
 
   const propose = useCallback(
     async (word: string, rhymeKey: RhymeKey) => {
-      // The previous proposal goes first, so a slow agent cannot leave the old
-      // reading on screen looking like an answer to the new question.
+      // Cleared first, so a slow agent cannot leave the old reading on screen looking like an
+      // answer to the new question.
       setProposal(null);
       setResult(null);
       const outcome = await post<CorrectionOutcome>(word, { word, rhymeKey }, "correction");
@@ -88,8 +77,6 @@ export function useCorrector(): Corrector {
         "correction",
       );
       if (written === null) return;
-      // The proposal is spent: it is on disk now, and leaving it on screen would
-      // offer the editor a second approval of a reading already written.
       setProposal(null);
       setResult(written);
     },

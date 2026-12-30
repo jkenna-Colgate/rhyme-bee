@@ -1,11 +1,6 @@
 /**
- * The dev half of the Appeal path (`apply: "serve"`): appends a should-have-counted
- * report to `data/supplement-candidates.jsonl`. The deployed Worker route in
- * `web/worker/appealRoute.ts` answers the same path for players, and both
- * validate with `src/supplementCandidate.ts`. The Editor's Pass posts its
- * disagreements here too, in the same shape.
- *
- * The timestamp is the endpoint's to set, so the clock is not injected.
+ * Deployed, this path is `web/worker/appealRoute.ts`. The Editor's Pass posts its disagreements
+ * here too, in the same shape.
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -35,21 +30,19 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-/** One append and no read: the queue is judged offline and never shown back. */
 export interface SupplementDeps {
   append: (candidate: SupplementCandidate) => void;
 }
 
 /**
- * A non-`POST` falls through to `next()`, unlike the editor routes and the
- * deployed route's 405. A test pins the divergence, so changing it is a decision.
+ * A non-`POST` falls through to `next()`, unlike the editor routes and the deployed route's 405. A
+ * test pins the divergence, so changing it is a decision.
  */
 export function supplementHandler(deps: SupplementDeps) {
   return (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
     if (req.method !== "POST") return next();
     void (async () => {
       try {
-        // The deployed Worker's validation, so dev is no more forgiving than production.
         const report = candidateFromReport(await readJson(req), new Date().toISOString());
         if (!report.ok) {
           return sendJson(res, 400, { error: report.error });

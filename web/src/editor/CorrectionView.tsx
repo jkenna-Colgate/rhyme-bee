@@ -1,11 +1,3 @@
-/**
- * The approve card: an agent's proposed reading beside the engine's current
- * one, with the choice of replacing or joining. Drawn on a `needs-correction`
- * Candidate and on a deferred add whose proposal failed verification, which is
- * one proposal awaiting one approval. It decides nothing: the rules and
- * sentences are `correction.ts`'s, where tests hold them.
- */
-
 import { useState } from "react";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import type { ReadingEvidence } from "../../../src/supplementEvidence.ts";
@@ -20,7 +12,6 @@ import {
 import { SeedWordChecks } from "./SeedWordChecks.tsx";
 import type { Corrector } from "./useCorrector.ts";
 
-/** The whole gesture for one word. `current` is passed in so the "before" side shows before any agent is asked. */
 export function CorrectionPanel({
   word,
   rhymeKey,
@@ -30,13 +21,14 @@ export function CorrectionPanel({
   standing = null,
 }: {
   word: string;
-  /** The Rhyme Key this correction is judged against. */
   rhymeKey: RhymeKey;
   current: ReadingEvidence[];
   corrector: Corrector;
-  /** The button's words. Absent when a proposal is already in hand: an agent that has answered is not asked again. */
+  /**
+   * The button's words. Absent when a proposal is already in hand: an agent that has answered is
+   * not asked again.
+   */
   ask?: string;
-  /** A proposal the add path already made, which this card offers instead of asking. */
   standing?: CorrectionProposal | null;
 }) {
   const [putDown, setPutDown] = useState(false);
@@ -50,7 +42,6 @@ export function CorrectionPanel({
       : null;
   const landed =
     corrector.result !== null && corrector.result.word === word ? corrector.result : null;
-  // A fresh ask supersedes a handed proposal.
   const shown = mine ?? (putDown ? null : standing);
 
   return (
@@ -103,11 +94,6 @@ export function CorrectionPanel({
   );
 }
 
-/**
- * The proposal beside the engine's reading, aligned in one table since the
- * difference is what is judged, each with its Rhyme Key and the proposal with
- * its respelling.
- */
 function Proposal({
   proposal,
   current,
@@ -119,7 +105,6 @@ function Proposal({
   current: ReadingEvidence[];
   corrector: Corrector;
   busy: boolean;
-  /** Walk away. Nothing was written, which is what makes asking free. */
   putDown: () => void;
 }) {
   const modes = correctionModes(current);
@@ -193,7 +178,6 @@ function Proposal({
   );
 }
 
-/** What an approved correction came to. A day that did not move is named once, so silence means one thing. */
 function Landed({ result }: { result: CorrectionWriteResult }) {
   const moved = movedDays(result);
   return (

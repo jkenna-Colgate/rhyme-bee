@@ -1,9 +1,4 @@
-/**
- * The Seed Word test on each scheduled day whose Seed Word was just given a
- * reading, by an add or by a correction. It names the Seed Word run rather than
- * running it: that repair path is the only one that changes the Schedule, and it
- * moves only a day that fails the test.
- */
+/** Names the Seed Word run rather than running it, because that run changes the Schedule. */
 
 import type { ScheduledSeedWordCheck } from "../../../src/seedWord.ts";
 

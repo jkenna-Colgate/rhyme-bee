@@ -1,11 +1,3 @@
-/**
- * The feedback link and its non-modal panel, which posts a note and the live
- * session context to the feedback endpoint. A failure is shown and play goes on,
- * since judging happens in the browser (ADR-0013). The panel has no backdrop or
- * focus trap and never covers the answer box, so a player can keep submitting
- * words while jotting one note.
- */
-
 import { useRef, useState } from "react";
 import type { Session } from "../../../src/session.ts";
 import { FEEDBACK_PATH } from "../endpoints.ts";
@@ -31,6 +23,7 @@ function snapshot(session: Session): FeedbackContext {
   };
 }
 
+/** Non-modal and never over the answer box, so a player can keep submitting words while jotting one note. */
 export function FeedbackButton({ session }: { session: Session }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");

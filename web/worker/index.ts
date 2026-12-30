@@ -1,7 +1,7 @@
 /**
- * The deployed Worker: serves the game's assets and answers the reporting
- * endpoints on the same origin, so there is no CORS. Cloudflare runs it only for
- * a request no asset matches, so a broken endpoint cannot break the game.
+ * Cloudflare runs this only for a request no asset matches, so a broken endpoint
+ * cannot break the game. Reports come here, on the game's own origin, so they need
+ * no CORS.
  */
 
 import { FEEDBACK_PATH, APPEAL_PATH, SESSION_RECORD_PATH } from "../src/endpoints.ts";
@@ -23,11 +23,10 @@ export default {
     const response = await env.ASSETS.fetch(request);
 
     /**
-     * A share page no build wrote, such as a renamed Rank's, lands on the front
-     * page: a link in a message thread cannot be edited. Pages only, never the
-     * badge, since scrapers cache what they get on URLs that never change. Not
-     * `not_found_handling: "single-page-application"`, which would turn a
-     * missing Rhyme Index into a JSON parse error on a page of HTML.
+     * A renamed Rank's page is no longer written, and a link in a message thread
+     * cannot be edited. Never the badge, since scrapers cache what they get. Not
+     * `not_found_handling: "single-page-application"`, which would turn a missing
+     * Rhyme Index into a JSON parse error on a page of HTML.
      */
     const isSharePage =
       pathname.startsWith(SHARE_PATH_PREFIX) && pathname.endsWith(SHARE_PAGE_SUFFIX);

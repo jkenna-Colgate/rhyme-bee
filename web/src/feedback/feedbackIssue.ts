@@ -1,12 +1,7 @@
-/**
- * The pure core of the feedback button: what a note may be, and how it becomes
- * a GitHub issue's title and body. The dev plugin and the deployed Worker both
- * file from here, so they refuse the same notes.
- */
+/** The dev plugin and the deployed Worker both file from here, so they refuse the same notes. */
 
 import { hasOnlyFields, refuse, type Validated } from "../../../src/report.ts";
 
-/** The live game context stamped onto a feedback issue, read at submit time. */
 export interface FeedbackContext {
   seedWord: string;
   score: number;
@@ -20,7 +15,6 @@ export interface FeedbackContext {
 
 const TITLE_MAX = 72;
 
-/** A fallback title from the note's first line, so an issue is filed even when title generation fails. */
 export function deriveTitle(text: string): string {
   const firstLine =
     text
@@ -33,7 +27,6 @@ export function deriveTitle(text: string): string {
   return collapsed.slice(0, TITLE_MAX - 1).trimEnd() + "…";
 }
 
-/** The issue body: the note, then the session context stamped on when available. */
 export function buildIssueBody(text: string, context: FeedbackContext | null): string {
   const feedback = text.trim();
   if (context === null) return feedback;
@@ -52,7 +45,6 @@ export function buildIssueBody(text: string, context: FeedbackContext | null): s
   ].join("\n");
 }
 
-/** The generated title's first line, unquoted. May be "", which `resolveTitle` treats as none. */
 export function cleanGeneratedTitle(raw: string): string {
   const firstLine =
     raw
@@ -62,7 +54,6 @@ export function cleanGeneratedTitle(raw: string): string {
   return firstLine.replace(/^["'`]+|["'`]+$/g, "").trim();
 }
 
-/** The generated title, or `deriveTitle` on any failure, so filing never depends on the LLM. */
 export async function resolveTitle(
   text: string,
   generate: () => Promise<string | null>,
@@ -76,12 +67,8 @@ export async function resolveTitle(
   return deriveTitle(text);
 }
 
-// --- Untrusted notes ---------------------------------------------------------
-
-/** The largest note body the deployed endpoint reads, in bytes. */
 export const MAX_NOTE_BYTES = 8192;
 
-/** The fields a note may carry. Anything else is a refusal, not a shrug. */
 const NOTE_FIELDS = new Set(["text", "context"]);
 
 /** `FeedbackContext`'s single-line strings, and its counts. Exactly its fields. */
@@ -98,20 +85,16 @@ const MAX_COUNT = 1_000_000;
 /** No newline and no other control character: every context field is one line. */
 const SINGLE_LINE = /^[^\p{Cc}]*$/u;
 
-/** A note as the endpoint will file it: the player's prose, and their context. */
 export interface FeedbackNote {
   text: string;
   context: FeedbackContext | null;
 }
 
-/** A whole note or a refusal, never half a note. */
 export type NoteReport = Validated<"note", FeedbackNote>;
 
 /**
- * Coerce an untrusted request body into a note, or refuse it. The prose is only
- * capped: it goes into an issue body, not a command line. Each context field is
- * held to its type, length and single line, and an unknown field refuses the
- * whole note, since the game would never send one. No context at all is fine.
+ * The prose is only capped, since it goes into an issue body and not a command
+ * line. An unknown field refuses the whole note: the game would never send one.
  */
 export function noteFromReport(body: unknown): NoteReport {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -179,11 +162,9 @@ function count(value: unknown): number | null {
   return value;
 }
 
-// --- What the panel says when a note does not go -----------------------------
-
 /**
- * `status` is `null` when no reply arrived. The message is written here, not
- * taken from the reply: only a long note or a rate limit is the player's to act on.
+ * `status` is `null` when no reply arrived. Only a long note or a rate limit is the
+ * player's to act on.
  */
 export function failureMessage(status: number | null, error?: unknown): string {
   if (status === 429) return "Too many notes just now. Wait a minute and send this one again.";

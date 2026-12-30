@@ -1,10 +1,4 @@
-/**
- * The add queue: words the Editor's Pass turned up as missing, held in the
- * browser so a mistyped word costs nothing until Submit. A queue carries its
- * aim, so one typed against Monday cannot land on Tuesday's Rhyme Key. A day
- * aim travels as a date and the endpoint resolves the key, so a screen that has
- * drifted from the schedule cannot aim an add with a key of its own.
- */
+/** A queue carries its aim, so one typed against Monday cannot land on Tuesday's Rhyme Key. */
 
 import { normaliseWord } from "../../../src/cmudict.ts";
 import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
@@ -13,58 +7,43 @@ import type { ScheduledSeedWordCheck } from "../../../src/seedWord.ts";
 import type { AddOutcome } from "../../../scripts/editor/addOutcome.ts";
 import type { RebuildResult } from "../../../scripts/editor/rebuildResult.ts";
 
-/** A scheduled day or a Rhyme Key named outright, as a union so a queue cannot be aimed at both or neither. */
 export type AddAim =
   | { kind: "day"; date: string }
   | { kind: "key"; rhymeKey: RhymeKey };
 
-/** Whether two aims name the same target, which is what lets one queue hold both words. */
 function sameAim(a: AddAim, b: AddAim): boolean {
   if (a.kind === "day") return b.kind === "day" && a.date === b.date;
   return b.kind === "key" && a.rhymeKey === b.rhymeKey;
 }
 
 /**
- * How many words the editor may type into one queue: a guard on the entry field
- * against a paste into the wrong box or a stuck key. Not a cost bound, since a
- * paste sends up to {@link MAX_SUBMITTED_WORDS} through the same agent time. The
- * route enforces only that cap, because it cannot tell a typed batch from a
- * pasted one and must not be told.
+ * A guard on the entry field against a paste into the wrong box or a stuck key. Not a cost bound,
+ * since a paste sends up to {@link MAX_SUBMITTED_WORDS} through the same agent time. The route
+ * enforces only that cap, because it cannot tell a typed batch from a pasted one.
  */
 export const MAX_QUEUED_WORDS = 50;
 
 /**
- * How many words one Submit may carry: a transport bound, past which a body is
- * a mistake rather than a rhyme list, and the one `MAX_ADD_BODY_BYTES` is
- * derived from. How long the batch runs is the editor's to accept.
+ * A transport bound, past which a body is a mistake rather than a rhyme list. How long the batch
+ * runs is the editor's to accept.
  */
 export const MAX_SUBMITTED_WORDS = 2000;
 
 /**
- * The per-word agent bound in `scripts/editor/editorAdd.ts`, copied because importing
- * it would pull process spawning into the browser bundle. It only sizes a
- * sentence about how long a Submit might take.
+ * `AGENT_TIMEOUT_MS` in `scripts/editor/editorAdd.ts`, copied because importing it would pull
+ * process spawning into the browser bundle.
  */
 export const WORST_CASE_MS_PER_WORD = 60_000;
 
 const WORD = /^[a-z]+$/;
 
-/**
- * Whether a spelling has the shape of a word: lower-case letters, as
- * `data/words.txt` holds them. The pasted list asks the same question, so it
- * cannot nominate a word the queue would refuse.
- */
+/** The pasted list asks the same question, so it cannot nominate a word the queue would refuse. */
 export function isWord(word: string): boolean {
   return WORD.test(word);
 }
 
 export type QueueResult = { ok: true; queue: string[] } | { ok: false; error: string };
 
-/**
- * Add a typed word to the queue, normalised as the demotion parser and route
- * normalise. A duplicate is refused: it would ask an agent for the
- * same reading twice.
- */
 export function queueAdd(queue: readonly string[], typed: string): QueueResult {
   const word = normaliseWord(typed);
   if (word === "") return { ok: false, error: "Type a word to add." };
@@ -88,10 +67,8 @@ export function unqueueAdd(queue: readonly string[], word: string): string[] {
 }
 
 /**
- * Whether a word aimed at `wanted` may join a queue aimed at `held`: `null` when
- * it may, else the sentence to show. One Submit carries one target, so a mixed
- * queue would write some words to a family nobody chose. The queue is kept
- * rather than cleared, because a pass routinely glances at the next day.
+ * `null` when a word aimed at `wanted` may join, else the sentence to show. One Submit carries one
+ * target, so a mixed queue would write some words to a family nobody chose.
  */
 export function aimClash(held: AddAim | null, wanted: AddAim): string | null {
   if (held === null || sameAim(held, wanted)) return null;
@@ -108,45 +85,39 @@ export function aimClash(held: AddAim | null, wanted: AddAim): string | null {
 }
 
 /**
- * Whether a queue may be submitted while `date` is on screen: `null` when it
- * may, else the sentence to show. A day-aimed queue is held to its day because
- * Submit answers with the day it wrote, which would replace the one on screen.
- * A key-aimed queue is held by nothing, since most Candidates belong to no day.
+ * `null` when the queue may be submitted with `date` on screen, else the sentence to show. A day's
+ * queue is held to its day because Submit answers with the day it wrote, which would replace the
+ * one on screen.
  */
 export function aimHeldFor(held: AddAim | null, date: string): string | null {
   if (held === null || held.kind === "key") return null;
   return aimClash(held, { kind: "day", date });
 }
 
-/** What one Submit asks for: its aim and its words. */
 export interface AddSubmitRequest {
   /**
-   * The day on screen: the aim when `rhymeKey` is absent, resolved to a key by
-   * the endpoint, and the day the answer re-reads. `null` only for a key-aimed
-   * batch raised before any day had loaded.
+   * The day on screen: the aim when `rhymeKey` is absent, and the day the answer re-reads. `null`
+   * only for a key-aimed batch raised before any day had loaded.
    */
   date: string | null;
-  /** The Rhyme Key a Candidate supplied, aimed at directly. Absent for an ordinary add, aimed by its day. */
   rhymeKey?: RhymeKey;
   words: string[];
-  /** Which of `words` came from the Candidate Queue, so their supplement rows say a player asked for them. */
+  /**
+   * Which of `words` came from the Candidate Queue, so their supplement rows say a player asked for
+   * them.
+   */
   appealed: string[];
 }
 
 /**
- * What the endpoint answers a Submit with. `readout` is null when the rebuild
- * failed, because a day re-read from the old index would show figures that look
- * like the pass and are not, and null for a key-aimed batch with no date.
+ * `readout` is null when the rebuild failed, because a day re-read from the old index would show
+ * figures that look like the pass and are not.
  */
 export interface AddSubmitResult {
-  /** Null for a rebuild-only Submit, so it is not shown as a batch of nothing. */
+  /** Null for a rebuild-only Submit. */
   outcome: AddOutcome | null;
   rebuilt: RebuildResult;
   readout: DayReadout | null;
-  /**
-   * The Seed Word test on each scheduled day whose Seed Word got a reading, run
-   * on the rebuilt index. Null when it could not run: the old index predates
-   * the reading.
-   */
+  /** Null when it could not run, as on an index that predates the reading. */
   seedWords: ScheduledSeedWordCheck[] | null;
 }

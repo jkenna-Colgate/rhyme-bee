@@ -1,9 +1,3 @@
-/**
- * The add queue and Submit. The Rhyme Key is shown and never typed: the
- * endpoint resolves a day's key, and a queue raised from a Candidate carries
- * the Candidate's.
- */
-
 import type { AddTarget, DeferredOutcome, WordOutcome } from "../../../scripts/editor/addOutcome.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import {
@@ -34,34 +28,27 @@ export function AddQueueView({
   date: string;
   rhymeKey: RhymeKey;
   adder: Adder;
-  /** Recording a disagreement over a word the index holds on another key. */
   disagreer: Disagreer;
-  /** Approving the agent's refused proposal as the word's honest reading, offered here because a Submit produces it. */
   corrector?: Corrector;
-  /** The repository's state, for the half of Submit's rule that is not the queue. */
   status: EditorStatus | null;
 }) {
   const { queue, typed, setTyped } = adder;
-  // `busy` is any batch running, which shuts every button because both panels
-  // write the same file; `running` is this panel's batch, whose count it knows.
   const busy = adder.inFlight !== null;
   const running = adder.inFlight === "typed";
-  // `takes` is whether a word typed here could join the standing queue, and
-  // shuts the entry; `held` is whether Submit would replace the screen with
-  // another day. A key-aimed queue refuses typed words and submits from any day.
+  // Each is null or the sentence to show. `takes` shuts the entry: a word typed here could not join
+  // the standing queue. `held` shuts Submit, which would replace the screen with another day.
   const takes = aimClash(adder.aim, { kind: "day", date });
   const held = aimHeldFor(adder.aim, date);
 
   const queueTyped = () => {
     adder.queueWord(typed, { kind: "day", date });
-    // Cleared even on a refusal, which names the word, so the next word is not
-    // typed onto the end of it.
+    // Cleared even on a refusal, so the next word is not typed onto the end of it.
     setTyped("");
   };
 
   return (
     <section className="editor-add">
-      {/* The queue's own key when it has one: a Candidate-raised queue is not aimed at the day's. */}
+      {/* A queue raised from a Candidate is not aimed at the day's key. */}
       <h3>
         Add missing words{" "}
         <span className="editor-muted">
@@ -92,8 +79,6 @@ export function AddQueueView({
             value={typed}
             autoComplete="off"
             spellCheck={false}
-            // Shut while a queue aimed elsewhere stands, so the held sentence is
-            // said once. `queueWord` refuses anyway.
             disabled={busy || takes !== null}
             onChange={(event) => setTyped(event.target.value)}
           />
@@ -107,7 +92,8 @@ export function AddQueueView({
         </button>
       </form>
 
-      {/* Hidden while the queue is held: a refusal still standing then is from the day just left. */}
+      {/* Hidden while the queue is held: a refusal still standing then is from the day just
+          left. */}
       {adder.error !== null && takes === null && (
         <p className="editor-add-refused">{adder.error}</p>
       )}
@@ -120,10 +106,6 @@ export function AddQueueView({
         <button
           type="button"
           className="editor-submit"
-          // Enabled by a queued add or by rows written since the last rebuild
-          // (`input-newer`). A staleness a rebuild cannot fix keeps it off, as
-          // `StatusView` says. `held` stops a day-aimed queue from another day,
-          // which the endpoint cannot see, so `submit` checks it again.
           disabled={!pendingWork(queue.length, status) || busy || held !== null}
           onClick={() => void adder.submit(date)}
         >
@@ -132,8 +114,6 @@ export function AddQueueView({
         {running && <SubmitInFlight count={queue.length} elapsedMs={adder.elapsedMs} />}
       </div>
 
-      {/* This panel's own failures. A paste accept's failure belongs under the
-          pasted pile, where the words it was about still are. */}
       {adder.submitError?.from === "typed" && (
         <p className="editor-write-failed">{adder.submitError.message}</p>
       )}
@@ -145,13 +125,11 @@ export function AddQueueView({
   );
 }
 
-/** Names the act: over an empty queue Submit only rebuilds and re-reads, which "Submit" would misstate. */
 function submitLabel(queued: number): string {
   if (queued === 0) return "Rebuild and re-read";
   return queued === 1 ? "Submit 1 word" : `Submit ${queued} words`;
 }
 
-/** The queue, in the order typed. Each word is its own remove button, so removing costs the one click queueing did. */
 function Queued({ adder }: { adder: Adder }) {
   if (adder.queue.length === 0) {
     return (
@@ -186,7 +164,6 @@ function Queued({ adder }: { adder: Adder }) {
   );
 }
 
-/** What a Submit shows while it runs. It names no count: the words are on screen above the button. */
 function SubmitInFlight({ count, elapsedMs }: { count: number; elapsedMs: number }) {
   return (
     <InFlight
@@ -203,11 +180,6 @@ function SubmitInFlight({ count, elapsedMs }: { count: number; elapsedMs: number
   );
 }
 
-/**
- * What became of the batch: the counts, read off the outcome, then every word
- * in the order typed, names and already-read words included, so no typed word
- * simply vanishes.
- */
 function Submitted({
   result,
   disagreer,
@@ -221,13 +193,10 @@ function Submitted({
   const written = outcome?.words.filter((w) => w.outcome === "written").length ?? 0;
   const deferred = outcome?.words.filter((w) => w.outcome === "deferred").length ?? 0;
   const nothingQueued = outcome === null;
-  // A standing failure belongs to the Puzzle it was posted against. An empty
-  // Submit has no Seed Word, so none can have been posted from it.
   const standingFailure = failureFor(disagreer.failure, outcome?.seed ?? null);
 
   return (
     <section className="editor-written">
-      {/* A rebuild-only Submit says what it did rather than counting to zero twice. */}
       {nothingQueued ? (
         <p>
           No words were queued, so nothing was written. What was already on disk — Tier verdicts,
@@ -272,8 +241,6 @@ function Submitted({
         </p>
       )}
 
-      {/* One banner for the readout, since every button would fail the same way,
-          and only while the readout is the one the failed post came from. */}
       {standingFailure !== null && (
         <p className="editor-write-failed">
           {standingFailure} <strong>Nothing was recorded</strong> — the disagreement is still only
@@ -302,11 +269,6 @@ function Submitted({
   );
 }
 
-/**
- * One word's outcome in a sentence. A word reading on the key is confirmation
- * and one reading on another key wants a correction, so they are not one
- * "already known".
- */
 function WordOutcomeLine({
   word,
   aim,
@@ -314,7 +276,7 @@ function WordOutcomeLine({
   corrector,
 }: {
   word: WordOutcome;
-  /** The batch's aim, from the outcome rather than the day on screen, which may have moved since. */
+  /** From the outcome rather than the day on screen, which may have moved since. */
   aim: AddTarget;
   disagreer: Disagreer;
   corrector?: Corrector;
@@ -358,10 +320,6 @@ function WordOutcomeLine({
   }
 }
 
-/**
- * Why one word was deferred. A missing agent is a tooling fault to retry, and a
- * failed proposal is a real miss, shown so it can be inspected.
- */
 function Deferral({
   word,
   target,
@@ -384,9 +342,8 @@ function Deferral({
       deferred: no compound split reached <code>{target}</code>, and the agent proposed{" "}
       <code>{word.proposed?.join(" ")}</code>, which does not. Recorded in{" "}
       <code>data/deferred-readings.jsonl</code> for a later pass.
-      {/* A proposal that failed verification may be the word's honest reading,
-          and approving it is what tells a player "not on our rhyme list" rather
-          than "not a word we know". */}
+      {/* A refused proposal may be the word's honest reading, and approving it is what tells a
+          player "not on our rhyme list" rather than "not a word we know". */}
       {corrector !== undefined && word.proposed !== null && (
         <CorrectionPanel
           word={word.word}

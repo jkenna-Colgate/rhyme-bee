@@ -1,20 +1,17 @@
 /**
- * Asks git which written files carry uncommitted changes. The tool reads git
- * and never writes it: `--no-optional-locks` keeps `status` off the index lock,
- * so it cannot race a `git add` in another window. The argv is fixed apart from
- * `WRITTEN_FILES`, and git is spawned without a shell.
+ * `--no-optional-locks` keeps `status` off the index lock, so it cannot race a `git add` in another
+ * window.
  */
 
 import { spawn } from "node:child_process";
 import { killTree } from "../../scripts/shared/killTree.ts";
 
-/** Not a guess at the duration: it makes sure a hung `git` ends, since this runs on every status read. */
 const GIT_TIMEOUT_MS = 5_000;
 
 /**
- * `null` when git could not be asked. It never relays what git said, because
- * git's errors quote absolute paths and the PATH lookup. `--ignored=matching`
- * so that a written file inside an ignored directory is reported as ignored.
+ * `null` when git could not be asked. It never relays what git said, because git's errors quote
+ * absolute paths. `--ignored=matching` so that a written file inside an ignored directory is
+ * reported as ignored.
  */
 export function uncommittedPorcelain(
   root: string,

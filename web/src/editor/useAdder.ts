@@ -1,9 +1,6 @@
 /**
- * The add queue's state. Never post one word per request: the batch is judged
- * against one evidence context, and splitting it would make the typing order
- * significant. Submit's readout goes straight to `onDay`, so the screen never
- * shows the day from before the pass, and `elapsedMs` ticks so minutes of agent
- * waits look running, not hung.
+ * Never post one word per request: the batch is judged against one evidence context, and splitting
+ * it would make the typing order significant.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,60 +17,42 @@ import {
 } from "./add.ts";
 import { readEndpointResponse } from "./fetchError.ts";
 
-/** Which gesture a request came from: the typed queue, or the pasted list's main pile accepted whole. */
 export type AddGesture = "typed" | "pasted";
 
-/**
- * A request that produced no answer, and which panel is owed the sentence. The
- * gesture travels on the failure, since nothing is in flight once it is shown.
- */
 export interface AddFailure {
   from: AddGesture;
   message: string;
 }
 
 export interface Adder {
-  /** The words waiting, in the order they were typed. */
   queue: readonly string[];
-  /** The word half-typed into the entry, held here because the day panel unmounts on another tab. */
   typed: string;
   setTyped: (typed: string) => void;
-  /** Which words came from the Candidate Queue: their supplement rows say a player asked. */
   appealed: readonly string[];
-  /** The standing queue's aim, or `null` when it is empty. */
   aim: AddAim | null;
-  /** A word refused before it cost anything: a duplicate, a typo, a full queue. */
   error: string | null;
   /**
-   * Which gesture is in flight, from the click until adds, rebuild and re-read
-   * are done. Either disables every button, since two would race over
-   * `data/supplement.csv` and rebuild twice; only its own panel draws progress.
+   * Either gesture disables every button, since two would race over `data/supplement.csv` and
+   * rebuild twice.
    */
   inFlight: AddGesture | null;
-  /** Milliseconds since the click, so a long Submit is visibly running. */
   elapsedMs: number;
-  /** The last Submit's answer, kept on screen until the next one or a day change. */
   result: AddSubmitResult | null;
-  /** A Submit that produced no answer at all, or one the endpoint refused. */
   submitError: AddFailure | null;
-  /** Queue a word against an aim, which binds the queue to it. `fromCandidate` marks a Candidate's one-gesture add. */
   queueWord: (typed: string, aim: AddAim, fromCandidate?: boolean) => void;
   unqueueWord: (word: string) => void;
   /**
-   * Run the queue against its own aim, rebuild, and re-read the day on screen.
-   * The date is the day showing, not the aim: an empty Submit is aimed at
-   * nothing and a key-aimed one is aimed somewhere the screen is not.
+   * `date` is the day showing, not the aim: an empty Submit is aimed at nothing and a key-aimed one
+   * is aimed somewhere the screen is not.
    */
   submit: (date: string) => Promise<void>;
   /**
-   * Accept the pasted list's main pile, aimed at the day on screen, through the
-   * same route and rebuild as `submit`. It leaves the typed queue alone, which
-   * is bound to its own aim, and sends no `appealed`: nobody Appealed these words.
+   * Leaves the typed queue alone, which is bound to its own aim, and sends no `appealed`: nobody
+   * Appealed these words.
    */
   accept: (words: readonly string[], date: string) => Promise<void>;
 }
 
-/** How often the elapsed clock is redrawn while a Submit is in flight. */
 const TICK_MS = 500;
 
 export function useAdder(onDay: (readout: DayReadout) => void, date: string | null): Adder {
@@ -87,14 +66,12 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
   const [result, setResult] = useState<AddSubmitResult | null>(null);
   const [submitError, setSubmitError] = useState<AddFailure | null>(null);
 
-  // Read through a ref so `submit` stays stable while the day changes.
   const day = useRef(onDay);
   day.current = onDay;
 
-  // Mirrored in a ref because the callbacks below are stable across renders.
-  // Never read the queue from a `setQueue` updater: with an update pending
-  // React defers it, and `submit` would post an empty batch. Every write goes
-  // through `hold`.
+  // Mirrored in a ref because the callbacks below are stable across renders. Never read the queue
+  // from a `setQueue` updater: with an update pending React defers it, and `submit` would post an
+  // empty batch. Every write goes through `hold`.
   const standing = useRef<{
     queue: readonly string[];
     appealed: readonly string[];
@@ -104,7 +81,6 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
     (next: readonly string[], raised: readonly string[], at: AddAim | null): void => {
       // An empty queue is aimed at nothing, so a fresh one can start anywhere.
       const boundTo = next.length === 0 ? null : at;
-      // Narrowed on every write, so the list never outlives a removed word.
       const kept = raised.filter((word) => next.includes(word));
       standing.current = { queue: next, appealed: kept, aim: boundTo };
       setQueue(next);
@@ -122,9 +98,8 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
     return () => clearInterval(timer);
   }, [inFlight]);
 
-  // The Submitted section reports what a batch did to one day, so it is cleared
-  // when the day changes. This `date` keys the display only; the queue's
-  // binding is `aim`.
+  // The result reports what a batch did to one day. The queue is not cleared with it: `aim` binds
+  // that.
   useEffect(() => {
     setResult(null);
   }, [date]);
@@ -137,7 +112,7 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
       const asked = queueAdd(standing.current.queue, typed);
       if (!asked.ok) return setError(asked.error);
       setError(null);
-      // Recorded under the spelling `queueAdd` normalised to, which the endpoint uses.
+      // The spelling `queueAdd` normalised to, which the endpoint uses.
       const raised = asked.queue[asked.queue.length - 1]!;
       hold(
         asked.queue,
@@ -161,8 +136,8 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
   );
 
   /**
-   * Post one batch, for either gesture. `settled` runs only on an answer, never
-   * on a refusal or a broken connection, because it discards work.
+   * `settled` runs only on an answer, never on a refusal or a broken connection, because it
+   * discards work.
    */
   const post = useCallback(
     async (
@@ -207,20 +182,17 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
   );
 
   const submit = useCallback(async (date: string) => {
-    // Read at the click, since this callback is stable across renders.
     const { queue: batch, appealed: raised, aim: boundTo } = standing.current;
 
-    // An empty queue is posted: it is the rebuild-only Submit, and the endpoint
-    // decides at request time whether anything is pending. The aim is checked
-    // again though the button is disabled on a mismatch, as the last point a
-    // batch can be stopped from landing on another day's key.
+    // An empty queue is posted: it is the rebuild-only Submit. The aim is checked again though the
+    // button is disabled on a mismatch, as the last point a batch can be stopped from landing on
+    // another day's key.
     const held = aimHeldFor(boundTo, date);
     if (held !== null) {
       setSubmitError({ from: "typed", message: held });
       return;
     }
 
-    // The key travels only when the queue has one, which makes it the aim.
     await post(
       "typed",
       {
@@ -229,17 +201,12 @@ export function useAdder(onDay: (readout: DayReadout) => void, date: string | nu
         appealed: [...raised],
         ...(boundTo?.kind === "key" ? { rhymeKey: boundTo.rhymeKey } : {}),
       },
-      // Emptied only on an answer: a refused Submit keeps words still missing.
       () => hold([], [], null),
       "The queue is kept",
     );
   }, [hold, post]);
 
-  /**
-   * The pasted pile, accepted whole. Nothing is emptied on the answer: the
-   * re-read takes landed words off the pile. An empty batch sends nothing,
-   * since there is no rebuild-only accept.
-   */
+  /** Nothing is emptied on the answer: the re-read takes landed words off the pile. */
   const accept = useCallback(
     async (words: readonly string[], date: string) => {
       if (words.length === 0) return;

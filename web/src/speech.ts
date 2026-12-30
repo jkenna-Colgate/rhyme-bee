@@ -6,12 +6,10 @@
  * call rides on that unlock. Never move a call into an effect before the tap.
  */
 
-/** True when the browser exposes the Web Speech API, so the shell can hide a dead button. */
 export function speechSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-/** Speak `text` now, cancelling anything mid-utterance so replay is immediate. */
 export function speak(text: string): void {
   if (!speechSupported()) return;
   const synth = window.speechSynthesis;

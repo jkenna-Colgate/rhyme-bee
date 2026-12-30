@@ -1,13 +1,7 @@
 /**
- * Demotes a word from the Editor's Pass: `GET` returns every entry in
- * `data/demotions.txt`, `POST` appends one and returns the file's refreshed
- * state. A demotion removes wordhood, which no Tier verdict can express: a name
- * moved to Bonus would still be congratulated as a word.
- *
- * Append only; reversing one is a hand edit, because an un-demote button is a
- * click away from serving a name as an Answer again. A word already named is
- * refused: a second line is inert in `applyDemotions`, but reads to the next
- * maintainer as a correction that never happened.
+ * Append only, with no un-demote: a button putting wordhood back is a click away from serving a
+ * name as an Answer again. A word already named is refused, because a second line does nothing and
+ * reads to the next maintainer as a correction that never happened.
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -21,20 +15,14 @@ import { relayCause, sendJson } from "./editorTransport.ts";
 import type { DataFiles } from "../../scripts/shared/dataFiles.ts";
 
 export interface EditorDemotionDeps {
-  /** `data/demotions.txt` as text; empty when there is no file. */
   demotions: () => string;
   append: (demotion: Demotion) => void;
 }
 
-/** The file's entries, read fresh: the screen's model of what is demoted is the file's. */
 function stateOf(deps: EditorDemotionDeps): DemotionState {
   return { standing: parseDemotions(deps.demotions()) };
 }
 
-/**
- * Dispatches on the verb itself, since which verb was used is the work. Nothing
- * touches the file until the verb, size, demotion and duplicate checks have passed.
- */
 export function editorDemotionHandler(deps: EditorDemotionDeps) {
   return (req: IncomingMessage, res: ServerResponse, body: string): void => {
     try {
@@ -45,7 +33,6 @@ export function editorDemotionHandler(deps: EditorDemotionDeps) {
 
       const standing = stateOf(deps).standing.find((entry) => entry.word === asked.word);
       if (standing !== undefined) {
-        // 409: the word may have been demoted on an earlier visit.
         return sendJson(res, 409, {
           error:
             `${asked.word} is already demoted, as ${standing.reason}. ` +
@@ -63,7 +50,6 @@ export function editorDemotionHandler(deps: EditorDemotionDeps) {
   };
 }
 
-/** The route, as everything the shared skeleton needs to mount and guard it. */
 export function editorDemotionSpec(deps: EditorDemotionDeps): EditorRouteSpec {
   return {
     path: EDITOR_DEMOTION_PATH,

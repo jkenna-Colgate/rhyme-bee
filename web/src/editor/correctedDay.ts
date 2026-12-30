@@ -1,8 +1,4 @@
-/**
- * The Corrected Day: every standing Tier verdict and demotion applied to the
- * readout, with the figures re-measured. Demotions come out first, because a
- * word with no wordhood has no Tier to move to.
- */
+/** Demotions come out first, because a word with no wordhood has no Tier to move to. */
 
 import type { ScheduledDayReadout, DayWord } from "../../../scripts/editor/editorDay.ts";
 import type { PuzzleFacts } from "../../../src/schedule.ts";
@@ -10,18 +6,15 @@ import { demotedWords, withoutDemoted, type DemotionState } from "./demote.ts";
 import { retierDay, type RetieredDay, type RetieredWord, type TierPickerState } from "./retier.ts";
 
 export interface CorrectedDay extends RetieredDay {
-  /** Whether corrections moved the figures since the build, which withdraws the readout's band verdicts. */
   moved: boolean;
 }
 
-/** The corrected day, and whether correcting it moved it. */
 export function correctedDay(
   readout: ScheduledDayReadout,
   picking: TierPickerState | null,
   demotions: DemotionState | null,
 ): CorrectedDay {
-  // `useTierPicker` keeps the previous day's state until the new day's fetch
-  // lands, so a state for another date must not apply here. Demotions name no date.
+  // `useTierPicker` keeps the previous day's state until the new day's fetch lands.
   const verdicts = picking?.date === readout.date ? picking : null;
 
   const day = withoutDemoted(
@@ -42,7 +35,6 @@ export function correctedDay(
   return { ...corrected, moved: !sameFigures(corrected.facts, readout.facts) };
 }
 
-/** A day with no picker state yet: the readout's own words, judged by nobody. */
 function unjudged(entry: DayWord): RetieredWord {
   return {
     ...entry,

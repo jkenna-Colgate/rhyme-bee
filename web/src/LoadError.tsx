@@ -1,9 +1,3 @@
-/**
- * The state shown when the Rhyme Index did not load. A player is told what to
- * do next and the error goes to the console; under `npm run dev`, where the index
- * is most likely unbuilt, the error and the command are both on screen.
- */
-
 export function LoadError({ message }: { message: string }) {
   return (
     <section className="panel" role="alert">

@@ -1,14 +1,8 @@
 /**
- * Sends a Session Record for every stored Daily Puzzle Session that is new or
- * has grown, on load and when the page is hidden (ADR-0019). It never touches
- * play: load sends wait for the index and idle time, and every failure is
- * swallowed.
- *
- * Its ledger sits under its own key, so the snapshot format and its `VERSION`
- * stay untouched: a bump would discard every stored Session, history and
- * in-progress alike. A Session's id is made before the first send, so a response
- * lost to the page closing cannot make one Session two records, and it is marked
- * sent only on acceptance.
+ * Never touches play: the load's sends wait for the index and for idle time, and
+ * every failure is swallowed (ADR-0019). The ledger has a key of its own, so that it
+ * never needs a bump of the snapshot's `VERSION`, which would discard every stored
+ * Session, history and in-progress alike.
  */
 
 import { localCalendarDate } from "../../src/schedule.ts";
@@ -16,29 +10,25 @@ import { recordFromBody, SESSION_ID_SHAPE, type SessionRecord } from "../../src/
 import { readSnapshot, snapshotDateOf } from "../../src/sessionSnapshot.ts";
 import { SESSION_RECORD_PATH } from "./endpoints.ts";
 
-/** Where the sender keeps its ids and what it last sent: a `rhyme-bee:` key of its own. */
 export const RECORD_LEDGER_KEY = "rhyme-bee:session-records";
 
-/** The slice of `localStorage` the sender uses. Any method may throw. */
+/** Any method may throw. */
 export interface RecordStorage {
   keys(): string[];
   get(key: string): string | null;
   set(key: string, value: string): void;
 }
 
-/** Post one record's JSON. True only when the route accepted it; may throw. */
+/** True only when the route accepted the record; may throw. */
 export type PostRecord = (body: string, init: { keepalive: boolean }) => Promise<boolean>;
 
 export interface SenderOptions {
-  /** False in a dev build, which sends nothing (ADR-0019). */
   enabled: boolean;
   storage: RecordStorage;
   post: PostRecord;
-  /** The player's own calendar date. */
   today: () => string;
-  /** The content hash of the Rhyme Index this build ships. */
   indexHash: string;
-  /** A fresh random per-Session id: 32 lower-case hex digits. */
+  /** 32 lower-case hex digits. */
   newId: () => string;
 }
 
@@ -92,7 +82,7 @@ export function createSessionRecordSender(options: SenderOptions): SessionRecord
     storage.set(RECORD_LEDGER_KEY, JSON.stringify(ledger));
   }
 
-  /** The records owed, today's first and then newest first. Gives each an id before it goes. */
+  /** Today's first, and then newest first. */
   function owed(): SessionRecord[] {
     const ledger = readLedger(storage);
     const today = options.today();
@@ -175,14 +165,12 @@ export function createSessionRecordSender(options: SenderOptions): SessionRecord
           if (!(await send(record, false))) return;
         }
       } catch {
-        // Storage blocked or full. A Session Record is reporting, and a failed
-        // one costs the player nothing (ADR-0013).
+        // Storage blocked or full. A failed record costs the player nothing.
       }
     },
   };
 }
 
-/** `localStorage`, behind the sender's interface. Every call may throw; the sender catches. */
 const browserStorage: RecordStorage = {
   keys() {
     const keys: string[] = [];
@@ -212,7 +200,6 @@ function randomId(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** Settles once the index has loaded or failed and the page is next idle, so sends never compete with play. */
 export async function afterIndexLoad(
   indexLoad: Promise<unknown>,
   idle: (run: () => void) => void,
@@ -221,7 +208,6 @@ export async function afterIndexLoad(
   await new Promise<void>((resolve) => idle(resolve));
 }
 
-/** `requestIdleCallback` where the browser has one, a short timeout where it does not. */
 function browserIdle(run: () => void): void {
   if (typeof window.requestIdleCallback === "function") {
     window.requestIdleCallback(() => run(), { timeout: 5000 });

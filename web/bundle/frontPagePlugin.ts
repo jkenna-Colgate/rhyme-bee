@@ -1,11 +1,10 @@
 /**
- * Adds the front page's link preview tags and icons at build time, because a
- * preview needs absolute addresses and only the build knows the host. Unlike
- * the shared Rank pages it carries an `og:description`: a link to the front page
- * goes to someone who may never have heard of the game.
- *
- * The file names are fixed, because browsers ask for `/favicon.ico` by name and a
- * preview already sent points at the card by its own; `_headers` has a rule for each.
+ * Made at build time, because a link preview needs absolute addresses and only the
+ * build knows the host. Unlike the shared Rank pages it carries an
+ * `og:description`: a link to the front page goes to someone who may never have
+ * heard of the game. The file names are fixed, because browsers ask for
+ * `/favicon.ico` by name and a preview already sent points at the card by its own,
+ * so `_headers` has a rule for each.
  */
 
 import type { HtmlTagDescriptor, Plugin } from "vite";

@@ -1,8 +1,3 @@
-/**
- * Writes one landing page and one badge per Rank at build time, beside the
- * bundle, so one deploy carries the whole version and no request renders anything.
- */
-
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
@@ -12,10 +7,7 @@ import { pageFonts, type PageFonts } from "./servedFonts.ts";
 import { renderSharePage } from "./sharePageRenderer.ts";
 import { shareTargets } from "../src/share/shareTargets.ts";
 
-/**
- * The origin has no default: a wrong host gives a card with no badge and no
- * other symptom. A Rank that sets no visible label throws in the renderer.
- */
+/** The origin has no default: a wrong host gives a card with no badge and no other symptom. */
 export function writeShareAssets(outDir: string, origin: string, fonts: PageFonts): void {
   for (const target of shareTargets(DEFAULT_SCORING_CONFIG.rankLadder, origin)) {
     writeAsset(resolve(outDir, target.badgeFile), renderBadge(target.label));

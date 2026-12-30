@@ -1,5 +1,3 @@
-/** The HTTP every Worker endpoint shares, kept in one place because the body cap is security-relevant. */
-
 import type { RateLimiter } from "./env.ts";
 
 export function json(
@@ -13,10 +11,7 @@ export function json(
   });
 }
 
-/**
- * Counts bytes as they arrive and stops at `maxBytes`. `Content-Length` is an
- * early hint, never trusted. `null` for a body over the cap or absent.
- */
+/** `null` for a body over the cap or absent. `Content-Length` is an early hint, never trusted. */
 export async function readCappedBody(
   request: Request,
   maxBytes: number,
@@ -53,15 +48,10 @@ interface Refused {
   error: string;
 }
 
-/** The wording a route supplies for each way `readReport` can refuse a request. */
 export interface ReportMessages {
-  /** Answers a non-POST request, e.g. `"Send an Appeal with POST."` */
   method: string;
-  /** Answers a body over the cap, e.g. `"That report is too large."` */
   tooLarge: string;
-  /** Answers a body that is not valid JSON, e.g. `"That report is not JSON."` */
   notJson: string;
-  /** Answers a caller over its rate limit, e.g. `"Too many Appeals just now."` */
   limited: string;
 }
 
@@ -73,11 +63,7 @@ function limitKey(request: Request): string {
   return request.headers.get("CF-Connecting-IP") ?? "unattributed";
 }
 
-/**
- * Rejects anything but POST, then a caller over budget, before reading the body,
- * so a flood costs nothing to refuse. Returns the validated report or the
- * refusal `Response` to return as it is.
- */
+/** Refuses a wrong method or a caller over budget before reading the body, so a flood costs nothing to refuse. */
 export async function readReport<Report extends { ok: true } | Refused>(
   request: Request,
   config: ReportMessages & {

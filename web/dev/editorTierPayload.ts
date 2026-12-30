@@ -1,12 +1,7 @@
 /**
- * What the Tier picker needs from Node: the standing verdicts, and each day
- * word's lemma candidates with the measured prevalence of each. The lemma walk
- * runs here because `Derivation` checks sound against readings the browser does
- * not have.
- *
- * `measured` comes from the pinned norms, not the index, whose prevalence
- * already has overrides merged: a word judged earlier would read back as its
- * sentinel, and withdrawing a verdict would restore a value nobody measured.
+ * `measured` comes from the pinned norms, not the index, whose prevalence already has overrides
+ * merged: a word judged earlier would read back as its sentinel, and withdrawing a verdict would
+ * restore a value nobody measured.
  */
 
 import { knownStem } from "../../src/lemmatise.ts";
@@ -21,25 +16,20 @@ import type {
 } from "../src/editor/retier.ts";
 
 export interface TierPickerInput {
-  /** The day the lists belong to, echoed back so a stale reply can be discarded. */
   date: string;
-  /** A function, so a date outside the run is answered without opening the index. */
   lemmaCandidates: (word: string) => string[];
   lists: DayLists;
-  /** The pinned prevalence norms, parsed and *unpatched*. */
   measured: ReadonlyMap<string, number>;
-  /** `data/tier-overrides.csv` as text; empty when no pass has ever written it. */
+  /** The text of `data/tier-overrides.csv`. */
   overrides: string;
-  /** `data/tier-moves.csv` as text; empty when nothing has moved. */
+  /** The text of `data/tier-moves.csv`. */
   moves?: string;
-  /** The Answer/Bonus line the built index carries. */
   knownnessThreshold: number;
 }
 
 /**
- * `standing` is the whole file, not the day's slice: an override on a lemma
- * governs derived forms on other days, and the browser must be able to say why
- * `gates` is a Bonus Word.
+ * `standing` is the whole file, not the day's slice: an override on `gate` is why `gates` is a
+ * Bonus Word on another day.
  */
 export function tierPickerState(input: TierPickerInput): TierPickerState {
   const lookups: KnownnessLookup[] = [];
@@ -69,7 +59,6 @@ export function tierPickerState(input: TierPickerInput): TierPickerState {
   return {
     date: input.date,
     standing,
-    // The whole file, as `standing` is: a move is a property of the word.
     moved: [...parseTierMoves(input.moves ?? "")].sort(),
     lookups,
     measured,
@@ -78,10 +67,8 @@ export function tierPickerState(input: TierPickerInput): TierPickerState {
 }
 
 /**
- * Every other word whose knownness now resolves through `word`, over the whole
- * index: a lemma and its inflections rarely share a Rhyme Key, so a judgement's
+ * Over the whole index, because a lemma and its inflections rarely share a Rhyme Key: a judgement's
  * reach is nearly always on other days, where the editor would never see it.
- * Not cached, since every write changes the answer.
  */
 export function reachOf(
   word: string,

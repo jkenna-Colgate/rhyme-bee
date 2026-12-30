@@ -1,8 +1,6 @@
 /**
- * Files a playtester's note as an issue on the tracker. It judges nothing
- * (ADR-0013); `../src/feedback/feedbackIssue.ts` owns validation and wording.
- * The title is the derived one: a Worker has no `claude` CLI, and an API key
- * here would be a second credential on the network for a nicety.
+ * The title is the derived one: a Worker has no `claude` CLI, and an API key here
+ * would be a second credential on the network for a nicety.
  */
 
 import {
@@ -55,11 +53,8 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
     method: "Send a note with POST.",
     tooLarge: "That note is too large.",
     notJson: "That note is not JSON.",
-    // The panel writes its own copy for this status (`failureMessage`); this
-    // one is for anyone calling the route directly.
+    // For a direct caller: the panel writes its own copy for this status (`failureMessage`).
     limited: "Too many notes just now. Wait a minute and send this one again.",
-    // A refusal returns no note at all, so there is nothing partial to file
-    // and the tracker is never called.
     validate: noteFromReport,
   });
   if (!outcome.ok) return outcome.response;
@@ -67,8 +62,6 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
 
   const token = env.GITHUB_ISSUE_TOKEN?.trim();
   if (!token) {
-    // Its own sentence in the log: an empty secret uploads silently, and "not
-    // configured" is a different problem from "refused".
     return notFiled(503, "reporting is not configured: the tracker credential is unset");
   }
 
@@ -92,8 +85,8 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
       }),
     });
   } catch {
-    // Whatever was thrown stays here. A fetch error can carry the request that
-    // failed, and that request carries the token in a header.
+    // Whatever was thrown stays here: it can carry the request that failed, and
+    // that request carries the token in a header.
     return notFiled(502, "could not reach the tracker");
   }
 
@@ -109,7 +102,5 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
     return notFiled(502, "the tracker's reply could not be read");
   }
 
-  // The shape the button already expects: an issue number and somewhere to go
-  // and look at it.
   return json(201, { number: issue.number, url: issue.html_url });
 }

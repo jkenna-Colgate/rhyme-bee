@@ -1,9 +1,6 @@
 /**
- * The Tier picker's data layer: what the file says now, and the one call that
- * changes it. No local edit buffer: the state is replaced with the file's
- * refreshed copy, so nothing is on screen that is not on disk (ADR-0015). A
- * failed write is loud and leaves the day as it was. Refetched per day, since
- * the lemma walk and measured values are the day's.
+ * No local edit buffer: the state is replaced with the file's refreshed copy, so nothing is on
+ * screen that is not on disk (ADR-0015).
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -14,16 +11,10 @@ import type { TierPickerState, TierWriteResult } from "./retier.ts";
 
 export interface TierPicker {
   state: TierPickerState | null;
-  /** A judgement in flight, so the word clicked can say it is being written. */
   writing: string | null;
-  /** A request that produced no state, or a write the file refused. */
   error: string | null;
-  /** The last judgement recorded, kept on screen until the next one or a day change. */
   recorded: TierWriteResult | null;
-  /**
-   * Record a verdict against the day on screen. `locked` true locks it over the
-   * job's moves and false unlocks it; omitted, the word keeps its lock.
-   */
+  /** Without `locked`, the word keeps the lock it has. */
   judge: (word: string, verdict: TierVerdict, locked?: boolean) => Promise<void>;
 }
 
@@ -35,7 +26,6 @@ export function useTierPicker(date: string | null): TierPicker {
 
   useEffect(() => {
     if (date === null) return;
-    // The editor can retype a date faster than a day is read, so a stale reply must not land.
     let current = true;
     setRecorded(null);
 
@@ -62,8 +52,8 @@ export function useTierPicker(date: string | null): TierPicker {
 
   const judge = useCallback(
     async (word: string, verdict: TierVerdict, locked?: boolean) => {
-      // Post against `date`, the readout's own, never `state.date`, which lags
-      // until the read lands. An empty date would resolve to tomorrow, not refuse.
+      // Post against `date`, the readout's own, never `state.date`, which lags until the read
+      // lands. An empty date would resolve to tomorrow, not refuse.
       if (date === null) return;
       setWriting(word);
       setError(null);

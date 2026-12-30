@@ -9,6 +9,5 @@ const root = document.getElementById("root");
 if (root === null) throw new Error("Missing #root element.");
 createRoot(root).render(<App />);
 
-// Session Records (ADR-0019): started after the first render and never waited
-// on, so sending cannot delay play. Only a production build sends.
+// Never waited on, so sending Session Records cannot delay play (ADR-0019).
 startSessionRecords(indexLoadSettled);

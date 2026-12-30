@@ -1,7 +1,4 @@
-/**
- * Copies `web/_headers` to the root of the build, where Cloudflare's static
- * assets read it; Vite's one `publicDir` is already `../dist-data`.
- */
+/** Cloudflare's static assets read `_headers` from the root of the build. */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -13,7 +10,6 @@ const HEADERS_FILE = resolve(repoRoot, "web/_headers");
 export function deployHeadersPlugin(): Plugin {
   return {
     name: "rhyme-bee-deploy-headers",
-    // Dev serves from memory and has no cache to get wrong.
     apply: "build",
     generateBundle() {
       this.emitFile({

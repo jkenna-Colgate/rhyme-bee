@@ -1,8 +1,6 @@
 /**
- * The pasted rhyme list panel, against the day's one Rhyme Key (ADR-0014). The
- * residue splits on wordhood because the index rejects an unpronounceable word
- * and an unknown one alike, as `not-a-known-word`. No Tier control: Tier
- * follows knownness (ADR-0003, ADR-0015).
+ * The residue splits on wordhood because the index rejects an unpronounceable word and an unknown
+ * one alike, as `not-a-known-word`. No Tier control: Tier follows knownness (ADR-0003, ADR-0015).
  */
 
 import { DEMOTION_REASONS, type DemotionReason } from "../../../src/demotions.ts";
@@ -20,7 +18,6 @@ import type { Adder } from "./useAdder.ts";
 import type { Demoter } from "./useDemoter.ts";
 import type { Paste } from "./usePastedList.ts";
 
-/** Knownness as the readout shows it, and what an absent row is called. */
 function knownnessLabel(knownness: number | null): string {
   return knownness === null ? "no prevalence row" : knownness.toFixed(2);
 }
@@ -42,8 +39,6 @@ export function PastedListView({
   return (
     <div className="editor-paste">
       {day === null ? (
-        // Not an alarm: the date control is right above, and a paste typed
-        // against no day is still in the box when one arrives.
         <p className="editor-muted">
           No day on screen to match a list against. Pick a scheduled date above.
         </p>
@@ -66,9 +61,6 @@ export function PastedListView({
         />
       </label>
 
-      {/* Entries split on newlines, commas and tabs, never spaces, so a
-          space-separated paste arrives as one entry and is dropped. Saying so
-          keeps the box from reading as broken. */}
       {paste.text.trim() !== "" && pasted === 0 && (
         <p className="editor-paste-unread">
           Nothing in that paste looked like a word. Entries are read one per line or
@@ -92,7 +84,6 @@ export function PastedListView({
             <ResidueUnlooked paste={paste} />
           ) : (
             <>
-              {/* First, and quieter: it is small, read-only and holds no work. */}
               <OmittedAnswersPile words={piles.omittedAnswers} />
               <WithoutReadingPile
                 words={piles.withoutReading}
@@ -114,12 +105,9 @@ export function PastedListView({
   );
 }
 
-/** The residue before anyone has asked what is in it, and the button that asks. */
 function ResidueUnlooked({ paste }: { paste: Paste }) {
   const { residue, lookup } = paste.list;
 
-  // A paste that covers the whole day and adds nothing to it leaves the lookup
-  // with nothing to ask about, and the line above has already said so.
   if (lookup.length === 0) return null;
 
   return (
@@ -150,14 +138,6 @@ function ResidueUnlooked({ paste }: { paste: Paste }) {
   );
 }
 
-/**
- * The main pile: words the game admits and cannot pronounce, best known first,
- * and one button that accepts the lot in one request, for one append, one
- * rebuild and one re-read. A word with no prevalence row is ordered last, not
- * dropped: it is already a Bonus Word, the kind of find a player digs for. A
- * word whose sourced reading was refused stays out of the batch, with a retry
- * of its own.
- */
 function WithoutReadingPile({
   words,
   refused,
@@ -165,7 +145,6 @@ function WithoutReadingPile({
   adder,
 }: {
   words: readonly WordWithoutReading[];
-  /** Every reading sourced for this key and refused this sitting, kept by `usePastedList` since one outcome lasts one request. */
   refused: ReadonlyMap<string, string>;
   day: ScheduledDayReadout;
   adder: Adder;
@@ -189,8 +168,6 @@ function WithoutReadingPile({
           <div className="editor-paste-accept">
             <button
               type="button"
-              // Disabled on any batch in flight, this panel's or the day tab's:
-              // both write the same file and run the same rebuild.
               disabled={adder.inFlight !== null || batch.words.length === 0}
               onClick={() => void adder.accept(batch.words, day.date)}
             >
@@ -210,7 +187,7 @@ function WithoutReadingPile({
           {adder.inFlight === "pasted" && (
             <AcceptInFlight count={batch.words.length} elapsedMs={adder.elapsedMs} />
           )}
-          {/* This panel's own failures: a day-tab Submit's sentence is about a queue not here. */}
+          {/* A day-tab Submit's failure is about a queue not shown here. */}
           {adder.submitError?.from === "pasted" && (
             <p className="editor-error">{adder.submitError.message}</p>
           )}
@@ -241,9 +218,8 @@ function WithoutReadingPile({
 }
 
 /**
- * A word whose agent-authored reading verification refused, shown respelled so
- * it does not silently fail every accept. The retry is per word: the agent is
- * not deterministic, and asking again should be the editor's call.
+ * The retry is per word: the agent is not deterministic, and asking again should be the editor's
+ * call.
  */
 function Refused({
   word,
@@ -271,7 +247,6 @@ function Refused({
   );
 }
 
-/** What an accept shows while it runs. Unlike a typed Submit it names the count and says walking away is safe, since it can run for hours. */
 function AcceptInFlight({ count, elapsedMs }: { count: number; elapsedMs: number }) {
   return (
     <InFlight
@@ -288,12 +263,6 @@ function AcceptInFlight({ count, elapsedMs }: { count: number; elapsedMs: number
   );
 }
 
-/**
- * Day Answers the pasted list leaves out, each with our reading respelled.
- * Read-only and framed neutrally, since an omission is sometimes a wrong
- * reading of ours and sometimes only an omission. Respelled in the browser from
- * the evidence reply, because `DayWord` carries no pronunciation.
- */
 function OmittedAnswersPile({ words }: { words: readonly OmittedAnswer[] }) {
   if (words.length === 0) return null;
 
@@ -312,11 +281,10 @@ function OmittedAnswersPile({ words }: { words: readonly OmittedAnswer[] }) {
           <li key={entry.word}>
             <span className="editor-paste-word">{entry.word}</span>
             {entry.readings.map((reading, index) => (
-              // Index-keyed: two readings of one word can respell alike. Safe,
-              // since the row is rebuilt whole and never reordered.
+              // Index-keyed: two readings of one word can respell alike, and the row is never
+              // reordered.
               <span key={index} className="editor-muted">
                 {reading.respelling}
-                {/* The key only on a word with several readings, where which one lands is the point. */}
                 {entry.readings.length > 1 && (
                   <>
                     {" — "}
@@ -332,11 +300,6 @@ function OmittedAnswersPile({ words }: { words: readonly OmittedAnswer[] }) {
   );
 }
 
-/**
- * Words we read on some key other than the day's, shown respelled and
- * read-only: an add for a word that already reads would be a pronunciation
- * correction.
- */
 function ReadsElsewherePile({ words }: { words: readonly ReadsElsewhereWord[] }) {
   if (words.length === 0) return null;
 
@@ -367,11 +330,7 @@ function ReadsElsewherePile({ words }: { words: readonly ReadsElsewhereWord[] })
 }
 
 /**
- * Names and non-words, shown with the rejection a player would receive. A name
- * the word list holds is being served today, so it is demoted; a word the list
- * lacks is already rejected, so it is dismissed and nothing is written, keeping
- * `data/demotions.txt` from becoming a log of third-party lists. Both are per
- * word, because the pile's name test is right about `algiers` and wrong about
+ * Both acts are per word, because the pile's name test is right about `algiers` and wrong about
  * `bill`.
  */
 function DemotablePile({
@@ -420,14 +379,7 @@ function DemotablePile({
   );
 }
 
-/**
- * The demote gesture for one pasted name. The reason is chosen, as on the day
- * panel, and never defaulted. Disabled while any demotion is in flight, since
- * all append to one file.
- */
 function DemoteChoice({ word, demoter }: { word: string; demoter: Demoter }) {
-  // One sentence for the row rather than "Demoting…" on both buttons, which
-  // would read as two writes going out for one click.
   if (demoter.writing === word) return <span className="editor-muted">Demoting…</span>;
 
   return (

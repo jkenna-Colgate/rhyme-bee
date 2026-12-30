@@ -39,7 +39,6 @@ interface Stretch {
   to: number;
 }
 
-/** Everything the bee's pose at a given moment depends on. */
 export interface FlightMotion extends PenLine {
   kind: FlightKind;
   scene: Scene;
@@ -177,7 +176,6 @@ function towards(from: Point, direction: Point, by: number): Point {
   return { x: from.x + direction.x * by, y: from.y + direction.y * by };
 }
 
-/** The nib's tip, in along the word, writing as it goes, and away off the right of the screen. */
 function underline(scene: Scene): Course<Mark> {
   const { word, screen, phone } = scene;
   const start = nibOverFeet(scene);
@@ -307,7 +305,6 @@ function settling(flight: FlightMotion, distance: number): number {
   return smooth(clamp((distance / flight.track.length - 0.9) / 0.1, 0, 1));
 }
 
-/** It turns round once, when it first heads back left after the loop, to come in and land. */
 function whenItTurnsRound(line: PenLine, loop: Stretch | null): number | null {
   const after = loop?.to ?? line.track.length * 0.4;
   for (let ms = 0; ms <= line.durationMs; ms += 8) {
@@ -371,7 +368,6 @@ export function beeAt(flight: FlightMotion, pose: Pose): Point {
   return flight.kind === "underlines" ? pose.at : onPage(pose, flight.scene.beeScale, BEE_MIDDLE);
 }
 
-/** A letter rises as the bee passes it, and the last of them by halfway through the flight. */
 function whenPassed(flight: FlightMotion, letter: Box): number {
   const passed = letter.x + letter.width * 0.35 + (flight.kind === "underlines" ? 0 : 24);
   const soonest = flight.durationMs * 0.1;
@@ -382,7 +378,6 @@ function whenPassed(flight: FlightMotion, letter: Box): number {
   return latest;
 }
 
-/** The nib lifts off the paper a little past the last letter. */
 function inkLift(scene: Scene): number {
   return 34 * scene.beeScale;
 }

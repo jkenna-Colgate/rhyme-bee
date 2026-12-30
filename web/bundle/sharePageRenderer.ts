@@ -1,11 +1,8 @@
 /**
- * The landing page behind a shared Rank, with its Open Graph card. It names no
- * Seed Word, date, Score or Answer: a recipient may mean to play today, and
- * Apple caches previews on URLs that never change, so anything dated would stay
- * wrong. There is no `og:description`, so the card reads as the badge alone.
- *
- * It stands alone, with one `<style>` block, so it cannot break when the
- * shell's CSS changes; the colours are copied from `styles.css`.
+ * Names no Seed Word, date, Score or Answer: a recipient may mean to play today,
+ * and Apple caches previews on URLs that never change, so anything dated would
+ * stay wrong. It has its own `<style>` block so that a change to the shell's CSS
+ * cannot break it; the colours are copied from `styles.css`.
  */
 
 import { createElement } from "react";
@@ -18,7 +15,6 @@ import { GAME_NAME, PREMISE } from "../src/brand.ts";
 
 const PLAY_LABEL = `Play ${GAME_NAME}`;
 
-/** Every Rank's page is this page; only the badge and the head differ, so renaming a Rank is a rebuild. */
 export function renderSharePage(target: ShareTarget, fonts: PageFonts): string {
   const title = escapeMarkup(target.title);
   const label = escapeMarkup(target.label);

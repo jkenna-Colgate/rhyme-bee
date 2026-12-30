@@ -1,8 +1,4 @@
-/**
- * The wordmark over a double rule, and the edition beside it: the day for a
- * Daily Puzzle, or the name of anything with no day. The edition is not above
- * the Seed Word because that space is kept clear for the bee.
- */
+/** The edition is not above the Seed Word, because that space is kept clear for the bee. */
 
 import type { ReactNode } from "react";
 import { Bee } from "./bee/Bee.tsx";

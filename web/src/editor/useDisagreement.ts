@@ -1,10 +1,6 @@
 /**
- * The one click that records a disagreement. There is no read: the queue is
- * append-only and moves nothing on the day. `recorded` is what this tab has
- * posted, keyed by `disagreementKey`, not a model of the queue; being wrong costs
- * a duplicate line the Judge reads anyway. A failure is loud and carries its Seed
- * Word. The sentences say supplement-candidate, never Appeal, which is a
- * player's act.
+ * `recorded` is what this tab has posted, not a model of the queue: being wrong costs a duplicate
+ * line the Judge reads anyway.
  */
 
 import { useCallback, useState } from "react";
@@ -16,13 +12,9 @@ import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 const ENDPOINT_NAME = "supplement-candidate";
 
 export interface Disagreer {
-  /** The word being written, so the button that was clicked can say so. */
   recording: string | null;
-  /** The disagreements this tab has recorded, by `disagreementKey`. */
   recorded: ReadonlySet<string>;
-  /** A post the endpoint refused, or one that never reached it, and its Seed Word. */
   failure: DisagreementFailure | null;
-  /** Record one disagreement. Resolves once the queue has it. */
   record: (report: DisagreementReport) => Promise<void>;
 }
 
@@ -45,8 +37,7 @@ export function useDisagreement(): Disagreer {
         setFailure({ message: outcome.error, seedWord: report.seedWord });
         return;
       }
-      // Keyed on the endpoint's echo, since the validator normalises the word;
-      // the Seed Word is only in the report.
+      // Keyed on the endpoint's echo, since the validator normalises the word.
       setRecorded((held) =>
         new Set(held).add(disagreementKey(outcome.body.word, report.seedWord)),
       );
