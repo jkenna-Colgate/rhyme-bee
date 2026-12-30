@@ -6,6 +6,7 @@ import {
   callModel,
   clearUsageStop,
   describeUsageStop,
+  effortLevel,
   flagUsageStop,
   inParallel,
   parseClaudeStream,
@@ -15,6 +16,7 @@ import {
   usageStopped,
   UsageStopError,
   type ClaudeOutput,
+  type PinnedModel,
 } from "../modelCall.ts";
 
 // Lines a real `claude -p --output-format stream-json --verbose` call printed, trimmed.
@@ -132,7 +134,15 @@ describe("usageStopOf", () => {
   });
 });
 
+describe("effortLevel", () => {
+  it("takes the CLI's levels and refuses anything else", () => {
+    expect(effortLevel("low")).toBe("low");
+    expect(() => effortLevel("hihg")).toThrow(/not an effort level/);
+  });
+});
+
 describe("callModel", () => {
+  const HAIKU: PinnedModel = { id: "claude-haiku-5-5", effort: "medium" };
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "model-cache-"));
@@ -144,41 +154,48 @@ describe("callModel", () => {
   });
   const cli = (stdout: string, code = 0) => {
     const calls: string[] = [];
-    return { calls, claude: async (_m: string, prompt: string): Promise<ClaudeOutput> => (calls.push(prompt), { code, stdout, stderr: "" }) };
+    return { calls, claude: async (_m: PinnedModel, prompt: string): Promise<ClaudeOutput> => (calls.push(prompt), { code, stdout, stderr: "" }) };
   };
 
   it("caches a success and reads it back", async () => {
     const io = cli(stream(rateLimit(0.2, 0.1), result({ result: "cat, hat" })));
-    const first = await callModel("claude-haiku-5-5", "p", 1, undefined, { ...io, cacheDir: dir });
-    const again = await callModel("claude-haiku-5-5", "p", 1, undefined, { ...io, cacheDir: dir });
+    const first = await callModel(HAIKU, "p", 1, undefined, { ...io, cacheDir: dir });
+    const again = await callModel(HAIKU, "p", 1, undefined, { ...io, cacheDir: dir });
     expect(first).toMatchObject({ text: "cat, hat", cached: false, answeredBy: ["claude-haiku-5-5"] });
     expect(again).toMatchObject({ text: "cat, hat", cached: true });
     expect(io.calls).toHaveLength(1);
   });
 
+  it("asks again at another effort, rather than reading back the first one's reply", async () => {
+    const io = cli(stream(result({ result: "cat, hat" })));
+    await callModel(HAIKU, "p", 1, undefined, { ...io, cacheDir: dir });
+    const higher = await callModel({ ...HAIKU, effort: "high" }, "p", 1, undefined, { ...io, cacheDir: dir });
+    expect(higher.cached).toBe(false);
+  });
+
   it("never caches an error reply", async () => {
     const io = cli(stream(result({ is_error: true, api_error_status: 500, result: "Overloaded" })));
-    await expect(callModel("claude-haiku-5-5", "p", 1, undefined, { ...io, cacheDir: dir })).rejects.toThrow(/api_error_status 500.*Overloaded/);
+    await expect(callModel(HAIKU, "p", 1, undefined, { ...io, cacheDir: dir })).rejects.toThrow(/api_error_status 500.*Overloaded/);
     expect(readdirSync(dir)).toEqual([]);
     expect(usageStopped()).toBeNull();
   });
 
   it("rejects a usage-limit reply as a usage stop, uncached", async () => {
     const io = cli(stream(result({ is_error: true, result: "Claude AI usage limit reached" })));
-    await expect(callModel("claude-haiku-5-5", "p", 1, undefined, { ...io, cacheDir: dir })).rejects.toBeInstanceOf(UsageStopError);
+    await expect(callModel(HAIKU, "p", 1, undefined, { ...io, cacheDir: dir })).rejects.toBeInstanceOf(UsageStopError);
     expect(readdirSync(dir)).toEqual([]);
     expect(usageStopped()?.limitReached).toBe(true);
   });
 
   it("keeps a reply that crosses the threshold, then starts no new call but still serves the cache", async () => {
     const io = cli(stream(rateLimit(0.91, 0.1), result({ result: "late" })));
-    const crossing = await callModel("claude-haiku-5-5", "a", 1, undefined, { ...io, cacheDir: dir });
+    const crossing = await callModel(HAIKU, "a", 1, undefined, { ...io, cacheDir: dir });
     expect(crossing).toMatchObject({ text: "late", cached: false });
     expect(existsSync(dir) && readdirSync(dir)).toHaveLength(1);
     expect(usageStopped()).toMatchObject({ window: "five_hour", utilization: 0.91 });
-    await expect(callModel("claude-haiku-5-5", "b", 1, undefined, { ...io, cacheDir: dir })).rejects.toBeInstanceOf(UsageStopError);
+    await expect(callModel(HAIKU, "b", 1, undefined, { ...io, cacheDir: dir })).rejects.toBeInstanceOf(UsageStopError);
     expect(io.calls).toEqual(["a"]);
-    expect(await callModel("claude-haiku-5-5", "a", 1, undefined, { ...io, cacheDir: dir })).toMatchObject({ cached: true });
+    expect(await callModel(HAIKU, "a", 1, undefined, { ...io, cacheDir: dir })).toMatchObject({ cached: true });
   });
 });
 

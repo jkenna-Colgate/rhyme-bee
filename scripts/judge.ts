@@ -3,7 +3,7 @@
  * subscription, printing the call count first.
  *
  *   npx tsx scripts/judge.ts <candidates.json>
- *   npx tsx scripts/judge.ts --score <set> [<set> ...] [--with-taken-back]
+ *   npx tsx scripts/judge.ts --score <set> [<set> ...] [--with-taken-back] [--model <id>] [--effort <level>]
  *
  * The first form rules on a JSON array of `{ "word", "seedWord", "rhymeKey"? }`
  * (the key only for a Seed Word read more than one way), skipping pairs already
@@ -24,7 +24,7 @@ import { parseDeclines } from "../src/declines.ts";
 import { planJudging } from "../src/judgeLanding.ts";
 import { decide } from "../src/judgeRules.ts";
 import {
-  JUDGE_MODEL,
+  JUDGE,
   landJudgeLeg,
   loadIndex,
   readRulings,
@@ -37,18 +37,25 @@ import {
   wordFacts,
   type JudgeItem,
 } from "./judgeRun.ts";
-import { callModel, inParallel, nextRun, root, today, writeRunReport } from "./modelCall.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
 
 const argv = process.argv.slice(2);
 const index = loadIndex();
-const model = JUDGE_MODEL;
+const flag = (name: string) => {
+  const i = argv.indexOf(`--${name}`);
+  return i < 0 ? undefined : argv.splice(i, 2)[1];
+};
+const scoredModel = flag("model");
+const scoredEffort = flag("effort");
+if ((scoredModel ?? scoredEffort) !== undefined && argv[0] !== "--score") throw new Error("--model and --effort are for --score only: what lands is ruled by the pinned Judge");
+const model: PinnedModel = { id: exactModelId(scoredModel ?? JUDGE.id), effort: effortLevel(scoredEffort ?? JUDGE.effort) };
 
 const pct = (a: number, b: number) => `${a}/${b}${b ? ` (${((100 * a) / b).toFixed(1)}%)` : ""}`;
 
 if (argv[0] === "--score") await score(argv.slice(1).filter((a) => !a.startsWith("--")), argv.includes("--with-taken-back"));
 else if (argv[0] && !argv[0].startsWith("--")) await rule(argv[0]);
 else {
-  console.error("usage: judge <candidates.json> | judge --score <set> [<set> ...] [--with-taken-back]");
+  console.error("usage: judge <candidates.json> | judge --score <set> [<set> ...] [--with-taken-back] [--model <id>] [--effort <level>]");
   process.exit(2);
 }
 
@@ -64,7 +71,7 @@ async function rule(file: string) {
   const date = today();
   console.error(`judging ${send.length} Candidates (${ruledBefore.length} ruled on before and ${declined.length} Declined, neither sent), run ${run}: ${rhymeCalls(send)} rhyme calls, then the wordhood question for any that would act`);
   const leg = await runJudge(send, { model, run, askWordhood: true });
-  const landings = landJudgeLeg(leg, { model, date });
+  const landings = landJudgeLeg(leg, { model: model.id, date });
   const recorded = new Map(landings.records.map((r) => [`${r.word} ${r.rhymeKey}`, r]));
 
   const landed: Record<string, number> = {};
@@ -80,7 +87,7 @@ async function rule(file: string) {
   for (const { candidate: c, record: r } of ruledBefore) console.log(`${c.word} for ${c.seedWord} /${c.rhymeKey}/: not sent (ruled on ${r.date}, landed ${r.landed})`);
 
   const path = writeRunReport(date, stem, run, {
-    date, command: `judge ${file}`, run, model, answeredBy: leg.answeredBy, calls: leg.calls,
+    date, command: `judge ${file}`, run, model: model.id, effort: model.effort, answeredBy: leg.answeredBy, calls: leg.calls,
     candidatesJudged: landings.records.length, landed,
     writes: {
       readings: landings.readings.map((r) => ({ word: r.word, reading: r.phonemes.join(" ") })),
@@ -105,7 +112,7 @@ async function score(names: string[], withTakenBack: boolean) {
   // A tier set holds the Tier sitting's marks, a question the Judge is never asked.
   for (const set of sets) if (set.question === "tier") throw new Error(`${set.set} is a Tier sitting's marks; place the lines with npm run tier:place`);
   const opts = { blindOnly: !withTakenBack };
-  const stem = `judge-score.${names.join("+")}.${model}`;
+  const stem = `judge-score.${names.join("+")}.${model.id}.${model.effort}`;
   const run = nextRun(stem);
   const lex = rulesLexicon(index);
 
@@ -114,13 +121,18 @@ async function score(names: string[], withTakenBack: boolean) {
       const words = [...new Set(set.pairs.map((p) => p.word))].sort();
       return { set, words, calls: Math.ceil(words.length / WORDHOOD_BATCH) };
     }
-    const items = set.pairs.map((p) => {
+    const setAside: { word: string; seedWord: string }[] = [];
+    const items = set.pairs.flatMap((p) => {
       const rhymeKey = seedKeyNow(index, p.seedWord, p.seedReading, p.rhymeKeyWhenCut);
-      return { word: p.word, seedWord: p.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, p.word), rhymeKey), pair: p };
+      if (rhymeKey === null) {
+        setAside.push({ word: p.word, seedWord: p.seedWord });
+        return [];
+      }
+      return [{ word: p.word, seedWord: p.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, p.word), rhymeKey), pair: p }];
     });
-    return { set, items, calls: Math.ceil(items.length / 8) };
+    return { set, items, setAside, calls: Math.ceil(items.length / 8) };
   });
-  console.error(`scoring ${names.join(", ")} on ${model}, run ${run}: ${plan.reduce((t, p) => t + p.calls, 0)} calls`);
+  console.error(`scoring ${names.join(", ")} on ${describeModel(model)}, run ${run}: ${plan.reduce((t, p) => t + p.calls, 0)} calls`);
 
   const reportSets: unknown[] = [];
   const allCalls = { rhyme: 0, wordhood: 0, fromCache: 0 };
@@ -151,6 +163,7 @@ async function score(names: string[], withTakenBack: boolean) {
     }
 
     const items = p.items!;
+    for (const a of p.setAside!) console.log(`set aside, not scored: ${a.word} for ${a.seedWord} (the Seed Word has lost the reading the pair was cut with)`);
     const leg = await runJudge(items, { model, run, askEvery: true, askWordhood: false });
     allCalls.rhyme += leg.calls.rhyme;
     allCalls.fromCache += leg.calls.fromCache;
@@ -166,14 +179,14 @@ async function score(names: string[], withTakenBack: boolean) {
     const scores = labellersOf(set).map((l) => scoreRhymes(ruledPairs, l, opts));
     for (const s of scores) printRhymeScore(s);
     reportSets.push({
-      set: set.set, question: set.question, tuning: set.tuning, blindOnly: opts.blindOnly,
+      set: set.set, question: set.question, tuning: set.tuning, blindOnly: opts.blindOnly, setAside: p.setAside,
       scores: scores.map(({ misses, ...rest }) => ({ ...rest, misses: misses.map((m) => ({ ...m, ruling: { ...m.ruling } })) })),
       rulings: leg.items.map((j, i) => ({ ...reportRuling(j), rule: ruledPairs[i]!.rule.verdict })),
     });
   }
 
   const path = writeRunReport(today(), stem, run, {
-    date: today(), command: `judge --score ${names.join(" ")}${withTakenBack ? " --with-taken-back" : ""}`, run, model,
+    date: today(), command: `judge --score ${names.join(" ")}${withTakenBack ? " --with-taken-back" : ""} --model ${model.id} --effort ${model.effort}`, run, model: model.id, effort: model.effort,
     answeredBy: [...answeredBy].sort(), calls: allCalls,
     candidatesJudged: plan.reduce((t, p) => t + ("items" in p && p.items ? p.items.length : p.words!.length), 0),
     note: "A score against label sets. Rulings are reported where they would land, and nothing is written to the game (#250).",

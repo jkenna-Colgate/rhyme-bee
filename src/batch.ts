@@ -386,7 +386,10 @@ export interface BatchEntry {
   failuresPerLook: number[];
   gate: TrustGate;
   playerModel: string;
+  /** Absent, like `judgeEffort`, from a Batch run before the scripts set an effort. */
+  playerEffort?: string;
   judgeModel: string;
+  judgeEffort?: string;
   /** The run report, from the repository root. */
   report: string;
   /** The No False Accepts hunt's result on the day. Absent when the hunt did not run. */
@@ -434,7 +437,9 @@ function isEntry(e: unknown): e is BatchEntry {
     Array.isArray(x.failuresPerLook) && x.failuresPerLook.every((f) => typeof f === "number") &&
     typeof x.gate?.k === "number" && typeof x.gate.n === "number" &&
     typeof x.playerModel === "string" &&
+    (x.playerEffort === undefined || typeof x.playerEffort === "string") &&
     typeof x.judgeModel === "string" &&
+    (x.judgeEffort === undefined || typeof x.judgeEffort === "string") &&
     typeof x.report === "string" &&
     (x.noFalseAccepts === undefined || isNoFalseAccepts(x.noFalseAccepts))
   );

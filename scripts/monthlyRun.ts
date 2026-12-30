@@ -9,6 +9,7 @@ import type { JudgeQuestion } from "../src/judge.ts";
 import { planJudging, type JudgeRulingRecord } from "../src/judgeLanding.ts";
 import type { RhymeKey } from "../src/phonology.ts";
 import type { SupplementCandidate } from "../src/supplementCandidate.ts";
+import type { Effort } from "./modelCall.ts";
 
 /**
  * Where the steps leave their parts of the run report for `monthly:report`.
@@ -100,6 +101,7 @@ export interface NamedPair {
 export interface AppealsPart {
   date: string;
   model: string;
+  effort: Effort;
   run: number;
   limit: number;
   answeredBy: string[];
@@ -137,6 +139,7 @@ export interface MonthlyReportInput {
   run: number;
   /** The pinned model, said even when the Appeals step never reached it. */
   model: string;
+  effort: Effort;
   /** The Appeals step's outcome as GitHub gives it (`success`, `failure`), or `by-hand`. */
   appealsStep: string;
   /** What the Appeals step left, or null when it left nothing. */
@@ -166,6 +169,7 @@ export function monthlyReport(input: MonthlyReportInput): { report: Record<strin
     command: "monthly",
     run: input.run,
     model: input.model,
+    effort: input.effort,
     answeredBy: a?.answeredBy ?? [],
     calls: a?.calls ?? { rhyme: 0, wordhood: 0, fromCache: 0 },
     candidatesJudged: a?.candidatesJudged ?? 0,

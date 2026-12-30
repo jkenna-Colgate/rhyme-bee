@@ -127,6 +127,7 @@ const TIER_MOVES_LOG = [
 const APPEALS_PART: AppealsPart = {
   date: "2026-11-01",
   model: "claude-sonnet-5-5",
+  effort: "high",
   run: 1,
   limit: 40,
   answeredBy: ["claude-sonnet-5-5"],
@@ -157,7 +158,7 @@ describe("continuityLinesIn", () => {
 });
 
 describe("monthlyReport", () => {
-  const base = { date: "2026-11-01", run: 1, model: "claude-sonnet-5-5", tierMovesLog: TIER_MOVES_LOG, buildLog: BUILD_LOG };
+  const base = { date: "2026-11-01", run: 1, model: "claude-sonnet-5-5", effort: "high" as const, tierMovesLog: TIER_MOVES_LOG, buildLog: BUILD_LOG };
 
   it("says the date, the Appeals judged, the rulings written, the model, the Tier moves and the Continuity lines", () => {
     const { report, subject } = monthlyReport({ ...base, appealsStep: "success", appeals: APPEALS_PART });
@@ -167,6 +168,7 @@ describe("monthlyReport", () => {
       command: "monthly",
       run: 1,
       model: "claude-sonnet-5-5",
+      effort: "high",
       answeredBy: ["claude-sonnet-5-5"],
       candidatesJudged: 2,
       landed: { reading: 1, nothing: 1 },
@@ -188,6 +190,7 @@ describe("monthlyReport", () => {
 
     expect(report).toMatchObject({
       model: "claude-sonnet-5-5",
+      effort: "high",
       answeredBy: [],
       candidatesJudged: 0,
       landed: {},

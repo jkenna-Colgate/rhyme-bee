@@ -1,6 +1,6 @@
 # The unattended loop calls a model in one place, and the Playability Bar does not depend on it
 
-**Status:** amended 2026-10-26 and 2026-11-02. A Batch no longer counts a rare Bonus Word as a Trust failure, puts the Judge's undecided rhymes to the maintainer in the same sitting, and sends the Judge Answers that only Normalisation puts on the Rhyme Key (decided, not built). The one job that calls a model still judges Appeals and nothing else, and Trust and No False Accepts are still checked only in Batches. What its writes reach players by changed: CI builds the index from a private source mirror and deploys on every push to main, and one monthly workflow judges Appeals, runs the Tier moves, commits its report and deploys, with the Appeals step free to fail without stopping the rest.
+**Status:** amended 2026-10-26, 2026-11-02 and 2026-12-29. Each model now carries a pinned effort, the Synthetic Player starts at Opus 5.6, and the Judge stays on Sonnet 5.5 after a score against newer models. A Batch no longer counts a rare Bonus Word as a Trust failure, puts the Judge's undecided rhymes to the maintainer in the same sitting, and sends the Judge Answers that only Normalisation puts on the Rhyme Key (decided, not built). The one job that calls a model still judges Appeals and nothing else, and Trust and No False Accepts are still checked only in Batches. What its writes reach players by changed: CI builds the index from a private source mirror and deploys on every push to main, and one monthly workflow judges Appeals, runs the Tier moves, commits its report and deploys, with the Appeals step free to fail without stopping the rest.
 
 The two parts of the Playability Bar that need a model, Trust and No False
 Accepts, are checked by the maintainer in **Batches** before they leave, and by
@@ -226,3 +226,26 @@ what the No False Accepts hunt sends. It is decided and not built.
   Schedule that is 312 words, none on 175 days. It starts with one trial over
   those 312, compared with the maintainer's rulings, which already say `chess`
   and `event`'s words are false and `shoot`, `lawn` and `hire`'s are not.
+
+## Amendment (2026-12-29): the models move when they are measured, and carry an effort
+
+- **An effort is pinned beside each model.** The scripts named a model and no
+  effort, so a call ran at whatever the machine's own Claude settings said, and
+  GitHub's runner has none. The effort is now in the code, in every run report
+  and in `data/batches.json`.
+- **The Synthetic Player's default is Opus 5.6 at high effort.** It replaces
+  Sonnet 5.5; the later Batches had already named Opus 5.5 by hand.
+- **The Judge stays on Sonnet 5.5 at high effort.** Newer models were scored on
+  the same blind pairs the day this was written, one run each, at about 50 calls:
+
+  | Judge | `heldout-2` | `fresh-1` | Total |
+  | --- | --- | --- | --- |
+  | Sonnet 5.5, high | 182 of 184 | 169 of 173 | 351 of 357 |
+  | Sonnet 5.6, high | 182 of 184 | 167 of 173 | 349 of 357 |
+  | Sonnet 5.6, medium | 181 of 184 | 166 of 173 | 347 of 357 |
+  | Opus 5.6, low | 180 of 184 | 167 of 173 | 347 of 357 |
+
+  Runs of one model differ by about two pairs, so none is shown to be worse, and
+  none is better. Opus cost about twice as much a call. A newer model is no
+  reason to move the Judge by itself: a better score is, or the retirement of
+  the model it is on. The move need not wait for the yearly sitting.

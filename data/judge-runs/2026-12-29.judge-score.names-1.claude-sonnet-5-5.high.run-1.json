@@ -1,0 +1,317 @@
+{
+  "date": "2026-12-29",
+  "command": "judge --score names-1 --model claude-sonnet-5-5 --effort high",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "high",
+  "answeredBy": [
+    "claude-sonnet-5-5"
+  ],
+  "calls": {
+    "rhyme": 0,
+    "wordhood": 2,
+    "fromCache": 0
+  },
+  "candidatesJudged": 36,
+  "note": "A score against label sets. Rulings are reported where they would land, and nothing is written to the game (#250).",
+  "sets": [
+    {
+      "set": "names-1",
+      "question": "wordhood",
+      "tuning": true,
+      "scores": [
+        {
+          "labeller": "jkenna",
+          "caught": {
+            "scored": 24,
+            "agreed": 18
+          },
+          "leftAlone": {
+            "scored": 12,
+            "agreed": 12
+          },
+          "misses": [
+            {
+              "word": "troy",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "troy",
+                "verdict": "word",
+                "confidence": "high",
+                "why": "Troy weight is a system of units for precious metals, also a city and a given name."
+              }
+            },
+            {
+              "word": "storting",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "storting",
+                "verdict": "word",
+                "confidence": "low",
+                "why": "The Norwegian parliament (Storting) is also used in English as a noun, but it is mainly a proper noun and arguably a foreign word."
+              }
+            },
+            {
+              "word": "ers",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "ers",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "Ers is a recognized word: the bitter vetch plant, valid in word lists."
+              }
+            },
+            {
+              "word": "hiems",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "hiems",
+                "verdict": "word",
+                "confidence": "low",
+                "why": "Obscure; Latin 'winter' used in Shakespearean contexts, borderline, but it appears as a rare English term (personification of winter)."
+              }
+            },
+            {
+              "word": "lish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "lish",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "Lish is a valid dialect English adjective meaning agile or nimble."
+              }
+            },
+            {
+              "word": "kish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "kish",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "Kish is a valid English word for graphite separated from molten iron, though also a place name."
+              }
+            }
+          ]
+        }
+      ],
+      "rulings": [
+        {
+          "word": "niels",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Niels is a Scandinavian given name (Niels Bohr) and not an English word."
+        },
+        {
+          "word": "oct",
+          "verdict": "not-a-word",
+          "confidence": "high",
+          "why": "Abbreviation for October (or a prefix 'oct-'), not a standalone word."
+        },
+        {
+          "word": "pat",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common English word: to tap gently, or a small lump of butter."
+        },
+        {
+          "word": "preceeding",
+          "verdict": "not-a-word",
+          "confidence": "high",
+          "why": "Common misspelling of 'preceding'."
+        },
+        {
+          "word": "ray",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A beam of light or a type of fish, also a name."
+        },
+        {
+          "word": "rhodes",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "Mainly a place (Greek island) and surname; 'Rhodes scholar' is a proper-noun use."
+        },
+        {
+          "word": "rick",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A stack of hay, or to wrench or sprain, also a given name."
+        },
+        {
+          "word": "rose",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A flower, and the past tense of 'rise'."
+        },
+        {
+          "word": "schelling",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Surname (philosopher Schelling, economist Thomas Schelling), and 'Schelling point' is a proper-noun use."
+        },
+        {
+          "word": "schwarz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "German surname meaning 'black', not an English word."
+        },
+        {
+          "word": "sheard",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "A surname; it isn't an English word, and it isn't a standard spelling of 'sheared'."
+        },
+        {
+          "word": "storting",
+          "verdict": "word",
+          "confidence": "low",
+          "why": "The Norwegian parliament (Storting) is also used in English as a noun, but it is mainly a proper noun and arguably a foreign word."
+        },
+        {
+          "word": "sue",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "To bring a legal action, also a given name."
+        },
+        {
+          "word": "troy",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Troy weight is a system of units for precious metals, also a city and a given name."
+        },
+        {
+          "word": "versailles",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "The French palace and city, and the Treaty of Versailles."
+        },
+        {
+          "word": "will",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A modal verb, a legal document, or determination, also a given name."
+        },
+        {
+          "word": "algiers",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Capital city of Algeria; a place name only."
+        },
+        {
+          "word": "arx",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "Latin for 'citadel'; not an English word (mostly a fragment or abbreviation)."
+        },
+        {
+          "word": "azores",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Island group in the Atlantic; a place name only."
+        },
+        {
+          "word": "batz",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "Not an English word; a surname or a plural of the obscure 'batz' coin is not standard usage."
+        },
+        {
+          "word": "bill",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common English word (invoice, bird's beak, proposed law) that is also a name."
+        },
+        {
+          "word": "ers",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Ers is a recognized word: the bitter vetch plant, valid in word lists."
+        },
+        {
+          "word": "fels",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "German for 'rock'; not an English word, though a surname."
+        },
+        {
+          "word": "frank",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "English adjective (candid) and verb (to mark mail), also a name."
+        },
+        {
+          "word": "franz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "German given name; not an English word."
+        },
+        {
+          "word": "grace",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common English noun and verb that is also a name."
+        },
+        {
+          "word": "heinz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "German given name and a food brand; not an English word."
+        },
+        {
+          "word": "hiems",
+          "verdict": "word",
+          "confidence": "low",
+          "why": "Obscure; Latin 'winter' used in Shakespearean contexts, borderline, but it appears as a rare English term (personification of winter)."
+        },
+        {
+          "word": "jack",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common English word (lifting device, playing card, verb) that is also a name."
+        },
+        {
+          "word": "june",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Name of a month, a common noun in English, and also a given name."
+        },
+        {
+          "word": "kate",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "Given name (short for Katherine); not a standard English word."
+        },
+        {
+          "word": "kish",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Kish is a valid English word for graphite separated from molten iron, though also a place name."
+        },
+        {
+          "word": "lish",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Lish is a valid dialect English adjective meaning agile or nimble."
+        },
+        {
+          "word": "mark",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common English noun and verb that is also a name."
+        },
+        {
+          "word": "marx",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Surname of Karl Marx; not an English word on its own."
+        },
+        {
+          "word": "nepal",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Country in South Asia; a place name only."
+        }
+      ]
+    }
+  ]
+}

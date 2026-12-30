@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-29",
+  "command": "judge --score names-1 --model claude-opus-5-6 --effort low",
+  "run": 1,
+  "model": "claude-opus-5-6",
+  "effort": "low",
+  "answeredBy": [
+    "claude-opus-5-6"
+  ],
+  "calls": {
+    "rhyme": 0,
+    "wordhood": 2,
+    "fromCache": 0
+  },
+  "candidatesJudged": 36,
+  "note": "A score against label sets. Rulings are reported where they would land, and nothing is written to the game (#250).",
+  "sets": [
+    {
+      "set": "names-1",
+      "question": "wordhood",
+      "tuning": true,
+      "scores": [
+        {
+          "labeller": "jkenna",
+          "caught": {
+            "scored": 24,
+            "agreed": 18
+          },
+          "leftAlone": {
+            "scored": 12,
+            "agreed": 11
+          },
+          "misses": [
+            {
+              "word": "troy",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "troy",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "Names the system of weights used for precious metals, as in 'troy ounce', as well as the ancient city."
+              }
+            },
+            {
+              "word": "batz",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "batz",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "It is a dictionary word for an old small coin of Switzerland and southern Germany."
+              }
+            },
+            {
+              "word": "fels",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "fels",
+                "verdict": "word",
+                "confidence": "low",
+                "why": "It is a rare variant of \"fals\", an Islamic copper coin, though it is more familiar as a surname."
+              }
+            },
+            {
+              "word": "ers",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "ers",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "It is a rare dictionary word for the bitter vetch, and also a plural of the interjection \"er\"."
+              }
+            },
+            {
+              "word": "lish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "lish",
+                "verdict": "word",
+                "confidence": "low",
+                "why": "It is a northern English dialect adjective meaning nimble or active."
+              }
+            },
+            {
+              "word": "kish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "kish",
+                "verdict": "word",
+                "confidence": "high",
+                "why": "It is a dictionary word for the graphite that separates from molten iron."
+              }
+            },
+            {
+              "word": "june",
+              "label": "word",
+              "ruling": {
+                "word": "june",
+                "verdict": "name",
+                "confidence": "medium",
+                "why": "It is the proper name of a month and a given name, with no standard lowercase use."
+              }
+            }
+          ]
+        }
+      ],
+      "rulings": [
+        {
+          "word": "niels",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Scandinavian and Dutch male given name, as in Niels Bohr, with no common-word sense."
+        },
+        {
+          "word": "oct",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "Abbreviation of October or octavo, not a standalone word in standard dictionaries."
+        },
+        {
+          "word": "pat",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common verb and noun meaning to tap lightly, as well as a name."
+        },
+        {
+          "word": "preceeding",
+          "verdict": "not-a-word",
+          "confidence": "high",
+          "why": "Common misspelling of 'preceding'."
+        },
+        {
+          "word": "ray",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common noun for a beam of light or a flat fish, as well as a name."
+        },
+        {
+          "word": "rhodes",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "Greek island and a surname, with no ordinary common-word sense."
+        },
+        {
+          "word": "rick",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A stack of hay or wood, and a verb meaning to pile or to sprain, as well as a name."
+        },
+        {
+          "word": "rose",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A flower and the past tense of 'rise', as well as a name."
+        },
+        {
+          "word": "schelling",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "Surname of the philosopher Friedrich Schelling and the economist Thomas Schelling."
+        },
+        {
+          "word": "schwarz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "German surname, from the German word for black, not used as an English word."
+        },
+        {
+          "word": "sheard",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "An English surname in modern use; it is otherwise only an obsolete variant spelling of 'shard'."
+        },
+        {
+          "word": "storting",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "The proper name of Norway's parliament."
+        },
+        {
+          "word": "sue",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common verb meaning to take legal action, as well as a name."
+        },
+        {
+          "word": "troy",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Names the system of weights used for precious metals, as in 'troy ounce', as well as the ancient city."
+        },
+        {
+          "word": "versailles",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "French city and palace, with no common-word sense."
+        },
+        {
+          "word": "will",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Common auxiliary verb and a noun for a legal testament, as well as a name."
+        },
+        {
+          "word": "algiers",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only the name of the capital city of Algeria."
+        },
+        {
+          "word": "arx",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "It is the Latin word for a citadel and is not naturalised in English."
+        },
+        {
+          "word": "azores",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only the name of a Portuguese island group in the Atlantic."
+        },
+        {
+          "word": "batz",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "It is a dictionary word for an old small coin of Switzerland and southern Germany."
+        },
+        {
+          "word": "bill",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun and verb, as in an invoice or a bird's beak."
+        },
+        {
+          "word": "ers",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "It is a rare dictionary word for the bitter vetch, and also a plural of the interjection \"er\"."
+        },
+        {
+          "word": "fels",
+          "verdict": "word",
+          "confidence": "low",
+          "why": "It is a rare variant of \"fals\", an Islamic copper coin, though it is more familiar as a surname."
+        },
+        {
+          "word": "frank",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common adjective meaning candid, and a verb for marking mail."
+        },
+        {
+          "word": "franz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only a German given name and surname."
+        },
+        {
+          "word": "grace",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun meaning elegance or divine favour."
+        },
+        {
+          "word": "heinz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only a German name and a food brand."
+        },
+        {
+          "word": "hiems",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "It is the Latin word for winter, used in English only as a personification's name."
+        },
+        {
+          "word": "jack",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun for a lifting device or a playing card."
+        },
+        {
+          "word": "june",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "It is the proper name of a month and a given name, with no standard lowercase use."
+        },
+        {
+          "word": "kate",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "It is a given name, with only an obscure dialect use for a bird."
+        },
+        {
+          "word": "kish",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a dictionary word for the graphite that separates from molten iron."
+        },
+        {
+          "word": "lish",
+          "verdict": "word",
+          "confidence": "low",
+          "why": "It is a northern English dialect adjective meaning nimble or active."
+        },
+        {
+          "word": "mark",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun and verb meaning a sign or to make one."
+        },
+        {
+          "word": "marx",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only a surname, as in Karl Marx."
+        },
+        {
+          "word": "nepal",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is only the name of a country in South Asia."
+        }
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { JUDGE_MODEL } from "./judgeRun.ts";
+import { JUDGE } from "./judgeRun.ts";
 import { nextRun, root, today, writeRunReport } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, monthlyReport, type AppealsPart } from "./monthlyRun.ts";
 
@@ -30,14 +30,14 @@ const appeals = appealsText ? (JSON.parse(appealsText) as AppealsPart) : null;
 const at = process.argv.indexOf("--appeals-step");
 const appealsStep = at !== -1 && process.argv[at + 1] ? process.argv[at + 1]! : appeals ? "success" : "skipped";
 
-const model = JUDGE_MODEL;
-const stem = MONTHLY_STEM(model);
+const stem = MONTHLY_STEM(JUDGE.id);
 const run = appeals?.run ?? nextRun(stem);
 const date = appeals?.date ?? today();
 const { report, subject } = monthlyReport({
   date,
   run,
-  model,
+  model: JUDGE.id,
+  effort: JUDGE.effort,
   appealsStep,
   appeals,
   tierMovesLog: readIfPresent(part("tier-moves.log")),

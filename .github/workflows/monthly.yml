@@ -23,8 +23,8 @@
 #   - The Appeals limit per run: APPEALS_LIMIT below, the most Candidates sent
 #     to the Judge in one run. Anyone can send an Appeal, and each one judged
 #     spends the maintainer's plan. A manual run may set its own.
-#   - The model: JUDGE_MODEL in scripts/judgeRun.ts, the exact model id the
-#     Judge was measured on, never an alias. It moves only in the yearly sitting.
+#   - The model: JUDGE in scripts/judgeRun.ts, the exact model id and effort the
+#     Judge was measured at, never an alias. It moves only after judge --score.
 #
 # Secrets (repository secrets):
 #   - CLAUDE_CODE_OAUTH_TOKEN: the maintainer's Claude subscription token, from
