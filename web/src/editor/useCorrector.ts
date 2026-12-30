@@ -40,12 +40,10 @@ const ENDPOINT_NAME = "correction";
 const MAY_HAVE_WRITTEN =
   "The reading may have been written: check data/supplement.csv before approving again.";
 
-interface CorrectionAsked {
-  word: string;
-  rhymeKey: RhymeKey;
-  phonemes?: Pronunciation;
-  mode?: CorrectionMode;
-}
+/** `never` because a plain union would still let `phonemes` through with no `mode`. */
+type CorrectionAsked =
+  | { word: string; rhymeKey: RhymeKey; phonemes?: never; mode?: never }
+  | { word: string; rhymeKey: RhymeKey; phonemes: Pronunciation; mode: CorrectionMode };
 
 export function useCorrector(): Corrector {
   const [busy, setBusy] = useState<string | null>(null);

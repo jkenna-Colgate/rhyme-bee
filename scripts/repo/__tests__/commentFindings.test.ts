@@ -67,10 +67,25 @@ describe("the comment rules", () => {
 
   it("does not take a date for a figure", () => {
     expect(found("// Measured 2026-10-14, amended 17 December 2026, dealt on December 17.\n")).toEqual([]);
-    expect(found("// On 2026-10-14, 431 words.\n")).toEqual(["1 figure: 431"]);
+    expect(found("// Dealt 17 Dec 2026, and again on December 17, 2026.\n")).toEqual([]);
+    expect(found("// Written 2026-12-30T10:00:00Z, or 2026-12-30T10:00:00.000-05:00.\n")).toEqual([]);
   });
 
-  it.each(["409: the ruling is stale", "a 413 is already sent", "all arrive as 200s carrying the case", "the 405 sentence", "answers 500."])(
+  it("still warns on a figure beside a date", () => {
+    expect(found("// On 2026-10-14, 431 words.\n")).toEqual(["1 figure: 431"]);
+    expect(found("// In December, 1500 words were cut.\n")).toEqual(["1 figure: 1500"]);
+  });
+
+  it.each([
+    "409: the ruling is stale",
+    "a 413 is already sent",
+    "the 405 sentence",
+    "answers 500.",
+    "a 500 with no body",
+    "HTTP 200",
+    "status 400",
+    "returns 404",
+  ])(
     "does not take the HTTP status in %j for a figure",
     (comment) => {
       expect(found(`// ${comment}\n`)).toEqual([]);
@@ -85,6 +100,14 @@ describe("the comment rules", () => {
     ["500%", "500"],
     ["200,000", "200,000"],
     ["a 404-word list", "404"],
+    ["200 Rhyme Keys hold it", "200"],
+    ["about 400 scheduled Seed Words", "400"],
+    ["The pool holds 200.", "200"],
+    ["A floor of 200 is enough", "200"],
+    ["400 people", "400"],
+    ["the 500 most common", "500"],
+    ["500 to 431", "500, 431"],
+    ["waits 200s", "200"],
   ])("still warns on %j, a quantity that shares an HTTP status's digits", (comment, figure) => {
     expect(found(`// ${comment}\n`)).toEqual([`1 figure: ${figure}`]);
   });

@@ -44,13 +44,18 @@ const NUMBER_WORDS = "three|four|five|six|seven|eight|nine|ten|eleven|twelve|doz
 /** Words that end in s, or that follow a number, without naming the things counted. */
 const NOT_COUNTED = "is|was|has|does|this|its|as|us|always|across|of|or|and|to|in|on|at|by|for|that|which|who|the|a|an";
 
-const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
-const DATE = `(?:\\d{4}-\\d\\d-\\d\\d|(?:\\d{1,2} )?\\b(?:${MONTHS})(?: \\d{1,2})?(?:,? \\d{4})?)(?![\\w%]|[.,-]\\d)`;
-const STATUS_CODES =
-  "200|201|202|204|206|301|302|303|304|307|308|400|401|403|404|405|406|408|409|410|411|412|413|414|415|422|425|426|429|500|501|502|503|504";
-/** `200 words`, `500 of them`, `400 MB`: a quantity that happens to share a status's digits. */
+const MONTHS =
+  "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
+const ISO_DATE = "\\d{4}-\\d\\d-\\d\\d(?:T[\\d:.]+(?:Z|[+-]\\d\\d:\\d\\d)?)?";
+const WRITTEN_DATE = `(?:\\d{1,2} )?\\b(?:${MONTHS})(?: \\d{1,2})?(?:,? (?:19|20)\\d\\d)?`;
+const DATE = `(?:${ISO_DATE}|${WRITTEN_DATE})(?![\\w%]|[.,-]\\d)`;
+/** Round numbers are mostly quantities, so these are a status only where the words before say so. */
+const ROUND_CODES = "200|300|400|500";
+const HTTP_CUE = "\\b(?:HTTP|[Ss]tatus(?: code)?|[Aa]n?|[Rr]eturns?|[Aa]nswers?) ";
+const OTHER_CODES =
+  "201|202|204|206|301|302|303|304|307|308|401|403|404|405|406|408|409|410|411|412|413|414|415|422|425|426|429|501|502|503|504";
 const COUNTS_SOMETHING = `\\s+(?:of\\b|px\\b|[KMG]i?B\\b|(?!(?:${NOT_COUNTED})\\b)[A-Za-z]+(?<!s)s\\b)`;
-const HTTP_STATUS = `(?:${STATUS_CODES})s?(?![\\w%]|[.,-]\\w|${COUNTS_SOMETHING})`;
+const HTTP_STATUS = `(?:(?<=${HTTP_CUE})(?:${ROUND_CODES})|(?:${OTHER_CODES})s?)(?![\\w%]|[.,-]\\w|${COUNTS_SOMETHING})`;
 const NOT_A_FIGURE = new RegExp(`(?<![\\w.,#$-])(?:${DATE}|${HTTP_STATUS})`, "g");
 
 const PATTERNS: Record<Exclude<RuleName, "long-block">, RegExp> = {

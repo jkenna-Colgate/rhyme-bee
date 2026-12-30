@@ -8,6 +8,7 @@ import { repoRoot } from "../../shared/repoRoot.ts";
 // The prevalence norms are licensed, and no figure from them is committed (ADR-0013, #360).
 
 const isNumeric = (text: string): boolean => /^\s*[-+]?\d*\.?\d+\s*$/.test(text);
+const holdsDecimal = (note: string): boolean => /\.\d/.test(note);
 
 describe("the committed Tier overrides", () => {
   const text = readFileSync(resolve(repoRoot, "data/tier-overrides.csv"), "utf8");
@@ -25,6 +26,14 @@ describe("the committed Tier overrides", () => {
   it("hold no number in any cell", () => {
     const numeric = lines.filter((line) => splitCsvRow(line).some(isNumeric));
     expect(numeric.map((line) => splitCsvRow(line)[0])).toEqual([]);
+  });
+
+  it("hold no decimal number inside a note", () => {
+    expect(["prevalence 2.5", "measured at .5, so kept"].filter(holdsDecimal)).toHaveLength(2);
+    expect(holdsDecimal("Batch 2026-11-16: written in on /AE T/ for hat.")).toBe(false);
+
+    const decimal = parseTierOverrides(text).filter(({ note }) => holdsDecimal(note));
+    expect(decimal.map(({ word }) => word)).toEqual([]);
   });
 });
 
