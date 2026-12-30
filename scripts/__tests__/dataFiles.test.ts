@@ -11,7 +11,7 @@ import { land, parseRulingRecords, type JudgeRulingRecord, type RuledCandidate }
 import { parseNormalisationExceptions } from "../../src/normalisationExceptions.ts";
 import type { RhymeKey } from "../../src/phonology.ts";
 import { WEEKDAYS } from "../../src/schedule.ts";
-import { parseSupplement, SUPPLEMENT_HEADER, type SupplementRow } from "../../src/supplement.ts";
+import { parseSupplement, SUPPLEMENT_HEADER, supplementReadings, type SupplementRow } from "../../src/supplement.ts";
 import { parseCandidates, type SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { parseTierMoves } from "../../src/tierMoves.ts";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../../src/tierOverride.ts";
 import { parseUnconfirmedRhymes, type UnconfirmedRhyme } from "../../src/unconfirmedRhymes.ts";
 import { parseDeferredReadings, type DeferredRecord } from "../editorDeferred.ts";
-import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
+import { holdingDataFiles, openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 let dir: string;
@@ -298,6 +298,78 @@ describe("taking a pair off the Unconfirmed Rhymes", () => {
   });
 });
 
+describe("lines held back before they are written", () => {
+  const TWO_FILES = (files: DataFiles) => {
+    files.declines.append([{ word: "gleeb", rhymeKey: "EY T" }]);
+    files.demotions.append([{ word: "kate", reason: "proper-noun" }, { word: "heinz", reason: "proper-noun" }]);
+  };
+  const held = (add: (files: DataFiles) => void) => {
+    const holding = holdingDataFiles(dir);
+    add(holding.data);
+    return holding.lines;
+  };
+
+  it("write nothing until asked, and then what an ordinary write would have", () => {
+    const lines = held(TWO_FILES);
+    expect([data.declines.text(), data.demotions.text()]).toEqual(["", ""]);
+
+    data.writeHeld(lines);
+
+    expect([data.declines.text(), data.demotions.text()]).toEqual(["gleeb EY T\n", "kate proper-noun\nheinz proper-noun\n"]);
+  });
+
+  it("are finished by a second write that a stop cut short, with nothing there twice", () => {
+    const lines = held(TWO_FILES);
+    data.writeHeld(lines.slice(0, 2));
+
+    data.writeHeld(lines);
+
+    expect([data.declines.text(), data.demotions.text()]).toEqual(["gleeb EY T\n", "kate proper-noun\nheinz proper-noun\n"]);
+  });
+
+  it("are known as written after a hand edit adds to the file or changes its line endings", () => {
+    const lines = held(TWO_FILES);
+    data.writeHeld(lines);
+    const edited = `# by hand\r\n${data.demotions.text().replaceAll("\n", "\r\n")}zorp not-a-word\r\n`;
+    writeFileSync(data.demotions.path, edited);
+
+    data.writeHeld(lines);
+
+    expect(data.demotions.text()).toBe(edited);
+  });
+
+  it("are written when the file held the same line before, as a correction made back again does", () => {
+    const row = supplementRow("gleeb", "G L EY1 T");
+    data.supplement.append([row]);
+    data.supplement.append([supplementRow("gleeb", "G L AE1 T")]);
+    const lines = held((files) => files.supplement.append([row]));
+
+    data.writeHeld(lines);
+    data.writeHeld(lines);
+
+    expect(parseSupplement(data.supplement.text()).map((r) => r.readings.join())).toEqual(["G,L,EY1,T", "G,L,AE1,T", "G,L,EY1,T"]);
+  });
+
+  it("start a missing file with its header", () => {
+    data.writeHeld(held((files) => files.tierOverrides.append([override("counterthrust")])));
+
+    expect(data.tierOverrides.text().startsWith(`${TIER_OVERRIDE_HEADER}\n`)).toBe(true);
+  });
+
+  it("keep the readings a word was given by hand while the Judge's was held, and replace them for a maintainer's ruling", () => {
+    writeFileSync(data.supplement.path, supplementOf({ hat: "HH AE1 T" }));
+    const judges = held((files) => files.supplement.appendJudgeReadings([{ word: "gleeb", phonemes: phonemes("G L EY1 T"), seedWord: "ate" }], "2026-12-29"));
+    const maintainers = held((files) => files.supplement.append([supplementRow("zorp", "Z EY1 T")]));
+    data.supplement.append([supplementRow("gleeb", "G L IY1 B"), supplementRow("zorp", "Z IY1 P")]);
+
+    data.writeHeld([...judges, ...maintainers]);
+
+    const newest = supplementReadings(data.supplement.text());
+    expect(newest.get("gleeb")).toEqual([phonemes("G L IY1 B"), phonemes("G L EY1 T")]);
+    expect(newest.get("zorp")).toEqual([phonemes("Z EY1 T")]);
+  });
+});
+
 /** A Schedule file with fields, at each level, that no code here knows. */
 const SCHEDULE_FILE = {
   generated: "2026-08-06",
@@ -413,13 +485,14 @@ describe("the Batch record", () => {
     data.batches.add([{ seedWord: "trick", entry: { ...passed, trust: "fail", soundedBy: "hand" } as BatchEntry }, { seedWord: "bed", entry: passed }]);
     const before = onDisk().split("\n");
 
-    data.batches.add([{ seedWord: "trick", entry: { ...passed, date: "2027-01-05" } }]);
+    const later: BatchEntry = { ...passed, date: "2027-01-05", report: "data/judge-runs/b.json" };
+    data.batches.add([{ seedWord: "trick", entry: later }]);
 
     const after = onDisk().split("\n");
     expect(after.filter((line) => !before.includes(line))).toHaveLength(2); // the new line, and the comma before it
     expect(data.batches.read().seeds).toEqual({
       bed: [passed],
-      trick: [{ ...passed, trust: "fail", soundedBy: "hand" }, { ...passed, date: "2027-01-05" }],
+      trick: [{ ...passed, trust: "fail", soundedBy: "hand" }, later],
     });
   });
 

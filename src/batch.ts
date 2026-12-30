@@ -461,11 +461,11 @@ export function batchesOf(record: BatchRecord, seedWord: string): BatchEntry[] {
   return record.seeds[seedWord] ?? [];
 }
 
-/** The record with these Batches added after any a Seed Word already has. */
+/** The record with these Batches added after any a Seed Word already has. The same Batch again replaces its own result. */
 export function recordBatches(record: BatchRecord, results: readonly { seedWord: string; entry: BatchEntry }[]): BatchRecord {
   const seeds: Record<string, BatchEntry[]> = {};
   for (const [seed, entries] of Object.entries(record.seeds)) seeds[seed] = [...entries];
-  for (const { seedWord, entry } of results) (seeds[seedWord] ??= []).push(entry);
+  for (const { seedWord, entry } of results) seeds[seedWord] = [...(seeds[seedWord] ?? []).filter((e) => e.report !== entry.report), entry];
   return { seeds };
 }
 

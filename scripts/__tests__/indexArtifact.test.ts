@@ -71,7 +71,7 @@ describe("the Rhyme Index input list", () => {
     const sources = [...script.matchAll(/\bread\("([^"]+)"\)/g)].map((m) => `/data/${m[1]}`);
     const files = openDataFiles(resolve(repoRoot, "data"));
     const rulings = [...script.matchAll(/\bfiles\.(\w+)\.text\(\)/g)].map((m) => {
-      const { path } = files[m[1] as Exclude<keyof typeof files, "folder">];
+      const { path } = files[m[1] as Exclude<keyof typeof files, "folder" | "writeHeld">];
       return path.replace(repoRoot, "").replaceAll("\\", "/");
     });
     expect(sources).toContain("/data/words.txt");

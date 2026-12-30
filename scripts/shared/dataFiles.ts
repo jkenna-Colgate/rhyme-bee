@@ -15,18 +15,49 @@ import { serialiseNormalisationException } from "../../src/normalisationExceptio
 import type { RhymeKey } from "../../src/phonology.ts";
 import { parseSchedule, type Schedule } from "../../src/schedule.ts";
 import type { ScoringConfig } from "../../src/scoring.ts";
-import { serialiseSupplementRow, SUPPLEMENT_HEADER, supplementReadings, type SupplementRow } from "../../src/supplement.ts";
+import { parseSupplement, serialiseSupplementRow, SUPPLEMENT_HEADER, supplementReadings, type SupplementRow } from "../../src/supplement.ts";
 import { serialiseCandidate } from "../../src/supplementCandidate.ts";
 import { serialiseTierMove, TIER_MOVES_HEADER, type TierMove } from "../../src/tierMoves.ts";
 import { serialiseTierOverride, TIER_OVERRIDE_HEADER } from "../../src/tierOverride.ts";
 import { serialiseUnconfirmedRhyme, withoutUnconfirmed } from "../../src/unconfirmedRhymes.ts";
 import { serialiseDeferredReading } from "../editorDeferred.ts";
+import { replaceFile } from "./replaceFile.ts";
 
 export type DataFiles = ReturnType<typeof openDataFiles>;
 
-export function openDataFiles(folder: string) {
-  const file = <Entry>(name: string, serialise: (entry: Entry) => string, head = "") =>
-    addedToFile(resolve(folder, name), serialise, head);
+/** A line that will be added to a file. `had` is how often the file held it before, which tells it written from an older one like it. */
+export interface HeldLine {
+  file: string;
+  line: string;
+  had: number;
+}
+
+/** The files in `folder`, with every line added to one held back for `writeHeld` rather than written. */
+export function holdingDataFiles(folder: string): { data: DataFiles; lines: HeldLine[] } {
+  const lines: HeldLine[] = [];
+  return { data: openDataFiles(folder, lines), lines };
+}
+
+export function openDataFiles(folder: string, held?: HeldLine[]) {
+  const lineFiles = new Map<string, LineFile>();
+  const file = <Entry>(name: string, serialise: (entry: Entry) => string, head = ""): AddedToFile<Entry> => {
+    const lineFile = lineFileAt(resolve(folder, name), head);
+    const { path, text, addLines } = lineFile;
+    lineFiles.set(name, lineFile);
+    const hold = (into: HeldLine[], lines: readonly string[]) => {
+      const before = text();
+      into.push(...lines.map((line) => ({ file: name, line, had: timesIn(before, line) })));
+    };
+    return {
+      path,
+      text,
+      append(entries) {
+        const lines = entries.map(serialise);
+        if (held) hold(held, lines);
+        else addLines(lines);
+      },
+    };
+  };
   const unconfirmedRhymes = file("unconfirmed-rhymes.txt", serialiseUnconfirmedRhyme);
 
   return {
@@ -51,7 +82,27 @@ export function openDataFiles(folder: string) {
     appeals: file("supplement-candidates.jsonl", serialiseCandidate),
     schedule: scheduleAt(resolve(folder, "schedule.json")),
     batches: batchRecordAt(resolve(folder, "batches.json")),
+    /** Writes each held line that its file has not gained since, so repeating it after a stop adds nothing twice. */
+    writeHeld(lines: readonly HeldLine[]): void {
+      for (const name of new Set(lines.map((h) => h.file))) {
+        const { text, addLines } = lineFiles.get(name)!;
+        const now = text();
+        const missing = lines.filter((h) => h.file === name && timesIn(now, h.line) <= h.had).map((h) => h.line);
+        addLines(name === "supplement.csv" ? missing.map((line) => keepingJudgeRow(line, now)) : missing);
+      }
+    },
   };
+}
+
+const timesIn = (text: string, line: string): number =>
+  text.split(/\r?\n/).filter((there) => there === line.trimEnd()).length;
+
+/** The Judge's row for a word, with any readings the word has been given by hand since the row was held. */
+function keepingJudgeRow(line: string, text: string): string {
+  const row = parseSupplement(line)[0]!;
+  if (row.by !== "judge") return line;
+  const readings = [...(supplementReadings(text).get(row.word) ?? []), ...row.readings];
+  return serialiseSupplementRow({ ...row, readings: distinct(readings, (reading) => reading.join(" ")) });
 }
 
 /** A Tier move and when the run that made it happened. */
@@ -64,19 +115,22 @@ interface AddedToFile<Entry> {
   append: (entries: readonly Entry[]) => void;
 }
 
+interface LineFile extends Pick<AddedToFile<never>, "path" | "text"> {
+  addLines: (lines: readonly string[]) => void;
+}
+
 /** An empty or absent file is started with `head`. */
-function addedToFile<Entry>(path: string, serialise: (entry: Entry) => string, head: string): AddedToFile<Entry> {
+function lineFileAt(path: string, head: string): LineFile {
   const text = () => (existsSync(path) ? readFileSync(path, "utf8") : "");
   return {
     path,
     text,
-    append(entries) {
-      if (entries.length === 0) return;
-      const lines = entries.map(serialise).join("");
+    addLines(lines) {
+      if (lines.length === 0) return;
       const existing = text();
-      if (existing.trim() === "") writeFileSync(path, head + lines);
+      if (existing.trim() === "") writeFileSync(path, head + lines.join(""));
       // A hand edit can lose the last newline, and two fused lines read as one wrong ruling or stop the build.
-      else appendFileSync(path, (existing.endsWith("\n") ? "" : "\n") + lines);
+      else appendFileSync(path, (existing.endsWith("\n") ? "" : "\n") + lines.join(""));
     },
   };
 }
@@ -137,7 +191,7 @@ function batchRecordAt(path: string) {
   return {
     path,
     read,
-    add: (results: Parameters<typeof recordBatches>[1]) => writeFileSync(path, serialiseBatchRecord(recordBatches(read(), results))),
+    add: (results: Parameters<typeof recordBatches>[1]) => replaceFile(path, serialiseBatchRecord(recordBatches(read(), results))),
   };
 }
 

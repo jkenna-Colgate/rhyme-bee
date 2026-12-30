@@ -10,61 +10,37 @@
  * Every call is on the maintainer's subscription: without `--yes` it prints the
  * plan and the calls and stops, and an Opus `--model` is refused without it. The
  * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
- * and `data/batches.json` with what landed. At the usage limit it writes neither,
- * so the run number stays unused: commit nothing, and after the reset rerun the
- * command it prints.
+ * and `data/batches.json` with what landed. A run that stops anywhere before them
+ * is resumed by the same command (`batch/savedRun.ts`), and `data/` may be
+ * committed or edited by hand first.
  */
 
+import { existsSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import {
   batchBlock,
   batchCost,
-  candidateGame,
   DEFAULT_OFF_KEY_RATIO,
   DEFAULT_TRUST_GATE,
   JUDGE_CALLS_PER_SEED,
   judgeCallCap,
-  keyCount,
-  lookAttempt,
   namedBlock,
-  trustFailures,
   trustVerdict,
   undecidedRhymes,
   untieredWrittenIn,
   writtenInAnswers,
   type BatchEntry,
-  type BatchSeed,
-  type KeyCount,
-  type LookCandidate,
   type TrustGate,
-  type TrustResult,
 } from "../src/batch.ts";
 import { parseDeclines } from "../src/declines.ts";
-import { standingLayers } from "../src/tierOverride.ts";
-import { judgeQuestion, readingReachesKey, TIER_BATCH, type TierAnswer, type TierRuling } from "../src/judge.ts";
-import { planJudging, rulingKey, type JudgeRulingRecord } from "../src/judgeLanding.ts";
-import type { PuzzleContext } from "../src/session.ts";
-import { exampleRhyme, parsePlayerReply, playerPrompt, playWords, type SyntheticPlay } from "../src/syntheticPlayer.ts";
-import {
-  addCalls,
-  addWrites,
-  askTier,
-  DEFAULT_PLAYER,
-  JUDGE,
-  landJudgeLeg,
-  loadIndex,
-  noWrites,
-  readRulings,
-  reportRuling,
-  rhymeCalls,
-  runJudge,
-  wordFacts,
-  type JudgedItem,
-  type JudgeItem,
-} from "./judgeRun.ts";
+import { TIER_BATCH, type TierAnswer, type TierRuling } from "../src/judge.ts";
+import { askTier, DEFAULT_PLAYER, JUDGE, loadIndex, runJudge } from "./judgeRun.ts";
 import { huntListing, type NoFalseAcceptsResult } from "../src/noFalseAccepts.ts";
 import { tierAgreement, type Decision, type RulingItem } from "../src/rulingList.ts";
+import { noteLeg, playLooks, type BuiltIndex, type Day } from "./batch/looks.ts";
+import { savedRunAt, startFresh, type BatchProgress, type BatchRun, type BatchSettings, type BatchSitting } from "./batch/savedRun.ts";
 import {
+  askAtTerminal,
   huntCalls,
   huntResults,
   judgeHunt,
@@ -72,13 +48,24 @@ import {
   planHunt,
   rebuild,
   rebuildAfterSitting,
-  sessionOn,
   settledHunted,
   settleRulingList,
   type HuntDay,
   type HuntLeg,
 } from "./batchHunt.ts";
-import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, UsageStopError, writeRunReport, type ModelReply, type PinnedModel } from "./modelCall.ts";
+import {
+  cacheDir,
+  callModel,
+  describeModel,
+  effortLevel,
+  exactModelId,
+  nextRun,
+  runReportPath,
+  today,
+  UsageStopError,
+  writeRunReport,
+  type PinnedModel,
+} from "./modelCall.ts";
 import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
@@ -124,19 +111,44 @@ const confirmed = argv.includes("--yes");
 trustVerdict([0], gate); // refuses an n that leaves no look after a fix, before anything is called
 
 const data = openDataFiles(resolve(repoRoot, "data"));
-/** Each word's standing Tier layers, read fresh, so a Trust tally sees the verdicts the index was built with. */
-const readTierLayers = () => standingLayers(data.tierOverrides.text(), data.tierMoves.text());
 
-const date = today();
+const settings: BatchSettings = { gate, offKeyRatio, player, judge: JUDGE };
 const schedule = data.schedule.read();
 const scoring = data.schedule.scoring();
 let index = loadIndex();
-let block: BatchSeed[];
+let batchRun: BatchRun;
 try {
-  block = from && to ? batchBlock(schedule, from, to, date) : namedBlock(named, index);
+  const saved = savedRunAt(cacheDir, from && to ? { from, to } : { seeds: named });
+  batchRun = saved.resume(settings) ?? saved.start(freshRun());
 } catch (e) {
   console.error(`Batch refused, and nothing was called: ${(e as Error).message}`);
   process.exit(1);
+}
+function freshRun(): Pick<BatchProgress, "date" | "run" | "settings" | "block"> {
+  const date = today();
+  const block = from && to ? batchBlock(schedule, from, to, date) : namedBlock(named, index);
+  return { date, run: nextRun(stemOf(block)), settings, block };
+}
+/** What names the run's report and numbers its runs. */
+function stemOf(block: BatchProgress["block"]): string {
+  return from && to ? `batch.${from}..${to}.${player.id}` : `batch.seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}.${player.id}`;
+}
+const { date, run, block, looks } = batchRun.progress;
+const stem = stemOf(block);
+const fromRoot = (path: string) => relative(repoRoot, path).replace(/\\/g, "/");
+const reportFromRoot = fromRoot(runReportPath(date, stem, run));
+if (batchRun.resumed) {
+  // The report is written last, so a run that has one had only its progress left to clear away.
+  if (existsSync(resolve(repoRoot, reportFromRoot))) {
+    batchRun.finish();
+    console.error(`Run ${run} of this Batch, started ${date}, is finished: ${reportFromRoot}. Nothing was called. Run the command again to start another run.`);
+    process.exit(0);
+  }
+  console.error(
+    `Resuming run ${run} of this Batch, started ${date}. Looks finished: ${looks.finished}` +
+    `${batchRun.progress.sitting ? `, words ruled on: ${batchRun.progress.sitting.rulings.length}` : ""}. ` +
+    `The plan below is the whole run's, and no call already made is made again.\n${startFresh(fromRoot(batchRun.path))}\n`,
+  );
 }
 const maxJudgeCalls = judgeCallCap({ seeds: block.length, maxJudgeCalls: maxJudgeCallsGiven });
 const what = from && to ? `${from} to ${to}` : `of ${block.length} named Seed Word(s)`;
@@ -186,241 +198,112 @@ if (!confirmed) {
 
 // ---- the sitting ---------------------------------------------------------------
 
-const stem = from && to ? `batch.${from}..${to}.${player.id}` : `batch.seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}.${player.id}`;
-const run = nextRun(stem);
-
-/** The command that resumes this run, as typed: the same one, whose run number nothing has used yet. */
+/** The command that resumes this run, as typed. */
 const resume = `npx tsx scripts/batch.ts ${argv.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)).join(" ")}`;
-/** At the usage stop, end the sitting with nothing written that would use up the run number. */
-async function orUsageStop<T>(calls: Promise<T>): Promise<T> {
+/** At any stop this process can still speak of, say what is kept and how to go on. */
+async function orStop<T>(step: () => T | Promise<T>): Promise<T> {
   try {
-    return await calls;
+    return await step();
   } catch (e) {
-    if (!(e instanceof UsageStopError)) throw e;
+    const atLimit = e instanceof UsageStopError;
     console.error(
-      `\n${e.message}. Nothing is lost: the calls made so far are cached and what landed is in data/. ` +
-      `Leave the files as they are, don't commit, and run the same command again after the reset to resume:\n  ${resume}`,
+      `\n${atLimit ? e.message : (e as Error).stack}\n` +
+      `The Batch stopped, and nothing is lost: what landed is in data/, and the run is saved in ${fromRoot(batchRun.path)}. ` +
+      `You may commit or edit data/ first. Run the same command again${atLimit ? " after the reset" : ""} to resume:\n  ${resume}`,
     );
     process.exit(1);
   }
 }
 
-interface RunOfLook {
-  attempt: number;
-  words: string[];
-  keyCount: KeyCount;
-  answeredBy: string[];
-}
-interface Look {
-  look: number;
-  runs: RunOfLook[];
-  example: string | null;
-  play?: SyntheticPlay;
-  trustFailures?: string[];
-  /** Rhymes not counted because the game accepts them as Bonus Words, by a knownness below the Answer line or an editor's Bonus Word verdict. */
-  excused?: string[];
-}
-interface Day {
-  seed: BatchSeed;
-  rhymeKey: string;
-  looks: Look[];
-  failuresPerLook: number[];
-  result?: TrustResult;
-  /** Why the Batch has no result for the day: it did not pin, or the Batch stopped. */
-  notChecked?: string;
-}
-
-const days: Day[] = block.map((seed) => ({ seed, rhymeKey: seed.rhymeKey, looks: [], failuresPerLook: [] }));
-const calls = { player: 0, rhyme: 0, wordhood: 0, tier: 0, fromCache: 0 };
-const answeredBy = new Set<string>();
-const allRulings: (ReturnType<typeof reportRuling> & { look: number; landed: string | null })[] = [];
-/** Every ruling the looks made or met: where the Judge's undecided rhymes are picked from. */
-const lookRulings: JudgeRulingRecord[] = [];
-/** The rulings this Batch's looks made, not met: where the written-in words to Tier are picked from. */
-const writtenIn: JudgeRulingRecord[] = [];
-const readDeclines = () => parseDeclines(data.declines.text());
-const writes = noWrites();
-const note = (r: ModelReply) => {
-  calls.player++;
-  if (r.cached) calls.fromCache++;
-  r.answeredBy.forEach((m) => answeredBy.add(m));
-};
-/** Count a Judge leg's calls and answering models into the run's. */
-const noteLeg = (leg: { calls: Parameters<typeof addCalls>[1]; answeredBy: string[] }) => {
-  addCalls(calls, leg.calls);
-  leg.answeredBy.forEach((m) => answeredBy.add(m));
-};
-
-function contextOf(day: Day): PuzzleContext | null {
-  const ctx = sessionOn(index, day.seed.seedWord, day.seed.rhymeKey, scoring);
-  if ("failed" in ctx) {
-    day.notChecked = `does not pin to its Rhyme Key: ${ctx.failed}`;
-    return null;
-  }
-  day.rhymeKey = ctx.seed.rhymeKey;
-  return ctx;
-}
-
-let stopped: string | null = null;
-for (let lookNo = 1; lookNo <= gate.n && !stopped; lookNo++) {
-  const active = days.filter((d) => !d.result && !d.notChecked);
-  if (active.length === 0) break;
-  console.error(`\nlook ${lookNo}: ${active.length} Seed Words`);
-
-  // Play, and play an off-key run once more.
-  const contexts = new Map<Day, PuzzleContext>();
-  for (const d of active) {
-    const ctx = contextOf(d);
-    if (ctx) contexts.set(d, ctx);
-  }
-  const playing = [...contexts.keys()];
-  for (const d of playing) d.looks.push({ look: lookNo, runs: [], example: exampleRhyme(contexts.get(d)!, index) });
-  let toPlay = playing;
-  for (let attempt = 1; toPlay.length > 0; attempt++) {
-    const replies = await orUsageStop(inParallel(toPlay.map((d) => () => {
-      const ctx = contexts.get(d)!;
-      const look = d.looks.at(-1)!;
-      return callModel(player, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling, look.example), run, `look-${lookNo}.try-${attempt}`);
-    })));
-    process.stderr.write("\n");
-    const again: Day[] = [];
-    toPlay.forEach((d, i) => {
-      const reply = replies[i]!;
-      note(reply);
-      const ctx = contexts.get(d)!;
-      const look = d.looks.at(-1)!;
-      const words = parsePlayerReply(reply.text);
-      const count = keyCount(words, ctx.seed.rhymeKey, (w) => index.rhymeKeysOf(w), offKeyRatio);
-      look.runs.push({ attempt, words, keyCount: count, answeredBy: reply.answeredBy });
-      const next = lookAttempt(look.runs.map((r) => r.keyCount.offKey));
-      if (next === "keep") look.play = playWords(ctx, words);
-      else if (next === "re-run") again.push(d);
-      else d.result = "untested";
-    });
-    toPlay = again;
-  }
-
-  // Judge every Candidate once, and land what each ruling earns.
-  const looked = playing.filter((d) => d.looks.at(-1)!.play);
-  const items: (JudgeItem & { day: Day })[] = looked.flatMap((d) =>
-    d.looks.at(-1)!.play!.candidates.map((c) => {
-      const word = c.word.trim().toLowerCase();
-      return { day: d, word, seedWord: d.seed.seedWord, rhymeKey: d.rhymeKey, question: judgeQuestion(wordFacts(index, word), d.rhymeKey) };
-    }));
-  const { send, ruledBefore } = planJudging(items, readRulings(data), readDeclines());
-  const rhymeCallCount = rhymeCalls(send);
-  console.error(`${items.length} Candidates, ${send.filter((i) => "ask" in i.question).length} for the Judge (${ruledBefore.length} ruled on before): ${rhymeCallCount} rhyme calls, then the wordhood question for any that would act`);
-  if (rhymeCallCount > maxJudgeCalls) {
-    stopped = `look ${lookNo}: the Judge's rhyme leg would take ${rhymeCallCount} calls, over --max-judge-calls ${maxJudgeCalls}`;
-    for (const d of looked) d.notChecked = `the Batch stopped before judging look ${lookNo}`;
-    break;
-  }
-  const leg = await orUsageStop(runJudge(send, { model: JUDGE, run, askWordhood: true, label: `look-${lookNo}` }));
-  noteLeg(leg);
-  const landings = landJudgeLeg(leg, { model: JUDGE.id, date, data });
-  addWrites(writes, landings);
-  const recorded = new Map<string, JudgeRulingRecord>(landings.records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
-  for (const { record } of ruledBefore) recorded.set(rulingKey(record.word, record.rhymeKey), record);
-  lookRulings.push(...recorded.values());
-  writtenIn.push(...landings.records);
-  const freshClassification = new Map<string, JudgedItem>(leg.items.map((j) => [rulingKey(j.word, j.rhymeKey), j]));
-  for (const j of leg.items) allRulings.push({ ...reportRuling(j), look: lookNo, landed: recorded.get(rulingKey(j.word, j.rhymeKey))?.landed ?? null });
-
-  // Rebuild with what landed, so the next look plays on it and this look's
-  // Candidates are counted on what the game now does with them.
-  if (landings.readings.length || landings.unconfirmedRhymes.length) {
-    console.error("rebuilding the index with what landed");
+const builtIndex: BuiltIndex = {
+  now: () => index,
+  rebuild() {
     const built = rebuild();
     if (!built.ok) throw new Error(`the index build failed:\n${built.error}`);
     index = loadIndex();
-  }
+  },
+};
 
-  // Count each day's Trust failures, and give the gate's verdict.
-  const tierLayers = readTierLayers();
-  for (const d of looked) {
-    const look = d.looks.at(-1)!;
-    const seed = contexts.get(d)!.seed;
-    const candidates: LookCandidate[] = look.play!.candidates.map((c) => {
-      const key = rulingKey(c.word, d.rhymeKey);
-      const r = recorded.get(key);
-      if (!r) return { word: c.word };
-      const fresh = freshClassification.get(key)?.classification;
-      return {
-        word: c.word,
-        ruling: { verdict: r.verdict, reachesKey: fresh ? fresh.reachesKey : r.verdict === "rhyme" && readingReachesKey(r.reading, r.rhymeKey), landed: r.landed },
-        game: candidateGame(index.adjudicate(seed, c.word), tierLayers(c.word).verdict),
-      };
-    });
-    const trust = trustFailures(candidates, index.knownnessThreshold);
-    look.trustFailures = trust.failures;
-    look.excused = trust.excused;
-    d.failuresPerLook.push(trust.failures.length);
-    const verdict = trustVerdict(d.failuresPerLook, gate);
-    if (verdict !== "look-again") d.result = verdict;
-    console.error(
-      `  ${d.seed.seedWord}: ${trust.failures.length} Trust failures${trust.failures.length ? ` (${trust.failures.join(", ")})` : ""}` +
-      `${trust.excused.length ? `, ${trust.excused.length} excused as Bonus Words players would not come up with (${trust.excused.join(", ")})` : ""}` +
-      `${d.result ? `, ${d.result}` : ""}`,
-    );
-  }
+batchRun.save();
+console.error(`\nThe run is saved as it goes in ${fromRoot(batchRun.path)}. If it stops anywhere, the same command resumes it.`);
+await orStop(() => playLooks(batchRun, {
+  data, scoring, maxJudgeCalls, index: builtIndex,
+  play: (prompt, label) => callModel(player, prompt, run, label),
+  judge: (items, label) => runJudge(items, { model: JUDGE, run, askWordhood: true, label }),
+}));
+const { days, stopped, calls, writes } = looks;
+
+// ---- the last model calls -------------------------------------------------------
+//
+// Made once: a resumed run is given the list these ended in, whatever the index
+// has come to hold since.
+
+batchRun.progress.sitting ??= await orStop(planSitting);
+batchRun.save();
+const { hunt: huntAsked, items: rulingItems, rulings } = batchRun.progress.sitting;
+
+async function planSitting(): Promise<BatchSitting> {
+  const hunt = stopped ? null : await askHunt();
+  const untiered = untieredWrittenIn(looks.rulingsMade, (word) => index.tierOf(word).knownness);
+  const tierRulings = await askTierOf(untiered);
+  const listing = huntListing(hunt?.leg.rulings ?? []);
+  return {
+    hunt,
+    rulings: [],
+    items: [
+      ...listing.answers.map((listed): RulingItem => ({ kind: "hunted", listed })),
+      ...listing.groups.map((group): RulingItem => ({ kind: "appended-group", group })),
+      ...undecidedRhymes(looks.rulingsMet, parseDeclines(data.declines.text())).map((rhyme): RulingItem => ({ kind: "undecided", rhyme })),
+      ...untiered.map((word): RulingItem => {
+        const judge = tierRulings.get(word.word);
+        return judge ? { kind: "tier", untiered: word, judge } : { kind: "tier", untiered: word };
+      }),
+      ...writtenInAnswers(looks.rulingsMade, (word) => index.tierOf(word).knownness, index.knownnessThreshold)
+        .map((written): RulingItem => ({ kind: "written-in-answer", written })),
+    ],
+  };
 }
 
-for (const d of days) if (!d.result && !d.notChecked) d.notChecked = stopped ? "the Batch stopped before its verdict" : "no verdict was reached";
-
-// ---- No False Accepts ----------------------------------------------------------
-
-let huntAsked: { days: HuntDay[]; leg: HuntLeg } | null = null;
-if (!stopped) {
+/** The No False Accepts hunt. */
+async function askHunt(): Promise<{ days: HuntDay[]; leg: HuntLeg }> {
   const huntDays = planHunt(index, days.filter((d) => !d.notChecked).map((d) => ({ ...d.seed, rhymeKey: d.rhymeKey })), scoring, wiktionary);
   const planned = huntCalls(huntDays);
   console.error(
     `\nNo False Accepts: ${planned.sent} scored Answers to the Judge (${planned.appendedOnly} sent as appended only), ` +
     `${planned.rhyme} rhyme and ${planned.wordhood} wordhood calls`,
   );
-  const leg = await orUsageStop(judgeHunt(huntDays, { model: JUDGE, run }));
-  noteLeg(leg);
-  huntAsked = { days: huntDays, leg };
+  const leg = await judgeHunt(huntDays, { model: JUDGE, run });
+  noteLeg(looks, leg);
+  return { days: huntDays, leg };
 }
 
-// ---- the Tier question ---------------------------------------------------------
-//
-// The Batch's last model call. Its answer is only the maintainer's default on the
-// list. A Batch stopped at the call cap asks nothing more.
-
-const untiered = untieredWrittenIn(writtenIn, (word) => index.tierOf(word).knownness);
-const answersWrittenIn = writtenInAnswers(writtenIn, (word) => index.tierOf(word).knownness, index.knownnessThreshold);
-let tierRulings = new Map<string, TierRuling>();
-if (!stopped && untiered.length) {
+/**
+ * The Tier question. Its answer is only the maintainer's default on the list. A
+ * Batch stopped at the call cap asks nothing more.
+ */
+async function askTierOf(untiered: ReturnType<typeof untieredWrittenIn>): Promise<Map<string, TierRuling>> {
+  if (stopped || untiered.length === 0) return new Map();
   console.error(`\nThe Tier question: ${untiered.length} words written in with no knownness, ${Math.ceil(untiered.length / TIER_BATCH)} calls`);
-  const asked = await orUsageStop(askTier(untiered, { model: JUDGE, run, label: "tier" }));
-  noteLeg(asked);
-  tierRulings = asked.rulings;
+  const asked = await askTier(untiered, { model: JUDGE, run, label: "tier" });
+  noteLeg(looks, asked);
+  return asked.rulings;
 }
 
 // ---- the ruling list -----------------------------------------------------------
-//
-// Put only after the last model call, so a usage stop never lands while the
-// maintainer is typing.
 
-const undecided = undecidedRhymes(lookRulings, readDeclines());
-const listing = huntAsked ? huntListing(huntAsked.leg.rulings) : { answers: [], groups: [] };
-const rulingItems: RulingItem[] = [
-  ...listing.answers.map((listed): RulingItem => ({ kind: "hunted", listed })),
-  ...listing.groups.map((group): RulingItem => ({ kind: "appended-group", group })),
-  ...undecided.map((rhyme): RulingItem => ({ kind: "undecided", rhyme })),
-  ...untiered.map((word): RulingItem => {
-    const judge = tierRulings.get(word.word);
-    return judge ? { kind: "tier", untiered: word, judge } : { kind: "tier", untiered: word };
-  }),
-  ...answersWrittenIn.map((written): RulingItem => ({ kind: "written-in-answer", written })),
-];
-const settled = await settleRulingList(rulingItems, { index: () => index, extract: wiktionary, today: date, loadIndex, data });
+const listing = huntListing(huntAsked?.leg.rulings ?? []);
+const terminal = askAtTerminal();
+const settled = await orStop(() => settleRulingList(rulingItems, {
+  index, extract: wiktionary, today: date, data, rulings, save: batchRun.save, ask: terminal?.ask ?? null, rebuild, loadIndex,
+}));
+terminal?.close();
 // The sitting's one rebuild, then the Seed Word test for a reading given to a scheduled Seed Word.
-const sittingEnd = rebuildAfterSitting(settled, { rebuild, loadIndex, schedule });
+const sittingEnd = await orStop(() => {
+  const end = rebuildAfterSitting(settled, { rebuild, loadIndex, schedule });
+  if (end.rebuilt && !end.rebuilt.ok) throw new Error(`the index build failed:\n${end.rebuilt.error}`);
+  return end;
+});
 for (const line of sittingEnd.seedWordLines) console.error(`  ${line}`);
-if (sittingEnd.rebuilt && !sittingEnd.rebuilt.ok) {
-  throw new Error(`the index build failed. Every ruling written in the sitting is still in data/, and npm run build:index builds with them:\n${sittingEnd.rebuilt.error}`);
-}
 if (settled.some((s) => s.wrote)) index = loadIndex();
 const hunt: { days: HuntDay[]; leg: HuntLeg; settled: ReturnType<typeof settledHunted>; results: Map<string, NoFalseAcceptsResult> } | null = huntAsked
   ? { ...huntAsked, settled: settledHunted(settled), results: huntResults(huntAsked.days, settled, index, scoring) }
@@ -439,7 +322,7 @@ const answersWrittenInUnruled = answersWrittenInSettled.filter((s) => s.decision
 // ---- the report and the record -------------------------------------------------
 
 const result = (d: Day) => d.result ?? null;
-const reportPath = writeRunReport(date, stem, run, {
+const report = {
   date,
   command: `batch ${argv.filter((a) => a !== "--yes").join(" ")}`,
   run,
@@ -447,15 +330,15 @@ const reportPath = writeRunReport(date, stem, run, {
   effort: JUDGE.effort,
   playerModel: player.id,
   playerEffort: player.effort,
-  answeredBy: [...answeredBy].sort(),
+  answeredBy: looks.answeredBy,
   calls,
   settings: { gate, offKeyRatio, maxJudgeCalls },
-  candidatesJudged: allRulings.filter((r) => "knew" in r).length,
+  candidatesJudged: looks.rulings.filter((r) => "knew" in r).length,
   note:
     "A Batch (#267). Trust failures are Candidates the Judge rules a Rhyme with a reading that reaches the key, " +
     "leaving out Unconfirmed Rhymes and suggested Demotions; a Rhyme the game accepts, after the look's corrections, " +
-    "as a Bonus Word whose knownness is below the Answer line, or on an editor's Bonus Word Tier verdict, is listed under excused and not counted. Every write is listed under writes; the index was " +
-    "rebuilt after each look that landed one.",
+    "as a Bonus Word whose knownness is below the Answer line, or on an editor's Bonus Word Tier verdict, is listed under excused and not counted. Every write the looks landed is listed under writes, those from before a stop " +
+    "and resume included; the index was rebuilt after each look that landed one.",
   ...(stopped ? { stopped } : {}),
   seedsPlayed: days.map((d) => ({
     seedWord: d.seed.seedWord,
@@ -487,7 +370,7 @@ const reportPath = writeRunReport(date, stem, run, {
     runs: d.looks.at(-1)!.runs.map((r) => r.keyCount),
   })),
   writes,
-  rulings: allRulings,
+  rulings: looks.rulings,
   noFalseAccepts: hunt
     ? {
         note:
@@ -559,9 +442,8 @@ const reportPath = writeRunReport(date, stem, run, {
       word: w.word, seedWord: w.seedWord, rhymeKey: w.rhymeKey, knownness: w.knownness, decision, wrote,
     })),
   },
-});
+};
 
-const reportFromRoot = relative(repoRoot, reportPath).replace(/\\/g, "/");
 /** The day's No False Accepts result as the record keeps it, when the hunt ran on it. */
 function huntEntry(seedWord: string): BatchEntry["noFalseAccepts"] {
   const r = hunt?.results.get(seedWord);
@@ -581,7 +463,10 @@ const entries = days.filter((d) => d.result).map((d) => {
     } satisfies BatchEntry,
   };
 });
+// In this order: a run stopped among these is resumed, and a run with a report is finished.
 data.batches.add(entries);
+writeRunReport(date, stem, run, report);
+batchRun.finish();
 
 console.log(`\n## Batch ${from} to ${to}, run ${run}`);
 for (const d of days) {

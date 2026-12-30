@@ -51,7 +51,7 @@ import { writeCorrection, type CorrectionAsk } from "./editorCorrection.ts";
 import { askBoth, type JudgeCalls } from "./judgeRun.ts";
 import type { PinnedModel } from "./modelCall.ts";
 import { checkLocalSources, WIKTIONARY_SOURCE } from "./sourceMirror.ts";
-import type { DataFiles } from "./shared/dataFiles.ts";
+import { holdingDataFiles, type DataFiles, type HeldLine } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const dataDir = resolve(repoRoot, "data");
@@ -152,6 +152,12 @@ export interface Settled {
   decision: Decision;
   wrote: string | null;
 }
+
+/** A ruling as a Batch's run saves it, once before it is written and again after. */
+export type SavedRuling = Pick<Settled, "decision" | "wrote"> & {
+  /** What it writes to `data/`. Gone once all of it is written, so a line taken out by hand after that stays out. */
+  unwritten?: HeldLine[];
+};
 
 /** The hunted Answers settled, a group's members among them, each with its listing, which is what the gate reads. */
 export function settledHunted(settled: readonly Settled[]): { listed: ListedAnswer; inGroup: boolean; decision: Decision; wrote: string | null }[] {
@@ -269,7 +275,24 @@ const measuredPrevalence = (data: DataFiles, word: string): number | null =>
  */
 const BATCH_TIER_VERDICT = { answer: "answer-common", bonus: "bonus" } as const satisfies Record<TierAnswer, TierVerdict>;
 
-type SittingContext = { index: () => RhymeIndex; extract: WiktionaryExtract; loadIndex: () => RhymeIndex; today: string; data: DataFiles };
+interface SittingContext extends IndexBuild {
+  index: RhymeIndex;
+  extract: WiktionaryExtract;
+  today: string;
+  data: DataFiles;
+  /** The rulings made so far, which a resumed sitting goes on from. Each new one is added, and kept by `save`. */
+  rulings: SavedRuling[];
+  save: () => void;
+  /** Puts a question to the maintainer. Null when nobody is there to answer. */
+  ask: ((question: string) => Promise<string>) | null;
+}
+
+/** The maintainer's terminal, or null when there is none. */
+export function askAtTerminal(): { ask: (question: string) => Promise<string>; close: () => void } | null {
+  if (!process.stdin.isTTY) return null;
+  const terminal = createInterface({ input: process.stdin, output: process.stderr });
+  return { ask: (question) => terminal.question(question), close: () => terminal.close() };
+}
 
 /** The item's word and the Rhyme Key it is ruled on. */
 const itemPair = (item: RuledItem): { word: string; rhymeKey: RhymeKey } =>
@@ -401,67 +424,88 @@ export function writeRuling(
 }
 
 /**
- * Puts the list one item at a time and writes each ruling as it is made, so a
- * sitting that stops early loses nothing. Called after the Batch's last model
- * call, so a usage stop never lands mid-sitting. With no terminal, the list is
- * printed and every item left unruled: a hunted Answer then fails the day's gate,
- * and a written-in word that scores stays an Answer that nobody has looked at.
+ * Puts the list one item at a time, from the first with no ruling, and writes each
+ * ruling as it is made. Called after the Batch's last model call, so a usage stop
+ * never lands mid-sitting. With nobody to ask, the list is printed and every item
+ * left unruled: a hunted Answer then fails the day's gate, and a written-in word
+ * that scores stays an Answer that nobody has looked at.
  */
 export async function settleRulingList(items: readonly RulingItem[], ctx: SittingContext): Promise<Settled[]> {
-  const settled: Settled[] = [];
-  const asking = process.stdin.isTTY ? createInterface({ input: process.stdin, output: process.stderr }) : null;
-  const count = (kind: RulingItem["kind"]) => items.filter((i) => i.kind === kind).length;
+  const { ask, data, rulings } = ctx;
   const ruled = ruledItems(items);
-  if (items.length) {
-    const grouped = ruled.filter((r) => r.group).length;
-    console.error(
-      `\nThe ruling list: ${count("hunted")} scored Answers the Judge doubts at high confidence, each scored until you rule; ` +
-      `${count("appended-group")} days' groups of Answers only Normalisation puts on the key (${grouped} words), ` +
-      "listed because the Judge held one of the day's, each scored until you rule; " +
-      `${count("undecided")} rhymes the Judge ruled and left undecided, each landing nothing until you rule; ` +
-      `${count("tier")} words this Batch wrote in with no knownness, each a Bonus Word until you Tier it; ` +
-      `and ${count("written-in-answer")} words it wrote in whose knownness makes them Answers, each kept an Answer unless you make it a Bonus Word.`,
-    );
-  }
-  if (!asking && items.length) console.error("No terminal to ask on, so every one is left unruled.");
-  if (asking && items.length) {
-    console.error(
-      "Each ruling is written as you make it, and the index is rebuilt once, after the last. " +
-      "If the sitting stops before then, run npm run build:index, then npm run seeds:test.",
-    );
-  }
   // Rebuilt only for a word listed again after a reading was written for it, so it shows what it holds now.
-  const shownOn = sittingIndex(ctx.index(), { rebuild, loadIndex: ctx.loadIndex });
-  try {
-    for (const [i, { item, group }] of ruled.entries()) {
-      const { word } = itemPair(item);
-      const shownIndex = shownOn.showing(word);
-      const { lines, parse } = presentItem(item, shownIndex, ctx.extract);
-      if (group && ruled[i - 1]?.group !== group) for (const line of groupLines(group)) console.error(`\n${line}`);
-      console.error(`\n[${i + 1}/${ruled.length}] ${lines[0]}`);
-      for (const line of lines.slice(1)) console.error(line);
-      let decision: Decision = { kind: "unruled" };
-      while (asking) {
-        const got = parse(await asking.question("  your ruling > "));
-        if (got) { decision = got; break; }
-        console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
-      }
-      // Written now; the rebuild and the Seed Word test run at the end of the sitting.
-      const { wrote, changedReadings, notRemade } = writeRuling(item, decision, shownIndex.readingsOf(word), ctx);
-      if (changedReadings) shownOn.wroteReading(word);
-      if (notRemade.length) {
-        console.error(
-          `  not excepted: ${notRemade.map((r) => r.join(" ")).join("; ")}. The readings written change how the build spells it, ` +
-          `so look ${word} up after the rebuild and write the exception by hand if the reading is still there.`,
-        );
-      }
-      if (wrote) console.error(`  wrote ${wrote}`);
-      settled.push({ item, ...(group ? { group } : {}), decision, wrote });
-    }
-  } finally {
-    asking?.close();
+  const shownOn = sittingIndex(ctx.index, ctx);
+  const last = rulings.at(-1);
+  if (last?.unwritten) {
+    writeSaved(last, ctx);
+    shownOn.wroteReading(itemPair(ruled[rulings.length - 1]!.item).word);
   }
-  return settled;
+  if (items.length) introduceList(items, { words: ruled, ruledOn: rulings.length, asking: ask !== null });
+
+  const leftUnruled: SavedRuling[] = [];
+  for (const [i, { item, group }] of ruled.entries()) {
+    if (i < rulings.length) continue;
+    const { word } = itemPair(item);
+    const shownIndex = shownOn.showing(word);
+    const { lines, parse } = presentItem(item, shownIndex, ctx.extract);
+    if (group && (ruled[i - 1]?.group !== group || i === rulings.length)) for (const line of groupLines(group)) console.error(`\n${line}`);
+    console.error(`\n[${i + 1}/${ruled.length}] ${lines[0]}`);
+    for (const line of lines.slice(1)) console.error(line);
+    if (!ask) {
+      leftUnruled.push({ decision: { kind: "unruled" }, wrote: null });
+      continue;
+    }
+    let decision = parse(await ask("  your ruling > "));
+    while (!decision) {
+      console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
+      decision = parse(await ask("  your ruling > "));
+    }
+    // Written now; the rebuild and the Seed Word test run at the end of the sitting.
+    const holding = holdingDataFiles(data.folder);
+    const { wrote, changedReadings, notRemade } = writeRuling(item, decision, shownIndex.readingsOf(word), { data: holding.data, today: ctx.today });
+    const ruling: SavedRuling = { decision, wrote, unwritten: holding.lines };
+    rulings.push(ruling);
+    ctx.save();
+    writeSaved(ruling, ctx);
+    if (changedReadings) shownOn.wroteReading(word);
+    if (notRemade.length) {
+      console.error(
+        `  not excepted: ${notRemade.map((r) => r.join(" ")).join("; ")}. The readings written change how the build spells it, ` +
+        `so look ${word} up after the rebuild and write the exception by hand if the reading is still there.`,
+      );
+    }
+    if (wrote) console.error(`  wrote ${wrote}`);
+  }
+  return [...rulings, ...leftUnruled].map(({ decision, wrote }, i) => ({ ...ruled[i]!, decision, wrote }));
+}
+
+function writeSaved(ruling: SavedRuling, { data, save }: SittingContext): void {
+  data.writeHeld(ruling.unwritten!);
+  delete ruling.unwritten;
+  save();
+}
+
+/** What the list holds, and what a sitting stopped part way comes back to. */
+function introduceList(items: readonly RulingItem[], { words, ruledOn, asking }: { words: ReturnType<typeof ruledItems>; ruledOn: number; asking: boolean }): void {
+  const count = (kind: RulingItem["kind"]) => items.filter((i) => i.kind === kind).length;
+  const grouped = words.filter((r) => r.group).length;
+  console.error(
+    `\nThe ruling list: ${count("hunted")} scored Answers the Judge doubts at high confidence, each scored until you rule; ` +
+    `${count("appended-group")} days' groups of Answers only Normalisation puts on the key (${grouped} words), ` +
+    "listed because the Judge held one of the day's, each scored until you rule; " +
+    `${count("undecided")} rhymes the Judge ruled and left undecided, each landing nothing until you rule; ` +
+    `${count("tier")} words this Batch wrote in with no knownness, each a Bonus Word until you Tier it; ` +
+    `and ${count("written-in-answer")} words it wrote in whose knownness makes them Answers, each kept an Answer unless you make it a Bonus Word.`,
+  );
+  if (ruledOn > 0) console.error(`You ruled on ${ruledOn} of the ${words.length} words before this run stopped. They are written, and are not put again.`);
+  if (!asking) {
+    console.error("No terminal to ask on, so every one left is unruled.");
+    return;
+  }
+  console.error(
+    "Each ruling is written and saved as you make it, and the index is rebuilt once, after the last. " +
+    "If the sitting stops before then, run the same command again to go on at the next word.",
+  );
 }
 
 /** The gate on each Seed Word, read off the index rebuilt with the rulings. */

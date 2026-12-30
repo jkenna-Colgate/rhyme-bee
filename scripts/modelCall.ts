@@ -16,12 +16,13 @@
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
+import { replaceFile } from "./shared/replaceFile.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
-const cacheDir = resolve(repoRoot, ".model-cache");
+export const cacheDir = resolve(repoRoot, ".model-cache");
 export const runsDir = resolve(repoRoot, "data/judge-runs");
 
 /** An exact model id (`claude-sonnet-5-5`), never an alias (`sonnet`), which would answer with a model nobody measured. */
@@ -297,7 +298,7 @@ export async function callModel(model: PinnedModel, prompt: string, run: number,
   if (stop) flagUsageStop(stop);
   if (failure) throw stop?.limitReached ? new UsageStopError(stop, failure) : new Error(failure);
   const reply = { result: stream.result!, answeredBy: stream.answeredBy, costUsd: stream.costUsd };
-  writeFileSync(path, JSON.stringify({ model: model.id, effort: model.effort, run, prompt, ...reply }, null, 1));
+  replaceFile(path, JSON.stringify({ model: model.id, effort: model.effort, run, prompt, ...reply }, null, 1));
   return { text: reply.result, answeredBy: reply.answeredBy, costUsd: reply.costUsd, cached: false };
 }
 
@@ -326,11 +327,14 @@ export async function inParallel<T>(jobs: (() => Promise<T>)[], width = 4): Prom
   return results;
 }
 
-/** Commit-ready: write a run report to `data/judge-runs/`, named for its date, stem and run number. */
+/** Where a run report goes: `data/judge-runs/`, named for its date, stem and run number. */
+export const runReportPath = (date: string, stem: string, run: number): string => resolve(runsDir, `${date}.${stem}.run-${run}.json`);
+
+/** Commit-ready. Written whole, so a report that is there is finished. */
 export function writeRunReport(date: string, stem: string, run: number, report: unknown): string {
   mkdirSync(runsDir, { recursive: true });
-  const path = resolve(runsDir, `${date}.${stem}.run-${run}.json`);
-  writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);
+  const path = runReportPath(date, stem, run);
+  replaceFile(path, `${JSON.stringify(report, null, 2)}\n`);
   return path;
 }
 

@@ -89,8 +89,9 @@ desktop.ini
 # Which Seed Words have been through a Batch, and with what result (#267). A
 # Seed Word with no entry has not been checked, and adding weeks reads it.
 !/data/batches.json
-# Raw model output from those runs, kept only so an interrupted run resumes
-# rather than pays twice. Not in .scratch/, which is for drafts.
+# Raw model output from those runs, and the progress of a Batch not yet
+# reported, kept only so an interrupted run resumes and neither pays twice nor
+# loses what it landed. Not in .scratch/, which is for drafts.
 .model-cache/
 # Docs
 deploy_walkthrough.md
