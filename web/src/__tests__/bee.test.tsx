@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RANK_LADDER } from "../../../src/scoring.ts";
-import { renderSharePage } from "../../sharePageRenderer.ts";
+import { renderSharePage } from "../../bundle/sharePageRenderer.ts";
 import { Bee } from "../bee/Bee.tsx";
 import { Masthead } from "../Masthead.tsx";
 import { INK, PAPER, SKY, YOLK } from "../palette.ts";

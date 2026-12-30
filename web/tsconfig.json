@@ -23,11 +23,8 @@
   "include": [
     "src",
     "worker",
-    "__tests__",
-    "vite.config.ts",
-    "editorDayPlugin.ts",
-    "editorDayRequest.ts",
-    "feedbackPlugin.ts",
-    "supplementPlugin.ts"
+    "dev",
+    "bundle",
+    "vite.config.ts"
   ]
 }

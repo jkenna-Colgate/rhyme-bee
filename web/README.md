@@ -52,7 +52,7 @@ the rasteriser cannot read WOFF2.
 
 The dev server reaches the index through `publicDir`, which is the whole of
 `../dist-data` — but a **build takes a named list out of that directory instead**
-(`indexAssetPlugin.ts`), because `dist-data` is a working directory as much as a
+(`bundle/indexAssetPlugin.ts`), because `dist-data` is a working directory as much as a
 build output. The drop and derivation reports live there, and so does every probe
 script written while chasing a rhyme bug; publishing the directory wholesale put
 34 MB at a public URL, some 20 MB of it diagnostics and repo internals. An
@@ -86,5 +86,5 @@ delete the manifest, and do not wire a runtime fetch to it today.
 Cache directives are declared explicitly by the deployment in [`_headers`](./_headers)
 — immutable and long-lived for the hashed artifact and the hashed bundle assets,
 revalidated for the entry point — rather than inherited from host defaults.
-`deployHeadersPlugin.ts` copies that file into `web/dist` on build, so it sits at
+`bundle/deployHeadersPlugin.ts` copies that file into `web/dist` on build, so it sits at
 the root of the uploaded assets directory where Cloudflare Workers reads it.

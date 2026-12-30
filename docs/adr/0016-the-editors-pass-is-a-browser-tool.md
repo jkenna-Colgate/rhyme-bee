@@ -2,7 +2,7 @@
 
 **Status:** amended 2026-12-29. The CLI is gone, and auditioning a replacement Seed Word went with it: it never became a button, because nobody used it.
 
-The Editor's Pass moves from `scripts/editor.ts` to a **dev-only web mode**, and the CLI retires once it works. The browser renders and clicks; every computation stays in Node, reached through dev-server endpoints in the established `apply: "serve"` Vite plugin pattern of `web/supplementPlugin.ts`. Both halves of the pass move together — the readout, the Tier judgements ([ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md)) and the adds — because a pass split across two surfaces is worse than either surface alone.
+The Editor's Pass moves from `scripts/editor.ts` to a **dev-only web mode**, and the CLI retires once it works. The browser renders and clicks; every computation stays in Node, reached through dev-server endpoints in the established `apply: "serve"` Vite plugin pattern of `web/dev/supplementPlugin.ts`. Both halves of the pass move together — the readout, the Tier judgements ([ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md)) and the adds — because a pass split across two surfaces is worse than either surface alone.
 
 ## Why the CLI is the wrong shape for this work
 

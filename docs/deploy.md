@@ -237,7 +237,7 @@ needs:
 `dist-data/` also accumulates the drop and derivation reports and every probe
 script anyone has written while chasing a rhyme bug. **None of that ships.** The
 build copies a named list out of `dist-data` rather than the directory
-(`web/indexAssetPlugin.ts`), so a probe script written tomorrow is absent from
+(`web/bundle/indexAssetPlugin.ts`), so a probe script written tomorrow is absent from
 the deploy by default instead of having to be remembered and excluded.
 
 ## The daily refine loop

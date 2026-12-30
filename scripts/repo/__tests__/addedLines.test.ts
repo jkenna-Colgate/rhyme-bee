@@ -76,7 +76,7 @@ describe("isCheckedFile", () => {
   it.each([
     "src/__tests__/session.test.ts",
     "src/__fixtures__/build.ts",
-    "web/__tests__/routeCall.ts",
+    "web/dev/__tests__/routeCall.ts",
     "web/src/App.test.tsx",
     "scripts/play.spec.ts",
     "docs/adr/0001.md",

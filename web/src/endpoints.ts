@@ -1,7 +1,7 @@
 /**
  * Every path the game's endpoints answer on, shared by caller and router so the
  * two cannot drift. The first three are deployed; the `EDITOR_*` paths are
- * dev-only, built on `web/editorRoute.ts`.
+ * dev-only, built on `web/dev/editorRoute.ts`.
  */
 
 /**
