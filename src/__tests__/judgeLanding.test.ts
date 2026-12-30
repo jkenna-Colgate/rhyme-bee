@@ -58,23 +58,17 @@ describe("what a ruling lands as", () => {
     expect(out.unconfirmedRhymes).toEqual([{ word: "clique", rhymeKey: "IY K", writer: "judge:claude-sonnet-5-5", ruling: "overrule", confidence: "high" }]);
   });
 
-  it("writes nothing for anything else, records the ruling, and asks no wordhood question", () => {
-    const cases = [
-      // A Missing Reading whose reading misses the key.
-      judged("grates", "plates", "EY T S", noReading, rhymeReply("grates", "rhyme", "G R AE1 T S", "high")),
-      // A Missing Reading at low confidence.
-      judged("grates", "plates", "EY T S", noReading, rhymeReply("grates", "rhyme", "G R EY1 T S", "low")),
-      // An Overrule at medium confidence.
-      judged("clique", "week", "IY K", holds("K L IH1 K"), rhymeReply("clique", "rhyme", "K L IY1 K", "medium")),
-      // A non-rhyme.
-      judged("magic", "trick", "IH K", holds("M AE1 JH IH0 K"), rhymeReply("magic", "no-rhyme", null, "high")),
-    ];
-    for (const c of cases) {
-      const out = land([c], ctx);
-      expect(c.wordhood).toBeUndefined();
-      expect([out.readings, out.unconfirmedRhymes]).toEqual([[], []]);
-      expect(out.records.map((r) => r.landed)).toEqual(["nothing"]);
-    }
+  it.each([
+    ["a Missing Reading whose reading misses the key", () => judged("grates", "plates", "EY T S", noReading, rhymeReply("grates", "rhyme", "G R AE1 T S", "high"))],
+    ["a Missing Reading at low confidence", () => judged("grates", "plates", "EY T S", noReading, rhymeReply("grates", "rhyme", "G R EY1 T S", "low"))],
+    ["an Overrule at medium confidence", () => judged("clique", "week", "IY K", holds("K L IH1 K"), rhymeReply("clique", "rhyme", "K L IY1 K", "medium"))],
+    ["a word ruled no Rhyme", () => judged("magic", "trick", "IH K", holds("M AE1 JH IH0 K"), rhymeReply("magic", "no-rhyme", null, "high"))],
+  ])("writes nothing for %s, records the ruling, and asks no wordhood question", (_case, ruled) => {
+    const c = ruled();
+    const out = land([c], ctx);
+    expect(c.wordhood).toBeUndefined();
+    expect([out.readings, out.unconfirmedRhymes]).toEqual([[], []]);
+    expect(out.records.map((r) => r.landed)).toEqual(["nothing"]);
   });
 
   it("holds back a name or a non-word as a suggested Demotion, at any confidence, and writes only its record", () => {

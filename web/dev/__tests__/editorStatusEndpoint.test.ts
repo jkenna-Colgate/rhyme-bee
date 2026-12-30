@@ -112,7 +112,7 @@ describe("what the endpoint will not do or say", () => {
     expect(asks).toEqual([]);
   });
 
-  it("says nothing about the machine when the staleness read throws", async () => {
+  it("keeps the machine out of the reply when the staleness read throws, and logs the cause whole", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const cause = new Error(
       `ENOENT: no such file or directory, open '${repoRoot}/dist-data/x.json'`,

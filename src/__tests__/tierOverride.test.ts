@@ -15,8 +15,6 @@ import {
 import { DEFAULT_SCORING_CONFIG, isRare } from "../scoring.ts";
 import { ANSWER_LINE, tierFor } from "../verdict.ts";
 
-const THRESHOLD = ANSWER_LINE;
-
 function row(over: Partial<TierOverrideRow> = {}): TierOverrideRow {
   return {
     word: "counterthrust",
@@ -328,7 +326,7 @@ describe("the precedence: prevalence, the editor's verdicts, the job's moves, a 
   it("makes a moved word a rare Answer, over its measured prevalence", () => {
     const value = layeredValue({ moved: true }, -1.2);
     expect(value).toBe(RARE);
-    expect(tierFor(value!, THRESHOLD)).toBe("answer");
+    expect(tierFor(value!, ANSWER_LINE)).toBe("answer");
   });
 
   it("puts a move over an unlocked editor's `bonus`, and prevalence back in charge where it makes an Answer", () => {
@@ -404,14 +402,14 @@ describe("standingTierOf, with the job's moves", () => {
       measured: new Map([["excuse", -1.2]]),
       overrides: "",
       moves: "excuse,2026-11-01,3,3,0.3684\n",
-      knownnessThreshold: THRESHOLD,
+      knownnessThreshold: ANSWER_LINE,
     });
     expect(tierOf("excuse")).toBe("answer");
   });
 });
 
 describe("checkTierSentinels", () => {
-  const shipped = { knownnessThreshold: THRESHOLD, scoring: DEFAULT_SCORING_CONFIG };
+  const shipped = { knownnessThreshold: ANSWER_LINE, scoring: DEFAULT_SCORING_CONFIG };
 
   it("passes under the shipped configuration", () => {
     expect(checkTierSentinels(shipped)).toEqual([]);
@@ -423,14 +421,14 @@ describe("checkTierSentinels", () => {
   });
 
   it("agrees with the engine's own Answer/Bonus line rather than restating it", () => {
-    expect(tierFor(VERDICT_VALUE.bonus, THRESHOLD)).toBe("bonus");
-    expect(tierFor(VERDICT_VALUE["answer-rare"], THRESHOLD)).toBe("answer");
-    expect(tierFor(VERDICT_VALUE["answer-common"], THRESHOLD)).toBe("answer");
+    expect(tierFor(VERDICT_VALUE.bonus, ANSWER_LINE)).toBe("bonus");
+    expect(tierFor(VERDICT_VALUE["answer-rare"], ANSWER_LINE)).toBe("answer");
+    expect(tierFor(VERDICT_VALUE["answer-common"], ANSWER_LINE)).toBe("answer");
   });
 
   it("fails when the rare cutoff drops below the rare-Answer sentinel", () => {
     const faults = checkTierSentinels({
-      knownnessThreshold: THRESHOLD,
+      knownnessThreshold: ANSWER_LINE,
       scoring: { ...DEFAULT_SCORING_CONFIG, rareKnownnessCutoff: 1.05 },
     });
 

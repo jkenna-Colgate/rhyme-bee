@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { indexInputs, indexStaleness, missingInputs, writeIndexArtifact } from "../indexArtifact.ts";
 import { openDataFiles } from "../dataFiles.ts";
 import { repoRoot } from "../repoRoot.ts";
@@ -21,9 +21,21 @@ function touch(path: string, at: Date = new Date()): void {
   utimesSync(path, at, at);
 }
 
+const roots: string[] = [];
+
+function emptyRoot(): string {
+  const root = mkdtempSync(resolve(tmpdir(), "rhyme-bee-staleness-"));
+  roots.push(root);
+  return root;
+}
+
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
 /** Timestamps are set by hand: a filesystem's own can be too coarse to order two quick writes. */
 function repo(skip: string[] = []): { root: string; artifact: string } {
-  const root = mkdtempSync(resolve(tmpdir(), "rhyme-bee-staleness-"));
+  const root = emptyRoot();
   mkdirSync(resolve(root, "src/__tests__"), { recursive: true });
   writeFileSync(resolve(root, "src/normalise.ts"), "// the rules");
   writeFileSync(resolve(root, "src/__tests__/normalise.test.ts"), "// the tests");
@@ -48,23 +60,6 @@ function repo(skip: string[] = []): { root: string; artifact: string } {
 
 describe("the Rhyme Index input list", () => {
   const inputs = inputsOf(repoRoot);
-
-  it("holds every file the build reads", () => {
-    expect(inputs).toEqual(
-      expect.arrayContaining([
-        "/data/sources.json",
-        "/data/cmudict.dict",
-        "/data/words.txt",
-        "/data/names.txt",
-        "/data/prevalence.csv",
-        "/data/demotions.txt",
-        "/data/supplement.csv",
-        "/data/tier-overrides.csv",
-        "/data/tier-moves.csv",
-        "/data/normalisation-exceptions.txt",
-      ]),
-    );
-  });
 
   it("holds every data file build-index.ts names, read from the script itself", () => {
     const script = readFileSync(resolve(repoRoot, "scripts/index/build-index.ts"), "utf8");
@@ -146,7 +141,7 @@ describe("the staleness predicate", () => {
 
   it("reports stale when an input is missing", () => {
     // `words.txt` and `names.txt` are gitignored, so a fresh clone has neither.
-    const root = mkdtempSync(resolve(tmpdir(), "rhyme-bee-staleness-"));
+    const root = emptyRoot();
     mkdirSync(resolve(root, "dist-data"), { recursive: true });
     writeIndexArtifact(resolve(root, "dist-data"), "the index");
     const staleness = indexStaleness(root);
@@ -186,7 +181,7 @@ describe("the staleness predicate", () => {
   });
 
   it("reports stale when no index has been built at all", () => {
-    const root = mkdtempSync(resolve(tmpdir(), "rhyme-bee-staleness-"));
+    const root = emptyRoot();
     expect(indexStaleness(root)).toEqual({ stale: true, reason: "no-artifact" });
   });
 

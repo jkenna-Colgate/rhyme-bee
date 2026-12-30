@@ -140,7 +140,7 @@ describe("the body cap", () => {
 });
 
 describe("a route that does not answer for itself", () => {
-  function console_() {
+  function silenceConsoleError() {
     return vi.spyOn(console, "error").mockImplementation(() => {});
   }
 
@@ -149,7 +149,7 @@ describe("a route that does not answer for itself", () => {
   });
 
   it("answers a handler that throws synchronously rather than leaving the socket open", async () => {
-    console_();
+    silenceConsoleError();
     const { middleware } = route({
       handle: () => {
         throw new Error("the day would not read");
@@ -165,7 +165,7 @@ describe("a route that does not answer for itself", () => {
   });
 
   it("answers a handler whose promise rejects", async () => {
-    console_();
+    silenceConsoleError();
     const { middleware } = route({
       handle: () => Promise.reject(new Error("the append would not land")),
     });
@@ -177,8 +177,8 @@ describe("a route that does not answer for itself", () => {
     );
   });
 
-  it("says nothing about the environment, which is what status withholds", async () => {
-    const logged = console_();
+  it("keeps the environment out of the reply and logs the cause whole", async () => {
+    const logged = silenceConsoleError();
     const cause = new Error(
       "spawn git ENOENT: no 'git' on PATH, running in /home/maintainer/rhyme-bee",
     );
@@ -193,7 +193,7 @@ describe("a route that does not answer for itself", () => {
   });
 
   it("leaves a reply that was already sent alone when the handler then throws", async () => {
-    const logged = console_();
+    const logged = silenceConsoleError();
     const cause = new Error("something after the reply");
     const { middleware } = route({
       handle: (_req, res) => {

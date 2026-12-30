@@ -120,8 +120,8 @@ describe("a three-letter plural tiers on its base, when the sound agrees (issue 
     expect(shortPlurals.tierOf("inn")).toEqual(shortPlurals.tierOf("in"));
   });
 
-  it("still accepts a demoted word wherever it rhymes", () => {
-    // No Demotion here: `ups` is on a Shadow Key (ADR-0008), which bars it as a Seed Word and not as an Answer.
+  it("still scores a word whose Rhyme Key is a Shadow Key", () => {
+    // A Shadow Key bars `ups` as a Seed Word and not as an Answer (ADR-0008).
     const cups = shortPlurals.pinSeed("cups");
     expect(shortPlurals.adjudicate(cups, "ups").outcome).toBe("answer");
   });

@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
+import { appealReport } from "../../../src/appeal.ts";
+import { APPEAL_PATH } from "../endpoints.ts";
+import { PuzzleView } from "../PuzzleView.tsx";
+import { setTodayBeforeSchedule, stubReducedMotion, submitWord } from "./puzzleViewSetup.ts";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
+
+const index = makeTestIndex();
+const send = vi.fn(async () => new Response(null, { status: 201 }));
+
+let root: Root;
+
+const appealButton = () => document.querySelector<HTMLButtonElement>(".feedback button");
+
+beforeEach(() => {
+  setTodayBeforeSchedule();
+  localStorage.clear();
+  stubReducedMotion();
+  vi.stubGlobal("fetch", send);
+  const container = document.createElement("main");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() => root.render(<PuzzleView index={index} />));
+  act(() => document.querySelector<HTMLButtonElement>(".start-gate__start")!.click());
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  document.body.innerHTML = "";
+  send.mockClear();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+it.each([
+  ["a rejection", "bed"],
+  ["a Bonus Word", "sate"],
+])("sends the built report for %s when the button is pressed", async (_, word) => {
+  const seed = index.pinSeed("ate");
+  submitWord(word);
+  expect(send).not.toHaveBeenCalled();
+
+  await act(async () => appealButton()!.click());
+
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledWith(
+    APPEAL_PATH,
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify(appealReport(seed, word, index.adjudicate(seed, word))),
+    }),
+  );
+  expect(document.querySelector(".feedback")!.textContent).toContain("thanks, sent");
+});
+
+it("offers no button on an Answer", () => {
+  submitWord("late");
+
+  expect(document.querySelector(".feedback")!.textContent).toContain("late, 4 points");
+  expect(appealButton()).toBeNull();
+});

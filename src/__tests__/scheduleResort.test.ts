@@ -1,37 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  addDays,
-  daysBetween,
-  DAYS_PER_WEEK,
-  parseSchedule,
-  seedForDate,
-  weekdayOf,
-  type Schedule,
-  type ScheduleDay,
-} from "../schedule.ts";
+import { parseSchedule, type Schedule } from "../schedule.ts";
 import { resortWeeks, type Measured } from "../scheduleResort.ts";
+import { seedsFrom, threeWeekLap } from "../__fixtures__/schedule.ts";
 
-function day(date: string, seed: string): ScheduleDay {
-  const week = Math.floor(daysBetween("2026-08-03", date) / DAYS_PER_WEEK) + 1;
-  return { date, weekday: weekdayOf(date), week, seed, rhymeKey: `K ${seed}`, answerCount: 30, difficulty: 0 };
-}
-
-// A spare on Monday 2026-08-03, then a lap of three weeks from Tuesday 2026-08-04, so the last listed day
-// is the Monday of the week the next lap opens.
-function schedule(): Schedule {
-  const days = [day("2026-08-03", "spare")];
-  for (let i = 0; i < 21; i++) days.push(day(addDays("2026-08-04", i), `s${i}`));
-  return { startDate: "2026-08-03", lapStart: "2026-08-04", days };
-}
+const schedule = () => threeWeekLap("s");
 
 function measured(s: Schedule, difficultyOf: (seed: string) => number): Map<string, Measured> {
   return new Map(s.days.map((d) => [d.date, { answerCount: 40, difficulty: difficultyOf(d.seed) }]));
-}
-
-function seedsFrom(s: Schedule, from: string, to: string): (string | undefined)[] {
-  const seeds: (string | undefined)[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) seeds.push(seedForDate(s, date)?.word);
-  return seeds;
 }
 
 const n = (seed: string) => Number(seed.slice(1));

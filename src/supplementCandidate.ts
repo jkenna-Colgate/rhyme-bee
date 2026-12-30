@@ -6,6 +6,7 @@
  * another Rhyme Key, so there is one queue to pull down. The queue is append-only.
  */
 
+import type { AppealReport } from "./appeal.ts";
 import { normaliseWord } from "./cmudict.ts";
 import { hasOnlyFields, refuse, type Validated } from "./report.ts";
 import { isAppealedVerdict, type AppealedVerdict } from "./verdict.ts";
@@ -53,13 +54,15 @@ export function parseCandidates(text: string): SupplementCandidate[] {
 export const MAX_REPORT_BYTES = 1024;
 
 /** The fields a report may carry. Anything else is a refusal, not a shrug. */
-const REPORT_FIELDS = new Set([
-  "word",
-  "seedWord",
-  "seedRhymeKey",
-  "reason",
-  "engineRespelling",
-]);
+const REPORT_FIELDS: ReadonlySet<string> = new Set(
+  Object.keys({
+    word: true,
+    seedWord: true,
+    seedRhymeKey: true,
+    reason: true,
+    engineRespelling: true,
+  } satisfies Record<keyof AppealReport, true>),
+);
 
 /** The accepted Submission shape: the engine's own, letters only. */
 const SUBMISSION_SHAPE = /^[a-z]+$/;
@@ -86,7 +89,7 @@ export function candidateFromReport(body: unknown, timestamp: string): Candidate
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return refuse("A report must be a JSON object.");
   }
-  const report = body as Record<string, unknown>;
+  const report = body as { [Field in keyof AppealReport]?: unknown };
 
   if (!hasOnlyFields(report, REPORT_FIELDS)) return refuse("Unrecognised field in report.");
 

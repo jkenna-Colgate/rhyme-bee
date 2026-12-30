@@ -241,8 +241,7 @@ describe("coverage derivation runs before normalisation", () => {
     expect(index.rhymeKeysOf("outwalked")).toEqual(["AA K T"]);
   });
 
-  it("leaves a word whose stem the fixture has no reading for alone", () => {
-    // `grates` has wordhood, no reading and no prefix.
+  it("gives no reading to a word that no prefix or suffix rule finds a stem for", () => {
     const index = makeTestIndex();
     expect(index.adjudicate(index.pinSeed("plates"), "grates")).toMatchObject({
       outcome: "rejected",

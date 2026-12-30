@@ -5,22 +5,18 @@
  * the timestamp, so no sender can scatter records across the queue's order.
  */
 
+import type { AppealReport } from "../../../src/appeal.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import { respell } from "../../../src/respelling.ts";
 import type { ReadingEvidence } from "../../../src/supplementEvidence.ts";
 
 /**
- * A Candidate less its timestamp. Written out rather than an `Omit` of
- * `SupplementCandidate`, so a new record field does not silently join this wire:
- * the endpoint refuses a report with a field outside `REPORT_FIELDS`.
+ * Built on `AppealReport` and not an `Omit` of `SupplementCandidate`, so a new record field does not
+ * silently join this wire: the endpoint accepts the fields of `AppealReport` and no others.
  */
-export interface DisagreementReport {
-  word: string;
-  seedWord: string;
-  seedRhymeKey: string;
+export interface DisagreementReport extends AppealReport {
   /** The only reason this case can produce. */
   reason: "does-not-rhyme";
-  engineRespelling: string | null;
 }
 
 /**

@@ -19,6 +19,7 @@ import {
 } from "../batch.ts";
 import type { JudgeRulingRecord } from "../judgeLanding.ts";
 import type { Schedule } from "../schedule.ts";
+import { ANSWER_LINE } from "../verdict.ts";
 import { makeTestIndex } from "../__fixtures__/index.ts";
 
 const KEYS: Record<string, string[]> = {
@@ -305,9 +306,7 @@ describe("the committed record of which Seed Words have been through a Batch", (
 });
 
 describe("what a look counts as a Trust failure", () => {
-  /** The Answer line: a knownness at or above it makes an Answer. */
-  const LINE = 0.5;
-  const failures = (candidates: Parameters<typeof trustFailures>[0]) => trustFailures(candidates, LINE).failures;
+  const failures = (candidates: Parameters<typeof trustFailures>[0]) => trustFailures(candidates, ANSWER_LINE).failures;
 
   it("counts a Candidate the Judge rules a Rhyme with a reading that reaches the key", () => {
     expect(failures([
@@ -346,38 +345,38 @@ describe("what a look counts as a Trust failure", () => {
     expect(trustFailures([
       { word: "hod", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.2, byVerdict: false } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
-    ], LINE)).toEqual({ failures: ["snored"], excused: ["hod"] });
+    ], ANSWER_LINE)).toEqual({ failures: ["snored"], excused: ["hod"] });
   });
 
   it("counts a Rhyme the game accepts as a Bonus Word with no knownness, which is how a common word ends up one by accident", () => {
     expect(trustFailures([
       { word: "fool", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: null, byVerdict: false } },
-    ], LINE)).toEqual({ failures: ["fool"], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: ["fool"], excused: [] });
   });
 
   it("excuses a Rhyme the game accepts as a Bonus Word by an editor's Tier verdict, and says so", () => {
     expect(trustFailures([
-      { word: "guardianship", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.9, byVerdict: true } },
+      { word: "guardianship", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: 1.8, byVerdict: true } },
       { word: "snored", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "rejected" } },
-    ], LINE)).toEqual({ failures: ["snored"], excused: ["guardianship"] });
+    ], ANSWER_LINE)).toEqual({ failures: ["snored"], excused: ["guardianship"] });
   });
 
   it("excuses a Bonus Word with no knownness when an editor's Tier verdict put it there", () => {
     expect(trustFailures([
       { word: "meathook", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: null, byVerdict: true } },
-    ], LINE)).toEqual({ failures: [], excused: ["meathook"] });
+    ], ANSWER_LINE)).toEqual({ failures: [], excused: ["meathook"] });
   });
 
   it("counts a Rhyme the look fixed into an Answer, in that look", () => {
     expect(trustFailures([
       { word: "nightgown", ruling: { verdict: "rhyme", reachesKey: true, landed: "reading" }, game: { outcome: "answer" } },
-    ], LINE)).toEqual({ failures: ["nightgown"], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: ["nightgown"], excused: [] });
   });
 
   it("counts a Bonus Word whose knownness is at the Answer line, which the game could only have Tiered by mistake", () => {
     expect(trustFailures([
-      { word: "lard", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: LINE, byVerdict: false } },
-    ], LINE)).toEqual({ failures: ["lard"], excused: [] });
+      { word: "lard", ruling: { verdict: "rhyme", reachesKey: true, landed: "nothing" }, game: { outcome: "bonus", knownness: ANSWER_LINE, byVerdict: false } },
+    ], ANSWER_LINE)).toEqual({ failures: ["lard"], excused: [] });
   });
 
   it("excuses nothing that was never a failure: a rare Bonus Word ruled no Rhyme, an Unconfirmed Rhyme, a Demotion", () => {
@@ -385,7 +384,7 @@ describe("what a look counts as a Trust failure", () => {
       { word: "pard", ruling: { verdict: "no-rhyme", reachesKey: false, landed: "nothing" }, game: { outcome: "bonus", knownness: 0.1, byVerdict: false } },
       { word: "clique", ruling: { verdict: "rhyme", reachesKey: true, landed: "unconfirmed-rhyme" }, game: { outcome: "unconfirmed" } },
       { word: "marx", ruling: { verdict: "rhyme", reachesKey: true, landed: "suggested-demotion" }, game: { outcome: "bonus", knownness: 0.1, byVerdict: false } },
-    ], LINE)).toEqual({ failures: [], excused: [] });
+    ], ANSWER_LINE)).toEqual({ failures: [], excused: [] });
   });
 });
 
@@ -477,7 +476,7 @@ describe("the written-in words that score, put to the maintainer to keep or make
     date: "2026-11-12", model: "claude-sonnet-5-5", word, seedWord, rhymeKey, knew: "missing-reading", verdict: "rhyme",
     reading: null, confidence: "high", why: "rhymes", landed: l,
   });
-  const KNOWNNESS: Record<string, number> = { afterschool: 1.33, meringue: 2.1, creased: 0.5, retool: 0.2 };
+  const KNOWNNESS: Record<string, number> = { afterschool: 1.33, meringue: 2.1, creased: ANSWER_LINE, retool: 0.2 };
   const knownness = (word: string) => KNOWNNESS[word] ?? null;
 
   it("lists each written-in word at or above the Answer line, with its knownness and the Rhyme Key it was found on", () => {
@@ -486,9 +485,9 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("throwdown", "down", "AW N"),
       landed("retool", "cool", "UW L"),
       landed("creased", "feast", "IY S T"),
-    ], knownness, 0.5)).toEqual([
+    ], knownness, ANSWER_LINE)).toEqual([
       { word: "afterschool", seedWord: "cool", rhymeKey: "UW L", knownness: 1.33 },
-      { word: "creased", seedWord: "feast", rhymeKey: "IY S T", knownness: 0.5 },
+      { word: "creased", seedWord: "feast", rhymeKey: "IY S T", knownness: ANSWER_LINE },
     ]);
   });
 
@@ -497,7 +496,7 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("afterschool", "cool", "UW L"),
       landed("creased", "feast", "IY S T"),
       landed("meringue", "cool", "UW L"),
-    ], knownness, 0.5).map((w) => w.word)).toEqual(["afterschool", "meringue", "creased"]);
+    ], knownness, ANSWER_LINE).map((w) => w.word)).toEqual(["afterschool", "meringue", "creased"]);
   });
 
   it("lists a word once, and none whose ruling wrote no reading", () => {
@@ -505,6 +504,6 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("afterschool", "cool", "UW L"),
       landed("afterschool", "school", "UW L"),
       landed("meringue", "cool", "UW L", "unconfirmed-rhyme"),
-    ], knownness, 0.5).map((w) => [w.word, w.seedWord])).toEqual([["afterschool", "cool"]]);
+    ], knownness, ANSWER_LINE).map((w) => [w.word, w.seedWord])).toEqual([["afterschool", "cool"]]);
   });
 });

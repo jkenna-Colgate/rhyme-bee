@@ -17,8 +17,8 @@ import { INK, PAPER, SKY, YOLK } from "../src/palette.ts";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-/** The flower's yellow centre, which the name is set in. */
-const CENTRE = { x: 592, y: 328, radius: 208 };
+/** The flower's yellow centre, which the name is set in. `rule` is the radius of the thin line inside its rim. */
+export const CENTRE = { x: 592, y: 328, radius: 208, rule: 195 };
 
 /** One white shape: round tips at `tip`, the gaps between them reaching in to `valley`. */
 const PETALS = { count: 26, valley: 244, tip: 290 };
@@ -99,7 +99,7 @@ function Badge({ lines, size }: { lines: string[]; size: number }) {
       <rect width={WIDTH} height={HEIGHT} fill={SKY} />
       <Petals />
       <circle cx={CENTRE.x} cy={CENTRE.y} r={CENTRE.radius} fill={YOLK} stroke={INK} strokeWidth="7" />
-      <circle cx={CENTRE.x} cy={CENTRE.y} r={CENTRE.radius - 13} fill="none" stroke={INK} strokeWidth="2.5" />
+      <circle cx={CENTRE.x} cy={CENTRE.y} r={CENTRE.rule} fill="none" stroke={INK} strokeWidth="2.5" />
       <Name lines={lines} size={size} />
       <g transform={`translate(${BEE.x} ${BEE.y}) rotate(${BEE.tilt}) scale(${BEE.scale})`}>
         <BeeDrawing legs="standing" />

@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
 import { makeTestIndex, supplementOf } from "../__fixtures__/index.ts";
 import { rhymeKeyOf, type Pronunciation } from "../phonology.ts";
+import type { RhymeIndex, SeedWord } from "../rhymeIndex.ts";
 import { isAccepted, isTiered } from "../verdict.ts";
 
 function target(entries: [string, Pronunciation[]][] = []) {
   return { pronunciations: new Map(entries) };
+}
+
+/** Pins on the reading the dictionary wrote: Normalisation gives some words a second Rhyme Key. */
+function pinAsWritten(index: RhymeIndex, word: string): SeedWord {
+  return index.pinSeed(word, rhymeKeyOf(index.readingsOf(word)[0]!.pronunciation)!);
 }
 
 describe("applyNormalisation", () => {
@@ -306,13 +312,9 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
     ],
   });
 
-  /** Pins on the reading the dictionary wrote: the syllabic rule gives some of these words a second Rhyme Key. */
-  const pin = (word: string) =>
-    index.pinSeed(word, rhymeKeyOf(index.readingsOf(word)[0]!.pronunciation)!);
-
   it("rhymes `latter` with `ladder`, in both orders", () => {
-    expect(index.adjudicate(pin("latter"), "ladder").outcome).toBe("answer");
-    expect(index.adjudicate(pin("ladder"), "latter").outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, "latter"), "ladder").outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, "ladder"), "latter").outcome).toBe("answer");
   });
 
   it.each([
@@ -322,8 +324,8 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
     ["charity", "parody"],
     ["shouted", "crowded"],
   ])("rhymes %j with %j, in both orders", (a, b) => {
-    expect(index.adjudicate(pin(a), b).outcome).toBe("answer");
-    expect(index.adjudicate(pin(b), a).outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, a), b).outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, b), a).outcome).toBe("answer");
   });
 
   it.each([
@@ -331,13 +333,13 @@ describe("t and d after a vowel or r, before a weak vowel, are one sound (#262)"
     ["written", "hidden"],
     ["curtains", "burdens"],
   ])("keeps %j apart from %j, where the t is not a tap", (a, b) => {
-    expect(index.adjudicate(pin(a), b)).toMatchObject({ outcome: "rejected", reason: "does-not-rhyme" });
-    expect(index.adjudicate(pin(b), a)).toMatchObject({ outcome: "rejected", reason: "does-not-rhyme" });
+    expect(index.adjudicate(pinAsWritten(index, a), b)).toMatchObject({ outcome: "rejected", reason: "does-not-rhyme" });
+    expect(index.adjudicate(pinAsWritten(index, b), a)).toMatchObject({ outcome: "rejected", reason: "does-not-rhyme" });
   });
 
   it("respells the tap as d", () => {
     // An unstressed "er" respells as "ur".
-    expect(index.buildPuzzle(pin("water")).seedRespelling).toBe("WAH-dur");
+    expect(index.buildPuzzle(pinAsWritten(index, "water")).seedRespelling).toBe("WAH-dur");
   });
 
   it("hears `metal` one way, though its syllabic reading keeps its t", () => {
@@ -377,9 +379,6 @@ describe("a stressed vowel before r is written one way (#263)", () => {
     ],
   });
 
-  const pin = (word: string) =>
-    index.pinSeed(word, rhymeKeyOf(index.readingsOf(word)[0]!.pronunciation)!);
-
   it.each([
     ["here", "near"],
     ["hearing", "cheering"],
@@ -388,8 +387,8 @@ describe("a stressed vowel before r is written one way (#263)", () => {
     ["menswear", "air"],
     ["barbaric", "generic"],
   ])("rhymes %j with %j, in both orders", (a, b) => {
-    expect(index.adjudicate(pin(a), b).outcome).toBe("answer");
-    expect(index.adjudicate(pin(b), a).outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, a), b).outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, b), a).outcome).toBe("answer");
   });
 
   it("writes the stressed vowel the merged way in every position, not only the Rhyme Key's", () => {
@@ -411,7 +410,7 @@ describe("a stressed vowel before r is written one way (#263)", () => {
   });
 
   it("rhymes `graybeard`, whose unstressed vowel a Rhyme hears stressed, with `beard`", () => {
-    expect(index.adjudicate(pin("beard"), "graybeard").outcome).toBe("answer");
+    expect(index.adjudicate(pinAsWritten(index, "beard"), "graybeard").outcome).toBe("answer");
     expect(() => index.pinSeed("graybeard", "IH R D")).toThrow(/generated variant/);
   });
 });
