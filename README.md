@@ -5,6 +5,8 @@ the mechanic is **sound**, not spelling. You are given one Seed Word, spoken
 aloud as well as shown, and you hunt for as many words as you can that rhyme
 with it.
 
+![A Daily Puzzle in play. The Seed Word is ghost, respelled GOH-st. Six of its 31 Answers are found, among them coast, diagnosed and engrossed, for a Score of 40 and the Rank of Silver Tongue.](./docs/images/daily-puzzle.png)
+
 **[Play today's Puzzle](https://bramble-bee.kenna-dev.workers.dev)**. It is a
 friends-and-family playtest rather than a finished product, so expect rough
 edges and the occasional word it gets wrong.
@@ -26,8 +28,8 @@ including the ones that were made, shipped, and then reversed.
   were rejected. [ADR-0001](./docs/adr/0001-rhyme-is-the-last-stressed-syllable.md)
   (what a rhyme is) and
   [ADR-0003](./docs/adr/0003-word-prevalence-not-corpus-frequency.md) (which
-  words a player can be expected to know) were both reversed mid-design and
-  record it, so they are the two worth reading first.
+  words a player can be expected to come up with) were both reversed mid-design
+  and record it, so they are the two worth reading first.
 
 ## The rules, in short
 
@@ -38,16 +40,17 @@ secondary stress, and `chocolate` does not, because its final vowel is an
 unstressed schwa rather than the /eɪ/ of `ate`. Spelling is irrelevant, so
 `eight` counts.
 
-The game adjudicates in General American, and says the Seed Word out loud before
-you start, because a rhyme is only a rhyme in an accent. Committing to one
-accent means some verdicts are wrong under yours. That is a stated cost rather
-than an oversight ([ADR-0002](./docs/adr/0002-general-american-is-the-only-accent.md)).
+The game adjudicates in General American, and says the Seed Word out loud as you
+start, because a rhyme is only a rhyme in an accent. Committing to one accent
+means some verdicts are wrong under yours. That is a stated cost rather than an
+oversight ([ADR-0002](./docs/adr/0002-general-american-is-the-only-accent.md)).
 
 Every rhyming word that is a word at all holds one of two Tiers. An **Answer**
-scores and counts toward your Rank. A **Bonus Word** is a real word almost
-nobody knows (`objurgate`, `tergiversate`), and is celebrated as a find without
-counting. Names are neither: `Kate` obviously rhymes with `ate`, and is refused
-with a reason of its own, because the space of names has no defensible edge.
+scores and counts toward your Rank. A **Bonus Word** is a real word a player
+hunting rhymes would not come up with (`servility` for `facility`, or
+`objurgate`), and is celebrated as a find without counting. Names are neither:
+`Kate` obviously rhymes with `ate`, and is refused with a reason of its own,
+because the space of names has no defensible edge.
 
 Rank runs from Beginner to Laureate as a percentage of the Puzzle's maximum
 Score, so it means the same thing on a day with thirty Answers and a day with a
@@ -56,10 +59,11 @@ hundred.
 ## What the game records
 
 The deployed game sends a copy of each Daily Puzzle you play to the game's
-private storage, so the maintainer can see how hard each day really was
+private storage, so the maintainer can see how hard each day really was and
+which words it wrongly refuses
 ([ADR-0019](./docs/adr/0019-session-records-are-whole-and-unlinked.md)). It is
-sent once the game has loaded and when you leave the page, and again if you
-play on. Each copy holds:
+sent once the game has loaded and when you leave the page, and again if you play
+on. Each copy holds:
 
 - the date and the day's Seed Word (with the Rhyme Key it is played on),
 - every word you entered, in the order you entered it, including the ones the
@@ -75,20 +79,22 @@ links one day's copy to another's. Free Play and the Tutorial are never sent,
 and a development build sends nothing. Your browser keeps the same Sessions it
 always has; nothing about play changes if sending fails.
 
-Copies are pulled to the maintainer's machine and never committed to this
-repository. A word you report with "should count" is sent separately, as an
-Appeal.
+Copies are read on the maintainer's machine and by a monthly job on GitHub, and
+never committed to this repository. Single words from them can be, with nothing
+to say who entered them: a Bonus Word enough players find becomes an Answer, and
+a refused word may go to the Judge, a language model. A word you report with
+"should count" is sent separately, as an Appeal, and goes to the Judge too.
 
 ## How this was built
 
 Most of the code here was written by coding agents, and the repository is shaped
-around that. The glossary and the ADRs are durable context: they are what an
-agent reads at the start of a session instead of being told the same things
-again, and they are imported into every session rather than discovered. Issues
-are the unit of work, specified to the point where an agent can pick one up cold
-and finish it, and several run in parallel in their own git worktrees. Commit
-messages and ADRs cite issue numbers heavily, because that trail is how the next
-cold session finds its way back to the reasoning.
+around that. The glossary and the ADRs are durable context, so that an agent
+need not be told the same things again: the glossary is loaded into every
+session, and an ADR is opened when a task turns on it. Issues are the unit of
+work, specified to the point where an agent can pick one up cold and finish it,
+and several run in parallel in their own git worktrees. Commit messages and ADRs
+cite issue numbers heavily, because that trail is how the next cold session
+finds its way back to the reasoning.
 
 The honest claim is not that agents made this fast. It is that the design
 discipline is what made the agent work tractable at all. An agent with no memory
@@ -101,43 +107,59 @@ _Avoid_ lists exist because vocabulary drift is the first symptom you notice.
 
 ## Where things are
 
-Besides the glossary and the ADRs above:
+To read the code, follow one word through it:
 
+1. [`web/src/PuzzleView.tsx`](./web/src/PuzzleView.tsx) is where it is typed.
+2. [`src/session.ts`](./src/session.ts), the Session, takes it as a Submission.
+3. [`src/rhymeIndex.ts`](./src/rhymeIndex.ts) rules on it, in `adjudicate`.
+4. [`src/normalise.ts`](./src/normalise.ts) explains the ruling: Normalisation
+   settled how the word is read when the index was built
+   ([ADR-0010](./docs/adr/0010-normalisation-erases-inaudible-contrasts.md)).
+
+The folders, and the guides:
+
+- **[`src/`](./src/)**: the game's rules. Only its tests import from the other
+  two.
+- **[`scripts/`](./scripts/)**: the commands, one folder to a job. It never
+  imports from `web/`.
+- **[`web/`](./web/)**: the front end, the Worker and the Editor's Pass, with its
+  own package. From `scripts/` it imports only `shared/` and `editor/`.
 - **[docs/data.md](./docs/data.md)**: the build pipeline, its pinned data
   inputs, and their licences.
 - **[docs/deploy.md](./docs/deploy.md)**: how the game reaches players, the
   daily refine loop, and rolling a bad deploy back.
 - **[docs/editors-pass.md](./docs/editors-pass.md)**: the read a puzzles editor
   does on a Daily Puzzle before its date arrives.
-- **`src/rhymeIndex.ts`**: the single seam, `adjudicate` and `buildPuzzle`.
-- **`web/`**: the player-facing front end, which carries its own package.
 
 ## Building and testing
 
 ```
 npm install
-npm test              # the verdict-table suite
-npm run typecheck
-npm run build:index   # build the index from pinned data in data/ (uncommitted)
+npm install --prefix web
+npm test              # the whole suite, web/ included
+npm run typecheck     # src/ and scripts/ (for web/: npm run --prefix web typecheck)
+npm run build:index   # build the index from data/
 npm run histogram     # answer ADR-0004: how many playable Rhyme Keys exist
 npm run play          # play a Puzzle in the terminal
 npm run deploy        # build the index and the shell, and ship both (docs/deploy.md)
 ```
 
-`play` and `histogram` draw Seed Words from a playable size band, set by the
-`BAND_MIN` / `BAND_MAX` env vars (default `20` / `120`).
-`play` takes `--day 1..7` (1 easiest to 7 hardest) or `--seed <word>`.
+The index is built from four large sources that are not in this repository
+([docs/data.md](./docs/data.md)). Without them it cannot be built or played, and
+some tests cannot run.
 
-On Windows PowerShell, passing those flags has two separate traps that fail
-silently. See [docs/powershell.md](./docs/powershell.md) before you spend an
-afternoon on it.
+`play` and `histogram` work within a playable size band, set by the `BAND_MIN` /
+`BAND_MAX` env vars (default `20` / `120`). `play` takes `--day 1..7` (1 easiest
+to 7 hardest) or `--seed <word>`.
+
+Windows PowerShell mangles flags in ways that fail silently. See
+[docs/powershell.md](./docs/powershell.md) before you spend an afternoon on it.
 
 ## Licence and data
 
-MIT, see [LICENSE](./LICENSE). That covers the code and the hand-authored data
-files committed alongside it: the pronunciation supplement, the demotion list,
-the Tier override file, the schedule, and the declines and deferred-readings
-records.
+MIT, see [LICENSE](./LICENSE). That covers the code and the game's own data
+files committed alongside it: the Schedule, the pronunciation supplement, and
+the other corrections and rulings in `data/`.
 
 It does not cover the upstream data the build reads, which is pinned rather than
 committed and carries its own terms. [docs/data.md](./docs/data.md) records the provenance and licence
