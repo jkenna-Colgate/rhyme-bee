@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyCoverage, derivationTargets } from "../coverage.ts";
 import { applySupplement } from "../supplement.ts";
 import { rhymeKeyOf, type Pronunciation } from "../phonology.ts";
-import { makeTestIndex } from "../__fixtures__/index.ts";
+import { makeTestIndex, supplementOf } from "../__fixtures__/index.ts";
 
 function target(
   overrides: {
@@ -130,7 +130,7 @@ describe("the derivation target set", () => {
       words: ["docked"],
       prevalence: [["undocked", 2.0]],
     });
-    applySupplement("undocked  AH2 N D AA1 K T", data);
+    applySupplement(supplementOf({ undocked: "AH2 N D AA1 K T" }), data);
     applyCoverage(data);
 
     expect(data.pronunciations.get("undocked")).toEqual([

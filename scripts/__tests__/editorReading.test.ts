@@ -44,6 +44,11 @@ describe("parseReading", () => {
     expect(parseReading("EY3 T")).toBeNull();
   });
 
+  it("yields nothing for a vowel with no stress, or a consonant with one", () => {
+    expect(parseReading("EY T")).toBeNull();
+    expect(parseReading("EY1 T1")).toBeNull();
+  });
+
   it("yields nothing when a phoneme is longer than ARPAbet allows", () => {
     expect(parseReading("EYYY1 T")).toBeNull();
   });

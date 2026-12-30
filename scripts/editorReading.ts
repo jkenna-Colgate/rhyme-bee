@@ -4,10 +4,7 @@
  * (ADR-0014) bounds a wrong parse, so refusing a real reading costs one deferred word.
  */
 
-import type { Pronunciation } from "../src/phonology.ts";
-
-/** ARPAbet phoneme, with an optional stress digit. */
-const PHONEME = /^[A-Z]{1,3}[012]?$/;
+import { isPhoneme, type Pronunciation } from "../src/phonology.ts";
 
 /** The last non-empty line, because an agent asked for phonemes alone still sometimes writes a sentence first. */
 export function parseReading(output: string): Pronunciation | null {
@@ -15,5 +12,5 @@ export function parseReading(output: string): Pronunciation | null {
   const last = lines[lines.length - 1] ?? "";
   // An empty reply arrives as one empty token, which is refused as a phoneme.
   const phonemes = last.trim().toUpperCase().split(/\s+/);
-  return phonemes.every((p) => PHONEME.test(p)) ? phonemes : null;
+  return phonemes.every(isPhoneme) ? phonemes : null;
 }

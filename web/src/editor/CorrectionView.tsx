@@ -201,7 +201,7 @@ function Landed({ result }: { result: CorrectionWriteResult }) {
     <div className="editor-correction-landed">
       <p>
         Wrote {result.written.length === 1 ? "one reading" : `${result.written.length} readings`} to{" "}
-        <code>data/supplement.dict</code>
+        <code>data/supplement.csv</code>
         {result.mode === "join" ? ", as alternates the parser merges into one set" : ""}:{" "}
         {result.written.map((phonemes) => (
           <code key={phonemes.join(" ")}>{phonemes.join(" ")}</code>

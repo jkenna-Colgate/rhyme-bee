@@ -1,7 +1,7 @@
 /**
  * Corrects a reading from the Editor's Pass. A body with no reading asks an
  * agent to propose one and writes nothing; a body naming a reading and a mode
- * approves it, writes `data/supplement.dict`, rebuilds and rechecks the days its
+ * approves it, writes `data/supplement.csv`, rebuilds and rechecks the days its
  * keys reach. The proposal is not held between the two requests: an approval
  * names its phonemes and they are validated as though nothing had proposed them.
  */
@@ -36,7 +36,7 @@ export interface EditorCorrectionDeps {
   openIndex: () => RhymeIndex;
   rebuild: () => Promise<RebuildResult>;
   author?: AgentAuthor;
-  /** Where an approved reading lands. `data/supplement.dict` when unsaid. */
+  /** Where an approved reading lands. `data/supplement.csv` when unsaid. */
   supplementPath?: string;
 }
 
@@ -69,7 +69,6 @@ export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
       const result = await applyCorrection(
         {
           word: asked.word,
-          target: asked.rhymeKey,
           phonemes: asked.phonemes,
           mode: asked.mode,
         },

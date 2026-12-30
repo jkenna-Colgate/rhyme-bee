@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Derivation, IndexDataSource } from "../../src/derivation.ts";
 import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
+import { parseSupplement, type SupplementRow } from "../../src/supplement.ts";
 import type { EvidenceContext, WordEvidence } from "../../src/supplementEvidence.ts";
 import type { AddTarget } from "../../web/src/editor/addOutcome.ts";
 import { parseSchedule } from "../../src/schedule.ts";
@@ -174,7 +175,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-"));
-    supplementPath = join(dir, "supplement.dict");
+    supplementPath = join(dir, "supplement.csv");
     deferredPath = join(dir, "deferred-readings.jsonl");
     // `add` given no paths writes to the repository's own `data/`.
     writeFileSync(supplementPath, "");
@@ -192,24 +193,35 @@ describe("add, over a temp dir with a stubbed agent", () => {
     return readFileSync(path, "utf8").split("\n").filter(Boolean);
   }
 
-  it("appends an accepted word's reading to the supplement", async () => {
+  function rows(): SupplementRow[] {
+    return parseSupplement(readFileSync(supplementPath, "utf8"));
+  }
+
+  const GLEEB: SupplementRow = {
+    word: "gleeb",
+    readings: [["G", "L", "EY1", "T"]],
+    date: "2026-12-29",
+    by: "maintainer",
+    note: "Editor's Pass add (#134)",
+  };
+
+  it("appends an accepted word's reading to the supplement, dated, as the maintainer's", async () => {
     const outcome = await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
       deferredPath,
       context: pinned,
+      today: () => "2026-12-29",
     });
 
     expect(outcome.words).toEqual([
       { outcome: "written", word: "gleeb", phonemes: ["G", "L", "EY1", "T"], composed: null },
     ]);
-    expect(lines(supplementPath).at(-1)).toBe("gleeb G L EY1 T");
+    expect(rows()).toEqual([GLEEB]);
     expect(existsSync(deferredPath)).toBe(false);
   });
 
-  // `applySupplement` strips only lines that start with `#`, so a note after the reading would be read as
-  // phonemes.
-  it("records that a player Appealed a word, above the reading it wrote", async () => {
+  it("records that a player Appealed a word, in the note on the reading it wrote", async () => {
     await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
       supplementPath,
@@ -218,22 +230,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       appealed: ["gleeb"],
     });
 
-    const written = lines(supplementPath);
-    expect(written.at(-1)).toBe("gleeb G L EY1 T");
-    expect(written.at(-2)).toBe(
-      "# gleeb: a player Appealed this word — raised from the Candidate Queue (test).",
-    );
-  });
-
-  it("leaves a word the editor typed with no comment of its own", async () => {
-    await add(["gleeb"], AIM, {
-      author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
-      context: pinned,
-    });
-
-    expect(readFileSync(supplementPath, "utf8")).not.toContain("Appealed");
+    expect(rows().map((r) => r.note)).toEqual(["Editor's Pass add, a player Appealed it (test)"]);
   });
 
   it("notes only the words a player asked for in a mixed batch", async () => {
@@ -245,10 +242,9 @@ describe("add, over a temp dir with a stubbed agent", () => {
       appealed: ["zorp"],
     });
 
-    expect(lines(supplementPath).slice(-3)).toEqual([
-      "gleeb G L EY1 T",
-      "# zorp: a player Appealed this word — raised from the Candidate Queue (test).",
-      "zorp Z EY1 T",
+    expect(rows().map((r) => [r.word, r.note])).toEqual([
+      ["gleeb", "Editor's Pass add (#134)"],
+      ["zorp", "Editor's Pass add, a player Appealed it (test)"],
     ]);
   });
 
@@ -261,10 +257,10 @@ describe("add, over a temp dir with a stubbed agent", () => {
       appealed: ["  Gleeb "],
     });
 
-    expect(lines(supplementPath).at(-2)).toContain("a player Appealed this word");
+    expect(rows()[0]!.note).toContain("a player Appealed it");
   });
 
-  it("writes no comment for an Appealed word that never reached a reading", async () => {
+  it("writes no row for an Appealed word that never reached a reading", async () => {
     await add(["zorp"], AIM, {
       author: authoring({}),
       supplementPath,
@@ -326,9 +322,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       ["gleeb", "written"],
       ["zorp", "deferred"],
     ]);
-    const supplement = readFileSync(supplementPath, "utf8");
-    expect(supplement).toContain("gleeb G L EY1 T");
-    expect(supplement).not.toContain("zorp");
+    expect(rows().map((r) => r.word)).toEqual(["gleeb"]);
     const deferred = readFileSync(deferredPath, "utf8");
     expect(deferred).toContain('"word":"zorp"');
     expect(deferred).not.toContain("gleeb");

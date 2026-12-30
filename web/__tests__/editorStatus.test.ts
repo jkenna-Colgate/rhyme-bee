@@ -18,7 +18,7 @@ describe("the files the pass is accountable for", () => {
       "data/tier-overrides.csv",
       "data/demotions.txt",
       "data/declines.txt",
-      "data/supplement.dict",
+      "data/supplement.csv",
       "data/deferred-readings.jsonl",
     ]);
   });
@@ -98,19 +98,19 @@ describe("reading what git said", () => {
 });
 
 describe("what each written file's state is", () => {
-  const present = new Set(["data/demotions.txt", "data/supplement.dict"]);
+  const present = new Set(["data/demotions.txt", "data/supplement.csv"]);
   const stateOf = (statuses: ReturnType<typeof writtenStatus>, path: string) =>
     statuses.find((file) => file.path === path)?.state;
 
   it("answers a file git named as uncommitted, whatever the code", () => {
     const codes = new Map([
       ["data/demotions.txt", " M"],
-      ["data/supplement.dict", "A "],
+      ["data/supplement.csv", "A "],
     ]);
     const statuses = writtenStatus(codes, present);
 
     expect(stateOf(statuses, "data/demotions.txt")).toBe("uncommitted");
-    expect(stateOf(statuses, "data/supplement.dict")).toBe("uncommitted");
+    expect(stateOf(statuses, "data/supplement.csv")).toBe("uncommitted");
   });
 
   it("answers clean for a file that exists and that git said nothing about", () => {

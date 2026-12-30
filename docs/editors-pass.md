@@ -46,7 +46,7 @@ word, not whether they would know it
 
 A word that does not rhyme has no button. `npx tsx scripts/lookup.ts <word>`
 prints its readings and where they came from, and the fix is a hand edit, usually
-in `data/supplement.dict`.
+in `data/supplement.csv`.
 
 ## 3. Compare a rhyme list
 
@@ -72,7 +72,7 @@ game reads. The rest are asked of an agent on your Claude subscription, one at a
 time and up to a minute each, and it is safe to leave that running. Each word comes
 back as one of:
 
-- **written**: the reading is in `data/supplement.dict`, for every day.
+- **written**: the reading is in `data/supplement.csv`, for every day.
 - **deferred**: the agent did not answer, or its reading misses the Rhyme Key. If
   that reading is how the word is really said, approve it there: the player is then
   told the word does not rhyme, not that it is not a word.

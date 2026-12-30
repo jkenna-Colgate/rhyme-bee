@@ -1,7 +1,7 @@
 /**
  * The add half of the Editor's Pass: compose a reading for a missing word from a
  * compound split, hand what it cannot resolve to an agent, hold both to
- * `verifyReading` (ADR-0014), append what passes to `data/supplement.dict` and
+ * `verifyReading` (ADR-0014), append what passes to `data/supplement.csv` and
  * what fails to the deferred queue. Reads the pinned sources, never the built index.
  *
  * Writes `data/` and spawns `claude -p`. The writes stay in `add` rather than in
@@ -14,15 +14,14 @@ import { resolve } from "node:path";
 import { normaliseWord, parseCmudict } from "../src/cmudict.ts";
 import type { Pronunciation } from "../src/phonology.ts";
 import { parseWordList } from "../src/pipeline.ts";
-import { scheduledDayFor, type Schedule } from "../src/schedule.ts";
-import { applySupplement } from "../src/supplement.ts";
+import { localCalendarDate, scheduledDayFor, type Schedule } from "../src/schedule.ts";
+import { applySupplement, type SupplementRow } from "../src/supplement.ts";
 import {
   evidenceContextFrom,
   gatherEvidence,
   verifyReading,
   type EvidenceContext,
   type WordEvidence,
-  type WordReading,
 } from "../src/supplementEvidence.ts";
 import { DEFERRED_READINGS_PATH } from "../web/deferredFile.ts";
 import { killTree } from "../web/killTree.ts";
@@ -37,6 +36,7 @@ import type {
 import type { DeferredReading } from "./editorDeferred.ts";
 import { parseReading } from "./editorReading.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
+import { appendSupplementRows, SUPPLEMENT_PATH } from "./supplementFile.ts";
 
 /** How an add asks an agent to author a reading: real in `add`, stubbed in tests. */
 export type AgentAuthor = (evidence: WordEvidence) => Promise<Pronunciation | null>;
@@ -97,17 +97,19 @@ export async function resolveAddOutcome(
 export interface AddDeps {
   /** How a word no split resolves gets a reading. `authorWithAgent`, live. */
   author?: AgentAuthor;
-  /** Where accepted readings land. `data/supplement.dict`, live. */
+  /** Where accepted readings land. `data/supplement.csv`, live. */
   supplementPath?: string;
   /** Where misses land. `data/deferred-readings.jsonl`, live. */
   deferredPath?: string;
   /**
-   * Words raised from the Candidate Queue rather than typed. Each gets a comment
-   * above its supplement line saying a player asked for it. Changes no judgement.
+   * Words raised from the Candidate Queue rather than typed. The note on each
+   * one's supplement row says a player asked for it. Changes no judgement.
    */
   appealed?: readonly string[];
   /** Defaults to `pinnedEvidenceContext()`, read afresh because a previous add may have written the supplement. */
   context?: EvidenceContext;
+  /** The editor's calendar date, which each row carries. */
+  today?: () => string;
 }
 
 /** Judges the words, writes what reached a reading and what was deferred, and returns the outcome. */
@@ -117,37 +119,26 @@ export async function add(
   deps: AddDeps = {},
 ): Promise<AddOutcome> {
   const outcome = await resolveAddOutcome(words, aim, deps.context ?? pinnedEvidenceContext(), deps.author);
-  appendToSupplement(
-    writtenReadings(outcome, deps.appealed ?? []),
-    deps.supplementPath ?? resolve(repoRoot, "data", SUPPLEMENT),
-  );
+  const date = (deps.today ?? localCalendarDate)();
+  appendSupplementRows(deps.supplementPath ?? SUPPLEMENT_PATH, addedRows(outcome, deps.appealed ?? [], date));
   appendToDeferredQueue(deferredReadings(outcome), deps.deferredPath ?? DEFERRED_READINGS_PATH);
   return outcome;
 }
 
-/** One accepted reading, and the comment above it (`null` for an editor's own add). */
-interface SupplementEntry {
-  reading: WordReading;
-  note: string | null;
-}
-
 /** Matched by normalised spelling, which is what `gatherEvidence` reports back on the outcome. */
-function writtenReadings(outcome: AddOutcome, appealed: readonly string[]): SupplementEntry[] {
+function addedRows(outcome: AddOutcome, appealed: readonly string[], date: string): SupplementRow[] {
   const asked = new Set(appealed.map(normaliseWord));
   return outcome.words
     .filter((w): w is WrittenOutcome => w.outcome === "written")
-    .map((w) => ({
-      reading: { word: w.word, phonemes: w.phonemes },
-      note: asked.has(w.word) ? provenanceNote(w.word, outcome.provenance) : null,
+    .map(({ word, phonemes }) => ({
+      word,
+      readings: [phonemes],
+      date,
+      by: "maintainer",
+      note: asked.has(word)
+        ? `Editor's Pass add, a player Appealed it (${outcome.provenance})`
+        : "Editor's Pass add (#134)",
     }));
-}
-
-/**
- * A whole line rather than a trailing gloss: the supplement's parser strips only
- * lines that start with `#`, and would read a trailing comment as phonemes.
- */
-function provenanceNote(word: string, provenance: string): string {
-  return `# ${word}: a player Appealed this word — raised from the Candidate Queue (${provenance}).`;
 }
 
 function deferredReadings(outcome: AddOutcome): DeferredReading[] {
@@ -176,7 +167,7 @@ export function pinnedEvidenceContext(): EvidenceContext {
   const pronunciations = parseCmudict(read("cmudict.dict"));
   const words = parseWordList(read("words.txt"));
   const names = parseWordList(read("names.txt"));
-  applySupplement(read(SUPPLEMENT), { pronunciations, words, names });
+  applySupplement(readFileSync(SUPPLEMENT_PATH, "utf8"), { pronunciations, words, names });
   return evidenceContextFrom({ pronunciations, words, names });
 }
 
@@ -244,29 +235,6 @@ function correctionContext({ direct, target }: WordEvidence): string[] {
 
 /** One word answers in seconds; erring long, because too short defers a word the agent would have authored. */
 const AGENT_TIMEOUT_MS = 60_000;
-
-const SUPPLEMENT = "supplement.dict";
-
-/**
- * Written once. An editor's add carries no per-entry comment, because its reason
- * is constant (ADR-0014); a word a player asked for gets one, because that is not.
- */
-const EDITOR_SECTION =
-  "# --- Adds by the Editor's Pass: composed from a compound split and verified\n" +
-  "# against the day's Rhyme Key before being written here (ADR-0014). ---";
-
-function appendToSupplement(entries: SupplementEntry[], path: string): void {
-  if (entries.length === 0) return;
-  const existing = readFileSync(path, "utf8");
-  const section = existing.includes(EDITOR_SECTION) ? "" : `\n${EDITOR_SECTION}\n`;
-  const lines = entries
-    .map(({ reading, note }) => {
-      const entry = `${reading.word} ${reading.phonemes.join(" ")}`;
-      return note === null ? entry : `${note}\n${entry}`;
-    })
-    .join("\n");
-  appendFileSync(path, `${section}${lines}\n`);
-}
 
 /**
  * Append-only: nothing reads this file and then shortens it. It is what makes

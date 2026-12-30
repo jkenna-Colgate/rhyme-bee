@@ -19,7 +19,7 @@
 # when listed here: a Demotion is the editor's ruling and a line is the Judge's.
 #
 # The Editor's Pass confirms a line by the ordinary add (a reading in
-# supplement.dict), after which the build drops it as stale and says so, or
+# supplement.csv), after which the build drops it as stale and says so, or
 # Declines it. A scheduled Seed Word is never listed, and the build reports one
 # that is.
 heirship judge:claude-sonnet-5-5 missing-reading medium IH P

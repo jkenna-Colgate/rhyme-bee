@@ -167,6 +167,11 @@ describe("the reading check", () => {
     expect(readingReachesKey("  g r ey1  t s ", "EY T S")).toBe(true);
   });
 
+  it("fails a reading that reaches the key on a head that is not ARPAbet, which would stop the next build", () => {
+    expect(readingReachesKey("KAH0 M K UW1 M", "UW M")).toBe(false);
+    expect(readingReachesKey("AH B S UW1 M", "UW M")).toBe(false);
+  });
+
   it("fails a reading with a stray symbol rather than throw", () => {
     expect(readingReachesKey("G R EY1 T S.", "EY T S")).toBe(false);
   });

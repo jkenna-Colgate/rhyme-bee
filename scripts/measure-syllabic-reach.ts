@@ -56,7 +56,7 @@ const inputs = {
   names: read("names.txt"),
   prevalence: read("prevalence.csv"),
   demotions: readOptional("demotions.txt"),
-  supplement: readOptional("supplement.dict"),
+  supplement: readOptional("supplement.csv"),
   tierOverrides: readOptional("tier-overrides.csv"),
   tierMoves: readOptional("tier-moves.csv"),
   unconfirmedRhymes: readOptional("unconfirmed-rhymes.txt"),

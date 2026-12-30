@@ -18,7 +18,7 @@ player's browser and never crosses the network
 
 Used for pronunciations and stress markers. The bulk dictionary is pinned
 rather than committed, but ARPAbet material plausibly derived from it is
-committed in `data/supplement.dict` and `data/deferred-readings.jsonl`, and
+committed in `data/supplement.csv` and `data/deferred-readings.jsonl`, and
 pronunciations derived from it are compiled into the Rhyme Index served to
 players. The licence is BSD-2-Clause and requires the notice below be retained
 on redistribution in either form.

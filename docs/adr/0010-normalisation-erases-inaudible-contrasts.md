@@ -208,7 +208,7 @@ Promotion put about 19 words closed by a lone `S` into the `dose` family
 `-os` plurals CMUdict writes with `S` where the sound is `Z` (`bimbos`,
 `burritos`), and eight right, because they really end in /s/ (`sucrose`,
 `lactose`, `kudos`); eleven and eight make 19, but that is arithmetic, not a
-record. `data/supplement.dict` corrects the eleven, and two more (`altos`,
+record. `data/supplement.csv` corrects the eleven, and two more (`altos`,
 `centavos`) that reach `OW S` with no promotion at all. A lone `S` is not
 blocked, because it closes genuine syllables that should promote:
 `earpiece`, `mongoose`, `birdhouse`, `invoice`, `biomass`, `sucrose`, `duress`.

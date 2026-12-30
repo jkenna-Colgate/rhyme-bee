@@ -55,7 +55,7 @@ describe("the Rhyme Index input list", () => {
         "/data/names.txt",
         "/data/prevalence.csv",
         "/data/demotions.txt",
-        "/data/supplement.dict",
+        "/data/supplement.csv",
         "/data/tier-overrides.csv",
         "/data/tier-moves.csv",
         "/data/normalisation-exceptions.txt",
@@ -70,8 +70,8 @@ describe("the Rhyme Index input list", () => {
     expect(inputs).toEqual(expect.arrayContaining(read));
   });
 
-  it("can commit the two Tier layers despite the blanket csv ignore", () => {
-    for (const path of ["data/tier-overrides.csv", "data/tier-moves.csv"]) {
+  it("can commit the supplement and the two Tier layers despite the blanket csv ignore", () => {
+    for (const path of ["data/supplement.csv", "data/tier-overrides.csv", "data/tier-moves.csv"]) {
       const ignored = spawnSync("git", ["check-ignore", "-q", path], { cwd: repoRoot });
       expect(ignored.status, path).toBe(1);
     }
@@ -106,11 +106,11 @@ describe("the staleness predicate", () => {
 
   it("reports stale when a data input is newer than the artifact", () => {
     const { root } = repo();
-    touch(resolve(root, "data/supplement.dict"));
+    touch(resolve(root, "data/supplement.csv"));
     expect(indexStaleness(root)).toEqual({
       stale: true,
       reason: "input-newer",
-      input: resolve(root, "data/supplement.dict"),
+      input: resolve(root, "data/supplement.csv"),
     });
   });
 

@@ -167,6 +167,13 @@ export interface TestInputs {
   knownnessThreshold?: number;
 }
 
+/** Supplement text with a row for each word, its readings separated by ` | ` as in the file. */
+export function supplementOf(readings: Record<string, string>): string {
+  return Object.entries(readings)
+    .map(([word, cell]) => `${word},${cell},2026-11-01,maintainer,\n`)
+    .join("");
+}
+
 /** This fixture's slice, with a test's additions folded in. */
 function testSlice(inputs: TestInputs): FixtureSlice {
   const readings = parseCmudict(cmudictText);

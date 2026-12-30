@@ -19,7 +19,7 @@ data/                                         dist-data/            (uncommitted
   prevalence.csv  knownness        (fetched)    derived-report.json   what gained a reading
   sources.json    pinned versions  (committed)
   sources.sha256  pinned bytes     (committed)
-  demotions.txt, supplement.dict, normalisation-exceptions.txt,
+  demotions.txt, supplement.csv, normalisation-exceptions.txt,
   tier-overrides.csv, tier-moves.csv, unconfirmed-rhymes.txt
                   corrections      (committed, see below)
   schedule.json   the Schedule     (committed; the build may repair it)
@@ -71,7 +71,7 @@ out of turn, twice, or not at all.
 | # | Stage | Code | What it asserts |
 |---|---|---|---|
 | 1 | Committed demotions | `src/demotions.ts` | *wordhood*: proper nouns and junk the upstream word list wrongly holds (#90) |
-| 2 | Committed supplement | `src/supplement.ts` | *readings*: hand-authored adds and stress corrections (ADR-0009) |
+| 2 | Committed supplement | `src/supplement.ts` | *readings*: adds and corrections, each replacing what the sources give the word (ADR-0009) |
 | 3 | Coverage derivation | `src/coverage.ts` | *readings*: composed from a known stem, for well-known words CMUdict has none for |
 | 4 | Normalisation | `src/normalise.ts` | the *accent*: contrasts a General American listener cannot hear are erased (ADR-0010) |
 | 4b | Normalisation Exceptions | `src/normalisationExceptions.ts` | *readings*: one appended reading taken off one word (#323, ADR-0011 amended 2026-11-14) |
@@ -146,7 +146,7 @@ and counted as Free Play where it cannot (#256). The check never fails the build
 | `prevalence.csv` | header with `Word`,`Prevalence` | knownness (lemma → score) |
 | `sources.json` | `{ "<name>": "<version/url>" }` | **committed** pinned provenance |
 | `sources.sha256` | `<sha256>  <file>` | **committed** checksums of the four fetched sources; the build refuses bytes that do not match (#272) |
-| `supplement.dict` | CMUdict text, `#` comments | **committed** human adds + stress corrections (ADR-0009) |
+| `supplement.csv` | `word,readings,date,by,note`, `#` comments | **committed** adds and corrections, the maintainer's and the Judge's: one row a word holding all its readings, and the newest row wins (ADR-0009) |
 | `demotions.txt` | `<word> <reason>`, `#` comments | **committed** human wordhood corrections (#90) |
 | `normalisation-exceptions.txt` | `<word> <ARPAbet reading>`, `#` comments | **committed** Normalisation Exceptions: each takes one reading Normalisation appended off one word (#323) |
 | `tier-overrides.csv` | `word,verdict,measured,decided,note`, plus an optional `locked` column, `#` comments | **committed** the editor's Tier verdicts, written by the Editor's Pass; optional to the build (ADR-0015) |
@@ -177,7 +177,7 @@ receive.
 | Wiktionary, via Kaikki's Wiktextract dump | pin in `sources.json` | CC BY-SA 4.0 and GFDL; Batch-time only, never shipped ✅ |
 
 ✅ CMUdict's BSD-2-Clause notice must be retained wherever its material is
-redistributed, which here means the committed ARPAbet in `supplement.dict` and
+redistributed, which here means the committed ARPAbet in `supplement.csv` and
 `deferred-readings.jsonl` as well as the served index. The notice text is
 vendored in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 

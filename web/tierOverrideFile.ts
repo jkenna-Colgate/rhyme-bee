@@ -1,12 +1,11 @@
 /**
  * Reads `data/tier-overrides.csv` and appends one judgement to it;
- * `src/tierOverride.ts` owns the format. A lost trailing newline fuses two rows
- * into one `parseTierOverrides` throws over, leaving every judgement in a file
- * that can never be regenerated unreadable (ADR-0015). So the ending is repaired
- * on write, and the parser stays strict.
+ * `src/tierOverride.ts` owns the format. The file can never be regenerated
+ * (ADR-0015).
  */
 
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { appendCsvRows } from "../scripts/shared/csvFile.ts";
 import {
   TIER_OVERRIDE_HEADER,
   serialiseTierOverride,
@@ -18,19 +17,7 @@ export function readTierOverrideText(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-/** The header first for an empty or whitespace-only file, a newline first for an unterminated one. */
-function appendPrefix(existing: string): string {
-  if (existing.trim() === "") return `${TIER_OVERRIDE_HEADER}\n`;
-  return existing.endsWith("\n") ? "" : "\n";
-}
-
-/**
- * Appends rather than rewrites (ADR-0015), with the prefix in the same
- * `appendFileSync` call as the row. An empty or whitespace-only file is written fresh.
- */
+/** Appends rather than rewrites (ADR-0015). */
 export function appendTierOverride(path: string, row: TierOverrideRow): void {
-  const existing = readTierOverrideText(path);
-  const line = appendPrefix(existing) + serialiseTierOverride(row);
-  if (existing.trim() === "") writeFileSync(path, line);
-  else appendFileSync(path, line);
+  appendCsvRows(path, TIER_OVERRIDE_HEADER, serialiseTierOverride(row));
 }

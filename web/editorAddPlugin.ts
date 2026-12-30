@@ -32,7 +32,7 @@ import { repoRoot } from "../scripts/shared/repoRoot.ts";
  */
 export interface EditorAddDeps {
   schedule: () => Schedule;
-  /** `appealed` reaches only the reading's comment in the supplement; verification never sees it. */
+  /** `appealed` reaches only the note on the word's supplement row; verification never sees it. */
   runAdds: (words: string[], aim: AddTarget, appealed: string[]) => Promise<AddOutcome>;
   rebuild: () => Promise<RebuildResult>;
   openIndex: () => RhymeIndex;

@@ -61,8 +61,8 @@ export type QueueResult = { ok: true; queue: string[] } | { ok: false; error: st
 
 /**
  * Add a typed word to the queue, normalised as the demotion parser and route
- * normalise. A duplicate is refused: it would append the same line to
- * `data/supplement.dict` twice.
+ * normalise. A duplicate is refused: it would ask an agent for the
+ * same reading twice.
  */
 export function queueAdd(queue: readonly string[], typed: string): QueueResult {
   const word = normaliseWord(typed);
@@ -128,13 +128,13 @@ export interface AddSubmitRequest {
   /** The Rhyme Key a Candidate supplied, aimed at directly. Absent for an ordinary add, aimed by its day. */
   rhymeKey?: RhymeKey;
   words: string[];
-  /** Which of `words` came from the Candidate Queue, so their supplement lines say a player asked for them. */
+  /** Which of `words` came from the Candidate Queue, so their supplement rows say a player asked for them. */
   appealed: string[];
 }
 
 /**
  * Whether Submit's rebuild ran. A failure is not the adds': their readings are
- * already in `data/supplement.dict`, and the editor should rebuild, not retype.
+ * already in `data/supplement.csv`, and the editor should rebuild, not retype.
  */
 export type RebuildResult = { ok: true } | { ok: false; error: string };
 

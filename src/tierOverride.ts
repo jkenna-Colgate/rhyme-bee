@@ -7,7 +7,7 @@
 
 import { normaliseWord } from "./cmudict.ts";
 import { knownStem } from "./lemmatise.ts";
-import { splitCsvRow } from "./pipeline.ts";
+import { csvField, splitCsvRow } from "./pipeline.ts";
 import { isRare, type ScoringConfig } from "./scoring.ts";
 import { parseTierMoves } from "./tierMoves.ts";
 import { tierFor, type Tier } from "./verdict.ts";
@@ -405,10 +405,4 @@ const INTENDED: Record<PatchingVerdict, Outcome> = {
 function describe(outcome: Outcome): string {
   if (outcome.tier === "bonus") return "a Bonus Word";
   return outcome.rare ? "an Answer, and rare" : "an ordinary Answer";
-}
-
-/** Quote a field only when it needs it, so the file stays readable in a diff. */
-function csvField(value: string): string {
-  if (!/[",\r\n]/.test(value)) return value;
-  return `"${value.replace(/"/g, '""')}"`;
 }

@@ -7,16 +7,10 @@
 
 import { normaliseWord } from "../src/cmudict.ts";
 import { isRhymeKeyShape } from "../src/declines.ts";
-import type { Pronunciation, RhymeKey } from "../src/phonology.ts";
+import { isPhoneme, type Pronunciation, type RhymeKey } from "../src/phonology.ts";
 import { CORRECTION_MODES, type CorrectionMode } from "./src/editor/correction.ts";
 
 const WORD = /^[a-z]+$/;
-
-/**
- * Checked again on approval because the reading becomes a line of committed
- * data: `parseCmudict` reads whatever follows the head word as phonemes.
- */
-const PHONEME = /^[A-Z]{1,3}[012]?$/;
 
 /** A bound on unbounded input to a committed file; no real reading is near it. */
 const MAX_PHONEMES = 64;
@@ -92,7 +86,7 @@ export function correctionRequest(body: string): CorrectionRequest {
     !Array.isArray(phonemes) ||
     phonemes.length === 0 ||
     phonemes.length > MAX_PHONEMES ||
-    phonemes.some((p) => typeof p !== "string" || !PHONEME.test(p))
+    phonemes.some((p) => typeof p !== "string" || !isPhoneme(p))
   ) {
     return {
       ok: false,

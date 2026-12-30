@@ -7,7 +7,7 @@ _2026-08-11_
 The Candidate Queue becomes a surface inside the Editor's Pass, and the acts an
 editor already performs there become the way Candidates are judged. The offline
 judging pass — a CLI that prints evidence, a decision tree in a doc, and a hand
-edit to `data/supplement.dict` — retires behind it.
+edit to `data/supplement.csv` — retires behind it.
 
 This **reverses two decisions that are written down persuasively enough to be
 re-derived**, which is the whole reason for a record rather than a diff:

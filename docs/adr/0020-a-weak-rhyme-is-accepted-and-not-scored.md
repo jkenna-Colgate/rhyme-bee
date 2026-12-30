@@ -119,7 +119,7 @@ message would be confidently wrong about exactly the words the engine has wrong.
   lists one. `wing` alone has thousands.
 - **Promotion stays possible and is not required.** A Weak Rhyme the maintainer
   or a judge hears as strong becomes an Answer the ordinary way, by a reading in
-  `data/supplement.dict`. The Playability Bar does not depend on it.
+  `data/supplement.csv`. The Playability Bar does not depend on it.
 - **Missing stress marks are still missing readings.** `heretic`, `limerick` and
   `maverick` against `lunatic` and `bailiwick` are data errors and count against
   Trust like any other; a Weak Rhyme verdict softens them and does not fix them.

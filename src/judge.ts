@@ -9,7 +9,7 @@
  */
 
 import { applyNormalisation, NORMALISATION_NAMES } from "./normalise.ts";
-import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
+import { isPhoneme, rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 import { schwaTwinOf } from "./schwaTwins.ts";
 
 // ---- the rhyme prompt -------------------------------------------------------
@@ -252,12 +252,10 @@ export function agreementOver(comparisons: readonly { confidence: Confidence; ag
 
 // ---- the reading check ---------------------------------------------------------
 
-const PHONEME = /^[A-Z]{1,2}[012]?$/;
-
 /** A reading's phonemes, or null when it is not ARPAbet. */
 export function phonemesOf(reading: string | null): Pronunciation | null {
   const parts = (reading ?? "").trim().toUpperCase().split(/\s+/).filter(Boolean);
-  return parts.length && parts.every((p) => PHONEME.test(p)) ? parts : null;
+  return parts.length && parts.every(isPhoneme) ? parts : null;
 }
 
 /** True if any of these readings, as the index holds them, has the key, directly or by its Schwa Twin. */

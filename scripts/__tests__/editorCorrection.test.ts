@@ -6,12 +6,12 @@ import { Derivation, IndexDataSource } from "../../src/derivation.ts";
 import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
 import { respell } from "../../src/respelling.ts";
 import type { PuzzleFacts, Schedule } from "../../src/schedule.ts";
+import { parseSupplement, supplementReadings } from "../../src/supplement.ts";
 import type { EvidenceContext, WordEvidence } from "../../src/supplementEvidence.ts";
-import { makeTestIndex } from "../../src/__fixtures__/index.ts";
+import { makeTestIndex, supplementOf } from "../../src/__fixtures__/index.ts";
 import type { ScheduledDayReadout } from "../editorDay.ts";
 import {
   applyCorrection,
-  correctionLines,
   daysOnKeys,
   movementOf,
   proposeCorrection,
@@ -146,52 +146,15 @@ describe("what replace and join write", () => {
   it("writes a join's reading once when the engine already holds it", () => {
     expect(readingsToWrite(current, ["G", "EY1", "T"], "join")).toEqual([["G", "EY1", "T"]]);
   });
-
-  it("spells a join as alternate-pronunciation entries and nothing new", () => {
-    const text = correctionLines({
-      word: "gate",
-      mode: "join",
-      target: "AE T",
-      readings: [
-        ["G", "EY1", "T"],
-        ["G", "AE1", "T"],
-      ],
-    });
-    const entries = text.split("\n").filter((line) => !line.startsWith("#"));
-    expect(entries).toEqual(["gate G EY1 T", "gate(2) G AE1 T"]);
-  });
-
-  it("spells a replace as the one entry the supplement has always written", () => {
-    const text = correctionLines({
-      word: "gate",
-      mode: "replace",
-      target: "AE T",
-      readings: [["G", "AE1", "T"]],
-    });
-    expect(text.split("\n").filter((line) => !line.startsWith("#"))).toEqual(["gate G AE1 T"]);
-  });
 });
 
 describe("a word corrected by join, through a real build", () => {
   const joined = makeTestIndex({
-    supplement: correctionLines({
-      word: "gate",
-      mode: "join",
-      target: "AE T",
-      readings: [
-        ["G", "EY1", "T"],
-        ["G", "AE1", "T"],
-      ],
-    }),
+    supplement: supplementOf({ gate: "G EY1 T | G AE1 T" }),
   });
 
   const replaced = makeTestIndex({
-    supplement: correctionLines({
-      word: "gate",
-      mode: "replace",
-      target: "AE T",
-      readings: [["G", "AE1", "T"]],
-    }),
+    supplement: supplementOf({ gate: "G AE1 T" }),
   });
 
   function membersOf(index: ReturnType<typeof makeTestIndex>, seed: string): string[] {
@@ -223,15 +186,7 @@ describe("a replace that keeps several readings, through a real build (#292)", (
   ];
   const kept = makeTestIndex({
     pronunciations: [["environmental", upstream]],
-    supplement: correctionLines({
-      word: "environmental",
-      mode: "replace",
-      target: "EH N AH L",
-      readings: [
-        ["IH0", "N", "V", "AY2", "R", "AH0", "N", "M", "EH1", "N", "T", "AH0", "L"],
-        ["EH0", "N", "V", "AY2", "R", "AH0", "N", "M", "EH1", "N", "T", "AH0", "L"],
-      ],
-    }),
+    supplement: supplementOf({ environmental: "IH0 N V AY2 R AH0 N M EH1 N T AH0 L | EH0 N V AY2 R AH0 N M EH1 N T AH0 L" }),
   });
 
   it("holds exactly the readings kept, and what Normalisation appends to them", () => {
@@ -336,9 +291,9 @@ describe("applyCorrection", () => {
   let supplementPath: string;
 
   beforeEach(() => {
-    // A correction given no `supplementPath` is written to the repository's own `data/supplement.dict`.
+    // A correction given no `supplementPath` is written to the repository's own `data/supplement.csv`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
-    supplementPath = join(dir, "supplement.dict");
+    supplementPath = join(dir, "supplement.csv");
     writeFileSync(supplementPath, "# a committed supplement\n");
   });
 
@@ -374,31 +329,23 @@ describe("applyCorrection", () => {
 
   const joinAsk = {
     word: "gate",
-    target: hatKey,
     phonemes: ["G", "AE1", "T"] as Pronunciation,
     mode: "join" as const,
   };
 
-  it("writes the correction to the supplement, comment and alternates included", async () => {
-    await applyCorrection(joinAsk, deps(correctionLines({
+  it("writes a join as one row holding both readings, dated, as the maintainer's", async () => {
+    await applyCorrection(joinAsk, deps(supplementOf({ gate: "G EY1 T | G AE1 T" })));
+    expect(parseSupplement(readFileSync(supplementPath, "utf8"))).toEqual([{
       word: "gate",
-      mode: "join",
-      target: hatKey,
       readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
-    })));
-    const written = readFileSync(supplementPath, "utf8");
-    expect(written).toContain("gate G EY1 T");
-    expect(written).toContain("gate(2) G AE1 T");
-    expect(written).toContain("joins the engine's reading as an alternate");
+      date: "2026-08-31",
+      by: "maintainer",
+      note: "Editor's Pass correction (#180)",
+    }]);
   });
 
   it("rechecks the union of the word's keys before and after", async () => {
-    const result = await applyCorrection(joinAsk, deps(correctionLines({
-      word: "gate",
-      mode: "join",
-      target: hatKey,
-      readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
-    })));
+    const result = await applyCorrection(joinAsk, deps(supplementOf({ gate: "G EY1 T | G AE1 T" })));
     expect(result.keysBefore).toEqual([ateKey]);
     expect(result.keysAfter).toEqual([ateKey, hatKey]);
     expect(result.rechecked).toEqual([ateKey, hatKey]);
@@ -407,12 +354,7 @@ describe("applyCorrection", () => {
   });
 
   it("reports which day moved and which did not", async () => {
-    const result = await applyCorrection(joinAsk, deps(correctionLines({
-      word: "gate",
-      mode: "join",
-      target: hatKey,
-      readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
-    })));
+    const result = await applyCorrection(joinAsk, deps(supplementOf({ gate: "G EY1 T | G AE1 T" })));
     const moved = result.days.find((day) => day.date === "2026-09-02")!;
     const unmoved = result.days.find((day) => day.date === "2026-09-01")!;
     expect(moved).toMatchObject({ seed: "hat", heldBefore: false, heldAfter: true, moved: true });
@@ -422,23 +364,18 @@ describe("applyCorrection", () => {
   it("writes one reading for a replace, and reports the key it moved to", async () => {
     const result = await applyCorrection(
       { ...joinAsk, mode: "replace" },
-      deps(correctionLines({
-        word: "gate",
-        mode: "replace",
-        target: hatKey,
-        readings: [["G", "AE1", "T"]],
-      })),
+      deps(supplementOf({ gate: "G AE1 T" })),
     );
     expect(result.written).toEqual([["G", "AE1", "T"]]);
     expect(result.keysBefore).toEqual([ateKey]);
     expect(result.keysAfter).toEqual([hatKey]);
-    expect(readFileSync(supplementPath, "utf8")).not.toContain("gate(2)");
+    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gate")).toEqual([["G", "AE1", "T"]]);
   });
 
   it("writes an honest reading for a word the engine reads not at all", async () => {
     let rebuilt = false;
     const result = await applyCorrection(
-      { word: "gleeb", target: ateKey, phonemes: ["G", "L", "IY1", "B"], mode: "replace" },
+      { word: "gleeb", phonemes: ["G", "L", "IY1", "B"], mode: "replace" },
       {
         context: () => context({}),
         schedule: () => schedule,
@@ -455,18 +392,13 @@ describe("applyCorrection", () => {
     expect(result.written).toEqual([["G", "L", "IY1", "B"]]);
     expect(result.keysBefore).toEqual([]);
     expect(result.keysAfter).toEqual(["IY B"]);
-    expect(readFileSync(supplementPath, "utf8")).toContain("gleeb G L IY1 B");
+    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gleeb")).toEqual([["G", "L", "IY1", "B"]]);
     // No scheduled day is on `IY B`.
     expect(result.days).toEqual([]);
   });
 
   it("runs the Seed Word test when it gives a scheduled Seed Word a reading", async () => {
-    const lines = correctionLines({
-      word: "gate",
-      mode: "join",
-      target: hatKey,
-      readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
-    });
+    const lines = supplementOf({ gate: "G EY1 T | G AE1 T" });
     const gateDay = scheduleOf([{ date: "2026-09-04", seed: "gate", rhymeKey: ateKey }]);
     const result = await applyCorrection(joinAsk, { ...deps(lines), schedule: () => gateDay });
     // Joined, `gate` is heard two ways: on AE T it rhymes with `hat`, which EY T does not.
@@ -490,26 +422,12 @@ describe("applyCorrection", () => {
     expect(result.seedWords).toBeNull();
   });
 
-  it("names where the correction was approved in the supplement's comment", async () => {
-    await applyCorrection({ ...joinAsk, mode: "replace" }, { ...deps(""), source: "batch" });
-    const written = readFileSync(supplementPath, "utf8");
-    expect(written).toContain("correction approved on a Batch's No False Accepts ruling list");
-    expect(written).not.toContain("approved in the Editor's Pass");
-  });
-
-  it("names a rhyme the Judge left undecided, confirmed in a Batch's sitting, as its own approval", async () => {
-    await applyCorrection(joinAsk, { ...deps(""), source: "batch-undecided" });
-    const written = readFileSync(supplementPath, "utf8");
-    expect(written).toContain("correction approved on a Batch's ruling list, confirming a rhyme the Judge left undecided (#293)");
-    expect(written).not.toContain("No False Accepts");
-  });
-
-  it("repairs a supplement whose last newline was trimmed rather than fusing onto it", async () => {
-    writeFileSync(supplementPath, "# a hand edit that lost its newline\nhat HH AE1 T");
-    await applyCorrection(joinAsk, deps(""));
-    const lines = readFileSync(supplementPath, "utf8").split("\n");
-    expect(lines).toContain("hat HH AE1 T");
-    expect(lines).toContain("gate G EY1 T");
+  it.each([
+    ["batch", "Batch ruling (#268)"],
+    ["batch-undecided", "Batch ruling, a rhyme the Judge left undecided (#293)"],
+  ] as const)("notes a correction approved in a %s sitting as such", async (source, note) => {
+    await applyCorrection(joinAsk, { ...deps(""), source });
+    expect(parseSupplement(readFileSync(supplementPath, "utf8"))[0]!.note).toBe(note);
   });
 });
 
@@ -569,9 +487,9 @@ describe("writeCorrection", () => {
   let supplementPath: string;
 
   beforeEach(() => {
-    // A correction given no `supplementPath` is written to the repository's own `data/supplement.dict`.
+    // A correction given no `supplementPath` is written to the repository's own `data/supplement.csv`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
-    supplementPath = join(dir, "supplement.dict");
+    supplementPath = join(dir, "supplement.csv");
     writeFileSync(supplementPath, "# a committed supplement\n");
   });
 
@@ -582,14 +500,19 @@ describe("writeCorrection", () => {
   const deps = () => ({
     context: () => context({ pronunciations: [["gate", [["G", "EY1", "T"]]]], words: ["gate"] }),
     supplementPath,
+    today: () => "2026-12-29",
     source: "batch" as const,
   });
 
-  it("has the line in the supplement when it returns, and says what it wrote", () => {
-    const result = writeCorrection({ word: "Gate", target: "AE T", phonemes: ["G", "AE1", "T"], mode: "join" }, deps());
-    const written = readFileSync(supplementPath, "utf8");
-    expect(written).toContain("gate G EY1 T\ngate(2) G AE1 T\n");
-    expect(written).toContain("correction approved on a Batch's No False Accepts ruling list");
+  it("has the row in the supplement when it returns, and says what it wrote", () => {
+    const result = writeCorrection({ word: "Gate", phonemes: ["G", "AE1", "T"], mode: "join" }, deps());
+    expect(parseSupplement(readFileSync(supplementPath, "utf8"))).toEqual([{
+      word: "gate",
+      readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
+      date: "2026-12-29",
+      by: "maintainer",
+      note: "Batch ruling (#268)",
+    }]);
     expect(result).toEqual({
       word: "gate",
       mode: "join",
@@ -601,10 +524,10 @@ describe("writeCorrection", () => {
 
   it("writes a replace that keeps readings as those kept, then the proposal", () => {
     const result = writeCorrection(
-      { word: "gate", target: "AE T", phonemes: ["G", "AE1", "T"], kept: [["G", "EH1", "T"]], mode: "replace" },
+      { word: "gate", phonemes: ["G", "AE1", "T"], kept: [["G", "EH1", "T"]], mode: "replace" },
       deps(),
     );
     expect(result.written).toEqual([["G", "EH1", "T"], ["G", "AE1", "T"]]);
-    expect(readFileSync(supplementPath, "utf8")).toContain("gate G EH1 T\ngate(2) G AE1 T\n");
+    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gate")).toEqual([["G", "EH1", "T"], ["G", "AE1", "T"]]);
   });
 });

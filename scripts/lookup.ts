@@ -5,11 +5,11 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseCmudict } from "../src/cmudict.ts";
 import { parseDemotions } from "../src/demotions.ts";
 import { parseWordList } from "../src/pipeline.ts";
 import type { DerivedWord } from "../src/coverage.ts";
 import { loadRhymeIndex } from "../src/loader.ts";
+import { supplementReadings } from "../src/supplement.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import {
   formatFamilyLookup,
@@ -22,6 +22,7 @@ import {
   type LookupArgs,
 } from "./indexLookup.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
+import { SUPPLEMENT_PATH } from "./supplementFile.ts";
 
 let args: LookupArgs;
 try {
@@ -48,15 +49,11 @@ if (args.kind === "key") {
 
 function loadProvenance(): BuildProvenance {
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
-  const supplement = read(resolve(repoRoot, "data", "supplement.dict"))
-    .split(/\r?\n/)
-    .filter((line) => !line.trim().startsWith("#"))
-    .join("\n");
   const derivedReport = read(resolve(distData, "derived-report.json"));
   const derived: DerivedWord[] = derivedReport === "" ? [] : JSON.parse(derivedReport);
   return {
     wordList: parseWordList(read(resolve(repoRoot, "data", "words.txt"))),
-    supplemented: new Set(parseCmudict(supplement).keys()),
+    supplemented: new Set(supplementReadings(read(SUPPLEMENT_PATH)).keys()),
     derived: new Map(derived.map(({ word, stem, rule }) => [word, { stem, rule }])),
     demotions: new Map(
       parseDemotions(read(resolve(repoRoot, "data", "demotions.txt"))).map(({ word, reason }) => [word, reason]),

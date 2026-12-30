@@ -10,7 +10,7 @@ ever had a stated endpoint, and that is the defect this ADR fixes.
 
 **As of 2026-07-30 the rule set is frozen at three normalisation rules and thirty
 affix rules.** No further rule is proposed, designed or landed. A pronunciation
-that comes out wrong is corrected in `data/supplement.dict`, a name that reaches
+that comes out wrong is corrected in `data/supplement.csv`, a name that reaches
 the word list in `data/names.txt`, a non-word in `data/words.txt`.
 
 The Rhyme rule is unchanged, again. ADR-0001 has never been amended by any of
@@ -44,7 +44,7 @@ Coverage derivation is thirty rules, the largest being `suffix:ly` (1,646),
 `suffix:ness` (1,400), `suffix:er` (1,118) and `prefix:un` (882), the smallest
 `suffix:est` (3). So roughly **fourteen thousand nine hundred word-level effects
 from thirty-three rules — about 450 words per rule — against the thirty-five
-hand-written entries in `data/supplement.dict`.**
+hand-written entries in `data/supplement.csv`.**
 
 Reproduce by building the index three times with `applyCoverage` and
 `applyNormalisation` ablated, and diffing `rhymeKeyOf` over each word's readings.
@@ -117,7 +117,7 @@ evidence that the tail is empty, and this ADR does not claim it is.
   and applies to every Puzzle that word ever appears in; an overlay is dead the
   day its Puzzle ships. Global-only is what makes the maintainer's nightly
   workload decay instead of recur.
-- **The correction sites are three, and they are named**: `data/supplement.dict`
+- **The correction sites are three, and they are named**: `data/supplement.csv`
   (readings and stress), `data/names.txt` (proper nouns reaching the word list),
   `data/words.txt` (junk with wordhood). A header in the supplement points at
   this ADR, because that file is where the temptation will actually be felt.
@@ -223,7 +223,7 @@ rate.
   source reading ("sky-r") that already scores for `expire` today. Off the
   schedule the rule joins `lawyer` and `destroyer` to `noir` and `boudoir`,
   which the source writes with "oy". The three readings are corrected in
-  `data/supplement.dict`. The families off the schedule were read only in part.
+  `data/supplement.csv`. The families off the schedule were read only in part.
 - **Guardrails.** The nine committed pairs still refuse, and so do `fire` /
   `far`, `fire` / `fur`, `player` / `hair` and `lower` / `lore`.
 
@@ -252,8 +252,8 @@ understate any class whose rejection looks deliberate. The clause stands for
 every further rule, and so does the discipline that made these two admissible:
 reach measured, error rate stated, guardrails intact.
 
-The header in `data/supplement.dict` that says "three normalisation rules" is
-corrected when the rules are built.
+The supplement's header, which says "three normalisation rules", is corrected
+when the rules are built.
 
 ## Amendment, 2026-10-14: the Judge writes readings with nobody reviewing them
 
@@ -456,7 +456,7 @@ General American listener and the guardrail set survives.
   for the contrasts next to the merge: `here` / `hair`, `fear` / `fair`,
   `fair` / `fur`, `poor` / `purr`, `tour` / `tar`.
 - **Readings it exposes.** Joining "oo" + `r` to `cure` would score three
-  wrong readings, corrected in `data/supplement.dict` rather than kept out of
+  wrong readings, corrected in `data/supplement.csv` rather than kept out of
   the rule: `voyeur` and `raconteur` end in "er", and `doer` is two
   syllables. `grandeur` stays: "GRAN-joor" rhymes with `cure`.
 
@@ -528,7 +528,7 @@ hundred words, a correction beats another rule's reach. Built, it took 71
 words off a family on 19 keys: 36 `-ual` words leaving `cool` (33 of its
 Answers; it keeps 56, in band), #86's shapes and their `-woman` kin (23),
 and 12 others. Four of those were real rhymes and are corrected in
-`data/supplement.dict` with the light stress they carry (`subsection`,
+`data/supplement.csv` with the light stress they carry (`subsection`,
 `rectangle`, `bifocal`, `orgasm`); `coarticulation` is left out of the
 `-ation` family. No other scheduled day changes. The `-ual` words are now Weak
 Rhymes for `cool`: accepted, with no Points.
@@ -538,7 +538,7 @@ verdict. An "oo" before "-al" rhymes on `UW L` only when it carries the word's
 main stress (`dual`, `cruel`, `accrual`, `renewal`, `fuel`), and otherwise it
 does not. CMUdict marks a few with secondary stress, so they still scored for
 `cool` after the rule change (`spiritual`, `contextual`, `textual`,
-`unusual`). `data/supplement.dict` now writes their "oo" unstressed, and the
+`unusual`). `data/supplement.csv` now writes their "oo" unstressed, and the
 same for `actually`, `unusually`, `homosexuals` and `spirituals`. `cool` keeps
 52 Answers.
 
@@ -557,7 +557,7 @@ before anything is decided.
 **Readings with the t dropped.** CMUdict holds `gentle`, `dental` and
 `environmental` with their t dropped, and those readings put about 20 `-ental`
 words in the `kennel` family. The maintainer ruled that they do not rhyme with
-`kennel`. They are removed word by word in `data/supplement.dict`, which is
+`kennel`. They are removed word by word in `data/supplement.csv`, which is
 where this ADR says a wrong reading is corrected. Whether every t-dropped
 reading should go (`twenty`, `winter`) is measured separately.
 

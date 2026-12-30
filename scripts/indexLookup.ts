@@ -103,7 +103,7 @@ function showSource(source: ReadingSource): string {
     case "cmudict":
       return "CMUdict";
     case "supplement":
-      return "data/supplement.dict";
+      return "data/supplement.csv";
     case "derived":
       return `derived from ${source.stem} (${source.rule})`;
     case "normalisation":

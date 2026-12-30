@@ -43,7 +43,7 @@ export function EditorApp() {
   // Not day-scoped: a correction changes the word on every day.
   const corrector = useCorrector();
   // The panel gets the whole adder so both Submit buttons read one `inFlight`:
-  // two batches at once would race over `data/supplement.dict`. The demotion
+  // two batches at once would race over `data/supplement.csv`. The demotion
   // list goes in because the evidence route applies no demotions.
   const demoted = useMemo(() => demotedWords(demoter.state?.standing ?? []), [demoter.state]);
   const paste = usePastedList(readout, adder.result, demoted);

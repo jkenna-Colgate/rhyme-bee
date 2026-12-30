@@ -71,7 +71,7 @@ export function AddQueueView({
 
       <p className="editor-add-note">
         Words queue here and cost nothing until you submit. Submit gives each queued word a reading,
-        writes what it can to <code>data/supplement.dict</code>, rebuilds the Rhyme Index and
+        writes what it can to <code>data/supplement.csv</code>, rebuilds the Rhyme Index and
         re-reads this day from the artifact that rebuild produced. A word that is a name is refused,
         and one that already reads correctly is left alone. It writes no Tier verdict and no
         demotion — those are on disk already, made when you clicked them, and an empty queue submits
@@ -236,7 +236,7 @@ function Submitted({
       ) : (
         <p>
           <strong>{written}</strong> {written === 1 ? "reading" : "readings"} written to{" "}
-          <code>data/supplement.dict</code>, <strong>{deferred}</strong>{" "}
+          <code>data/supplement.csv</code>, <strong>{deferred}</strong>{" "}
           {deferred === 1 ? "word" : "words"} deferred.
         </p>
       )}

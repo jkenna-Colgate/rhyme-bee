@@ -27,7 +27,7 @@ import {
   type WordFacts,
   type WordhoodRuling,
 } from "../src/judge.ts";
-import { land, parseRulingRecords, serialiseRulingRecord, supplementAppend, type JudgeRulingRecord, type Landings } from "../src/judgeLanding.ts";
+import { land, parseRulingRecords, serialiseRulingRecord, type JudgeRulingRecord, type Landings } from "../src/judgeLanding.ts";
 import type { RulesLexicon } from "../src/judgeRules.ts";
 import { applyNormalisation } from "../src/normalise.ts";
 import { rhymeKeyOf, type RhymeKey } from "../src/phonology.ts";
@@ -38,6 +38,7 @@ import { serialiseUnconfirmedRhyme } from "../src/unconfirmedRhymes.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { callModel, inParallel, type PinnedModel } from "./modelCall.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
+import { appendJudgeReadings, SUPPLEMENT_PATH } from "./supplementFile.ts";
 
 /** The model and effort the Judge was measured at. Neither moves without a `judge --score` run at the new setting (ADR-0021). */
 export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
@@ -116,7 +117,6 @@ export function scheduledKey(seedWord: string): RhymeKey | undefined {
 }
 
 const RULINGS = resolve(repoRoot, "data/judge-rulings.jsonl");
-const SUPPLEMENT = resolve(repoRoot, "data/supplement.dict");
 const UNCONFIRMED = resolve(repoRoot, "data/unconfirmed-rhymes.txt");
 
 /** Every Candidate the Judge has ruled on, from `data/judge-rulings.jsonl`. A line that does not read is named and dropped. */
@@ -134,8 +134,7 @@ export function readRulings(): JudgeRulingRecord[] {
  */
 export function landJudgeLeg(leg: JudgeLeg, opts: { model: string; date: string }): Landings {
   const landings = land(leg.items, { ...opts, scheduledSeeds: new Set(scheduledDays().map((d) => d.seed)) });
-  const supplement = supplementAppend(readFileSync(SUPPLEMENT, "utf8"), landings.readings);
-  if (supplement) appendFileSync(SUPPLEMENT, supplement);
+  appendJudgeReadings(SUPPLEMENT_PATH, landings.readings, opts.date);
   appendLines(UNCONFIRMED, landings.unconfirmedRhymes.map(serialiseUnconfirmedRhyme));
   appendLines(RULINGS, landings.records.map(serialiseRulingRecord));
   return landings;

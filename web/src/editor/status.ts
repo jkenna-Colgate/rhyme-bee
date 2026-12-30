@@ -70,7 +70,7 @@ export const WRITTEN_GROUPS: readonly WrittenGroup[] = [
   {
     title: "Pronunciation supplement",
     blurb: "The readings adds wrote, and the words no reading could be composed for.",
-    paths: ["data/supplement.dict", "data/deferred-readings.jsonl"],
+    paths: ["data/supplement.csv", "data/deferred-readings.jsonl"],
   },
 ];
 

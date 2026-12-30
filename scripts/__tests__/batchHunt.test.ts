@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RhymeKey } from "../../src/phonology.ts";
 import type { Schedule } from "../../src/schedule.ts";
-import { makeTestIndex } from "../../src/__fixtures__/index.ts";
+import { makeTestIndex, supplementOf } from "../../src/__fixtures__/index.ts";
 import type { RebuildResult } from "../../web/src/editor/add.ts";
 import { keepWrites, rebuildAfterSitting, sittingIndex, type Settled } from "../batchHunt.ts";
 
 const before = makeTestIndex();
-const after = makeTestIndex({ supplement: "gate G EY1 T\ngate(2) G AE1 T" });
+const after = makeTestIndex({ supplement: supplementOf({ gate: "G EY1 T | G AE1 T" }) });
 const ateKey = before.pinSeed("ate").rhymeKey;
 const hatKey = before.pinSeed("hat").rhymeKey;
 
@@ -82,7 +82,7 @@ describe("the index a ruling list item is shown on", () => {
     index.wroteReading("gate");
     expect(index.showing("gate")).toBe(before);
     expect(said.join("\n")).toContain("the Continuity check failed");
-    expect(said.join("\n")).toContain("data/supplement.dict");
+    expect(said.join("\n")).toContain("data/supplement.csv");
     index.showing("gate");
     expect(build.runs()).toBe(1);
   });
@@ -104,7 +104,7 @@ const undecided = (word: string): Settled["item"] => ({
 const confirmedGate: Settled = {
   item: undecided("gate"),
   decision: { kind: "confirm", reading: ["G", "AE1", "T"] },
-  wrote: "data/supplement.dict: gate G EY1 T; gate G AE1 T",
+  wrote: "data/supplement.csv: gate G EY1 T; gate G AE1 T",
 };
 const declined: Settled = { item: undecided("cat"), decision: { kind: "decline" }, wrote: "data/declines.txt: cat AE T" };
 const demoted: Settled = { item: undecided("cat"), decision: { kind: "demotion", reason: "proper-noun" }, wrote: "data/demotions.txt: cat proper-noun" };

@@ -8,7 +8,7 @@
  * The first form rules on a JSON array of `{ "word", "seedWord", "rhymeKey"? }`
  * (the key only for a Seed Word read more than one way), skipping pairs already
  * in `data/judge-rulings.jsonl`. It writes what each ruling earns to
- * `data/supplement.dict` or `data/unconfirmed-rhymes.txt` (ADR-0017) and a run
+ * `data/supplement.csv` or `data/unconfirmed-rhymes.txt` (ADR-0017) and a run
  * report to `data/judge-runs/`, and does not rebuild: run `npm run build:index`.
  *
  * `--score` scores the Judge against label sets in `data/judge-labels/`, on blind

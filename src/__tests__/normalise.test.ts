@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyNormalisation } from "../normalise.ts";
-import { makeTestIndex } from "../__fixtures__/index.ts";
+import { makeTestIndex, supplementOf } from "../__fixtures__/index.ts";
 import { rhymeKeyOf, type Pronunciation } from "../phonology.ts";
 import { isAccepted, isTiered } from "../verdict.ts";
 
@@ -117,7 +117,7 @@ describe("a normalised respelling", () => {
 
 describe("normalisation runs after the committed supplement", () => {
   it("applies the accent specification to a hand-authored reading too", () => {
-    const index = makeTestIndex({ supplement: "chalked  CH AO1 K T" });
+    const index = makeTestIndex({ supplement: supplementOf({ chalked: "CH AO1 K T" }) });
 
     expect(index.adjudicate(index.pinSeed("docked"), "chalked").outcome).toBe("bonus");
   });

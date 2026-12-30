@@ -163,9 +163,9 @@ describe("what git actually says, over a repository built to say it", () => {
     git("config", "user.name", "The Editor");
 
     mkdirSync(resolve(root, "data"));
-    writeFileSync(resolve(root, ".gitignore"), "*.csv\n");
+    writeFileSync(resolve(root, ".gitignore"), "*.csv\n!/data/supplement.csv\n");
     writeFileSync(resolve(root, "data/demotions.txt"), "kate proper-noun\n");
-    writeFileSync(resolve(root, "data/supplement.dict"), "bust B AH1 S T\n");
+    writeFileSync(resolve(root, "data/supplement.csv"), "bust,B AH1 S T,2026-12-29,maintainer,\n");
     git("add", ".");
     // A signing prompt in a throwaway repository would hang the suite on any machine
     // configured to sign.
@@ -185,7 +185,7 @@ describe("what git actually says, over a repository built to say it", () => {
 
     expect(await statesIn(root)).toMatchObject({
       "data/demotions.txt": "clean",
-      "data/supplement.dict": "clean",
+      "data/supplement.csv": "clean",
       "data/deferred-readings.jsonl": "absent",
     });
 
@@ -195,7 +195,7 @@ describe("what git actually says, over a repository built to say it", () => {
     expect(await statesIn(root)).toMatchObject({
       "data/demotions.txt": "uncommitted",
       "data/deferred-readings.jsonl": "uncommitted",
-      "data/supplement.dict": "clean",
+      "data/supplement.csv": "clean",
     });
   });
 
@@ -208,7 +208,7 @@ describe("what git actually says, over a repository built to say it", () => {
 
   it("reports the same file as uncommitted once the ignore rule exempts it", async () => {
     const root = scratchRepo();
-    writeFileSync(resolve(root, ".gitignore"), "*.csv\n!/data/tier-overrides.csv\n");
+    writeFileSync(resolve(root, ".gitignore"), "*.csv\n!/data/supplement.csv\n!/data/tier-overrides.csv\n");
     writeFileSync(resolve(root, "data/tier-overrides.csv"), "counterthrust,bonus\n");
 
     expect((await statesIn(root))["data/tier-overrides.csv"]).toBe("uncommitted");

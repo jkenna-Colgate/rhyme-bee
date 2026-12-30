@@ -86,7 +86,7 @@ export interface DayMovement {
 export interface CorrectionWriteResult {
   word: string;
   mode: CorrectionMode;
-  /** The readings appended to `data/supplement.dict`, in the order they were written. */
+  /** The readings appended to `data/supplement.csv`, in the order they were written. */
   written: Pronunciation[];
   keysBefore: RhymeKey[];
   keysAfter: RhymeKey[];
@@ -112,12 +112,12 @@ export const CORRECTION_MODE_LABEL: Record<CorrectionMode, string> = {
 /** What each choice costs, shown before either button is available, since only the editor knows which case applies. */
 export const CORRECTION_MODE_CONSEQUENCE: Record<CorrectionMode, string> = {
   replace:
-    "Writes one reading to data/supplement.dict, standing in place of every reading the engine " +
+    "Writes one reading to data/supplement.csv, standing in place of every reading the engine " +
     "holds for this word. Right when the upstream reading is simply wrong. If the old reading " +
     "was a legitimate second pronunciation, this takes it away from the player who has it.",
   join:
-    "Writes both readings to data/supplement.dict as alternates, which the existing parser " +
-    "merges into one set — the word is then accepted on either pronunciation. Right when the " +
+    "Writes both readings to data/supplement.csv as alternates, in one row, so " +
+    "the word is then accepted on either pronunciation. Right when the " +
     "word legitimately holds two. If the old reading is simply wrong, this leaves it making " +
     "words rhyme that should not.",
 };

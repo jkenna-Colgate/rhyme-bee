@@ -80,7 +80,7 @@ const { data, demoted, derived, dropped, overridden, moved, excepted, unconfirme
   names: read("names.txt"),
   prevalence: read("prevalence.csv"),
   demotions: read("demotions.txt"),
-  supplement: read("supplement.dict"),
+  supplement: read("supplement.csv"),
   tierOverrides: readOptional("tier-overrides.csv"),
   tierMoves: readOptional("tier-moves.csv"),
   normalisationExceptions: read("normalisation-exceptions.txt"),

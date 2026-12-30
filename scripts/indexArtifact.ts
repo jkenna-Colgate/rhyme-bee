@@ -107,7 +107,7 @@ const DATA_INPUTS = [
   "names.txt",
   "prevalence.csv",
   "demotions.txt",
-  "supplement.dict",
+  "supplement.csv",
   "tier-overrides.csv",
   "tier-moves.csv",
   "unconfirmed-rhymes.txt",

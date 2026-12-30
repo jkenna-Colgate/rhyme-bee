@@ -3,7 +3,7 @@
  * Judge's two questions, and the ruling list the maintainer settles in the
  * sitting. The rules are `src/noFalseAccepts.ts`.
  *
- * Calls the model, and writes `data/supplement.dict`, `demotions.txt`,
+ * Calls the model, and writes `data/supplement.csv`, `demotions.txt`,
  * `declines.txt`, `tier-overrides.csv` and `normalisation-exceptions.txt`
  * through the Editor's Pass writers. Each ruling is written as it is made, and
  * the index is rebuilt once at the end of the sitting, since a rebuild takes
@@ -201,7 +201,7 @@ export function sittingIndex(
       if (built.ok) index = build.loadIndex();
       else {
         say(
-          `The rebuild failed, so ${word} is shown as the game read it before. What was written stays in data/supplement.dict, ` +
+          `The rebuild failed, so ${word} is shown as the game read it before. What was written stays in data/supplement.csv, ` +
           `and a keep or a correction typed here replaces it.\n${built.error}`,
         );
       }
@@ -411,12 +411,12 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
       const keep = decision.kind === "keep" ? keepWrites(shownIndex.readingsOf(word), decision) : null;
       const replacing = decision.kind === "correction" ? [decision.reading] : decision.kind === "keep" && keep!.rewrite ? decision.readings : [];
       const correction: CorrectionAsk | null = replacing.length
-        ? { word, target: rhymeKey, phonemes: replacing.at(-1)!, kept: replacing.slice(0, -1), mode: "replace" }
-        : decision.kind === "confirm" ? { word, target: rhymeKey, phonemes: decision.reading, mode: "join" } : null;
+        ? { word, phonemes: replacing.at(-1)!, kept: replacing.slice(0, -1), mode: "replace" }
+        : decision.kind === "confirm" ? { word, phonemes: decision.reading, mode: "join" } : null;
       if (correction) {
         // Written now; the rebuild and the Seed Word test run at the end of the sitting.
-        const result = writeCorrection(correction, { context: pinnedEvidenceContext, source: item.kind === "hunted" ? "batch" : "batch-undecided" });
-        wrote = `data/supplement.dict: ${result.written.map((r) => `${word} ${r.join(" ")}`).join("; ")}`;
+        const result = writeCorrection(correction, { context: pinnedEvidenceContext, today: () => ctx.today, source: item.kind === "hunted" ? "batch" : "batch-undecided" });
+        wrote = `data/supplement.csv: ${result.written.map((r) => `${word} ${r.join(" ")}`).join("; ")}`;
         shownOn.wroteReading(word);
       }
       if (keep?.excepted.length) {

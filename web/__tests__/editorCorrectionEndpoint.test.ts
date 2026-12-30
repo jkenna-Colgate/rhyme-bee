@@ -17,7 +17,7 @@ let supplementPath: string;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-route-"));
-  supplementPath = join(dir, "supplement.dict");
+  supplementPath = join(dir, "supplement.csv");
   writeFileSync(supplementPath, "# a committed supplement\n");
 });
 
@@ -127,7 +127,7 @@ describe("approving a correction", () => {
       keysAfter: ["EY T"],
       rechecked: ["AE T", "EY T"],
     });
-    expect(supplement()).toContain("cat K EY1 T");
+    expect(supplement()).toContain("cat,K EY1 T,");
     expect(rebuild).toHaveBeenCalledTimes(1);
   });
 
@@ -137,8 +137,7 @@ describe("approving a correction", () => {
       post({ word: "cat", rhymeKey: "EY T", phonemes: ["K", "EY1", "T"], mode: "join" }),
     );
 
-    expect(supplement()).toContain("cat K AE1 T");
-    expect(supplement()).toContain("cat(2) K EY1 T");
+    expect(supplement()).toContain("cat,K AE1 T | K EY1 T,");
   });
 
   it("never asks the agent again — the reading it approves came in the body", async () => {
@@ -149,7 +148,7 @@ describe("approving a correction", () => {
     );
 
     expect(author).not.toHaveBeenCalled();
-    expect(supplement()).toContain("cat K EY1 T");
+    expect(supplement()).toContain("cat,K EY1 T,");
   });
 });
 
@@ -193,10 +192,11 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(supplement()).toBe("# a committed supplement\n");
   });
 
-  it("refuses an approval whose reading is not phonemes", async () => {
+  // A row holding any of these would stop the next build.
+  it.each(["not a phoneme", "EY", "K1", "KEY1"])("refuses an approval whose reading holds %j", async (phoneme) => {
     const answered = await call(
       endpoint(),
-      post({ word: "cat", rhymeKey: "EY T", phonemes: ["not a phoneme"], mode: "replace" }),
+      post({ word: "cat", rhymeKey: "EY T", phonemes: ["K", phoneme, "T"], mode: "replace" }),
     );
 
     expect(answered.status).toBe(400);

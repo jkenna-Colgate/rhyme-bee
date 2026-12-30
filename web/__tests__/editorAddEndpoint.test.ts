@@ -363,7 +363,7 @@ describe("submitting with nothing queued", () => {
     const watched = [
       "data/tier-overrides.csv",
       "data/demotions.txt",
-      "data/supplement.dict",
+      "data/supplement.csv",
       "data/deferred-readings.jsonl",
       // Never written by the pass; watched because the schedule is a reviewed artifact.
       "data/schedule.json",
@@ -406,7 +406,7 @@ describe("what Submit does not write", () => {
   const paths = (names: string[]) => names.map((name) => resolve(repoRoot, name));
   // A Tier verdict can never be regenerated (ADR-0015).
   const verdicts = paths(["data/tier-overrides.csv", "data/demotions.txt"]);
-  const addsOwn = paths(["data/supplement.dict", "data/deferred-readings.jsonl"]);
+  const addsOwn = paths(["data/supplement.csv", "data/deferred-readings.jsonl"]);
 
   const snapshot = (watched: string[]) =>
     watched.map((path) =>
@@ -430,7 +430,7 @@ describe("what Submit does not write", () => {
     const before = snapshot(watched);
     const { handler } = endpoint({ runAdds: (words, aim, appealed) => add(words, aim, { appealed }) });
     // Deliberately not a word that would be written: that appends to the committed
-    // `data/supplement.dict`, and may spawn the `claude` CLI and wait a minute on it.
+    // `data/supplement.csv`, and may spawn the `claude` CLI and wait a minute on it.
     const answered = await call(handler, submit({ date: "2026-08-10", words: ["adjust"] }));
 
     expect(answered.status).toBe(200);
@@ -572,7 +572,7 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     const { handler, acts } = endpoint({
       runAdds: () => {
         acts.push("add");
-        return Promise.reject(new Error("EACCES: permission denied, open '/repo/data/supplement.dict'"));
+        return Promise.reject(new Error("EACCES: permission denied, open '/repo/data/supplement.csv'"));
       },
     });
     const answered = await call(handler, submit(batch));

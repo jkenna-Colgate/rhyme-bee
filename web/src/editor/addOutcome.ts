@@ -56,7 +56,7 @@ export interface ReadsOnAnotherKeyOutcome {
 }
 
 /**
- * A word given a reading and written to `data/supplement.dict`, composed from
+ * A word given a reading and written to `data/supplement.csv`, composed from
  * a compound split (`composed` holds the parts) or authored by the agent
  * (`composed` is null). Both passed the same `verifyReading` (ADR-0014).
  */
