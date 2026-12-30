@@ -51,7 +51,6 @@ export function tierPickerState(input: TierPickerInput): TierPickerState {
       verdict: resolved.verdict,
       rows: resolved.rows,
       decided: resolved.decided,
-      measured: resolved.measured,
       ...(resolved.locked === true ? { locked: true as const } : {}),
     });
   }

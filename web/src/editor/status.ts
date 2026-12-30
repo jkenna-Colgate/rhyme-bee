@@ -33,7 +33,6 @@ export interface WrittenGroup {
   paths: readonly string[];
 }
 
-/** Not every file a pass can change: `docs/editors-pass.md` names the two left out. */
 export const WRITTEN_GROUPS: readonly WrittenGroup[] = [
   {
     title: "Retrieval overrides",
@@ -54,6 +53,16 @@ export const WRITTEN_GROUPS: readonly WrittenGroup[] = [
     title: "Pronunciation supplement",
     blurb: "The readings adds wrote, and the words no reading could be composed for.",
     paths: ["data/supplement.csv", "data/deferred-readings.jsonl"],
+  },
+  {
+    title: "Unconfirmed Rhymes",
+    blurb: "What the Judge ruled a Rhyme and nobody has confirmed. A Decline takes its line out.",
+    paths: ["data/unconfirmed-rhymes.txt"],
+  },
+  {
+    title: "Schedule",
+    blurb: "The Seed Word each date holds. A rebuild repairs a day that no longer pins.",
+    paths: ["data/schedule.json"],
   },
 ];
 

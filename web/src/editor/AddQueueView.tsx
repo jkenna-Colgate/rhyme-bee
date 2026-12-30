@@ -172,7 +172,6 @@ function SubmitInFlight({ count, elapsedMs }: { count: number; elapsedMs: number
       doing={
         <>
           writing {count === 1 ? "the word" : "the words"}, then rebuilding the Rhyme Index
-          (about 2 seconds)
         </>
       }
       leaving="Nothing is lost if it does: every word is written or recorded as deferred."

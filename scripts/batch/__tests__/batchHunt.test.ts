@@ -8,7 +8,7 @@ import { makeTestIndex, supplementOf } from "../../../src/__fixtures__/index.ts"
 import type { RebuildResult } from "../../editor/rebuildResult.ts";
 import { parseSupplement } from "../../../src/supplement.ts";
 import { parseTierOverrides } from "../../../src/tierOverride.ts";
-import { keepWrites, rebuildAfterSitting, sittingIndex, writeRuling, type Settled } from "../batchHunt.ts";
+import { keepWrites, rebuildAfterSitting, sittingIndex, writeRuling, writtenInAnswerEntry, type Settled } from "../batchHunt.ts";
 import { openDataFiles, type DataFiles } from "../../shared/dataFiles.ts";
 
 const before = makeTestIndex();
@@ -272,19 +272,39 @@ describe("writing a ruling to a data folder", () => {
     expect(data.declines.text()).toBe(`cat ${hatKey}\n`);
   });
 
-  it("writes an unlocked Tier verdict with the word's own prevalence, and none for a word with no knownness", () => {
+  it("writes an unlocked Tier verdict, and never the word's prevalence", () => {
     write({ kind: "written-in-answer", written: { word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness: 2.5 } }, { kind: "tier", tier: "bonus" });
     write({ kind: "tier", untiered: { word: "gate", seedWord: "hat", rhymeKey: hatKey } }, { kind: "tier", tier: "answer" });
 
     const note = `Batch 2026-12-29: written in on /${hatKey}/ for hat`;
     expect(parseTierOverrides(data.tierOverrides.text())).toEqual([
-      { word: "cat", verdict: "bonus", measured: 2.5, decided: expect.any(String), note },
-      { word: "gate", verdict: "answer-common", measured: null, decided: expect.any(String), note },
+      { word: "cat", verdict: "bonus", decided: expect.any(String), note },
+      { word: "gate", verdict: "answer-common", decided: expect.any(String), note },
     ]);
   });
 
   it("writes nothing for a word left unruled", () => {
     expect(write(undecided("cat"), { kind: "unruled" })).toEqual({ wrote: null, changedReadings: false, notRemade: [] });
     expect([data.demotions.text(), data.declines.text(), data.tierOverrides.text()]).toEqual(["", "", ""]);
+  });
+});
+
+describe("a written-in word that scored, as the Batch report gives it", () => {
+  const entry = (knownness: number) =>
+    writtenInAnswerEntry({
+      written: { word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness },
+      decision: { kind: "leave" },
+      wrote: null,
+    }, 1);
+
+  it("says which side of the Answer line the word fell on, and not its prevalence", () => {
+    expect(entry(2.5)).toEqual({
+      word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness: "at-or-above-answer-line", decision: { kind: "leave" }, wrote: null,
+    });
+    expect(entry(0.5).knownness).toBe("below-answer-line");
+  });
+
+  it("puts a word on the line with the Answers", () => {
+    expect(entry(1).knownness).toBe("at-or-above-answer-line");
   });
 });

@@ -75,7 +75,7 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("composes with a standing Tier verdict, still matching a rebuild of both", () => {
-    const overrides = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
+    const overrides = overrideFile("collate,bonus,2026-08-09T10:00:00.000Z,");
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const rebuilt = listsOf(

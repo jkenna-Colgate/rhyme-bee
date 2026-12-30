@@ -150,7 +150,7 @@ and counted as Free Play where it cannot (#256). The check never fails the build
 | `supplement.csv` | `word,readings,date,by,note`, `#` comments | **committed** adds and corrections, the maintainer's and the Judge's: one row a word holding all its readings, and the newest row wins (ADR-0009) |
 | `demotions.txt` | `<word> <reason>`, `#` comments | **committed** human wordhood corrections (#90) |
 | `normalisation-exceptions.txt` | `<word> <ARPAbet reading>`, `#` comments | **committed** Normalisation Exceptions: each takes one reading Normalisation appended off one word (#323) |
-| `tier-overrides.csv` | `word,verdict,measured,decided,note`, plus an optional `locked` column, `#` comments | **committed** the editor's Tier verdicts, written by the Editor's Pass; optional to the build (ADR-0015) |
+| `tier-overrides.csv` | `word,verdict,decided,note`, plus an optional `locked` column, `#` comments | **committed** the editor's Tier verdicts, written by the Editor's Pass; optional to the build (ADR-0015) |
 | `tier-moves.csv` | `word,moved,finds,sessions,lower_bound` | **committed** Bonus Words moved to Answer from Session Records, written by `npm run tier:moves`; optional to the build, and absent until the first move (ADR-0015 amended 2026-10-25, #270) |
 | `schedule.json` | JSON: the dealt days, with the size band and scoring settings they were dealt under | **committed** the Schedule; the one file in `data/` the build may write, when the Continuity check repairs a day (#256) |
 | `unconfirmed-rhymes.txt` | `<word> <writer> <ruling> <confidence> <rhyme key>`, `#` comments | **committed** Unconfirmed Rhymes the Judge writes, accepted without Points on their key (#259) |

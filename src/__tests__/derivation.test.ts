@@ -5,7 +5,9 @@ import type { Pronunciation } from "../phonology.ts";
 
 const dictionary = new Set<string>([
   "down", "king", "book", "combine", "aid", "stand",
-  "find", "mind", "blind", "taste", "waste", "read", "do",
+  "find", "mind", "blind", "taste", "waste", "do", "go",
+  // Two-letter words the real word list holds, each the tail of a native word.
+  "ad", "al", "it",
   "ups", "up", "has", "ha", "gas", "ga",
   // `inn` reaches `in` by de-doubling, a candidate the plural rule never made.
   "inn", "in",
@@ -82,13 +84,16 @@ describe("isDerived — prefix pass", () => {
     expect(derivation.isDerived("outstanding")).toBe(true);
   });
 
-  it("catches a prefix directly on a base word (redo ← re + do)", () => {
-    expect(derivation.isDerived("redo")).toBe(true);
+  it.each(["undo", "redo", "undergo"])("catches a prefix on a two-letter base that is real (%j)", (word) => {
+    expect(derivation.isDerived(word)).toBe(true);
   });
 
-  it("does not treat a prefix that merely starts the word as derivation (read: re + ad, no such base)", () => {
-    expect(derivation.isDerived("read")).toBe(false);
-  });
+  it.each(["read", "real", "unit"])(
+    "treats %j as native, though a prefix starts it and a two-letter word ends it (#394)",
+    (word) => {
+      expect(derivation.isDerived(word)).toBe(false);
+    },
+  );
 });
 
 describe("isDerived — a three-letter plural, when the sound agrees (issue #97)", () => {

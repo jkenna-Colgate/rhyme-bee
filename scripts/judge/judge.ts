@@ -15,6 +15,7 @@ import { planJudging } from "../../src/judgeLanding.ts";
 import { decide } from "../../src/judgeRules.ts";
 import {
   JUDGE,
+  judgeReportStem,
   landJudgeLeg,
   readRulings,
   reportRuling,
@@ -59,7 +60,7 @@ async function rule(file: string) {
     return { word: c.word.toLowerCase(), seedWord: c.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, c.word), rhymeKey) };
   });
   const { send, ruledBefore, declined } = planJudging(candidates, readRulings(data), parseDeclines(data.declines.text()));
-  const stem = `judge.${file.replace(/^.*[\\/]/, "").replace(/\.json$/, "")}.${model}`;
+  const stem = judgeReportStem(file, model);
   const run = nextRun(stem);
   const date = today();
   console.error(`judging ${send.length} Candidates (${ruledBefore.length} ruled on before and ${declined.length} Declined, neither sent), run ${run}: ${rhymeCalls(send)} rhyme calls, then the wordhood question for any that would act`);

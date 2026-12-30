@@ -23,15 +23,19 @@ describe("the comment rules", () => {
     expect(found("// Follows vitejs/vite#4120, and escapes a quote as &#39;.\n")).toEqual(["1 ticket: #4120"]);
   });
 
-  it.each(["used to", "previously", "no longer", "is now", "was renamed", "moved from"])("flags the history wording %j", (phrase) => {
+  it.each(["used to", "previously", "is now", "was renamed", "moved from"])("flags the history wording %j", (phrase) => {
     expect(found(`// The index ${phrase} a map.\n`)).toEqual([`1 history: ${phrase}`]);
   });
 
   it("flags history wording that wraps onto the next line, or starts a sentence", () => {
-    expect(found("/**\n * The map is no\n * longer built here.\n * Previously it was. */\n")).toEqual([
-      "2 history: no longer",
+    expect(found("/**\n * The map used\n * to be built here.\n * Previously it was. */\n")).toEqual([
+      "2 history: used to",
       "4 history: Previously",
     ]);
+  });
+
+  it("leaves \"no longer\" alone, which mostly describes the present", () => {
+    expect(found("// A reply for a day no longer asked for must not land.\n")).toEqual([]);
   });
 
   it("does not read history into words that only contain it", () => {
@@ -57,8 +61,55 @@ describe("the comment rules", () => {
     ]);
   });
 
-  it("reads a date as one figure and a list as several", () => {
-    expect(found("// Measured 2026-10-14 from 0,0 to 42,29.\n")).toEqual(["1 figure: 2026-10-14, 42, 29"]);
+  it("reads a list as several figures", () => {
+    expect(found("// Drawn from 0,0 to 42,29.\n")).toEqual(["1 figure: 42, 29"]);
+  });
+
+  it("does not take a date for a figure", () => {
+    expect(found("// Measured 2026-10-14, amended 17 December 2026, dealt on December 17.\n")).toEqual([]);
+    expect(found("// Dealt 17 Dec 2026, and again on December 17, 2026.\n")).toEqual([]);
+    expect(found("// Written 2026-12-30T10:00:00Z, or 2026-12-30T10:00:00.000-05:00.\n")).toEqual([]);
+  });
+
+  it("still warns on a figure beside a date", () => {
+    expect(found("// On 2026-10-14, 431 words.\n")).toEqual(["1 figure: 431"]);
+    expect(found("// In December, 1500 words were cut.\n")).toEqual(["1 figure: 1500"]);
+  });
+
+  it.each([
+    "409: the ruling is stale",
+    "a 413 is already sent",
+    "the 405 sentence",
+    "answers 500.",
+    "a 500 with no body",
+    "HTTP 200",
+    "status 400",
+    "returns 404",
+  ])(
+    "does not take the HTTP status in %j for a figure",
+    (comment) => {
+      expect(found(`// ${comment}\n`)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["200 words", "200"],
+    ["500 of the Answers", "500"],
+    ["400 MB", "400"],
+    ["200ms", "200"],
+    ["500%", "500"],
+    ["200,000", "200,000"],
+    ["a 404-word list", "404"],
+    ["200 Rhyme Keys hold it", "200"],
+    ["about 400 scheduled Seed Words", "400"],
+    ["The pool holds 200.", "200"],
+    ["A floor of 200 is enough", "200"],
+    ["400 people", "400"],
+    ["the 500 most common", "500"],
+    ["500 to 431", "500, 431"],
+    ["waits 200s", "200"],
+  ])("still warns on %j, a quantity that shares an HTTP status's digits", (comment, figure) => {
+    expect(found(`// ${comment}\n`)).toEqual([`1 figure: ${figure}`]);
   });
 
   it("does not take one digit, an ADR, a ticket or an identifier for a figure", () => {
@@ -70,6 +121,11 @@ describe("the comment rules", () => {
     expect(found("// All four routes and the five Vite plugins share this.\n")).toEqual([
       "1 count: four routes, five Vite plugins",
     ]);
+  });
+
+  it("starts counting at three", () => {
+    expect(found("// Two Rhyme Keys share the two readings.\n")).toEqual([]);
+    expect(found("// Two Rhyme Keys hold three readings.\n")).toEqual(["1 count: three readings"]);
   });
 
   it("does not take a number word on its own for a count", () => {
@@ -90,7 +146,7 @@ describe("telling a comment from text that looks like one", () => {
       found(
         [
           'const a = "// used to be #123";',
-          "const b = `// used to be #123 ${a} /* no longer #456 */`;",
+          "const b = `// used to be #123 ${a} /* previously #456 */`;",
           "const c = `\n// deliberately 12 of them\n`;",
           "const d = /\\/\\/ used to be #123/;",
           "const e = /[/*]#123/;",
@@ -142,8 +198,8 @@ describe("looking only at the added lines", () => {
   });
 
   it("flags a phrase that an added line completes, on the added line", () => {
-    expect(describeAll("src/example.ts", "// The map is no\n// longer built.\n", new Set([2]))).toEqual([
-      "2 history: no longer",
+    expect(describeAll("src/example.ts", "// The map used\n// to be built.\n", new Set([2]))).toEqual([
+      "2 history: used to",
     ]);
   });
 });

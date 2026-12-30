@@ -81,10 +81,6 @@ export function editorTierSpec(deps: EditorTierDeps): EditorRouteSpec {
   };
 }
 
-/**
- * `measured` is the word's own prevalence row, never its lemma's: the file reads an empty one as
- * "no row at all", which is not a disagreement with the data (ADR-0015).
- */
 function record(
   deps: EditorTierDeps,
   word: string,
@@ -95,7 +91,6 @@ function record(
   const appended: TierOverrideRow = {
     word,
     verdict,
-    measured: deps.measured().get(word) ?? null,
     decided: deps.now(),
     note: "",
     ...(locked ? { locked: true as const } : {}),

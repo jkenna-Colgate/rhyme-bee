@@ -241,11 +241,8 @@ describe("a normalised index adjudicates against the Seed Word `cool`", () => {
 });
 
 describe("withStress", () => {
-  it("rewrites a vowel's stress digit and keeps its sound", () => {
+  it("rewrites a vowel's stress digit and keeps its sound, and takes only a vowel", () => {
     expect(withStress("UW0", 2)).toBe("UW2");
-  });
-
-  it("takes only a vowel, which has a stress to rewrite", () => {
     expectTypeOf(withStress).parameter(0).toEqualTypeOf<Vowel>();
     // @ts-expect-error a consonant has no stress digit
     expectTypeOf(withStress).toBeCallableWith("T", 2);

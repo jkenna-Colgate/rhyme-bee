@@ -1,6 +1,6 @@
 # A Seed Word must have native rhyme content, not be an inflection shadow of another Seed
 
-**Status:** amended 2026-07-30 and 2026-11-12. A Shadow Key still cannot be a Seed Word, and *derived* now includes the configured derivational suffixes (`-ly`, `-ness`, `-er` and the rest) as well as inflections and prefixes. The build's detector does not count suffixes (Resolution 2026-08-06, #88 declined), so three suffix-only Shadow Keys stay scheduled as a known and accepted deviation. Since 2026-11-12 the Schedule is also checked for an **Echo**, a day with no native Answer that gives back other scheduled days' words (#315); the check reports, and the days it finds are replaced by hand.
+**Status:** amended 2026-07-30, 2026-11-12 and 2026-12-30. A Shadow Key still cannot be a Seed Word, and *derived* now includes the configured derivational suffixes (`-ly`, `-ness`, `-er` and the rest) as well as inflections and prefixes. The build's detector does not count suffixes (Resolution 2026-08-06, #88 declined), so three suffix-only Shadow Keys stay scheduled as a known and accepted deviation. Since 2026-11-12 the Schedule is also checked for an **Echo**, a day with no native Answer that gives back other scheduled days' words (#315); the check reports, and the days it finds are replaced by hand. Since 2026-12-30 a prefixed form of a two-letter base is derived only if the base is `do` or `go` (#394), so `undo` is derived and `read` is native.
 
 A Rhyme Key is eligible to be a **Seed Word** only if its family contains
 **native** words — words that are *not* a regular inflection (`-s/-es/-ed/-ing`)
@@ -412,3 +412,27 @@ it is derived from.
   hardest, keeping `eclipse` over `ship` loses 46 `ship` Answers (`ownership`,
   `kinship`, `starship`, ...) to gain 3 native ones. The base has more to find,
   which is decision 8.
+
+## Amendment (2026-12-30): a two-letter base counts only if it is `do` or `go`
+
+**A prefixed form is derived only if what follows the prefix is a real base, and a
+two-letter base is real only if it is `do` or `go`** (#394). A base of three letters
+or more counts as before, if it is a dictionary word or an inflection of one.
+
+The detector matches a prefix by spelling alone, and the word list holds `ad`, `al`
+and `it`. So `read` counted as `re` + `ad`, `real` as `re` + `al` and `unit` as
+`un` + `it`, and a native word counted as derived can make a Shadow Key of a family
+that has native content.
+
+`do` and `go` are the only two-letter bases that gave truly derived words: `undo`,
+`redo`, `outdo`, `overdo`, `undergo`, `outgo` and `rego`.
+
+The Shadow Key gate and the Echo test read this one rule. Measured on index
+`5f13d6e821a6d8c0`, 46 words become native and 11 Rhyme Keys stop being Shadow
+Keys. None of those keys is in the size band, so the Seed pool, the scheduled Seed
+Words and the Echo verdicts do not change.
+
+- **Rejected: ask for three letters and list no exceptions.** It changes no verdict
+  in the size band either, but it calls `undo` and `redo` native.
+- **Known and left:** a longer base can be false in the same way (`repent` as `re` +
+  `pent`, `display` as `dis` + `play`). How many words that touches was not measured.

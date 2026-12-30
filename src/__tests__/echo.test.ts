@@ -137,6 +137,15 @@ describe("testEcho", () => {
       expect(testEcho(day, [potential], lex)).toMatchObject({ echo: true, native: [], share: 1 });
     });
 
+    it("reads a prefix as the build's detector does: `redo` is `do` again, and `read` is no `ad` (#394)", () => {
+      const short = lexicon({
+        do: "D UW1", redo: "R IY0 D UW1", ad: "AE1 D", read: "R IY1 D", al: "AE1 L", real: "R IY1 L",
+        it: "IH1 T", unit: "Y UW1 N AH0 T",
+      });
+      expect(derivedFrom("redo", short)).toEqual(["do"]);
+      for (const word of ["read", "real", "unit"]) expect(derivedFrom(word, short)).toEqual([]);
+    });
+
     it("leaves the build's own detector as it was (decision 6)", () => {
       expect(lex.derivation.isDerived("essentially")).toBe(false);
       expect(lex.derivation.isDerived("crossbones")).toBe(false);

@@ -1,3 +1,4 @@
+import { reachesKeyOnlyByAppended } from "./appendedReadings.ts";
 import { lastStressedIndex, stressOf, type RhymeKey } from "./phonology.ts";
 import { matchingPronunciation, splitFamily, type RhymeIndex } from "./rhymeIndex.ts";
 import type { PuzzleFacts } from "./schedule.ts";
@@ -39,7 +40,9 @@ export type DropReason =
   | "blocked"
   | "shadow-key"
   /** Every member is an Unconfirmed Rhyme somewhere, so none may be the Seed Word. */
-  | "unconfirmed-rhyme";
+  | "unconfirmed-rhyme"
+  /** Every member is on the key only through a reading Normalisation appended, and none can be pinned to it. */
+  | "appended-only";
 
 export interface DroppedEntry {
   rhymeKey: RhymeKey;
@@ -144,12 +147,16 @@ export function curate(index: RhymeIndex, options: CurationOptions): CurationRep
   const dropped: DroppedEntry[] = [];
 
   for (const rhymeFamily of index.families().values()) {
-    const { rhymeKey, members } = rhymeFamily;
-    const representative = chooseRepresentative(
+    const { rhymeKey, members, mergedKeys } = rhymeFamily;
+    const ranked = rankSeedWords(
       members.map((member) => member.word),
       index,
       rhymeKey,
     );
+    const givenOnKey = ranked.find(
+      (word) => !reachesKeyOnlyByAppended(index.readingsOf(word), [rhymeKey, ...mergedKeys]),
+    );
+    const representative = givenOnKey ?? ranked[0]!;
     const { answers, bonusWords } = splitFamily(rhymeFamily, representative);
 
     let nativeCount = 0;
@@ -167,7 +174,7 @@ export function curate(index: RhymeIndex, options: CurationOptions): CurationRep
       multiplePronunciations: index.isAmbiguous(representative),
       difficulty: measured.difficulty,
       nativeCount,
-      mergedKeys: rhymeFamily.mergedKeys,
+      mergedKeys,
     };
     families.push(family);
     histogram.set(family.answerCount, (histogram.get(family.answerCount) ?? 0) + 1);
@@ -175,6 +182,8 @@ export function curate(index: RhymeIndex, options: CurationOptions): CurationRep
     const note = blocked.get(representative);
     if (index.isUnconfirmedRhyme(representative)) {
       dropped.push({ rhymeKey, representative, reason: "unconfirmed-rhyme" });
+    } else if (givenOnKey === undefined) {
+      dropped.push({ rhymeKey, representative, reason: "appended-only" });
     } else if (note !== undefined) {
       dropped.push({ rhymeKey, representative, reason: "blocked", note });
     } else if (accentUnstable.has(rhymeKey)) {

@@ -11723,7 +11723,7 @@
         "word": "stereophonic",
         "seedWord": "chronic",
         "rhymeKey": "AA N AH K",
-        "knownness": 1.5534887842601237,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11734,7 +11734,7 @@
         "word": "outcrying",
         "seedWord": "highflying",
         "rhymeKey": "AY AH NG",
-        "knownness": 1.9931306771228439,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11745,7 +11745,7 @@
         "word": "objectifying",
         "seedWord": "highflying",
         "rhymeKey": "AY AH NG",
-        "knownness": 1.945348728546123,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11755,7 +11755,7 @@
         "word": "calcifying",
         "seedWord": "highflying",
         "rhymeKey": "AY AH NG",
-        "knownness": 1.4145712452989783,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11766,7 +11766,7 @@
         "word": "reunifying",
         "seedWord": "highflying",
         "rhymeKey": "AY AH NG",
-        "knownness": 1.4186853046218735,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11777,7 +11777,7 @@
         "word": "slayed",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 2.337204151296016,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11787,7 +11787,7 @@
         "word": "milkmaid",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 2.0119783217529306,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11798,7 +11798,7 @@
         "word": "housemaid",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 2.436521977427831,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11808,7 +11808,7 @@
         "word": "barmaid",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 1.570311280948735,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11819,7 +11819,7 @@
         "word": "sunshade",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 1.4778680511426703,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11830,7 +11830,7 @@
         "word": "limeade",
         "seedWord": "arcade",
         "rhymeKey": "EY D",
-        "knownness": 1.2979383787909844,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11840,7 +11840,7 @@
         "word": "bisection",
         "seedWord": "rejection",
         "rhymeKey": "EH K SH AH N",
-        "knownness": 1.4549421440983674,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11850,7 +11850,7 @@
         "word": "trisection",
         "seedWord": "rejection",
         "rhymeKey": "EH K SH AH N",
-        "knownness": 1.1581719000075215,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11861,7 +11861,7 @@
         "word": "dejection",
         "seedWord": "rejection",
         "rhymeKey": "EH K SH AH N",
-        "knownness": 1.3648662807324647,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11872,7 +11872,7 @@
         "word": "downshift",
         "seedWord": "drift",
         "rhymeKey": "IH F T",
-        "knownness": 1.9557042822322068,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11882,7 +11882,7 @@
         "word": "gearshift",
         "seedWord": "drift",
         "rhymeKey": "IH F T",
-        "knownness": 1.785442771541381,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -11892,7 +11892,7 @@
         "word": "topcoat",
         "seedWord": "float",
         "rhymeKey": "OW T",
-        "knownness": 1.6370523231861385,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -11903,7 +11903,7 @@
         "word": "sugarcoat",
         "seedWord": "float",
         "rhymeKey": "OW T",
-        "knownness": 1.8295598006739409,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },

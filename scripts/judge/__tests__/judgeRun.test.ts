@@ -8,7 +8,8 @@ import type { ScheduleDay } from "../../../src/schedule.ts";
 import { DEFAULT_SCORING_CONFIG } from "../../../src/scoring.ts";
 import { parseSupplement } from "../../../src/supplement.ts";
 import { parseUnconfirmedRhymes } from "../../../src/unconfirmedRhymes.ts";
-import { landJudgeLeg, noCalls, readRulings, scheduledKey, type JudgedItem, type JudgeLeg } from "../judgeRun.ts";
+import { judgeReportStem, landJudgeLeg, noCalls, readRulings, scheduledKey, type JudgedItem, type JudgeLeg } from "../judgeRun.ts";
+import { nextRun } from "../modelCall.ts";
 import { openDataFiles, type DataFiles } from "../../shared/dataFiles.ts";
 
 const SCHEDULED: ScheduleDay = { date: "2026-08-03", weekday: "Mon", week: 1, seed: "zeep", rhymeKey: "IY P", answerCount: 30, difficulty: 0.1 };
@@ -38,6 +39,19 @@ function judged(word: string, ask: "missing-reading" | "overrule", reading: stri
 
 const leg = (...items: JudgedItem[]): JudgeLeg => ({ items, calls: noCalls(), answeredBy: [] });
 const RUN = { model: "claude-sonnet-5-5", date: "2026-12-29" };
+
+describe("naming a Judge run report", () => {
+  const SONNET = { id: "claude-sonnet-5-5", effort: "high" } as const;
+
+  it("names it after the file of Candidates and the model id, without the effort", () => {
+    expect(judgeReportStem("C:\\lists\\words.json", SONNET)).toBe("judge.words.claude-sonnet-5-5");
+    expect(judgeReportStem("lists/words.json", SONNET)).toBe("judge.words.claude-sonnet-5-5");
+  });
+
+  it("counts the reports already committed for that file", () => {
+    expect(nextRun(judgeReportStem("session-records-2026-12.json", SONNET))).toBeGreaterThan(1);
+  });
+});
 
 describe("landing the Judge's rulings in a data folder", () => {
   it("writes each ruling to the file it earns, and records them all", () => {

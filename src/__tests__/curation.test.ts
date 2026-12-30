@@ -308,3 +308,37 @@ describe("the representative carries the main stress on its Rhyme Key", () => {
     expect(representativeOf("EY K AH NG")).toBe("breathtaking");
   });
 });
+
+describe("a Seed Word is on its Rhyme Key by a reading a source gave (issue #378)", () => {
+  const p = (...phonemes: string[]): Pronunciation[] => [phonemes];
+  const glideIndex = buildSlice({
+    pronunciations: new Map([
+      ["power", p("P", "AW1", "ER0")],
+      ["sour", p("S", "AW1", "R")],
+      ["wired", p("W", "AY1", "ER0", "D")],
+      ["wall", p("W", "AO1", "L")],
+      ["withdrawal", p("W", "IH0", "TH", "D", "R", "AO1", "AH0", "L")],
+    ]),
+    words: ["power", "sour", "wired", "wall", "withdrawal"],
+    prevalence: new Map([["power", 2.5], ["sour", 2.0], ["wired", 2.0], ["wall", 2.5], ["withdrawal", 2.0]]),
+  }, 0).index;
+  const report = curate(glideIndex, { sizeBand: { min: 0, max: 100 } });
+  const seedWordOn = (key: string) => report.candidates.find((f) => f.rhymeKey === key)?.representative;
+
+  it("passes over a better-known word whose reading on the key was appended", () => {
+    expect(glideIndex.rhymeKeysOf("power")).toEqual(["AW ER", "AW R"]);
+    expect(seedWordOn("AW R")).toBe("sour");
+    expect(seedWordOn("AW ER")).toBe("power");
+  });
+
+  it("leaves the family out when every word reaches the key that way", () => {
+    expect(seedWordOn("AY ER D")).toBe("wired");
+    expect(seedWordOn("AY R D")).toBeUndefined();
+    expect(report.dropped).toContainEqual({ rhymeKey: "AY R D", representative: "wired", reason: "appended-only" });
+  });
+
+  it("keeps a word read on the Schwa Twin of the key the family is named for", () => {
+    expect(glideIndex.rhymeKeysOf("wall")).toEqual(["AA L"]);
+    expect(seedWordOn("AA AH L")).toBe("wall");
+  });
+});

@@ -18001,7 +18001,7 @@
         "word": "wineglass",
         "seedWord": "glass",
         "rhymeKey": "AE S",
-        "knownness": 1.284276500636673,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18012,7 +18012,7 @@
         "word": "crabgrass",
         "seedWord": "glass",
         "rhymeKey": "AE S",
-        "knownness": 1.047449989188652,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18023,7 +18023,7 @@
         "word": "snipped",
         "seedWord": "script",
         "rhymeKey": "IH P T",
-        "knownness": 1.995393310167826,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18033,7 +18033,7 @@
         "word": "blipped",
         "seedWord": "script",
         "rhymeKey": "IH P T",
-        "knownness": 1.7190317441917544,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18043,7 +18043,7 @@
         "word": "dustpan",
         "seedWord": "man",
         "rhymeKey": "AE N",
-        "knownness": 2.059922601974627,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18053,7 +18053,7 @@
         "word": "dishpan",
         "seedWord": "man",
         "rhymeKey": "AE N",
-        "knownness": 1.2862911687614853,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18064,7 +18064,7 @@
         "word": "joviality",
         "seedWord": "hospitality",
         "rhymeKey": "AE L AH D IY",
-        "knownness": 1.2505635665803938,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18074,7 +18074,7 @@
         "word": "cordiality",
         "seedWord": "hospitality",
         "rhymeKey": "AE L AH D IY",
-        "knownness": 1.311787520576649,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18084,7 +18084,7 @@
         "word": "potentiality",
         "seedWord": "hospitality",
         "rhymeKey": "AE L AH D IY",
-        "knownness": 1.26939823488582,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18094,7 +18094,7 @@
         "word": "physicality",
         "seedWord": "hospitality",
         "rhymeKey": "AE L AH D IY",
-        "knownness": 1.810928638961139,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18104,7 +18104,7 @@
         "word": "whimsicality",
         "seedWord": "hospitality",
         "rhymeKey": "AE L AH D IY",
-        "knownness": 1.015799717386398,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18114,7 +18114,7 @@
         "word": "contester",
         "seedWord": "investor",
         "rhymeKey": "EH S T ER",
-        "knownness": 1.092289481116702,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18125,7 +18125,7 @@
         "word": "clucked",
         "seedWord": "obstruct",
         "rhymeKey": "AH K T",
-        "knownness": 1.861057355685852,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18135,7 +18135,7 @@
         "word": "mucked",
         "seedWord": "obstruct",
         "rhymeKey": "AH K T",
-        "knownness": 2.0244719504415465,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18145,7 +18145,7 @@
         "word": "gallivant",
         "seedWord": "plant",
         "rhymeKey": "AE N T",
-        "knownness": 1.0409297283454033,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18155,7 +18155,7 @@
         "word": "houseplant",
         "seedWord": "plant",
         "rhymeKey": "AE N T",
-        "knownness": 1.8730594799134797,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18165,7 +18165,7 @@
         "word": "cosigner",
         "seedWord": "diner",
         "rhymeKey": "AY N ER",
-        "knownness": 1.2003588580308577,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18175,7 +18175,7 @@
         "word": "combiner",
         "seedWord": "diner",
         "rhymeKey": "AY N ER",
-        "knownness": 1.102956438447482,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18185,7 +18185,7 @@
         "word": "paymaster",
         "seedWord": "master",
         "rhymeKey": "AE S T ER",
-        "knownness": 1.1179319477554281,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18196,7 +18196,7 @@
         "word": "bandmaster",
         "seedWord": "master",
         "rhymeKey": "AE S T ER",
-        "knownness": 1.6120145991289718,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18207,7 +18207,7 @@
         "word": "choirmaster",
         "seedWord": "master",
         "rhymeKey": "AE S T ER",
-        "knownness": 1.464764887798499,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18218,7 +18218,7 @@
         "word": "showoff",
         "seedWord": "cough",
         "rhymeKey": "AA F",
-        "knownness": 1.6985792109094164,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18228,7 +18228,7 @@
         "word": "handoff",
         "seedWord": "cough",
         "rhymeKey": "AA F",
-        "knownness": 1.4425930755457155,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18238,7 +18238,7 @@
         "word": "shutoff",
         "seedWord": "cough",
         "rhymeKey": "AA F",
-        "knownness": 1.2376615435216902,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18249,7 +18249,7 @@
         "word": "pucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 1.8863059990240707,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18259,7 +18259,7 @@
         "word": "mucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 2.0244719504415465,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18269,7 +18269,7 @@
         "word": "chucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 2.020637464725987,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18279,7 +18279,7 @@
         "word": "yucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 2.0341598235266862,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18289,7 +18289,7 @@
         "word": "schmucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 1.5430423006841076,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18299,7 +18299,7 @@
         "word": "potlucks",
         "seedWord": "deluxe",
         "rhymeKey": "AH K S",
-        "knownness": 1.84613242896619,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18309,7 +18309,7 @@
         "word": "hydrostatic",
         "seedWord": "fanatic",
         "rhymeKey": "AE D AH K",
-        "knownness": 1.5100647818564752,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18319,7 +18319,7 @@
         "word": "positivity",
         "seedWord": "productivity",
         "rhymeKey": "IH V AH D IY",
-        "knownness": 2.1031819045393076,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18329,7 +18329,7 @@
         "word": "collectivity",
         "seedWord": "productivity",
         "rhymeKey": "IH V AH D IY",
-        "knownness": 1.6149370660283138,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18339,7 +18339,7 @@
         "word": "perceptivity",
         "seedWord": "productivity",
         "rhymeKey": "IH V AH D IY",
-        "knownness": 1.2217188815353082,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18349,7 +18349,7 @@
         "word": "whined",
         "seedWord": "mind",
         "rhymeKey": "AY N D",
-        "knownness": 2.1090875221106065,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18359,7 +18359,7 @@
         "word": "spined",
         "seedWord": "mind",
         "rhymeKey": "AY N D",
-        "knownness": 2.323471328859035,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18369,7 +18369,7 @@
         "word": "divined",
         "seedWord": "mind",
         "rhymeKey": "AY N D",
-        "knownness": 2.3258731939773623,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18379,7 +18379,7 @@
         "word": "counteraction",
         "seedWord": "contraction",
         "rhymeKey": "AE K SH AH N",
-        "knownness": 2.0884555975771675,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18390,7 +18390,7 @@
         "word": "detraction",
         "seedWord": "contraction",
         "rhymeKey": "AE K SH AH N",
-        "knownness": 1.5740661598025096,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18400,7 +18400,7 @@
         "word": "protraction",
         "seedWord": "contraction",
         "rhymeKey": "AE K SH AH N",
-        "knownness": 1.439359190574238,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18410,7 +18410,7 @@
         "word": "benefaction",
         "seedWord": "contraction",
         "rhymeKey": "AE K SH AH N",
-        "knownness": 1.1196089621411822,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18420,7 +18420,7 @@
         "word": "criminological",
         "seedWord": "technological",
         "rhymeKey": "AA JH AH K AH L",
-        "knownness": 1.1925785190346077,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18430,7 +18430,7 @@
         "word": "cosmological",
         "seedWord": "technological",
         "rhymeKey": "AA JH AH K AH L",
-        "knownness": 1.400879867676552,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18440,7 +18440,7 @@
         "word": "analogical",
         "seedWord": "technological",
         "rhymeKey": "AA JH AH K AH L",
-        "knownness": 1.3131189860903674,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18451,7 +18451,7 @@
         "word": "paleontological",
         "seedWord": "technological",
         "rhymeKey": "AA JH AH K AH L",
-        "knownness": 1.232068150187613,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18461,7 +18461,7 @@
         "word": "ethnological",
         "seedWord": "technological",
         "rhymeKey": "AA JH AH K AH L",
-        "knownness": 1.0120318132911588,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18471,7 +18471,7 @@
         "word": "musicology",
         "seedWord": "astrology",
         "rhymeKey": "AA L AH JH IY",
-        "knownness": 1.2032776509197554,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18481,7 +18481,7 @@
         "word": "brawled",
         "seedWord": "bald",
         "rhymeKey": "AA L D",
-        "knownness": 2.4279784343709325,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18491,7 +18491,7 @@
         "word": "squalled",
         "seedWord": "bald",
         "rhymeKey": "AA L D",
-        "knownness": 1.4278035308069126,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -18502,7 +18502,7 @@
         "word": "kink",
         "seedWord": "link",
         "rhymeKey": "IH NG K",
-        "knownness": 1.912518136355574,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18512,7 +18512,7 @@
         "word": "slink",
         "seedWord": "link",
         "rhymeKey": "IH NG K",
-        "knownness": 1.5383754777609817,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18522,7 +18522,7 @@
         "word": "cufflink",
         "seedWord": "link",
         "rhymeKey": "IH NG K",
-        "knownness": 1.622411530324901,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18532,7 +18532,7 @@
         "word": "wristband",
         "seedWord": "band",
         "rhymeKey": "AE N D",
-        "knownness": 2.2580320400713956,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18542,7 +18542,7 @@
         "word": "deckhand",
         "seedWord": "band",
         "rhymeKey": "AE N D",
-        "knownness": 1.460192091865865,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -18552,7 +18552,7 @@
         "word": "waitlist",
         "seedWord": "list",
         "rhymeKey": "IH S T",
-        "knownness": 1.2399652831801078,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },

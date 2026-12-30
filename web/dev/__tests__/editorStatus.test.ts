@@ -13,20 +13,30 @@ import {
 const ROOT = resolve("/repo");
 
 describe("the files the pass is accountable for", () => {
-  it("is four groups over five paths", () => {
-    expect(WRITTEN_GROUPS).toHaveLength(4);
+  it("is six groups over seven paths", () => {
+    expect(WRITTEN_GROUPS).toHaveLength(6);
     expect(WRITTEN_FILES).toEqual([
       "data/tier-overrides.csv",
       "data/demotions.txt",
       "data/declines.txt",
       "data/supplement.csv",
       "data/deferred-readings.jsonl",
+      "data/unconfirmed-rhymes.txt",
+      "data/schedule.json",
     ]);
   });
 
   it("spells each path as the module that writes it does", () => {
     const data = openDataFiles(resolve(ROOT, "data"));
-    const written = [data.tierOverrides, data.demotions, data.declines, data.supplement, data.deferredReadings];
+    const written = [
+      data.tierOverrides,
+      data.demotions,
+      data.declines,
+      data.supplement,
+      data.deferredReadings,
+      data.unconfirmedRhymes,
+      data.schedule,
+    ];
     expect(WRITTEN_FILES.map((path) => resolve(ROOT, path))).toEqual(written.map((file) => file.path));
   });
 
@@ -34,8 +44,15 @@ describe("the files the pass is accountable for", () => {
     expect(WRITTEN_FILES).toContain("data/declines.txt");
   });
 
-  it("does not name the schedule, which the pass never writes", () => {
-    expect(WRITTEN_FILES).not.toContain("data/schedule.json");
+  it.each([
+    ["the Unconfirmed Rhymes, which a Decline shortens", "data/unconfirmed-rhymes.txt"],
+    ["the Schedule, which Submit's rebuild can repair", "data/schedule.json"],
+  ])("shows a change to %s as not committed", (_, path) => {
+    const statuses = writtenStatus(porcelainCodes(` M ${path}\n`), new Set(WRITTEN_FILES));
+
+    expect(statuses.filter((file) => file.state !== "clean")).toEqual([
+      { path, state: "uncommitted" },
+    ]);
   });
 
   it("names every path exactly once, so no file gets two states on one screen", () => {

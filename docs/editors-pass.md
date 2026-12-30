@@ -79,7 +79,7 @@ back as one of:
 - **refused**: it is in the names list. One already in the day's lists is fine.
 - **already reads**: nothing to add. If it is in neither list, it has no wordhood.
 - **already reads, and not on** the key: if it does rhyme, press **It does rhyme
-  with ...**, reload the page, and correct it from its Candidate as below.
+  with ...**, then correct it from its Candidate as below.
 
 ## 5. Rule on what players and the Judge left
 
@@ -111,10 +111,6 @@ git add data/
 git commit -m "Editor's pass 2026-12-30"
 git push origin main
 ```
-
-Go by `git status` and not only the **Status** tab, which leaves out
-`data/unconfirmed-rhymes.txt` and `data/schedule.json`. A pass can change both: a
-Decline shortens the first, and a rebuild repairs a day in the second.
 
 To throw a pass away before committing, `git restore data/`. After the push, revert
 the commit and push again, or [roll back](./deploy.md#rolling-back) first.

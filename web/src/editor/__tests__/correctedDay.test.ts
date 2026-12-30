@@ -70,7 +70,7 @@ describe("a picker state fetched for another day", () => {
   it("is not applied, leaving the day as if no state had arrived at all", () => {
     const built = buildAteDayIndex();
     const readout = readoutFor(built, "2026-08-10");
-    const file = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("collate,bonus,2026-08-09T10:00:00.000Z,");
     const yesterday = stateFor(built, listsOf(built, ATE), file, { date: "2026-08-09" });
 
     const corrected = correctedDay(readout, yesterday, null);
@@ -86,7 +86,7 @@ describe("a picker state fetched for another day", () => {
 
 describe("the two corrections composed", () => {
   it("drops a word that is both demoted and judged, and matches a rebuild of both", () => {
-    const overrides = overrideFile("kate,bonus,2.5,2026-08-09T10:00:00.000Z,");
+    const overrides = overrideFile("kate,bonus,2026-08-09T10:00:00.000Z,");
     const built = buildAteDayIndex();
     const readout = readoutFor(built);
     const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(KATE), tierOverrides: overrides }), ATE);
@@ -107,7 +107,7 @@ describe("the two corrections composed", () => {
   });
 
   it("moves the day on a Tier verdict alone, to where a rebuild would put it", () => {
-    const overrides = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
+    const overrides = overrideFile("collate,bonus,2026-08-09T10:00:00.000Z,");
     const built = buildAteDayIndex();
     const readout = readoutFor(built);
     const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: overrides }), ATE);

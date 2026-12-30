@@ -34,7 +34,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
   it("demoting an Answer to a Bonus Word matches a rebuild", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
-    const file = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("collate,bonus,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: file }), ATE);
@@ -48,7 +48,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
   it("marking an Answer rare matches a rebuild, flat bonus and Difficulty and all", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
-    const file = overrideFile("adjudicate,answer-rare,1.7,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("adjudicate,answer-rare,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: file }), ATE);
@@ -67,7 +67,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const lists = listsOf(built, ATE);
     // `sate` is deliberately absent from the fixture's prevalence data, so it
     // defaults to a Bonus Word.
-    const file = overrideFile("sate,answer-common,,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("sate,answer-common,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: file }), ATE);
@@ -80,7 +80,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
   it("follows an override on a lemma into the derived form the day actually holds", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATES);
-    const file = overrideFile("gate,bonus,2.4,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("gate,bonus,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: file }), ATES);
@@ -95,7 +95,7 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
   it("names the word an inherited knownness came from, so the reach is not a mystery", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATES);
-    const file = overrideFile("gate,bonus,2.4,2026-08-09T10:00:00.000Z,");
+    const file = overrideFile("gate,bonus,2026-08-09T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const gates = retiered.bonusWords.find((w) => w.word === "gates")!;
@@ -111,8 +111,8 @@ describe("a verdict moves the word and the figures to where a rebuild would put 
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const file = overrideFile(
-      "collate,bonus,1.8,2026-08-09T10:00:00.000Z,",
-      "collate,none,1.8,2026-08-09T10:05:00.000Z,",
+      "collate,bonus,2026-08-09T10:00:00.000Z,",
+      "collate,none,2026-08-09T10:05:00.000Z,",
     );
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
@@ -128,7 +128,7 @@ describe("what the day view shows about a word's history", () => {
   it("shows the standing verdict on a word already judged on an earlier visit", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
-    const file = overrideFile("collate,bonus,1.8,2026-08-01T10:00:00.000Z,");
+    const file = overrideFile("collate,bonus,2026-08-01T10:00:00.000Z,");
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
     const collate = retiered.bonusWords.find((w) => w.word === "collate")!;
@@ -141,9 +141,9 @@ describe("what the day view shows about a word's history", () => {
     const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const file = overrideFile(
-      "collate,bonus,1.8,2026-08-01T10:00:00.000Z,",
-      "collate,none,1.8,2026-08-02T10:00:00.000Z,",
-      "collate,answer-rare,1.8,2026-08-03T10:00:00.000Z,",
+      "collate,bonus,2026-08-01T10:00:00.000Z,",
+      "collate,none,2026-08-02T10:00:00.000Z,",
+      "collate,answer-rare,2026-08-03T10:00:00.000Z,",
     );
 
     const retiered = retierDay(lists, stateFor(built, lists, file));
@@ -163,8 +163,8 @@ describe("what the day view shows about a word's history", () => {
 });
 
 describe("the job's moves and the editor's lock, as a rebuild applies them (#270)", () => {
-  const BONUS = "collate,bonus,1.8,2026-08-09T10:00:00.000Z,";
-  const LOCKED = "collate,bonus,1.8,2026-08-09T10:00:00.000Z,,locked";
+  const BONUS = "collate,bonus,2026-08-09T10:00:00.000Z,";
+  const LOCKED = "collate,bonus,2026-08-09T10:00:00.000Z,,locked";
   const MOVES = "collate,2026-11-01T00:00:00.000Z,9,10,0.6058\n";
 
   it("puts a move over the editor's unlocked `bonus`, as a rebuild does", () => {

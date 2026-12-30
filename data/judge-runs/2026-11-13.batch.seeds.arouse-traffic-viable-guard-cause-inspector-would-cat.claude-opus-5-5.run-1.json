@@ -3524,7 +3524,7 @@
         "word": "lowbrows",
         "seedWord": "arouse",
         "rhymeKey": "AW Z",
-        "knownness": 1.3712863334749972,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3535,7 +3535,7 @@
         "word": "meows",
         "seedWord": "arouse",
         "rhymeKey": "AW Z",
-        "knownness": 2.1591039245241963,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3545,7 +3545,7 @@
         "word": "biographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 2.0095615711628527,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3555,7 +3555,7 @@
         "word": "autobiographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 2.1024318467301693,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3565,7 +3565,7 @@
         "word": "typographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 1.5614035219003182,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3575,7 +3575,7 @@
         "word": "cinematographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 1.487821289741024,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3586,7 +3586,7 @@
         "word": "telegraphic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 2.057627183319821,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3597,7 +3597,7 @@
         "word": "seismographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 1.47196839736797,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3607,7 +3607,7 @@
         "word": "cartographic",
         "seedWord": "traffic",
         "rhymeKey": "AE F AH K",
-        "knownness": 1.1704874093361488,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3617,7 +3617,7 @@
         "word": "certifiable",
         "seedWord": "viable",
         "rhymeKey": "AY AH B AH L",
-        "knownness": 2.0474027489206117,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3627,7 +3627,7 @@
         "word": "modifiable",
         "seedWord": "viable",
         "rhymeKey": "AY AH B AH L",
-        "knownness": 1.8059696723110197,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3637,7 +3637,7 @@
         "word": "falsifiable",
         "seedWord": "viable",
         "rhymeKey": "AY AH B AH L",
-        "knownness": 1.1867484029077884,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3647,7 +3647,7 @@
         "word": "rectifiable",
         "seedWord": "viable",
         "rhymeKey": "AY AH B AH L",
-        "knownness": 1.5352992941580759,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3658,7 +3658,7 @@
         "word": "flyable",
         "seedWord": "viable",
         "rhymeKey": "AY AH B AH L",
-        "knownness": 1.1291761577077977,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3669,7 +3669,7 @@
         "word": "raws",
         "seedWord": "cause",
         "rhymeKey": "AA Z",
-        "knownness": 2.310163194293704,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3680,7 +3680,7 @@
         "word": "craws",
         "seedWord": "cause",
         "rhymeKey": "AA Z",
-        "knownness": 1.0458647700587982,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3691,7 +3691,7 @@
         "word": "lockjaws",
         "seedWord": "cause",
         "rhymeKey": "AA Z",
-        "knownness": 1.9030740854769161,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3701,7 +3701,7 @@
         "word": "hacksaws",
         "seedWord": "cause",
         "rhymeKey": "AA Z",
-        "knownness": 1.9642487930055914,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -3711,7 +3711,7 @@
         "word": "infector",
         "seedWord": "inspector",
         "rhymeKey": "EH K T ER",
-        "knownness": 1.1271538960769443,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3722,7 +3722,7 @@
         "word": "dingbat",
         "seedWord": "cat",
         "rhymeKey": "AE T",
-        "knownness": 1.644853626951473,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -3733,7 +3733,7 @@
         "word": "hellcat",
         "seedWord": "cat",
         "rhymeKey": "AE T",
-        "knownness": 1.0533646196686193,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },

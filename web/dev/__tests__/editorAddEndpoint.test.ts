@@ -401,7 +401,7 @@ describe("what a Submit writes", () => {
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-route-"));
     data = openDataFiles(dir);
     data.supplement.append([{ word: "hat", readings: [["HH", "AE1", "T"]], date: "2026-08-01", by: "maintainer", note: "" }]);
-    data.tierOverrides.append([{ word: "hat", verdict: "bonus", measured: 1, decided: "2026-08-01T00:00:00.000Z", note: "" }]);
+    data.tierOverrides.append([{ word: "hat", verdict: "bonus", decided: "2026-08-01T00:00:00.000Z", note: "" }]);
     data.demotions.append([{ word: "kate", reason: "proper-noun" }]);
   });
 

@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { markReadings, type AppendedFrom, type MarkedReading } from "../../src/appendedReadings.ts";
+import type { WrittenInAnswer } from "../../src/batch.ts";
 import { rhymeBatches, WORDHOOD_BATCH, type RhymeRuling, type TierAnswer } from "../../src/judge.ts";
 import {
   huntAnswers,
@@ -34,12 +35,12 @@ import {
 } from "../../src/rulingList.ts";
 import { applyNormalisation } from "../../src/normalise.ts";
 import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
-import { parsePrevalenceCsv } from "../../src/pipeline.ts";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import { seedWordCheckLines, seedWordChecksAfterWrite } from "../../src/seedWord.ts";
 import { SupplementRowError } from "../../src/supplement.ts";
 import type { TierVerdict } from "../../src/tierOverride.ts";
+import { tierFor } from "../../src/verdict.ts";
 import type { RebuildResult } from "../editor/rebuildResult.ts";
 import { startSession, type PuzzleContext, type ScoringConfig } from "../../src/session.ts";
 import { ipaReadings, parseWiktionaryExtract, wiktionaryReadings, type WiktionaryExtract } from "../../src/wiktionary.ts";
@@ -139,6 +140,19 @@ export interface Settled {
   group?: AppendedGroup;
   decision: Decision;
   wrote: string | null;
+}
+
+export interface SettledWrittenIn {
+  written: WrittenInAnswer;
+  decision: Decision;
+  wrote: string | null;
+}
+
+/** The report is committed, and the prevalence norms are licensed, so the figure itself stays out of it (ADR-0013). */
+export function writtenInAnswerEntry({ written, decision, wrote }: SettledWrittenIn, answerLine: number) {
+  const { word, seedWord, rhymeKey } = written;
+  const knownness = tierFor(written.knownness, answerLine) === "answer" ? "at-or-above-answer-line" : "below-answer-line";
+  return { word, seedWord, rhymeKey, knownness, decision, wrote };
 }
 
 export type SavedRuling = Pick<Settled, "decision" | "wrote"> & {
@@ -252,10 +266,6 @@ function appendedSpellings(readings: readonly Pronunciation[]): Set<string> {
   applyNormalisation({ pronunciations, appendedFrom });
   return new Set(markReadings(pronunciations.get("")!, appendedFrom.get("")).filter((r) => r.madeFrom).map((r) => r.pronunciation.join(" ")));
 }
-
-/** From the pinned norms, unpatched: the word's own row, so null for one that tiers on a stem's. */
-const measuredPrevalence = (data: DataFiles, word: string): number | null =>
-  parsePrevalenceCsv(readFileSync(resolve(data.folder, "prevalence.csv"), "utf8")).get(word) ?? null;
 
 /** An Answer is `answer-common` because only a word with no knownness is Tiered one here, and nothing measures it rare. */
 const BATCH_TIER_VERDICT = { answer: "answer-common", bonus: "bonus" } as const satisfies Record<TierAnswer, TierVerdict>;
@@ -393,7 +403,7 @@ export function writeRuling(
     const verdict = BATCH_TIER_VERDICT[decision.tier];
     const seedWord = item.kind === "tier" ? item.untiered.seedWord : item.written.seedWord;
     data.tierOverrides.append([{
-      word, verdict, measured: item.kind === "tier" ? null : measuredPrevalence(data, word), decided: new Date().toISOString(),
+      word, verdict, decided: new Date().toISOString(),
       note: `Batch ${today}: written in on /${rhymeKey}/ for ${seedWord}`,
     }]);
     wrote.push(`data/tier-overrides.csv: ${word} ${verdict}`);
