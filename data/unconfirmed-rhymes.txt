@@ -107,3 +107,35 @@ expert judge:claude-sonnet-5-5 overrule high ER T
 esplanade judge:claude-sonnet-5-5 overrule high EY D
 panache judge:claude-sonnet-5-5 overrule high AE SH
 caesarean judge:claude-sonnet-5-5 overrule high EH R IY AH N
+untiered judge:claude-sonnet-5-5 missing-reading medium IH R D
+grame judge:claude-sonnet-5-5 missing-reading medium EY M
+redos judge:claude-sonnet-5-5 missing-reading medium UW Z
+staysail judge:claude-sonnet-5-5 missing-reading medium EY L
+foresail judge:claude-sonnet-5-5 missing-reading medium EY L
+anatase judge:claude-sonnet-5-5 missing-reading medium EY S
+amylase judge:claude-sonnet-5-5 missing-reading medium EY S
+heiled judge:claude-sonnet-5-5 missing-reading medium AY L D
+footroom judge:claude-sonnet-5-5 missing-reading medium UW M
+poot judge:claude-sonnet-5-5 missing-reading medium UW T
+stane judge:claude-sonnet-5-5 missing-reading medium EY N
+spave judge:claude-sonnet-5-5 missing-reading medium EY V
+tave judge:claude-sonnet-5-5 missing-reading medium EY V
+precessed judge:claude-sonnet-5-5 missing-reading medium EH S T
+gilled judge:claude-sonnet-5-5 missing-reading medium IH L D
+tau judge:claude-sonnet-5-5 missing-reading medium AA
+unpricked judge:claude-sonnet-5-5 missing-reading medium IH K T
+untricked judge:claude-sonnet-5-5 missing-reading medium IH K T
+unstrict judge:claude-sonnet-5-5 missing-reading medium IH K T
+reinflict judge:claude-sonnet-5-5 missing-reading medium IH K T
+cinques judge:claude-sonnet-5-5 missing-reading medium IH NG K S
+trog judge:claude-sonnet-5-5 missing-reading medium AA G
+unlight judge:claude-sonnet-5-5 missing-reading medium AY T
+superalloy judge:claude-sonnet-5-5 missing-reading medium OY
+prion judge:claude-sonnet-5-5 missing-reading medium AA N
+jawn judge:claude-sonnet-5-5 missing-reading medium AA N
+outfast judge:claude-sonnet-5-5 missing-reading medium AE S T
+incast judge:claude-sonnet-5-5 missing-reading medium AE S T
+millstock judge:claude-sonnet-5-5 missing-reading medium AA K
+yowed judge:claude-sonnet-5-5 missing-reading medium AW D
+flob judge:claude-sonnet-5-5 missing-reading medium AA B
+farad judge:claude-sonnet-5-5 missing-reading medium AE D
