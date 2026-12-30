@@ -1,8 +1,6 @@
 /**
- * A word the index holds on another Rhyme Key, and one click recording the
- * editor's disagreement as a Candidate. A reading with no stressed vowel says it
- * has no key in words, since a blank reads as a rendering fault. The queue is write-only from here, so the
- * screen says "this pass": a reload puts the button back though the Candidate stands.
+ * The queue is write-only from here, so the screen says "this pass": a reload puts the button back
+ * though the Candidate stands.
  */
 
 import type { AddTarget, ReadsOnAnotherKeyOutcome } from "../../../scripts/editor/addOutcome.ts";
@@ -15,14 +13,11 @@ export function ReadsElsewhere({
   disagreer,
 }: {
   word: ReadsOnAnotherKeyOutcome;
-  /** The aim the batch ran against: the Rhyme Key and the Seed Word behind it. */
   aim: AddTarget;
   disagreer: Disagreer;
 }) {
   const { target } = aim;
   const seed = aim.seed ?? null;
-  // Keyed on the word *and* the Seed Word: the same word against a different
-  // Puzzle is a different claim, and the button has to still be offered for it.
   const recorded = seed !== null && disagreer.recorded.has(disagreementKey(word.word, seed));
   const recording = disagreer.recording === word.word;
 

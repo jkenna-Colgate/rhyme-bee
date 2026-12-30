@@ -1,7 +1,6 @@
 /**
- * The game's colours, for a drawing that must match in a page and in a picture
- * the build makes. The rasteriser reads no stylesheet, so `styles.css` is
- * repeated here and `palette.test.ts` keeps the two the same.
+ * The build's rasteriser reads no stylesheet, so the colours in `styles.css` are
+ * repeated here, and `bee.test.tsx` keeps the two the same.
  */
 
 export const PAPER = "#ffffff";

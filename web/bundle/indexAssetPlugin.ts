@@ -1,8 +1,7 @@
 /**
- * Copies the built Rhyme Index into the deploy by a named allow-list, never the
- * whole of `dist-data/`, which also holds reports and probe scripts: a deny-list
- * would quietly publish the next one written there. The manifest ships beside
- * the artifact as the upgrade path to a split deploy (ADR-0013). Build-only.
+ * An allow-list, because `dist-data/` also holds reports and probe scripts: a
+ * deny-list would quietly publish the next one written there. The client does not
+ * read the manifest yet; it is the upgrade path to a split deploy (ADR-0013).
  */
 
 import { copyFileSync } from "node:fs";

@@ -42,7 +42,6 @@ export function FoundWords({
         </div>
         {answers.length === 0 ? (
           <p className="words__empty">
-            {/* Once the Session is over there is no entry control to point at. */}
             {ended ? "You found no Answers this time." : "No Answers yet. Type one above."}
           </p>
         ) : (

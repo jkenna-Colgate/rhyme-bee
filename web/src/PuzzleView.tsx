@@ -1,10 +1,3 @@
-/**
- * The Puzzle view, a rendering of the tested session core; it holds no game
- * logic. Score, Rank, the Reveal's missed lists and the outcome are all read off
- * the `Session`. A Puzzle waits for the start tap because iOS Safari speaks only
- * inside a user gesture, and the spoken Seed Word is the mechanic.
- */
-
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { appealReport, type AppealReport } from "../../src/appeal.ts";
 import { playableSeeds } from "../../src/curation.ts";
@@ -28,20 +21,16 @@ import { FeedbackButton } from "./feedback/FeedbackButton.tsx";
 import { FoundWords } from "./FoundWords.tsx";
 
 export function PuzzleView({ index }: { index: RhymeIndex }) {
-  // The shared in-band Seed pool, for both the opening fallback and Free Play.
   const pool = useMemo(() => playableSeeds(index), [index]);
 
-  // Read once at mount: `markVisited` fires on the start tap, and the Tutorial
-  // being played must not change underneath the player. Still kept while the
-  // Tutorial is off, so the flag is truthful when it returns.
+  // Read once: `markVisited` fires on the start tap, and the Tutorial being played
+  // must not change underneath the player. Still kept while the Tutorial is off, so
+  // the flag is truthful when it returns.
   const [firstVisit] = useState(isFirstVisit);
 
-  // The player's own local calendar date (ADR-0013), resolved once and reused
-  // by both the boot decision and the "Today's Puzzle" control below.
   const date = useMemo(() => localCalendarDate(), []);
 
-  // Resolved even outside the Daily Puzzle, for the way back to it. Null means
-  // the schedule has nothing for this date.
+  // Resolved even outside the Daily Puzzle, for the way back to it.
   const daily = useMemo(() => dailyPuzzle(index, SCHEDULE, date), [index, date]);
 
   const opening = useMemo(
@@ -97,7 +86,6 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // A give-up gate: the button only arms a confirmation, and `reveal()` ends the Session.
   const missed = useMemo(
     () => ({ answers: session.missedAnswers(), bonus: session.missedBonusWords() }),
     [session],
@@ -116,7 +104,6 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // A fresh draw from the pool, unsaved; the daily Session comes back on the next load.
   function onNewPuzzle() {
     if (pool.length === 0) return;
     newPuzzle(freePlayPuzzle(index, pool));
@@ -125,8 +112,7 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // A control the player takes, not an advance at a Puzzle's end: a stuck
-  // player should not have to finish to leave. `open` resumes today's Session.
+  // A control rather than an advance at a Puzzle's end: a stuck player should not have to finish to leave.
   function onDailyPuzzle() {
     if (daily === null) return;
     newPuzzle(daily);
@@ -135,13 +121,11 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
     inputRef.current?.focus();
   }
 
-  // The Puzzle waits for the tap: without that gesture the Seed Word is never
-  // spoken on a phone.
   if (!started) return <StartGate kind={kind} date={date} onStart={start} panelRef={gateRef} />;
 
-  // Where a Session goes next. At the foot of the page while one is in play, and
-  // with the notice that says it is over once it has ended, since by then the
-  // lists of missed words stand between the player and the foot of the page.
+  // At the foot of the page while a Session is in play, and with the notice once it
+  // has ended, since by then the lists of missed words stand between the player and
+  // the foot of the page.
   const freePlay = (className: string) => (
     <button type="button" className={className} onClick={onNewPuzzle}>
       Free play
@@ -156,8 +140,6 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         ) : (
           <p>{EDITION[kind]}</p>
         )}
-        {/* Only when there is somewhere to go: on the Daily Puzzle the player is
-            already there, and a date outside the run has no Puzzle to offer. */}
         {kind !== "daily" && daily !== null && (
           <button type="button" className="link" onClick={onDailyPuzzle}>
             Today’s Puzzle
@@ -167,15 +149,12 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         <FeedbackButton session={session} />
       </Masthead>
 
-      {/* In this order for a phone, which shows one thing under another: the
-          word, the box, the Rank, the words found, then the ladder. A computer
-          moves the ladder to a column on the right (`styles.css`). */}
+      {/* A phone shows these one under another, in this order. A computer moves the
+          ladder to a column on the right (`styles.css`). */}
       <div className="puzzle" ref={puzzleRef}>
         <section className="panel panel--play" aria-label="Seed Word">
           <Seed session={session} perched={perches(departure)} />
 
-          {/* An ended Session has no entry: the shell reflects "over" structurally,
-              rather than rendering a refusal for every word typed after the fact. */}
           {session.ended ? (
             <EndedNotice
               gaveUp={session.outcome() === "given-up"}
@@ -206,9 +185,9 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
                 </button>
               </form>
 
-              {/* Both flashes are re-keyed on `seq` to remount and restart the
-                  banner's timer, with distinct prefixes: a shared key made React
-                  drop the banner's fiber and leave an orphan node on screen forever. */}
+              {/* Re-keyed on `seq` to restart the banner's timer, with distinct prefixes:
+                  a shared key made React drop the banner's fiber and leave an orphan
+                  node on screen forever. */}
               <div className="result">
                 {last && <Feedback key={`feedback-${seq}`} result={last} seed={session.seed} />}
                 {last?.rankChange && (
@@ -226,7 +205,6 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         </section>
 
         <div className="puzzle__words">
-          {/* Keyed per Puzzle, so the word order is never carried into the next one. */}
           <FoundSessionWords key={puzzleSeq} session={session} />
           {session.ended && <MissedWords answers={missed.answers} bonus={missed.bonus} />}
         </div>
@@ -234,12 +212,9 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
         <RankLadder session={session} kind={kind} />
       </div>
 
-      {/* Neither has anything to offer once the Session has ended: there is
-          nothing left to reveal, and the notice carries the way on. */}
       {!session.ended && (
         <footer className="puzzle__foot">
-          {/* With nothing left to disclose there is no Reveal to offer, and with
-              every Answer found there is nothing to give up, so no confirmation. */}
+          {/* With every Answer found there is nothing to give up, so no confirmation. */}
           {(missed.answers.length > 0 || missed.bonus.length > 0) && (
             <button
               type="button"
@@ -275,25 +250,17 @@ export function PuzzleView({ index }: { index: RhymeIndex }) {
   );
 }
 
-/**
- * A Free Play draw is nobody else's and is not kept, so the player should be
- * able to tell it from the Daily Puzzle, which is called by its date.
- */
 const EDITION: Record<Exclude<PuzzleKind, "daily">, string> = {
   tutorial: "Warm-up",
   free: "Free play",
 };
 
-// --- The start tap ------------------------------------------------------------
-
-/** One caption per kind, told rather than inferred from whether a Daily Puzzle resolved. */
 const START_TITLE: Record<PuzzleKind, string> = {
   daily: "Today’s puzzle",
   tutorial: `Welcome to ${GAME_NAME}`,
   free: "Free play",
 };
 
-/** The opening beat, and the gesture browsers demand before they will speak. */
 function StartGate({
   kind,
   date,
@@ -328,15 +295,9 @@ function StartGate({
   );
 }
 
-// --- The Seed Word -------------------------------------------------------------
-
 function Seed({ session, perched }: { session: Session; perched: boolean }) {
   const { puzzle } = session;
   const word = puzzle.seed.word;
-
-  // Speaking lives in the boot path, not here: the first utterance of a visit
-  // has to come out of the start tap's own handler or iOS never plays it. The
-  // visible respelling below stays the source of truth regardless of the audio.
 
   return (
     <>
@@ -358,8 +319,6 @@ function Seed({ session, perched }: { session: Session; perched: boolean }) {
   );
 }
 
-// --- Modal dialogs: the completion overlay and the give-up gate ----------------
-
 function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => void): void {
   useEffect(() => {
     focusRef.current?.focus();
@@ -371,12 +330,7 @@ function useDialogKeys(focusRef: React.RefObject<HTMLElement>, onEscape: () => v
   }, [focusRef, onEscape]);
 }
 
-// --- Puzzle-complete overlay ---------------------------------------------------
-
-/**
- * Dismiss-required, so completion cannot be missed: players kept submitting
- * without realising no Answers were left. Both actions return to the board.
- */
+/** Dismiss-required, so completion cannot be missed: players kept submitting without realising no Answers were left. */
 function CompletionOverlay({
   score,
   rank,
@@ -421,12 +375,7 @@ function CompletionOverlay({
   );
 }
 
-// --- The Reveal: confirmation, ended notice, and the missed lists --------------
-
-/**
- * A Reveal ends the Session for good, so it asks first and says how many Answers
- * are left. "Keep playing" holds the focus, so Enter or Escape backs out.
- */
+/** "Keep playing" holds the focus, so Enter or Escape backs out. */
 function GiveUpConfirm({
   remaining,
   onConfirm,
@@ -470,10 +419,7 @@ function GiveUpConfirm({
   );
 }
 
-/**
- * `gaveUp` is the Session's own outcome: a player who found every Answer and
- * asked only for the Bonus Words has not given up.
- */
+/** `gaveUp` is false for a player who found every Answer and asked only for the Bonus Words. */
 function EndedNotice({
   gaveUp,
   score,
@@ -485,9 +431,8 @@ function EndedNotice({
   rank: ReactNode;
   children: ReactNode;
 }) {
-  // The control that ended the Session is at the foot of the page and goes when
-  // it is taken, which would leave the player down there with focus nowhere. So
-  // focus comes to the notice, and the page with it.
+  // The control that ended the Session goes when it is taken, which would leave the
+  // player at the foot of the page with focus nowhere.
   const noticeRef = useRef<HTMLDivElement>(null);
   useEffect(() => noticeRef.current?.focus(), []);
 
@@ -506,7 +451,6 @@ function EndedNotice({
   );
 }
 
-/** Rendered below the found lists and styled as misses; each group drops itself when empty. */
 function MissedWords({ answers, bonus }: { answers: PuzzleEntry[]; bonus: PuzzleEntry[] }) {
   return (
     <>
@@ -516,7 +460,6 @@ function MissedWords({ answers, bonus }: { answers: PuzzleEntry[]; bonus: Puzzle
   );
 }
 
-/** One revealed group, or nothing at all when the player missed none of it. */
 function MissedGroup({
   title,
   entries,
@@ -536,8 +479,7 @@ function MissedGroup({
       <ul className="words__list words__list--missed">
         {entries.map((entry) => (
           <li key={entry.word} className="words__item words__item--missed">
-            {/* The respelling shows why the word rhymed, the whole point of
-                seeing it, in a game adjudicated on sound (ADR-0001). */}
+            {/* The respelling shows why the word rhymed, in a game adjudicated on sound (ADR-0001). */}
             <span>
               {bonus && "★ "}
               {entry.word}
@@ -549,8 +491,6 @@ function MissedGroup({
     </section>
   );
 }
-
-// --- The Rank: the line a phone reads, and the ladder --------------------------
 
 /** A phone's only: the ladder is far down the page there, and `styles.css` hides this on a computer. */
 function RankLine({ session, kind }: { session: Session; kind: PuzzleKind }) {
@@ -591,10 +531,6 @@ function RankName({ label, top }: { label: string; top: boolean }) {
   return <span className={top ? "rank-shakespeare" : undefined}>{label}</span>;
 }
 
-/**
- * Every Rank the player can see, highest first, with the Score that reaches it
- * and the player's own filled in.
- */
 function RankLadder({ session, kind }: { session: Session; kind: PuzzleKind }) {
   const held = session.rank().index;
   const top = topRankIndex(session);
@@ -622,11 +558,9 @@ function ladderRankClass(index: number, held: number): string {
   return index < held ? "ladder__rank ladder__rank--reached" : "ladder__rank";
 }
 
-// --- Sharing the Rank ----------------------------------------------------------
-
 /**
- * Beside the Rank, not on the Rank-change banner, whose timer would make sharing
- * a snap decision. Absent on Free Play, which is nobody else's and is not kept.
+ * Beside the Rank, not on the Rank-change banner, whose timer would make sharing a
+ * snap decision. Absent on Free Play, which is nobody else's.
  */
 function ShareRank({ session, kind }: { session: Session; kind: PuzzleKind }) {
   if (kind !== "daily") return null;
@@ -638,7 +572,6 @@ function ShareRank({ session, kind }: { session: Session; kind: PuzzleKind }) {
   );
 }
 
-/** How long the share confirmation lingers before it clears itself. */
 const SHARE_NOTICE_MS = 4000;
 
 /** A share sheet is its own confirmation; only the invisible clipboard write is announced. */
@@ -649,19 +582,12 @@ const SHARE_NOTICE: Record<ShareOutcome, string | null> = {
   failed: "⚠ Couldn’t share",
 };
 
-/**
- * Takes a label and a ladder rather than the `Session`, so sharing cannot alter
- * a Puzzle or disclose an unfound Answer. A browser with neither a share sheet
- * nor a clipboard gets no control at all.
- */
 function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[] }) {
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
   const [sharing, setSharing] = useState(false);
   const capabilities = browserShareCapabilities();
 
-  // The confirmation is a flash rather than a state the board sits in: left
-  // standing it would still be there beside a Rank the player has since passed.
-  // The control itself is permanent; it is the message that is timed.
+  // Left standing, the confirmation would still be there beside a Rank the player has since passed.
   useEffect(() => {
     if (outcome === null) return;
     const timer = setTimeout(() => setOutcome(null), SHARE_NOTICE_MS);
@@ -671,9 +597,8 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
   if (capabilities.share === undefined && capabilities.copy === undefined) return null;
 
   async function share() {
-    // A second press while a share sheet is open would open a second sheet. The
-    // button stays enabled through it regardless: disabling would drop the focus
-    // a keyboard player is standing on, to settle a race this guard settles.
+    // A second press would open a second sheet. The button stays enabled all the
+    // same, because disabling it would drop a keyboard player's focus.
     if (sharing) return;
     setOutcome(null);
     setSharing(true);
@@ -698,9 +623,8 @@ function ShareRankButton({ label, ladder }: { label: string; ladder: LadderRank[
       >
         Share
       </button>
-      {/* Rendered whether or not it has anything to say, so the live region is
-          on the page before the text arrives: one inserted along with its
-          message is announced unreliably. */}
+      {/* Always on the page: a live region inserted along with its message is
+          announced unreliably. */}
       <span className="share-notice" role="status" aria-live="polite">
         {outcome === null ? "" : SHARE_NOTICE[outcome]}
       </span>
@@ -718,12 +642,8 @@ function browserShareCapabilities(): Pick<ShareContext, "share" | "copy"> {
   };
 }
 
-// --- Per-Submission feedback: every Verdict rendered distinctly (ADR-0005) -----
-//
 // Keep a glyph only where it encodes a verdict: the star is all that separates a
 // Bonus Word from an Answer. A glyph that decorates a label reads as machine-made.
-
-/** Plain-English messages for the closed rejection set, one distinct line each. */
 function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }) {
   const { verdict, word, scoreDelta } = result;
   const report = appealReport(seed, word, verdict);
@@ -734,8 +654,6 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
         <span>
           ✗ <b className="feedback__word">{word}</b> {REJECTION_MESSAGE[verdict.reason]}
         </span>
-        {/* A Session Record carries rejected words, but only the player can say a
-            rejection is wrong, so this control is the sensor for that. */}
         {report !== null && <ShouldCountButton report={report} />}
       </p>
     );
@@ -763,11 +681,7 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
   );
 }
 
-/**
- * One tap sends everything a ruling needs, so the player never retypes the word.
- * Fire-and-forget with no retry: the verdict was already reached in the browser
- * (ADR-0013), so a failed report costs a report, never a Puzzle.
- */
+/** A failed report costs a report, never a Puzzle: the verdict was already reached in the browser (ADR-0013). */
 function ShouldCountButton({ report }: { report: AppealReport }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -810,7 +724,6 @@ function ShouldCountButton({ report }: { report: AppealReport }) {
 const RANK_BANNER_MS = 4000;
 
 function RankBanner({ label, top }: { label: string; top: boolean }) {
-  // Re-keyed by the parent on every Rank change, so each banner restarts this timer.
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(false), RANK_BANNER_MS);
@@ -828,8 +741,6 @@ function RankBanner({ label, top }: { label: string; top: boolean }) {
     </p>
   );
 }
-
-// --- The found lists -----------------------------------------------------------
 
 function FoundSessionWords({ session }: { session: Session }) {
   return (

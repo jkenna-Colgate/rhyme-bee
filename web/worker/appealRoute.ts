@@ -1,9 +1,6 @@
 /**
- * Writes a player's Appeal to object storage for the supplement judge
- * (ADR-0009). It judges nothing (ADR-0013); `src/supplementCandidate.ts` owns
- * the record, the validation and the key. Its refusal sentences are written for
- * a player: in dev the Editor's Pass reaches this path through
- * `web/dev/supplementPlugin.ts` instead.
+ * The refusal sentences are written for a player: in dev the Editor's Pass reaches
+ * this path through `web/dev/supplementPlugin.ts` instead.
  */
 
 import {
@@ -33,8 +30,8 @@ export async function handleAppeal(request: Request, env: Env): Promise<Response
       httpMetadata: { contentType: "application/json" },
     });
   } catch {
-    // Whatever R2 said stays here. A caught error can carry a bucket name, an
-    // account id or a signed URL, and none of that belongs in a public response.
+    // Whatever R2 said stays here: it can carry a bucket name, an account id or a
+    // signed URL, and none of that belongs in a public response.
     return json(500, { error: "Could not record that Appeal." });
   }
 

@@ -1,10 +1,3 @@
-/**
- * Serves the Candidate Queue readout to the Editor's Pass, with every
- * Candidate's state already resolved in `scripts/editor/editorCandidates.ts`. It writes
- * nothing, and resolution is derived on every read, so a Candidate fixed
- * elsewhere in the build clears itself.
- */
-
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { parseDeclines } from "../../src/declines.ts";
@@ -23,23 +16,18 @@ import { relayCause, sendJson } from "./editorTransport.ts";
 import type { DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { EDITOR_CANDIDATES_PATH } from "../src/endpoints.ts";
 
-/** A queue read carries no body; this only bounds one that arrives anyway. */
 const MAX_QUEUE_BODY_BYTES = 512;
 
 /**
- * What the handler needs from the world, so a test can drive it with no dev
- * server or pinned sources. `context` is called per request, not cached, so a
- * fix landing in `data/` retires its Candidate without a server restart.
+ * `context` is called per request, not cached, so a fix landing in `data/` retires its Candidate
+ * without a server restart.
  */
 export interface EditorCandidatesDeps {
-  /** The Appeal queue, the Declines, the deferred readings and what the Judge left. */
   data: DataFiles;
   schedule: () => Schedule;
-  /** The evidence context, with each word's Tier under the standing verdicts. */
   context: () => CandidateQueueContext;
 }
 
-/** The Judge's leftovers: rulings, Unconfirmed Rhymes and overruling demotions. */
 function judgeLeftovers(data: DataFiles): JudgeLeftovers {
   return {
     rulings: parseRulingRecords(data.judgeRulings.text()).records,
@@ -84,8 +72,8 @@ export function editorCandidatesPlugin(data: DataFiles): Plugin {
 }
 
 /**
- * The Tier is the next build's, with the committed Tier overrides and moves
- * applied, so a verdict written in the Editor's Pass resolves an Appeal at once.
+ * The Tier is the next build's, so a verdict written in the Editor's Pass resolves an Appeal at
+ * once.
  */
 function queueContext(data: DataFiles): CandidateQueueContext {
   const index = builtIndex();

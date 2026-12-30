@@ -1,13 +1,4 @@
-/**
- * Answers what is true of a list of words for the pasted rhyme list: wordhood,
- * name status, readings, a composed reading when one reaches the day's Rhyme
- * Key, and prevalence. It answers with evidence and never with piles, so the
- * browser owns the grouping (`web/src/editor/evidence.ts`). `POST` only because
- * a long list does not fit a query string; it writes nothing.
- *
- * The target is one Rhyme Key, passed to `gatherEvidence` unchanged: composing
- * against a set of keys is far more often wrong (ADR-0014).
- */
+/** `POST` only because a long list does not fit a query string; it writes nothing. */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,10 +15,9 @@ import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import type { EvidenceReply, WordFacts } from "../src/editor/evidence.ts";
 import { EDITOR_EVIDENCE_PATH } from "../src/endpoints.ts";
 
-/** `context` is called per request, so a new supplement reading stops the word reading as unread. */
+/** `context` is called per request, so a reading just written to the supplement counts. */
 export interface EditorEvidenceDeps {
   context: () => EvidenceContext;
-  /** Merged with `context` into {@link WordFacts} here, so the pure join takes one fixture. */
   prevalence: () => ReadonlyMap<string, number>;
 }
 
@@ -41,7 +31,6 @@ export function editorEvidenceHandler(deps: EditorEvidenceDeps) {
       const prevalence = deps.prevalence();
       const words: WordFacts[] = asked.words.map((word) => ({
         ...gatherEvidence(word, asked.rhymeKey, ctx),
-        // `??` not `||`: a prevalence of 0 is a measured row, distinct from no row.
         knownness: prevalence.get(word) ?? null,
       }));
 
@@ -65,11 +54,7 @@ export function editorEvidenceSpec(deps: EditorEvidenceDeps): EditorRouteSpec {
   };
 }
 
-/**
- * Parsed once: nothing this tool writes changes the norms. They are what a Tier
- * override is judged against, so reading them patched would read a verdict back
- * as its own evidence.
- */
+/** The pinned norms, not the index, whose prevalence has the Tier overrides merged in. */
 let norms: ReadonlyMap<string, number> | null = null;
 function measuredPrevalence(): ReadonlyMap<string, number> {
   norms ??= parsePrevalenceCsv(readFileSync(resolve(repoRoot, "data/prevalence.csv"), "utf8"));

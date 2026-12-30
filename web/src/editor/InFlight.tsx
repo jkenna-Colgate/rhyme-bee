@@ -1,9 +1,6 @@
 /**
- * What a writing request shows while it runs, for the typed Submit and the
- * pasted pile's accept. Agent waits are serial and can run for minutes or
- * hours, so the seconds tick beside the worst case, to tell running from hung.
- * The bound is a maximum, not an estimate. The shell owns the clock and bound;
- * each caller brings its own clauses.
+ * Agent waits are serial and can run for minutes or hours, so the seconds tick beside the worst
+ * case, to tell running from hung.
  */
 
 import type { ReactNode } from "react";
@@ -15,12 +12,11 @@ export function InFlight({
   doing,
   leaving,
 }: {
-  /** How many words this batch carries, which the bound is computed from. */
   count: number;
   elapsedMs: number;
-  /** What is happening, as a clause: it follows the clock and precedes the bound. */
+  /** A clause: it follows the clock and precedes the bound. */
   doing: ReactNode;
-  /** What is safe to do while it runs, as a sentence of its own. */
+  /** A sentence of its own, saying what is safe to do while it runs. */
   leaving: ReactNode;
 }) {
   const worstCaseMinutes = Math.ceil((count * WORST_CASE_MS_PER_WORD) / 60_000);

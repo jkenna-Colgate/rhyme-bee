@@ -1,6 +1,6 @@
 import { clamp, type Point, smooth, type Track } from "./track.ts";
 
-/** All a drawing needs of a flight: the line the pen travels, and how far along it the pen has got at each moment. */
+/** The line the pen travels, and how far along it the pen has got at each moment. */
 export interface PenLine {
   track: Track;
   /** When the pen stops. */
@@ -31,7 +31,6 @@ export interface TrailDot extends Point {
 
 const DOTS_CATCH_UP_MS = 700;
 
-/** Once the pen stops, the dots catch up with it. */
 export function dotted(line: PenLine, { gap, tail, fading }: { gap: number; tail: number; fading: number }): Drawing<TrailDot> {
   return {
     endsMs: line.durationMs + DOTS_CATCH_UP_MS,

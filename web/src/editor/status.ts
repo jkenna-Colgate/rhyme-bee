@@ -1,27 +1,18 @@
-/**
- * The status readout: whether the built Rhyme Index is stale, and whether the
- * files the Editor's Pass writes are committed. It reports and never acts; the
- * editor commits after reading a diff. The wire shapes live here because the
- * browser cannot import the script that builds them.
- */
+/** The wire shapes live here because the browser cannot import the Node code that builds them. */
 
-/**
- * A mirror of `IndexStaleness` whose `input` is repo-relative: an absolute path
- * would carry the developer's username to the browser.
- */
 export interface IndexStatus {
   stale: boolean;
-  /** Null only when the artifact is current. */
   reason: "no-artifact" | "missing-input" | "input-newer" | null;
-  /** The input that settled it, repo-relative, when an input settled it. */
+  /**
+   * Repo-relative, never `IndexStaleness`'s absolute path, which carries the developer's username.
+   */
   input: string | null;
 }
 
 /**
- * What git says about one written file. `unknown` is never folded into
- * `clean`: "could not ask" and "nothing to commit" must not be confused.
- * `ignored` stays so the screen says so if a blanket `.gitignore` rule ever
- * swallows a file that cannot be regenerated, as `*.csv` once did.
+ * `unknown` is never folded into `clean`: "could not ask" and "nothing to commit" must not be
+ * confused. `ignored` is here because a blanket `*.csv` rule once swallowed a file that cannot be
+ * regenerated.
  */
 export type WrittenFileState = "clean" | "uncommitted" | "ignored" | "absent" | "unknown";
 
@@ -33,24 +24,16 @@ export interface WrittenFileStatus {
 
 export interface EditorStatus {
   index: IndexStatus;
-  /** One entry per path in `WRITTEN_FILES`, in that order. */
   written: WrittenFileStatus[];
 }
 
-/**
- * The files the pass must commit, shared by the endpoint and the screen. The
- * supplement and deferred queue are one heading because one add writes each
- * word to exactly one of them. Declines are listed though the build never reads
- * them: the file is the only record of those rulings.
- */
 export interface WrittenGroup {
-  /** The act, not the file: what writing these paths means. */
   title: string;
-  /** Why it matters, for the screen. One sentence, in the domain's terms. */
   blurb: string;
   paths: readonly string[];
 }
 
+/** Not every file a pass can change: `docs/editors-pass.md` names the two left out. */
 export const WRITTEN_GROUPS: readonly WrittenGroup[] = [
   {
     title: "Retrieval overrides",
@@ -74,14 +57,11 @@ export const WRITTEN_GROUPS: readonly WrittenGroup[] = [
   },
 ];
 
-/** Every written path, in the order the endpoint answers with. */
 export const WRITTEN_FILES: readonly string[] = WRITTEN_GROUPS.flatMap((group) => [...group.paths]);
 
 /**
- * Whether Submit has work: a queued add, or rows written since the last
- * rebuild. Only `input-newer` counts, since `no-artifact` and `missing-input`
- * are facts a rebuild cannot fix. The endpoint enforces the same rule from its
- * own read of the disk. A status not yet arrived counts as not pending.
+ * Only `input-newer` counts: a rebuild cannot supply a missing input, and with no index built there
+ * is no day on screen to Submit from. A status not yet arrived counts as not pending.
  */
 export function pendingWork(queued: number, status: EditorStatus | null): boolean {
   return queued > 0 || status?.index.reason === "input-newer";

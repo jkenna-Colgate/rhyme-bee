@@ -1,7 +1,4 @@
-/**
- * The front page's 1200x630 link preview. It names no Seed Word or date, because
- * the apps that show a link keep its picture for a long time.
- */
+/** Names no Seed Word or date: the apps that show a link keep its picture for a long time. */
 
 import { Resvg } from "@resvg/resvg-js";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,19 +10,15 @@ import { INK, SKY } from "../src/palette.ts";
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 
-/** The line on the card, broken where the card breaks it. */
 const LINES = ["How many rhymes can", "you find for one word?"] as const;
 
-/** The picture in words, for somebody who hears the preview instead. */
 export const CARD_ALT = `${GAME_NAME}. ${LINES.join(" ")}`;
 
-/** Where the bee flies on the card: its place, its tilt in degrees, its size. */
 const BEE = { x: 1052, y: 486, tilt: -10, scale: 2.2 };
 
 /** Only the game's faces, so the card is the same on every machine that builds it. */
 const font = { fontFiles: RASTER_FONT_FILES, loadSystemFonts: false };
 
-/** Where a point of the bee's own drawing lands on the card. */
 function onCard(point: { x: number; y: number }): { x: number; y: number } {
   const tilt = (BEE.tilt * Math.PI) / 180;
   return {
@@ -82,7 +75,6 @@ function Card() {
   );
 }
 
-/** The card, as PNG bytes. */
 export function renderFrontPageCard(): Buffer {
   return new Resvg(renderToStaticMarkup(<Card />), { font }).render().asPng();
 }

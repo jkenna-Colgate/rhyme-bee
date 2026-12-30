@@ -1,38 +1,26 @@
 /**
- * The bee, and the only drawing of it: the title, the shared Rank page, the
- * badges, the link preview card and the icons are all made from here.
- *
- * It faces right. Its units are about a pixel each at 140 wide, `0,0` is the
+ * The bee faces right. Its units are about a pixel each at 140 wide, `0,0` is the
  * ground midway between its standing feet, and y is negative above the ground.
- * The shapes carry no ids, so any number of bees can share a page, and the
- * colours are plain values, because the build's rasteriser knows no CSS
- * variables.
+ * The shapes carry no ids, so any number of bees can share a page, and the colours
+ * are plain values, because the build's rasteriser knows no CSS variables.
  *
- * The parts that move are groups with a class each:
- *
- * - `bee__wing`, twice. A wing is drawn from its own root at `0,0`, so rotating
- *   or scaling the group beats the wing about that root.
- * - `bee__legs--standing` and `bee__legs--flying`. Both are always there, and
- *   `legs` picks the one that shows.
- * - `bee__nib`, whose tip is at `NIB_TIP`.
+ * Each `bee__wing` is drawn from its own root at `0,0`, so rotating or scaling the
+ * group beats the wing about that root. Both sets of `bee__legs` are always there,
+ * and `legs` picks the one that shows.
  */
 
 import type { ReactNode } from "react";
 import { INK, PAPER, YOLK } from "../palette.ts";
 
-/** Reaching down to stand on something, or swept back in flight. */
 export type BeeLegs = "standing" | "flying";
 
-/** The tip of the nib, in the drawing's units. A trail starts here. */
 export const NIB_TIP = { x: -74.5, y: -32.6 };
 
-/** The space the whole bee fills, in the drawing's units, wings at rest. */
+/** The space the whole bee fills, wings at rest. */
 export const BEE_FRAME = { x: -78, y: -103, width: 140, height: 106 };
 
-/** The same for the plain bee, which has no nib to make room for. */
 export const PLAIN_BEE_FRAME = { x: -64, y: -103, width: 126, height: 106 };
 
-/** The bee as a picture of its own. It is decoration, so it has no name to read out. */
 export function Bee({ legs, className }: { legs?: BeeLegs; className?: string }) {
   const { x, y, width, height } = BEE_FRAME;
   return (
@@ -48,10 +36,8 @@ export function Bee({ legs, className }: { legs?: BeeLegs; className?: string })
 }
 
 /**
- * The bee's shapes alone, for setting into a larger picture.
- *
- * The plain bee is for a browser tab. The ruff and the nib cannot be made out
- * that small, so they are left off, and a sting stands where the nib was.
+ * The plain bee is for a browser tab, where the ruff and the nib cannot be made
+ * out, so they are left off and a sting stands where the nib was.
  */
 export function BeeDrawing({
   legs = "standing",

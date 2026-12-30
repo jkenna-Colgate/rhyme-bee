@@ -19,10 +19,7 @@ export function PerchedBee({ facing }: { facing: Facing }) {
   );
 }
 
-/**
- * The Seed Word, a letter at a time so that each can rise as the bee passes, and
- * whole for a screen reader. `perched` stands the bee on it, looking back along it.
- */
+/** A letter at a time so that each can rise as the bee passes, and whole for a screen reader. */
 export function SeedWordText({ word, perched }: { word: string; perched: boolean }) {
   const wordRef = useRef<HTMLParagraphElement>(null);
   usePerch(wordRef, word, perched);

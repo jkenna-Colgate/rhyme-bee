@@ -1,5 +1,3 @@
-/** The browser's index loader: `fetch`, `JSON.parse`, then the tested `deserialise`. */
-
 import { deserialise, type SerialisedIndex } from "../../src/serialise.ts";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 

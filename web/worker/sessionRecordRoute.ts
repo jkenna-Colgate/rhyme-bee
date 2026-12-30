@@ -1,8 +1,6 @@
 /**
- * Writes a Session Record to the Appeals bucket under its own prefix
- * (ADR-0019). `src/sessionRecord.ts` owns the shape, the validation and the key,
- * so a Session sent again as it grows overwrites its earlier copy. No request
- * header reaches the bucket: a record must not link to its player.
+ * Writes to the Appeals bucket under a prefix of its own. No request header reaches
+ * it: a record must not link to its player (ADR-0019).
  */
 
 import {

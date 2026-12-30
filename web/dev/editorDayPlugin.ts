@@ -1,8 +1,3 @@
-/**
- * Serves one day's Editor's Pass readout, built by `scripts/editor/editorDay.ts`. It
- * writes nothing.
- */
-
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
@@ -15,20 +10,14 @@ import { MAX_REQUEST_BODY_BYTES, editorDayRequest } from "./editorDayRequest.ts"
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 
-/**
- * `openIndex` is passed through unopened, so a date outside the run is answered
- * without reading the index off disk.
- */
+/** `openIndex` is passed through unopened, so a date outside the run costs no index read. */
 export interface EditorDayDeps {
   schedule: () => Schedule;
   openIndex: () => RhymeIndex;
   today: () => string;
 }
 
-/**
- * An unparseable date is a 400. A date outside the run and an unpinnable Seed
- * are 200s carrying the case, because the editor needs both rendered.
- */
+/** A date outside the run and an unpinnable Seed are 200s: the editor needs both rendered. */
 export function editorDayHandler(deps: EditorDayDeps) {
   return (req: IncomingMessage, res: ServerResponse): void => {
     const asked = editorDayRequest(req.url ?? "/", deps.today());
@@ -37,13 +26,11 @@ export function editorDayHandler(deps: EditorDayDeps) {
     try {
       sendJson(res, 200, readScheduledDay(deps.openIndex, deps.schedule(), asked.date));
     } catch (error) {
-      // What throws here is a missing or unreadable artifact, never the day.
       relayCause(res, `Could not read ${asked.date}`, error);
     }
   };
 }
 
-/** The route, as everything the shared skeleton needs to mount and guard it. */
 export function editorDaySpec(deps: EditorDayDeps): EditorRouteSpec {
   return {
     path: EDITOR_DAY_PATH,

@@ -1,13 +1,7 @@
-/**
- * Which day the editor's day endpoint is asked for. No date means tomorrow, the
- * next day to go live and the last moment a correction is cheap; resolving it
- * here keeps the browser from showing a date on its own authority.
- */
+/** No date means tomorrow, the next day to go live and the last moment a correction is cheap. */
 
-/** ISO `YYYY-MM-DD`, the spelling the schedule artifact uses. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A read carries no body; this only bounds one that arrives anyway. */
 export const MAX_REQUEST_BODY_BYTES = 512;
 
 export type EditorDayRequest = { ok: true; date: string } | { ok: false; error: string };

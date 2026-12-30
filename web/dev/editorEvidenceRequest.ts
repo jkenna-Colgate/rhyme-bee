@@ -1,9 +1,4 @@
-/**
- * Parses an evidence lookup without the transport. The Rhyme Key is named
- * outright rather than resolved from a date, unlike an add, because nothing
- * here writes: the key travels back on the reply so the browser can check it is
- * still the one on screen.
- */
+/** Unlike an add, a lookup takes its Rhyme Key from the browser, because nothing here writes. */
 
 import { normaliseWord } from "../../src/cmudict.ts";
 import { isRhymeKeyShape } from "../../src/declines.ts";
@@ -12,9 +7,8 @@ import type { EvidenceRequest } from "../src/editor/evidence.ts";
 const WORD = /^[a-z]+$/;
 
 /**
- * A lookup costs a map read per word and waits on nothing, so this is no sizing
- * of the work: it refuses only a body that could be a mistake, far past any
- * third-party rhyme list for one key.
+ * No sizing of the work, which is a map read per word: it refuses only a body that could be a
+ * mistake, far past any third-party rhyme list for one key.
  */
 export const MAX_EVIDENCE_WORDS = 5000;
 
@@ -30,10 +24,6 @@ export type EvidenceReadRequest =
   | ({ ok: true } & EvidenceRequest)
   | { ok: false; error: string };
 
-/**
- * An empty list is a well-formed question with an empty answer. Duplicates are
- * refused, as in `editorAddRequest.ts`: a reply shorter than its list reads as lost words.
- */
 export function evidenceReadRequest(body: string): EvidenceReadRequest {
   let parsed: unknown;
   try {

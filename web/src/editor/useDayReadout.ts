@@ -1,7 +1,5 @@
 /**
- * Fetches the day. A readout's three cases all arrive as a 200 for the view to
- * render; an error here is a request that produced no readout. The first request
- * carries no date, because the endpoint decides which day the screen opens on.
+ * The first request carries no date, because the endpoint decides which day the screen opens on.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -11,13 +9,14 @@ import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface DayReadoutState {
   readout: DayReadout | null;
-  /** True until the first readout arrives, and again for every jump after it. */
   loading: boolean;
-  /** A request that produced no readout. Never one of the readout's own cases. */
+  /**
+   * A request that produced no readout. Never one of the readout's own cases, which arrive as a
+   * 200.
+   */
   error: string | null;
-  /** Jump to a day. `null` asks the endpoint for the day it opens on. */
   goTo: (date: string | null) => void;
-  /** Put a readout another request produced (Submit's rebuilt day) on screen, without a refetch. */
+  /** Puts Submit's rebuilt day on screen without a refetch. */
   show: (readout: DayReadout) => void;
 }
 
@@ -28,8 +27,8 @@ export function useDayReadout(): DayReadoutState {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // A reply for a day no longer asked for must not land: a date can be
-    // retyped faster than a day is built.
+    // A reply for a day no longer asked for must not land: a date can be retyped faster than a day
+    // is built.
     let current = true;
     setLoading(true);
     setError(null);

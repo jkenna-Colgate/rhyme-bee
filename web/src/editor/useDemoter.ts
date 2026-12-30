@@ -1,9 +1,6 @@
 /**
- * The demote gesture's data layer: what `data/demotions.txt` says now, and the
- * one call that adds to it. No local edit buffer: the state is replaced with the
- * file's refreshed copy, so a failed write cannot leave the editor believing a
- * name is gone that is still served. Fetched once, since wordhood belongs to no
- * date. A failed write is loud, because it leaves a name in tomorrow's Puzzle.
+ * No local edit buffer: the state is replaced with the file's refreshed copy, so a failed write
+ * cannot leave the editor believing a name is gone that is still served.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -14,15 +11,10 @@ import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface Demoter {
   state: DemotionState | null;
-  /** A demotion in flight, so the word clicked can say it is being written. */
   writing: string | null;
-  /** A request that produced no state, or a write the file refused. */
   error: string | null;
-  /** True when `error` is the 409 for a word already demoted, whose sentence the banner must not contradict. */
   alreadyDemoted: boolean;
-  /** The last demotion recorded, kept on screen until the next one or a day change. */
   recorded: Demotion | null;
-  /** Demote a word. Resolves once the file has it and the state is refreshed. */
   demote: (word: string, reason: DemotionReason) => Promise<void>;
 }
 
@@ -57,8 +49,8 @@ export function useDemoter(date: string | null): Demoter {
     };
   }, []);
 
-  // Apart from the fetch and keyed on the day: the standing list must not be
-  // re-read per day, but the "just demoted" banner must not follow the editor.
+  // Apart from the fetch: the standing list belongs to no date, but the "just demoted" banner must
+  // not follow the editor to another day.
   useEffect(() => {
     setAlreadyDemoted(false);
     setRecorded(null);

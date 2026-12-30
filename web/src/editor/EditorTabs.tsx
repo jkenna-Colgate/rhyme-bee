@@ -1,8 +1,4 @@
-/**
- * The Editor's Pass tab strip. The selected tab is shell state, not a route.
- * No panel fetches anything, so switching re-requests nothing. Follows the
- * WAI-ARIA tabs pattern with automatic activation and a roving `tabIndex`.
- */
+/** The WAI-ARIA tabs pattern, with automatic activation and a roving `tabIndex`. */
 
 import { useRef, type ReactNode } from "react";
 
@@ -23,7 +19,6 @@ function panelId(tab: EditorTab): string {
   return `editor-panel-${tab}`;
 }
 
-/** One panel, shown only when its tab is selected. Holds the ARIA wiring so a panel cannot be added with half of it. */
 export function TabPanel({
   tab,
   selected,
@@ -50,8 +45,6 @@ export function EditorTabs({
 }) {
   const buttons = useRef(new Map<EditorTab, HTMLButtonElement>());
 
-  // Selection and focus move together, so the panel under an arrow key is the
-  // one the screen reader is about to be told about.
   const moveTo = (index: number) => {
     const tab = TABS[(index + TABS.length) % TABS.length];
     if (tab === undefined) return;

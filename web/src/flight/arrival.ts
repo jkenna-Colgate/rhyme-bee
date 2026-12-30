@@ -32,7 +32,6 @@ export type Departure = { flight: FlightKind; gate: GateAtTap } | { flight: "non
 
 const NO_FLIGHT: Departure = { flight: "none" };
 
-/** Whether the bee ends up standing on the Seed Word. */
 export function perches(departure: Departure | null): boolean {
   return departure !== null && (departure.flight === "none" || departure.flight === "lands");
 }
@@ -72,7 +71,6 @@ function prefersReducedMotion(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Flies the bee into the playing page that `page` holds, once per departure. */
 export function useArrival(departure: Departure | null, page: RefObject<HTMLElement>): void {
   useLayoutEffect(() => {
     if (!departure || !page.current) return;
@@ -97,8 +95,8 @@ const COMES_MS = 360;
 const DIP_MS = 420;
 
 /**
- * Plays the flight over a page that is already complete, and returns the way to stop it.
- * Everything it hides it puts back, so a flight stopped at any moment leaves the page whole.
+ * Plays over a page that is already complete. Everything it hides it puts back, so
+ * a flight stopped at any moment leaves the page whole.
  */
 export function arrive(departure: Departure, page: HTMLElement): () => void {
   if (departure.flight === "none") return () => {};
@@ -201,7 +199,6 @@ export function arrive(departure: Departure, page: HTMLElement): () => void {
   return stop;
 }
 
-/** Inline changes to the page, kept so that each can be put back as it was. */
 class PageChanges {
   private readonly undos: Array<() => void> = [];
 
