@@ -1,6 +1,6 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { BatchSeed } from "../../../src/batch.ts";
 import { savedRunAt, type BatchAsked, type BatchSettings } from "../savedRun.ts";
@@ -82,6 +82,26 @@ describe("a Batch's saved run", () => {
     run.save();
     writeFileSync(`${savedRunAt(dir, RANGE).path}.part`, "half a fi");
     expect(savedRunAt(dir, RANGE).resume(SETTINGS)!.progress).toEqual(run.progress);
+  });
+});
+
+describe("a Batch's run report", () => {
+  const named = [{ date: null, seedWord: "bird", rhymeKey: "ER D", played: false }, { date: null, seedWord: "viable", rhymeKey: "AY AH B AH L", played: false }];
+  const start = (seeds: string[]) => savedRunAt(dir, { seeds }).start({ ...STARTED, block: named });
+
+  it("is the run's own: not another Batch's of the same Seed Words that day, nor that of the same Batch started fresh", () => {
+    const pinned = start(["bird=ER D", "viable"]);
+    pinned.save();
+    const others = [start(["bird", "viable"]), start(["bird=ER D", "viable"])];
+
+    expect(savedRunAt(dir, { seeds: ["bird=ER D", "viable"] }).resume(SETTINGS)!.reportPath).toBe(pinned.reportPath);
+    expect(new Set([pinned, ...others].map((run) => run.reportPath)).size).toBe(3);
+  });
+
+  it("is named for its date, what was asked, the Synthetic Player's model and the run's number", () => {
+    const fileOf = (asked: BatchAsked, of: BatchSeed[]) => basename(savedRunAt(dir, asked).start({ ...STARTED, block: of }).reportPath);
+    expect(fileOf(RANGE, block)).toMatch(/^2026-12-29\.batch\.2027-03-03\.\.2027-04-01\.claude-opus-5-6\.run-2\.[0-9a-f]{8}\.json$/);
+    expect(fileOf({ seeds: ["bird", "viable"] }, named)).toMatch(/^2026-12-29\.batch\.seeds\.bird-viable\.claude-opus-5-6\.run-2\.[0-9a-f]{8}\.json$/);
   });
 });
 

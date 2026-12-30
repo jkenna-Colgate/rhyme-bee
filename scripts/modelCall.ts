@@ -327,13 +327,17 @@ export async function inParallel<T>(jobs: (() => Promise<T>)[], width = 4): Prom
   return results;
 }
 
-/** Where a run report goes: `data/judge-runs/`, named for its date, stem and run number. */
-export const runReportPath = (date: string, stem: string, run: number): string => resolve(runsDir, `${date}.${stem}.run-${run}.json`);
+/** Where a run report goes: `data/judge-runs/`, named for its date, stem and run number, and its id when it has one. */
+export const runReportPath = (date: string, stem: string, run: number, id?: string): string =>
+  resolve(runsDir, `${date}.${stem}.run-${run}${id ? `.${id}` : ""}.json`);
+
+export function writeRunReport(date: string, stem: string, run: number, report: unknown): string {
+  return writeReportAt(runReportPath(date, stem, run), report);
+}
 
 /** Commit-ready. Written whole, so a report that is there is finished. */
-export function writeRunReport(date: string, stem: string, run: number, report: unknown): string {
+export function writeReportAt(path: string, report: unknown): string {
   mkdirSync(runsDir, { recursive: true });
-  const path = runReportPath(date, stem, run);
   replaceFile(path, `${JSON.stringify(report, null, 2)}\n`);
   return path;
 }

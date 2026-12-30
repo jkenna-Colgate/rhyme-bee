@@ -5,14 +5,14 @@
  * and would hand them back as Answers. Not committed.
  */
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import type { BatchSeed, TrustGate } from "../../src/batch.ts";
 import { normaliseWord } from "../../src/cmudict.ts";
 import type { RulingItem } from "../../src/rulingList.ts";
 import type { HuntDay, HuntLeg, SavedRuling } from "../batchHunt.ts";
-import { describeModel, type PinnedModel } from "../modelCall.ts";
+import { describeModel, runReportPath, type PinnedModel } from "../modelCall.ts";
 import { replaceFile } from "../shared/replaceFile.ts";
 import { newLooks, type Looks } from "./looks.ts";
 
@@ -28,7 +28,9 @@ export interface BatchSettings {
 }
 
 export interface BatchProgress {
-  /** The day the run started. It dates all the run writes, on whatever day it is resumed, so its report has one name. */
+  /** Drawn at the start and kept by a resume. A run started fresh can share all else here with the one given up. */
+  id: string;
+  /** The day the run started. It dates all the run writes, on whatever day it is resumed. */
   date: string;
   run: number;
   settings: BatchSettings;
@@ -52,6 +54,10 @@ export interface BatchRun {
   readonly resumed: boolean;
   /** Changed in place, and kept by `save`. */
   readonly progress: BatchProgress;
+  /** Labels a model call as this run's, so a resume reads it back from the cache and no other run does. */
+  label: (call: string) => string;
+  /** Where its report goes, and no other run's: a report there says this run is finished. */
+  readonly reportPath: string;
   save: () => void;
   finish: () => void;
 }
@@ -62,6 +68,8 @@ export function savedRunAt(folder: string, asked: BatchAsked) {
     path,
     resumed,
     progress,
+    label: (call) => `${call}.${progress.id}`,
+    reportPath: runReportPath(progress.date, reportStem(asked, progress.block, progress.settings.player), progress.run, progress.id),
     save() {
       mkdirSync(folder, { recursive: true });
       replaceFile(path, JSON.stringify(progress));
@@ -84,13 +92,20 @@ export function savedRunAt(folder: string, asked: BatchAsked) {
       return runWith(progress, true);
     },
     start: (fresh: Pick<BatchProgress, "date" | "run" | "settings" | "block">): BatchRun =>
-      runWith({ ...fresh, looks: newLooks(fresh.block) }, false),
+      runWith({ id: randomUUID().slice(0, 8), ...fresh, looks: newLooks(fresh.block) }, false),
   };
+}
+
+/** What names a Batch's run reports and numbers its runs. */
+export function reportStem(asked: BatchAsked, block: readonly BatchSeed[], player: PinnedModel): string {
+  const what = "from" in asked ? `${asked.from}..${asked.to}` : `seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}`;
+  return `batch.${what}.${player.id}`;
 }
 
 /** How to give up a saved run, and what that costs. */
 export const startFresh = (path: string): string =>
-  `To start fresh, delete ${path}: what the run landed stays in data/, but the words it wrote in are then never put to you.`;
+  `To start fresh, delete ${path}. Its model calls are then made again, and what this run landed stays in data/, ` +
+  "where the new looks do not count it and you are never asked about it.";
 
 function readProgress(path: string): BatchProgress {
   try {

@@ -132,9 +132,9 @@ export interface HuntLeg {
 const NO_RULING: RhymeRuling = { verdict: "no-ruling", reading: null, confidence: "low", why: "no reply" };
 
 /** Ask the Judge both questions of every hunted Answer: the rhyme prompt as it was measured, and wordhood apart from it. */
-export async function judgeHunt(days: readonly HuntDay[], opts: { model: PinnedModel; run: number }): Promise<HuntLeg> {
+export async function judgeHunt(days: readonly HuntDay[], opts: { model: PinnedModel; run: number; label: string }): Promise<HuntLeg> {
   const pairs = days.flatMap((d) => d.hunted.map((answer) => ({ word: answer.word, seedWord: d.seedWord, rhymeKey: d.rhymeKey, answer })));
-  const { rhyme, wordhood, calls, answeredBy } = await askBoth(pairs, { ...opts, label: "hunt" });
+  const { rhyme, wordhood, calls, answeredBy } = await askBoth(pairs, opts);
   const rulings: HuntRuling[] = pairs.map((p) => {
     const w = wordhood.get(p.word);
     return { seedWord: p.seedWord, rhymeKey: p.rhymeKey, answer: p.answer, rhyme: rhyme.get(p) ?? NO_RULING, ...(w ? { wordhood: w } : {}) };
@@ -287,6 +287,13 @@ interface SittingContext extends IndexBuild {
   ask: ((question: string) => Promise<string>) | null;
 }
 
+/** Words wait for a ruling and nobody can be asked. The run keeps what it has, for a resume at a terminal. */
+export class NoTerminalError extends Error {
+  constructor(waiting: number) {
+    super(`${waiting} ${waiting === 1 ? "word waits" : "words wait"} for your ruling, and there is no terminal to ask you on.`);
+  }
+}
+
 /** The maintainer's terminal, or null when there is none. */
 export function askAtTerminal(): { ask: (question: string) => Promise<string>; close: () => void } | null {
   if (!process.stdin.isTTY) return null;
@@ -426,9 +433,8 @@ export function writeRuling(
 /**
  * Puts the list one item at a time, from the first with no ruling, and writes each
  * ruling as it is made. Called after the Batch's last model call, so a usage stop
- * never lands mid-sitting. With nobody to ask, the list is printed and every item
- * left unruled: a hunted Answer then fails the day's gate, and a written-in word
- * that scores stays an Answer that nobody has looked at.
+ * never lands mid-sitting. Throws `NoTerminalError` when words are left and there
+ * is nobody to ask.
  */
 export async function settleRulingList(items: readonly RulingItem[], ctx: SittingContext): Promise<Settled[]> {
   const { ask, data, rulings } = ctx;
@@ -440,9 +446,11 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
     writeSaved(last, ctx);
     shownOn.wroteReading(itemPair(ruled[rulings.length - 1]!.item).word);
   }
-  if (items.length) introduceList(items, { words: ruled, ruledOn: rulings.length, asking: ask !== null });
+  const settled = () => rulings.map(({ decision, wrote }, i) => ({ ...ruled[i]!, decision, wrote }));
+  if (rulings.length === ruled.length) return settled();
+  if (!ask) throw new NoTerminalError(ruled.length - rulings.length);
+  introduceList(items, { words: ruled, ruledOn: rulings.length });
 
-  const leftUnruled: SavedRuling[] = [];
   for (const [i, { item, group }] of ruled.entries()) {
     if (i < rulings.length) continue;
     const { word } = itemPair(item);
@@ -451,10 +459,6 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
     if (group && (ruled[i - 1]?.group !== group || i === rulings.length)) for (const line of groupLines(group)) console.error(`\n${line}`);
     console.error(`\n[${i + 1}/${ruled.length}] ${lines[0]}`);
     for (const line of lines.slice(1)) console.error(line);
-    if (!ask) {
-      leftUnruled.push({ decision: { kind: "unruled" }, wrote: null });
-      continue;
-    }
     let decision = parse(await ask("  your ruling > "));
     while (!decision) {
       console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
@@ -476,7 +480,7 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
     }
     if (wrote) console.error(`  wrote ${wrote}`);
   }
-  return [...rulings, ...leftUnruled].map(({ decision, wrote }, i) => ({ ...ruled[i]!, decision, wrote }));
+  return settled();
 }
 
 function writeSaved(ruling: SavedRuling, { data, save }: SittingContext): void {
@@ -486,7 +490,7 @@ function writeSaved(ruling: SavedRuling, { data, save }: SittingContext): void {
 }
 
 /** What the list holds, and what a sitting stopped part way comes back to. */
-function introduceList(items: readonly RulingItem[], { words, ruledOn, asking }: { words: ReturnType<typeof ruledItems>; ruledOn: number; asking: boolean }): void {
+function introduceList(items: readonly RulingItem[], { words, ruledOn }: { words: ReturnType<typeof ruledItems>; ruledOn: number }): void {
   const count = (kind: RulingItem["kind"]) => items.filter((i) => i.kind === kind).length;
   const grouped = words.filter((r) => r.group).length;
   console.error(
@@ -498,10 +502,6 @@ function introduceList(items: readonly RulingItem[], { words, ruledOn, asking }:
     `and ${count("written-in-answer")} words it wrote in whose knownness makes them Answers, each kept an Answer unless you make it a Bonus Word.`,
   );
   if (ruledOn > 0) console.error(`You ruled on ${ruledOn} of the ${words.length} words before this run stopped. They are written, and are not put again.`);
-  if (!asking) {
-    console.error("No terminal to ask on, so every one left is unruled.");
-    return;
-  }
   console.error(
     "Each ruling is written and saved as you make it, and the index is rebuilt once, after the last. " +
     "If the sitting stops before then, run the same command again to go on at the next word.",

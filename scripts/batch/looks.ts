@@ -179,7 +179,7 @@ async function playAndJudge(run: BatchRun, deps: LookDeps): Promise<boolean> {
     return false;
   }
 
-  const leg = await deps.judge(send, `look-${lookNo}`);
+  const leg = await deps.judge(send, run.label(`look-${lookNo}`));
   noteLeg(looks, leg);
   const holding = holdingDataFiles(data.folder);
   const landings = landJudgeLeg(leg, { model: run.progress.settings.judge.id, date: run.progress.date, data: holding.data });
@@ -215,7 +215,7 @@ async function playEveryDay(run: BatchRun, deps: LookDeps, lookNo: number): Prom
 
   for (let attempt = 1; toPlay.length > 0; attempt++) {
     const replies = await inParallel(toPlay.map(({ look, context }) => () =>
-      deps.play(playerPrompt(context.seed.word, context.puzzle.seedRespelling, look.example), `look-${lookNo}.try-${attempt}`)));
+      deps.play(playerPrompt(context.seed.word, context.puzzle.seedRespelling, look.example), run.label(`look-${lookNo}.try-${attempt}`))));
     process.stderr.write("\n");
     toPlay = toPlay.filter(({ day, look, context }, i) => {
       const reply = replies[i]!;

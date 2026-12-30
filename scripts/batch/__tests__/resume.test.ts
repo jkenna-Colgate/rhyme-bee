@@ -12,7 +12,7 @@ import type { ScheduleDay } from "../../../src/schedule.ts";
 import { DEFAULT_SCORING_CONFIG } from "../../../src/scoring.ts";
 import { parseSupplement, supplementReadings } from "../../../src/supplement.ts";
 import { makeTestIndex, supplementOf } from "../../../src/__fixtures__/index.ts";
-import { settleRulingList, type Settled } from "../../batchHunt.ts";
+import { NoTerminalError, settleRulingList, type Settled } from "../../batchHunt.ts";
 import { noCalls, readRulings, type JudgeItem, type JudgeLeg } from "../../judgeRun.ts";
 import { openDataFiles, type DataFiles } from "../../shared/dataFiles.ts";
 import { playLooks, type LookDeps } from "../looks.ts";
@@ -86,9 +86,10 @@ function machine(dir: string) {
     /** As `callModel` does: a call is answered once and read back from then on, and a stop lands before or after it. */
     const callOnce = (call: string) => {
       const cached = answered.has(call);
-      if (!cached) paid.push(call);
+      const named = call.replace(`.${run.progress.id}`, "");
+      if (!cached) paid.push(named);
       answered.add(call);
-      reached(`call answered: ${call}`);
+      reached(`call answered: ${named}`);
       return cached;
     };
     let index = built;
@@ -114,17 +115,18 @@ function machine(dir: string) {
     return {
       run,
       looks: (maxJudgeCalls = 6) => playLooks(run, { ...deps, maxJudgeCalls }),
-      settle: (items: RulingItem[], answers: readonly string[]) => settleRulingList(items, {
+      /** With no `answers` there is no terminal to ask on. */
+      settle: (items: RulingItem[], answers: readonly string[] | null) => settleRulingList(items, {
         index, extract: new Map(), today: DATE, data: files, save: run.save,
         rulings: (run.progress.sitting ??= { hunt: null, items, rulings: [] }).rulings,
         rebuild: () => { rebuild(); return { ok: true }; },
         loadIndex: () => built,
-        async ask() {
+        ask: answers && (async () => {
           const place = lastPlaceShown();
           reached("the maintainer was asked");
           asked.push(place);
           return answers[place - 1]!;
-        },
+        }),
       }),
     };
   }
@@ -220,6 +222,13 @@ const playToEnd = async (session: Session) => {
   return session.run.progress;
 };
 
+const stopWhen = (on: Machine, moment: string) => async () => {
+  const reached = (at: string) => {
+    if (at === moment) throw new Stop(moment);
+  };
+  await expect(playToEnd(on.session(reached))).rejects.toThrow(Stop);
+};
+
 describe("the looks of a Batch that never stops", () => {
   it("find, land and count this, which the runs that stop below are held to", async () => {
     const on = newMachine();
@@ -288,13 +297,6 @@ describe("the looks of a Batch that stops and is resumed", () => {
     expect(on.contents()).toEqual(whole.contents());
     expect(on.paid).toEqual(whole.paid);
   });
-
-  const stopWhen = (on: Machine, moment: string) => async () => {
-    const reached = (at: string) => {
-      if (at === moment) throw new Stop(moment);
-    };
-    await expect(playToEnd(on.session(reached))).rejects.toThrow(Stop);
-  };
 
   it("build on what the maintainer wrote in data/ before the resume, and do not write over it", async () => {
     const on = newMachine();
@@ -389,6 +391,18 @@ const ANSWERS = RULED.map(([, typed]) => typed);
 const settleToEnd = (session: Session) => session.settle(ITEMS, ANSWERS);
 const outcome = (settled: readonly Settled[]) => JSON.parse(JSON.stringify(settled.map(({ decision, wrote }) => ({ decision, wrote }))));
 
+describe("a Batch whose saved run is deleted to start fresh", () => {
+  it("makes every call again, where a resume makes none of them again", async () => {
+    const on = newMachine();
+    await stopWhen(on, "call answered: look-2.try-1 ate")();
+    const paid = [...on.paid];
+    rmSync(on.session().run.path);
+    // The first look's Candidates are ruled on already, so only its plays are asked for.
+    await stopWhen(on, "call answered: look-1.try-1 hat")();
+    expect(on.paid.slice(paid.length)).toEqual(["look-1.try-1 ate", "look-1.try-1 hat"]);
+  });
+});
+
 describe("the ruling list of a Batch that stops and is resumed", () => {
   it("writes each ruling to its file, in a sitting that never stops", async () => {
     const on = newMachine();
@@ -439,15 +453,36 @@ describe("the ruling list of a Batch that stops and is resumed", () => {
     expect(on.data.demotions.text()).toBe("");
   });
 
-  it("leaves every word unruled with nobody to ask, and unsaved, so a resume at a terminal asks", async () => {
+  it("waits with every word left when there is no terminal, writing and saving nothing, and a resume at one asks", async () => {
     const on = newMachine();
-    const { run } = on.session();
-    const settled = await settleRulingList(ITEMS, {
-      index: on.index(), extract: new Map(), today: DATE, data: on.data, save: run.save, rulings: [], ask: null,
-      rebuild: () => ({ ok: true }), loadIndex: on.index,
-    });
-    expect(new Set(settled.map((s) => s.decision.kind))).toEqual(new Set(["unruled"]));
-    expect(settled).toHaveLength(ITEMS.length);
-    expect(run.progress.sitting).toBeUndefined();
+    const before = on.contents();
+    await expect(on.session().settle(ITEMS, null)).rejects.toThrow(NoTerminalError);
+    await expect(on.session().settle(ITEMS, null)).rejects.toThrow("8 words wait for your ruling");
+    expect(on.contents()).toEqual(before);
+
+    await settleToEnd(on.session());
+    expect(on.asked).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it("waits with the words left, once the ruling the stop caught is written", async () => {
+    const on = newMachine();
+    await expect(settleToEnd(on.session((moment) => {
+      if (moment === "supplement.csv written") throw new Stop(moment);
+    }))).rejects.toThrow(Stop);
+
+    await expect(on.session().settle(ITEMS, null)).rejects.toThrow("5 words wait for your ruling");
+
+    const whole = newMachine();
+    await settleToEnd(whole.session());
+    await settleToEnd(on.session());
+    expect(on.contents()).toEqual(whole.contents());
+    expect(on.asked).toEqual(whole.asked);
+  });
+
+  it("needs no terminal once every word is ruled on", async () => {
+    const on = newMachine();
+    const end = await settleToEnd(on.session());
+    expect(outcome(await on.session().settle(ITEMS, null))).toEqual(outcome(end));
+    expect(await newMachine().session().settle([], null)).toEqual([]);
   });
 });

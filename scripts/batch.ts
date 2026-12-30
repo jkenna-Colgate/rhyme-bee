@@ -12,7 +12,7 @@
  * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
  * and `data/batches.json` with what landed. A run that stops anywhere before them
  * is resumed by the same command (`batch/savedRun.ts`), and `data/` may be
- * committed or edited by hand first.
+ * committed or edited by hand first. One with words to rule on ends at a terminal.
  */
 
 import { existsSync } from "node:fs";
@@ -38,13 +38,14 @@ import { askTier, DEFAULT_PLAYER, JUDGE, loadIndex, runJudge } from "./judgeRun.
 import { huntListing, type NoFalseAcceptsResult } from "../src/noFalseAccepts.ts";
 import { tierAgreement, type Decision, type RulingItem } from "../src/rulingList.ts";
 import { noteLeg, playLooks, type BuiltIndex, type Day } from "./batch/looks.ts";
-import { savedRunAt, startFresh, type BatchProgress, type BatchRun, type BatchSettings, type BatchSitting } from "./batch/savedRun.ts";
+import { reportStem, savedRunAt, startFresh, type BatchAsked, type BatchProgress, type BatchRun, type BatchSettings, type BatchSitting } from "./batch/savedRun.ts";
 import {
   askAtTerminal,
   huntCalls,
   huntResults,
   judgeHunt,
   loadWiktionary,
+  NoTerminalError,
   planHunt,
   rebuild,
   rebuildAfterSitting,
@@ -60,10 +61,9 @@ import {
   effortLevel,
   exactModelId,
   nextRun,
-  runReportPath,
   today,
   UsageStopError,
-  writeRunReport,
+  writeReportAt,
   type PinnedModel,
 } from "./modelCall.ts";
 import { openDataFiles } from "./shared/dataFiles.ts";
@@ -116,9 +116,10 @@ const settings: BatchSettings = { gate, offKeyRatio, player, judge: JUDGE };
 const schedule = data.schedule.read();
 const scoring = data.schedule.scoring();
 let index = loadIndex();
+const batchAsked: BatchAsked = from && to ? { from, to } : { seeds: named };
 let batchRun: BatchRun;
 try {
-  const saved = savedRunAt(cacheDir, from && to ? { from, to } : { seeds: named });
+  const saved = savedRunAt(cacheDir, batchAsked);
   batchRun = saved.resume(settings) ?? saved.start(freshRun());
 } catch (e) {
   console.error(`Batch refused, and nothing was called: ${(e as Error).message}`);
@@ -127,19 +128,14 @@ try {
 function freshRun(): Pick<BatchProgress, "date" | "run" | "settings" | "block"> {
   const date = today();
   const block = from && to ? batchBlock(schedule, from, to, date) : namedBlock(named, index);
-  return { date, run: nextRun(stemOf(block)), settings, block };
-}
-/** What names the run's report and numbers its runs. */
-function stemOf(block: BatchProgress["block"]): string {
-  return from && to ? `batch.${from}..${to}.${player.id}` : `batch.seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}.${player.id}`;
+  return { date, run: nextRun(reportStem(batchAsked, block, player)), settings, block };
 }
 const { date, run, block, looks } = batchRun.progress;
-const stem = stemOf(block);
 const fromRoot = (path: string) => relative(repoRoot, path).replace(/\\/g, "/");
-const reportFromRoot = fromRoot(runReportPath(date, stem, run));
+const reportFromRoot = fromRoot(batchRun.reportPath);
 if (batchRun.resumed) {
   // The report is written last, so a run that has one had only its progress left to clear away.
-  if (existsSync(resolve(repoRoot, reportFromRoot))) {
+  if (existsSync(batchRun.reportPath)) {
     batchRun.finish();
     console.error(`Run ${run} of this Batch, started ${date}, is finished: ${reportFromRoot}. Nothing was called. Run the command again to start another run.`);
     process.exit(0);
@@ -205,11 +201,11 @@ async function orStop<T>(step: () => T | Promise<T>): Promise<T> {
   try {
     return await step();
   } catch (e) {
-    const atLimit = e instanceof UsageStopError;
+    const until = e instanceof UsageStopError ? " after the reset" : e instanceof NoTerminalError ? " at a terminal" : null;
     console.error(
-      `\n${atLimit ? e.message : (e as Error).stack}\n` +
+      `\n${until ? (e as Error).message : (e as Error).stack}\n` +
       `The Batch stopped, and nothing is lost: what landed is in data/, and the run is saved in ${fromRoot(batchRun.path)}. ` +
-      `You may commit or edit data/ first. Run the same command again${atLimit ? " after the reset" : ""} to resume:\n  ${resume}`,
+      `You may commit or edit data/ first, but not undo it with git: the run takes its writes as made. Run the same command again${until ?? ""} to resume:\n  ${resume}`,
     );
     process.exit(1);
   }
@@ -239,7 +235,7 @@ const { days, stopped, calls, writes } = looks;
 // has come to hold since.
 
 batchRun.progress.sitting ??= await orStop(planSitting);
-batchRun.save();
+await orStop(batchRun.save);
 const { hunt: huntAsked, items: rulingItems, rulings } = batchRun.progress.sitting;
 
 async function planSitting(): Promise<BatchSitting> {
@@ -272,7 +268,7 @@ async function askHunt(): Promise<{ days: HuntDay[]; leg: HuntLeg }> {
     `\nNo False Accepts: ${planned.sent} scored Answers to the Judge (${planned.appendedOnly} sent as appended only), ` +
     `${planned.rhyme} rhyme and ${planned.wordhood} wordhood calls`,
   );
-  const leg = await judgeHunt(huntDays, { model: JUDGE, run });
+  const leg = await judgeHunt(huntDays, { model: JUDGE, run, label: batchRun.label("hunt") });
   noteLeg(looks, leg);
   return { days: huntDays, leg };
 }
@@ -284,7 +280,7 @@ async function askHunt(): Promise<{ days: HuntDay[]; leg: HuntLeg }> {
 async function askTierOf(untiered: ReturnType<typeof untieredWrittenIn>): Promise<Map<string, TierRuling>> {
   if (stopped || untiered.length === 0) return new Map();
   console.error(`\nThe Tier question: ${untiered.length} words written in with no knownness, ${Math.ceil(untiered.length / TIER_BATCH)} calls`);
-  const asked = await askTier(untiered, { model: JUDGE, run, label: "tier" });
+  const asked = await askTier(untiered, { model: JUDGE, run, label: batchRun.label("tier") });
   noteLeg(looks, asked);
   return asked.rulings;
 }
@@ -317,7 +313,6 @@ const tierSkipped = tierSettled.filter((s) => s.decision.kind === "unruled").map
 const answersWrittenInSettled = settled.flatMap((s) =>
   s.item.kind === "written-in-answer" ? [{ written: s.item.written, decision: s.decision, wrote: s.wrote }] : []);
 const answersWrittenInMoved = answersWrittenInSettled.filter((s) => s.decision.kind === "tier" && s.decision.tier === "bonus").map((s) => s.written.word);
-const answersWrittenInUnruled = answersWrittenInSettled.filter((s) => s.decision.kind === "unruled").map((s) => s.written.word);
 
 // ---- the report and the record -------------------------------------------------
 
@@ -433,11 +428,10 @@ const report = {
       "Words the looks wrote in whose knownness is at or above the Answer line, so each scored as an Answer with nobody " +
       "having looked, put to the maintainer after the words with no knownness, grouped by Seed Word (#319). The Judge was " +
       "not asked, so none is in the agreement above. Kept wrote nothing; moved wrote an unlocked Bonus Word verdict to " +
-      "data/tier-overrides.csv, which the next build applies; unruled (no terminal) left the word an Answer.",
+      "data/tier-overrides.csv, which the next build applies.",
     answerLine: index.knownnessThreshold,
     listed: answersWrittenInSettled.length,
     moved: answersWrittenInMoved,
-    unruled: answersWrittenInUnruled,
     decided: answersWrittenInSettled.map(({ written: w, decision, wrote }) => ({
       word: w.word, seedWord: w.seedWord, rhymeKey: w.rhymeKey, knownness: w.knownness, decision, wrote,
     })),
@@ -465,7 +459,7 @@ const entries = days.filter((d) => d.result).map((d) => {
 });
 // In this order: a run stopped among these is resumed, and a run with a report is finished.
 data.batches.add(entries);
-writeRunReport(date, stem, run, report);
+writeReportAt(batchRun.reportPath, report);
 batchRun.finish();
 
 console.log(`\n## Batch ${from} to ${to}, run ${run}`);
@@ -493,8 +487,7 @@ if (tierSettled.length) {
 }
 if (answersWrittenInSettled.length) {
   console.log(`written-in words that scored: ${answersWrittenInSettled.length}, moved to Bonus Word ${answersWrittenInMoved.length}` +
-    `${answersWrittenInMoved.length ? ` (${answersWrittenInMoved.join(", ")})` : ""}` +
-    `${answersWrittenInUnruled.length ? `, unruled ${answersWrittenInUnruled.length}` : ""}`);
+    `${answersWrittenInMoved.length ? ` (${answersWrittenInMoved.join(", ")})` : ""}`);
 }
 if (stopped) console.log(`stopped: ${stopped}`);
 console.log(
