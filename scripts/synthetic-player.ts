@@ -2,7 +2,7 @@
  * The Synthetic Player, from the command line: plays Seed Words, hands the
  * Candidates to the Judge, and writes only a run report in `data/judge-runs/`.
  *
- *   npx tsx scripts/synthetic-player.ts <seed> [<seed> ...] [--model <id>] [--max-judge-calls N]
+ *   npx tsx scripts/synthetic-player.ts <seed> [<seed> ...] [--model <id>] [--effort <level>] [--max-judge-calls N]
  *
  * One player call per Seed Word, then the Judge on its pinned model, in batches
  * of `RHYME_BATCH` and `WORDHOOD_BATCH` (`src/judge.ts`). The run stops before the
@@ -16,30 +16,30 @@ import { resolve } from "node:path";
 import { judgeQuestion } from "../src/judge.ts";
 import { startSession, type ScoringConfig } from "../src/session.ts";
 import { parsePlayerReply, playerPrompt, playWords } from "../src/syntheticPlayer.ts";
-import { DEFAULT_PLAYER_MODEL, JUDGE_MODEL, landingCounts, loadIndex, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
-import { callModel, exactModelId, inParallel, nextRun, root, today, writeRunReport } from "./modelCall.ts";
+import { DEFAULT_PLAYER, JUDGE, landingCounts, loadIndex, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
   const i = argv.indexOf(`--${name}`);
   return i < 0 ? undefined : argv.splice(i, 2)[1];
 };
-const playerModel = exactModelId(flag("model") ?? DEFAULT_PLAYER_MODEL);
+const player: PinnedModel = { id: exactModelId(flag("model") ?? DEFAULT_PLAYER.id), effort: effortLevel(flag("effort") ?? DEFAULT_PLAYER.effort) };
 const maxJudgeCalls = Number(flag("max-judge-calls") ?? 30);
 const seeds = argv.filter((a) => !a.startsWith("--"));
 if (!seeds.length) {
-  console.error("usage: synthetic-player <seed> [<seed> ...] [--model <id>] [--max-judge-calls N]");
+  console.error("usage: synthetic-player <seed> [<seed> ...] [--model <id>] [--effort <level>] [--max-judge-calls N]");
   process.exit(2);
 }
 
 const index = loadIndex();
 const schedule = JSON.parse(readFileSync(resolve(root, "data/schedule.json"), "utf8")) as { scoring: ScoringConfig };
-const stem = `synthetic-player.${seeds.join("+")}.${playerModel}`;
+const stem = `synthetic-player.${seeds.join("+")}.${player.id}`;
 const run = nextRun(stem);
-console.error(`playing ${seeds.join(", ")} on ${playerModel}, run ${run}: ${seeds.length} player calls`);
+console.error(`playing ${seeds.join(", ")} on ${describeModel(player)}, run ${run}: ${seeds.length} player calls`);
 
 const contexts = seeds.map((seed) => startSession(index, index.pinSeed(seed, scheduledKey(seed)), schedule.scoring));
-const replies = await inParallel(contexts.map((ctx) => () => callModel(playerModel, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling), run)));
+const replies = await inParallel(contexts.map((ctx) => () => callModel(player, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling), run)));
 process.stderr.write("\n");
 
 const plays = contexts.map((ctx, i) => ({ ctx, words: parsePlayerReply(replies[i]!.text), play: playWords(ctx, parsePlayerReply(replies[i]!.text)) }));
@@ -55,7 +55,7 @@ if (calls > maxJudgeCalls) {
   console.error(`stopping: the Judge's rhyme leg would take ${calls} calls, over --max-judge-calls ${maxJudgeCalls}. Nothing was judged and no report was written.`);
   process.exit(1);
 }
-const leg = await runJudge(items, { model: JUDGE_MODEL, run, askWordhood: true });
+const leg = await runJudge(items, { model: JUDGE, run, askWordhood: true });
 
 const seedsPlayed = plays.map(({ ctx, words, play }, i) => {
   const mine = leg.items.filter((j) => j.seedWord === ctx.seed.word);
@@ -97,10 +97,12 @@ for (const j of leg.items) {
 
 const path = writeRunReport(today(), stem, run, {
   date: today(),
-  command: `synthetic-player ${seeds.join(" ")} --model ${playerModel}`,
+  command: `synthetic-player ${seeds.join(" ")} --model ${player.id} --effort ${player.effort}`,
   run,
-  model: JUDGE_MODEL,
-  playerModel,
+  model: JUDGE.id,
+  effort: JUDGE.effort,
+  playerModel: player.id,
+  playerEffort: player.effort,
   answeredBy: [...new Set([...leg.answeredBy, ...replies.flatMap((r) => r.answeredBy)])].sort(),
   calls: { player: replies.length, ...leg.calls, fromCache: leg.calls.fromCache + replies.filter((r) => r.cached).length },
   candidatesJudged: leg.items.filter((j) => j.classification).length,

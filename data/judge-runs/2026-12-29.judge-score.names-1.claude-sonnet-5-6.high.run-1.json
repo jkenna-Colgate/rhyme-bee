@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-29",
+  "command": "judge --score names-1 --model claude-sonnet-5-6 --effort high",
+  "run": 1,
+  "model": "claude-sonnet-5-6",
+  "effort": "high",
+  "answeredBy": [
+    "claude-sonnet-5-6"
+  ],
+  "calls": {
+    "rhyme": 0,
+    "wordhood": 2,
+    "fromCache": 0
+  },
+  "candidatesJudged": 36,
+  "note": "A score against label sets. Rulings are reported where they would land, and nothing is written to the game (#250).",
+  "sets": [
+    {
+      "set": "names-1",
+      "question": "wordhood",
+      "tuning": true,
+      "scores": [
+        {
+          "labeller": "jkenna",
+          "caught": {
+            "scored": 24,
+            "agreed": 17
+          },
+          "leftAlone": {
+            "scored": 12,
+            "agreed": 12
+          },
+          "misses": [
+            {
+              "word": "troy",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "troy",
+                "verdict": "word",
+                "confidence": "high",
+                "why": "Troy is a system of weights for precious metals, as well as the ancient city and a name."
+              }
+            },
+            {
+              "word": "batz",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "batz",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "A batz is a small coin formerly used in Switzerland and southern Germany, listed in some English dictionaries."
+              }
+            },
+            {
+              "word": "sheard",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "sheard",
+                "verdict": "word",
+                "confidence": "low",
+                "why": "It is a variant spelling of \"shard\" recorded in English dictionaries, though it is also a surname."
+              }
+            },
+            {
+              "word": "fels",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "fels",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "It is the plural of fel, an old word for an animal's hide."
+              }
+            },
+            {
+              "word": "ers",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "ers",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "Ers is a name for bitter vetch, a leguminous plant."
+              }
+            },
+            {
+              "word": "lish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "lish",
+                "verdict": "word",
+                "confidence": "medium",
+                "why": "It is a northern English and Scottish dialect adjective meaning agile or nimble."
+              }
+            },
+            {
+              "word": "kish",
+              "label": "not-a-word",
+              "ruling": {
+                "word": "kish",
+                "verdict": "word",
+                "confidence": "high",
+                "why": "Kish is graphite that separates from molten iron, and also an Irish wicker basket."
+              }
+            }
+          ]
+        }
+      ],
+      "rulings": [
+        {
+          "word": "niels",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a Scandinavian given name (as in Niels Bohr) with no common English word sense."
+        },
+        {
+          "word": "oct",
+          "verdict": "not-a-word",
+          "confidence": "high",
+          "why": "It is an abbreviation for October or octave."
+        },
+        {
+          "word": "pat",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It means to tap gently, and is also a given name."
+        },
+        {
+          "word": "preceeding",
+          "verdict": "not-a-word",
+          "confidence": "high",
+          "why": "It is a misspelling of \"preceding\"."
+        },
+        {
+          "word": "ray",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a beam of light or a type of fish, as well as a name."
+        },
+        {
+          "word": "rhodes",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a Greek island and a surname, with no ordinary English word sense."
+        },
+        {
+          "word": "rick",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "A rick is a stack of hay, and it is also a given name."
+        },
+        {
+          "word": "rose",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a flower and the past tense of \"rise\"."
+        },
+        {
+          "word": "schelling",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a surname, as of the philosopher Schelling or the economist Thomas Schelling."
+        },
+        {
+          "word": "schwarz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a German surname, and as the word for \"black\" it is German rather than English."
+        },
+        {
+          "word": "sheard",
+          "verdict": "word",
+          "confidence": "low",
+          "why": "It is a variant spelling of \"shard\" recorded in English dictionaries, though it is also a surname."
+        },
+        {
+          "word": "storting",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "The Storting is the proper name of Norway's parliament, though English dictionaries list it."
+        },
+        {
+          "word": "sue",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It means to bring a legal action, and is also a given name."
+        },
+        {
+          "word": "troy",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Troy is a system of weights for precious metals, as well as the ancient city and a name."
+        },
+        {
+          "word": "versailles",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a French city and its palace."
+        },
+        {
+          "word": "will",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common modal verb and noun, as well as a given name."
+        },
+        {
+          "word": "algiers",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is the capital city of Algeria."
+        },
+        {
+          "word": "arx",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "It is the Latin word for a citadel, used in English mainly as a foreign term in Roman history."
+        },
+        {
+          "word": "azores",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is an Atlantic island group belonging to Portugal."
+        },
+        {
+          "word": "batz",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "A batz is a small coin formerly used in Switzerland and southern Germany, listed in some English dictionaries."
+        },
+        {
+          "word": "bill",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun for an invoice, a draft law or a bird's beak, as well as a name."
+        },
+        {
+          "word": "ers",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "Ers is a name for bitter vetch, a leguminous plant."
+        },
+        {
+          "word": "fels",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "It is the plural of fel, an old word for an animal's hide."
+        },
+        {
+          "word": "frank",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is an adjective meaning candid, as well as a name."
+        },
+        {
+          "word": "franz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a German given name."
+        },
+        {
+          "word": "grace",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun meaning elegance or favour, as well as a name."
+        },
+        {
+          "word": "heinz",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a German given name, surname and food brand."
+        },
+        {
+          "word": "hiems",
+          "verdict": "not-a-word",
+          "confidence": "medium",
+          "why": "It is Latin for winter, appearing in Shakespeare as a personification."
+        },
+        {
+          "word": "jack",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun for a lifting device or playing card, as well as a name."
+        },
+        {
+          "word": "june",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "It is the English name of the sixth month, as well as a given name."
+        },
+        {
+          "word": "kate",
+          "verdict": "name",
+          "confidence": "medium",
+          "why": "It is chiefly a given name, with no well-established common-word use."
+        },
+        {
+          "word": "kish",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "Kish is graphite that separates from molten iron, and also an Irish wicker basket."
+        },
+        {
+          "word": "lish",
+          "verdict": "word",
+          "confidence": "medium",
+          "why": "It is a northern English and Scottish dialect adjective meaning agile or nimble."
+        },
+        {
+          "word": "mark",
+          "verdict": "word",
+          "confidence": "high",
+          "why": "It is a common noun and verb, as well as a name."
+        },
+        {
+          "word": "marx",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a surname, as in Karl Marx."
+        },
+        {
+          "word": "nepal",
+          "verdict": "name",
+          "confidence": "high",
+          "why": "It is a country in South Asia."
+        }
+      ]
+    }
+  ]
+}

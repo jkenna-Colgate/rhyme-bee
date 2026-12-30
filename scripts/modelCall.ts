@@ -3,7 +3,7 @@
  * maintainer's subscription, with an exact model id so every run report can say
  * which model answered.
  *
- * Raw output is cached in `.model-cache/`, keyed by model, prompt and run number.
+ * Raw output is cached in `.model-cache/`, keyed by model, effort, prompt and run number.
  * The run number is one past the committed run reports, so the cache resumes an
  * interrupted run and never answers a deliberate re-run. Only a success is
  * cached: a cached usage-limit message would be read back as the model's words.
@@ -30,6 +30,27 @@ export function exactModelId(id: string): string {
   if (!/^claude-[a-z]+-\d+(-\d+)*$/.test(id)) throw new Error(`"${id}" is not an exact model id; give one like claude-sonnet-5-5, never an alias`);
   return id;
 }
+
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+export type Effort = (typeof EFFORTS)[number];
+
+/** An effort level as typed on a command line. */
+export function effortLevel(level: string): Effort {
+  const known = EFFORTS.find((e) => e === level);
+  if (!known) throw new Error(`"${level}" is not an effort level; give one of ${EFFORTS.join(", ")}`);
+  return known;
+}
+
+/**
+ * A model and the effort it answers at. A call that left the effort out would run
+ * at whatever the machine's own Claude settings say, which GitHub's runner has none of.
+ */
+export interface PinnedModel {
+  id: string;
+  effort: Effort;
+}
+
+export const describeModel = (m: PinnedModel): string => `${m.id} at ${m.effort} effort`;
 
 /** The number of the run a report with this stem would be: one more than the reports already committed. */
 export function nextRun(stem: string): number {
@@ -237,14 +258,14 @@ export interface ClaudeOutput {
 
 /** The seams a test replaces: the CLI itself, and where the cache is kept. */
 export interface CallIo {
-  claude?: (model: string, prompt: string) => Promise<ClaudeOutput>;
+  claude?: (model: PinnedModel, prompt: string) => Promise<ClaudeOutput>;
   cacheDir?: string;
 }
 
-function spawnClaude(model: string, prompt: string): Promise<ClaudeOutput> {
+function spawnClaude(model: PinnedModel, prompt: string): Promise<ClaudeOutput> {
   return new Promise((done, fail) => {
     // Run outside the repo so the model never loads CLAUDE.md, the glossary or the answer data.
-    const child = spawn("claude", ["-p", "--model", model, "--output-format", "stream-json", "--verbose"], { shell: true, cwd: tmpdir() });
+    const child = spawn("claude", ["-p", "--model", model.id, "--effort", model.effort, "--output-format", "stream-json", "--verbose"], { shell: true, cwd: tmpdir() });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => (stdout += d));
@@ -261,10 +282,10 @@ function spawnClaude(model: string, prompt: string): Promise<ClaudeOutput> {
  * at one Seed Word do: without it the second look would read back the first.
  * Past the usage stop an uncached call rejects without being made.
  */
-export async function callModel(model: string, prompt: string, run: number, label?: string, io: CallIo = {}): Promise<ModelReply> {
+export async function callModel(model: PinnedModel, prompt: string, run: number, label?: string, io: CallIo = {}): Promise<ModelReply> {
   const dir = io.cacheDir ?? cacheDir;
   mkdirSync(dir, { recursive: true });
-  const path = resolve(dir, `${model}.${createHash("sha1").update(prompt).digest("hex").slice(0, 16)}.run-${run}${label ? `.${label}` : ""}.json`);
+  const path = resolve(dir, `${model.id}.${model.effort}.${createHash("sha1").update(prompt).digest("hex").slice(0, 16)}.run-${run}${label ? `.${label}` : ""}.json`);
   if (existsSync(path)) {
     const hit = JSON.parse(readFileSync(path, "utf8"));
     return { text: hit.result, answeredBy: hit.answeredBy, costUsd: hit.costUsd, cached: true };
@@ -277,7 +298,7 @@ export async function callModel(model: string, prompt: string, run: number, labe
   if (stop) flagUsageStop(stop);
   if (failure) throw stop?.limitReached ? new UsageStopError(stop, failure) : new Error(failure);
   const reply = { result: stream.result!, answeredBy: stream.answeredBy, costUsd: stream.costUsd };
-  writeFileSync(path, JSON.stringify({ model, run, prompt, ...reply }, null, 1));
+  writeFileSync(path, JSON.stringify({ model: model.id, effort: model.effort, run, prompt, ...reply }, null, 1));
   return { text: reply.result, answeredBy: reply.answeredBy, costUsd: reply.costUsd, cached: false };
 }
 

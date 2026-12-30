@@ -5,7 +5,7 @@
  *   npx tsx scripts/batch.ts --from <date> --to <date> [settings] [--yes]
  *   npx tsx scripts/batch.ts --seeds <word>[=<Rhyme Key>] ... [settings] [--yes]
  *
- *   settings: [--model <id>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]
+ *   settings: [--model <id>] [--effort <level>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]
  *
  * Every call is on the maintainer's subscription: without `--yes` it prints the
  * plan and the calls and stops, and an Opus `--model` is refused without it. The
@@ -53,8 +53,8 @@ import {
   addCalls,
   addWrites,
   askTier,
-  DEFAULT_PLAYER_MODEL,
-  JUDGE_MODEL,
+  DEFAULT_PLAYER,
+  JUDGE,
   landJudgeLeg,
   loadIndex,
   noWrites,
@@ -83,7 +83,7 @@ import {
   type HuntDay,
   type HuntLeg,
 } from "./batchHunt.ts";
-import { callModel, exactModelId, inParallel, nextRun, root, today, UsageStopError, writeRunReport, type ModelReply } from "./modelCall.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, UsageStopError, writeRunReport, type ModelReply, type PinnedModel } from "./modelCall.ts";
 
 // ---- the settings --------------------------------------------------------------
 
@@ -114,11 +114,11 @@ if (byRange ? !from || !to || seedsAt >= 0 : named.length === 0) {
   console.error(
     "usage: batch --from <date> --to <date> [settings] [--yes]\n" +
     "       batch --seeds <word>[=<Rhyme Key>] ... [settings] [--yes]\n" +
-    "settings: [--model <id>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]",
+    "settings: [--model <id>] [--effort <level>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]",
   );
   process.exit(2);
 }
-const playerModel = exactModelId(flag("model") ?? DEFAULT_PLAYER_MODEL);
+const player: PinnedModel = { id: exactModelId(flag("model") ?? DEFAULT_PLAYER.id), effort: effortLevel(flag("effort") ?? DEFAULT_PLAYER.effort) };
 const gate: TrustGate = { k: number("k", DEFAULT_TRUST_GATE.k), n: number("n", DEFAULT_TRUST_GATE.n) };
 const offKeyRatio = number("off-key-ratio", DEFAULT_OFF_KEY_RATIO);
 /** The cap given on the command line, if any; the default scales with the Batch (`judgeCallCap`). */
@@ -159,20 +159,20 @@ console.error(`Batch ${what}: ${block.length} Seed Words, ${block.filter((s) => 
 for (const s of block) console.error(`  ${s.date ?? "(no place)"} ${s.seedWord} /${s.rhymeKey}/${s.played ? " (played)" : ""}`);
 console.error(
   `Calls, all on the maintainer's subscription:\n` +
-  `  Synthetic Player (${playerModel}): ${block.length * 2} to ${block.length * gate.n} looks (${gate.n} at most each), plus one re-run per off-key look\n` +
-  `  Judge (${JUDGE_MODEL}): one rhyme call per 8 new Candidates and one wordhood call per 20 that would act, on every look;\n` +
+  `  Synthetic Player (${describeModel(player)}): ${block.length * 2} to ${block.length * gate.n} looks (${gate.n} at most each), plus one re-run per off-key look\n` +
+  `  Judge (${describeModel(JUDGE)}): one rhyme call per 8 new Candidates and one wordhood call per 20 that would act, on every look;\n` +
   `    about 1 to 3 a look for 3 Seed Words, and at most ${maxJudgeCalls} rhyme calls a look ` +
   `(${maxJudgeCallsGiven === undefined ? `${JUDGE_CALLS_PER_SEED} per Seed Word; --max-judge-calls overrides it` : "--max-judge-calls"})\n` +
   `  Trust gate: k = ${gate.k} within n = ${gate.n} looks; off key above ${offKeyRatio} to 1\n` +
-  `  No False Accepts hunt, Judge (${JUDGE_MODEL}): ${huntPlan.sent} scored Answers sent on today's index ` +
+  `  No False Accepts hunt, Judge (${describeModel(JUDGE)}): ${huntPlan.sent} scored Answers sent on today's index ` +
   `(${huntPlan.appendedOnly} of them on the key only through readings Normalisation appended), ` +
   `${huntPlan.rhyme} rhyme calls and ${huntPlan.wordhood} wordhood calls (recounted after the looks land)\n` +
-  `  Tier question, Judge (${JUDGE_MODEL}): one call per ${TIER_BATCH} words the looks write in with no knownness, ` +
+  `  Tier question, Judge (${describeModel(JUDGE)}): one call per ${TIER_BATCH} words the looks write in with no knownness, ` +
   "after the hunt and before the ruling list; none if they write in none\n" +
   "  Tier step, no call: each word the looks write in with a knownness at or above the Answer line " +
   `(${index.knownnessThreshold}) is listed after those, grouped by Seed Word, for you to keep an Answer or make a Bonus Word`,
 );
-const cost = batchCost({ seeds: block.length, gate, maxJudgeCalls, hunt: huntPlan }, { player: playerModel, judge: JUDGE_MODEL });
+const cost = batchCost({ seeds: block.length, gate, maxJudgeCalls, hunt: huntPlan }, { player: player.id, judge: JUDGE.id });
 console.error("The cost, in calls:");
 for (const c of cost) console.error(`  ${c.fewest} to ${c.most} calls on ${c.model}${c.opus ? " (an Opus model)" : ""}`);
 if (block.length > 30) console.error(`  ${block.length} Seed Words is more than a sitting of about 30.`);
@@ -191,7 +191,7 @@ if (!confirmed) {
 
 // ---- the sitting ---------------------------------------------------------------
 
-const stem = from && to ? `batch.${from}..${to}.${playerModel}` : `batch.seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}.${playerModel}`;
+const stem = from && to ? `batch.${from}..${to}.${player.id}` : `batch.seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}.${player.id}`;
 const run = nextRun(stem);
 
 /** The command that resumes this run, as typed: the same one, whose run number nothing has used yet. */
@@ -285,7 +285,7 @@ for (let lookNo = 1; lookNo <= gate.n && !stopped; lookNo++) {
     const replies = await orUsageStop(inParallel(toPlay.map((d) => () => {
       const ctx = contexts.get(d)!;
       const look = d.looks.at(-1)!;
-      return callModel(playerModel, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling, look.example), run, `look-${lookNo}.try-${attempt}`);
+      return callModel(player, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling, look.example), run, `look-${lookNo}.try-${attempt}`);
     })));
     process.stderr.write("\n");
     const again: Day[] = [];
@@ -320,9 +320,9 @@ for (let lookNo = 1; lookNo <= gate.n && !stopped; lookNo++) {
     for (const d of looked) d.notChecked = `the Batch stopped before judging look ${lookNo}`;
     break;
   }
-  const leg = await orUsageStop(runJudge(send, { model: JUDGE_MODEL, run, askWordhood: true, label: `look-${lookNo}` }));
+  const leg = await orUsageStop(runJudge(send, { model: JUDGE, run, askWordhood: true, label: `look-${lookNo}` }));
   noteLeg(leg);
-  const landings = landJudgeLeg(leg, { model: JUDGE_MODEL, date });
+  const landings = landJudgeLeg(leg, { model: JUDGE.id, date });
   addWrites(writes, landings);
   const recorded = new Map<string, JudgeRulingRecord>(landings.records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
   for (const { record } of ruledBefore) recorded.set(rulingKey(record.word, record.rhymeKey), record);
@@ -382,7 +382,7 @@ if (!stopped) {
     `\nNo False Accepts: ${planned.sent} scored Answers to the Judge (${planned.appendedOnly} sent as appended only), ` +
     `${planned.rhyme} rhyme and ${planned.wordhood} wordhood calls`,
   );
-  const leg = await orUsageStop(judgeHunt(huntDays, { model: JUDGE_MODEL, run }));
+  const leg = await orUsageStop(judgeHunt(huntDays, { model: JUDGE, run }));
   noteLeg(leg);
   huntAsked = { days: huntDays, leg };
 }
@@ -397,7 +397,7 @@ const answersWrittenIn = writtenInAnswers(writtenIn, (word) => index.tierOf(word
 let tierRulings = new Map<string, TierRuling>();
 if (!stopped && untiered.length) {
   console.error(`\nThe Tier question: ${untiered.length} words written in with no knownness, ${Math.ceil(untiered.length / TIER_BATCH)} calls`);
-  const asked = await orUsageStop(askTier(untiered, { model: JUDGE_MODEL, run, label: "tier" }));
+  const asked = await orUsageStop(askTier(untiered, { model: JUDGE, run, label: "tier" }));
   noteLeg(asked);
   tierRulings = asked.rulings;
 }
@@ -448,8 +448,10 @@ const reportPath = writeRunReport(date, stem, run, {
   date,
   command: `batch ${argv.filter((a) => a !== "--yes").join(" ")}`,
   run,
-  model: JUDGE_MODEL,
-  playerModel,
+  model: JUDGE.id,
+  effort: JUDGE.effort,
+  playerModel: player.id,
+  playerEffort: player.effort,
   answeredBy: [...answeredBy].sort(),
   calls,
   settings: { gate, offKeyRatio, maxJudgeCalls },
@@ -579,7 +581,7 @@ const entries = days.filter((d) => d.result).map((d) => {
     seedWord: d.seed.seedWord,
     entry: {
       date, rhymeKey: d.rhymeKey, trust: d.result!, failuresPerLook: d.failuresPerLook, gate,
-      playerModel, judgeModel: JUDGE_MODEL, report: reportFromRoot,
+      playerModel: player.id, playerEffort: player.effort, judgeModel: JUDGE.id, judgeEffort: JUDGE.effort, report: reportFromRoot,
       ...(noFalseAccepts ? { noFalseAccepts } : {}),
     } satisfies BatchEntry,
   };

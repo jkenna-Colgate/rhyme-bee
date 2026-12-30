@@ -21,7 +21,7 @@ import { parseCandidates } from "../src/supplementCandidate.ts";
 import {
   addWrites,
   candidatePair,
-  JUDGE_MODEL,
+  JUDGE,
   landJudgeLeg,
   loadIndex,
   noCalls,
@@ -34,7 +34,7 @@ import {
   wordFacts,
   type JudgeLeg,
 } from "./judgeRun.ts";
-import { nextRun, root, today } from "./modelCall.ts";
+import { describeModel, nextRun, root, today } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, planAppeals, type AppealsPart } from "./monthlyRun.ts";
 
 const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
@@ -47,7 +47,6 @@ if (!Number.isInteger(limit) || limit < 0) {
 }
 
 const index = loadIndex();
-const model = JUDGE_MODEL;
 const queue = parseCandidates(readIfPresent(resolve(root, "data/supplement-candidates.jsonl")));
 const plan = planAppeals(queue, {
   question: (word, rhymeKey) => judgeQuestion(wordFacts(index, word), rhymeKey),
@@ -57,17 +56,17 @@ const plan = planAppeals(queue, {
   limit,
 });
 
-const run = nextRun(MONTHLY_STEM(model));
+const run = nextRun(MONTHLY_STEM(JUDGE.id));
 const date = today();
 console.error(
   `${queue.length} Appeal(s) in the queue. Judging ${plan.send.length} (limit ${limit}; ${plan.waiting.length} wait for the next run), ` +
-    `run ${run} on ${model}: ${rhymeCalls(plan.send)} rhyme call(s), then the wordhood question for any that would act.`,
+    `run ${run} on ${describeModel(JUDGE)}: ${rhymeCalls(plan.send)} rhyme call(s), then the wordhood question for any that would act.`,
 );
 
 const leg: JudgeLeg = plan.send.length > 0
-  ? await runJudge(plan.send, { model, run, askWordhood: true })
+  ? await runJudge(plan.send, { model: JUDGE, run, askWordhood: true })
   : { items: [], calls: noCalls(), answeredBy: [] };
-const landings = landJudgeLeg(leg, { model, date });
+const landings = landJudgeLeg(leg, { model: JUDGE.id, date });
 const recorded = new Map(landings.records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
 
 const landed: Record<string, number> = {};
@@ -85,7 +84,7 @@ for (const { item, record } of plan.ruledBefore) console.log(`${pairLine(item)}:
 for (const c of keyGone) console.log(`${pairLine(c)}: not sent (${c.seedWord} no longer reads on that Rhyme Key)`);
 
 const part: AppealsPart = {
-  date, model, run, limit, answeredBy: leg.answeredBy, calls: leg.calls,
+  date, model: JUDGE.id, effort: JUDGE.effort, run, limit, answeredBy: leg.answeredBy, calls: leg.calls,
   candidatesJudged: landings.records.length, landed,
   writes: addWrites(noWrites(), landings),
   rulings: leg.items.map((j) => ({ ...reportRuling(j), landed: recorded.get(rulingKey(j.word, j.rhymeKey))?.landed ?? null })),

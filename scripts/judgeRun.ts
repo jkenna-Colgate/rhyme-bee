@@ -36,13 +36,13 @@ import { parseSchedule, type Schedule } from "../src/schedule.ts";
 import type { ScoringConfig } from "../src/session.ts";
 import { serialiseUnconfirmedRhyme } from "../src/unconfirmedRhymes.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
-import { callModel, inParallel, root } from "./modelCall.ts";
+import { callModel, inParallel, root, type PinnedModel } from "./modelCall.ts";
 
-/** The pinned model the Judge was measured on. It moves only in the yearly sitting ADR-0021 describes. */
-export const JUDGE_MODEL = "claude-sonnet-5-5";
+/** The model and effort the Judge was measured at. Neither moves without a `judge --score` run at the new setting (ADR-0021). */
+export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
 
-/** The Synthetic Player's model is a setting, and starts at Sonnet. */
-export const DEFAULT_PLAYER_MODEL = "claude-sonnet-5-5";
+/** The Synthetic Player's model is a setting (ADR-0021). */
+export const DEFAULT_PLAYER: PinnedModel = { id: "claude-opus-5-6", effort: "high" };
 
 export function loadIndex(): RhymeIndex {
   return loadRhymeIndex(indexArtifactPath(resolve(root, "dist-data")));
@@ -67,9 +67,10 @@ export function rulesLexicon(index: RhymeIndex): RulesLexicon {
 /**
  * A Seed Word's Rhyme Key as the index reads it now: the key its pinned reading
  * has after today's Normalisation, which may differ from the key it had when a
- * pair was cut (`utility` was `IH L AH T IY` and is `IH L AH D IY`).
+ * pair was cut (`utility` was `IH L AH T IY` and is `IH L AH D IY`). Null when that
+ * reading is gone and the word's other readings do not agree on one key.
  */
-export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: string | null, keyWhenCut?: RhymeKey): RhymeKey {
+export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: string | null, keyWhenCut?: RhymeKey): RhymeKey | null {
   const keys = index.rhymeKeysOf(seedWord);
   if (seedReading) {
     const pronunciations = new Map([["", [seedReading.split(" ")]]]);
@@ -79,8 +80,7 @@ export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: str
     if (hit) return hit;
   }
   if (keyWhenCut && keys.includes(keyWhenCut)) return keyWhenCut;
-  if (keys.length === 1) return keys[0]!;
-  throw new Error(`cannot tell which Rhyme Key ${seedWord} is pinned to now (it has ${keys.join(", ") || "none"})`);
+  return keys.length === 1 ? keys[0]! : null;
 }
 
 const SCHEDULE = resolve(root, "data/schedule.json");
@@ -223,7 +223,7 @@ interface Tally {
 }
 
 interface CallOptions {
-  model: string;
+  model: PinnedModel;
   run: number;
   label?: string;
 }

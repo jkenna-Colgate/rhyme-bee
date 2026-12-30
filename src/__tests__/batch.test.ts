@@ -266,6 +266,12 @@ describe("the committed record of which Seed Words have been through a Batch", (
     expect(batchesOf(back, "cup")).toEqual([]);
   });
 
+  it("reads a Batch that names its efforts beside one from before they were set", () => {
+    const withEfforts: BatchEntry = { ...passed, playerEffort: "high", judgeEffort: "low" };
+    const record = recordBatches(parseBatchRecord(null), [{ seedWord: "trick", entry: passed }, { seedWord: "trick", entry: withEfforts }]);
+    expect(batchesOf(parseBatchRecord(serialiseBatchRecord(record)), "trick")).toEqual([passed, withEfforts]);
+  });
+
   it("writes the Seed Words in alphabetical order, so a diff shows only the ones a Batch touched", () => {
     const record = recordBatches(parseBatchRecord(null), [{ seedWord: "trick", entry: passed }, { seedWord: "bed", entry: passed }]);
     const text = serialiseBatchRecord(record);

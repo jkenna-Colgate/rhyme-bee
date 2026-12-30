@@ -29,8 +29,8 @@ import { rulingList, type HuntRuling } from "../src/noFalseAccepts.ts";
 import { rhymeKeyOf } from "../src/phonology.ts";
 import { schwaTwinOf } from "../src/schwaTwins.ts";
 import { huntCalls, judgeHunt, sessionOn, type HuntDay } from "./batchHunt.ts";
-import { JUDGE_MODEL, loadIndex, readScheduleFile } from "./judgeRun.ts";
-import { nextRun, today, UsageStopError, writeRunReport } from "./modelCall.ts";
+import { JUDGE, loadIndex, readScheduleFile } from "./judgeRun.ts";
+import { describeModel, nextRun, today, UsageStopError, writeRunReport } from "./modelCall.ts";
 
 const argv = process.argv.slice(2);
 const confirmed = argv.includes("--yes");
@@ -42,7 +42,6 @@ if (!Number.isInteger(sampleSize) || sampleSize < 0 || argv.some((a, i) => !know
   process.exit(2);
 }
 
-const model = JUDGE_MODEL;
 const index = loadIndex();
 const { raw, schedule } = readScheduleFile();
 
@@ -85,7 +84,7 @@ if (givenOutside.length) console.error(`  given rulings the selection no longer 
 if (missingGiven.length) console.error(`  given rulings on a day that does not pin, and so not sent: ${missingGiven.map((g) => `${g.word} for ${g.seedWord}`).join(", ")}`);
 console.error(
   `The maintainer's rulings: ${GIVEN_RULINGS.length} given, and a sample of ${sample.length} asked after the calls, one from each of ${sample.length} days.\n` +
-  `Calls, all on the maintainer's subscription, on the Judge (${model}): ${calls.rhyme} rhyme calls (8 pairs a call) and ` +
+  `Calls, all on the maintainer's subscription, on the Judge (${describeModel(JUDGE)}): ${calls.rhyme} rhyme calls (8 pairs a call) and ` +
   `${calls.wordhood} wordhood calls (20 words a call), ${calls.rhyme + calls.wordhood} in all, for ${calls.sent} pairs.`,
 );
 if (!confirmed) {
@@ -95,11 +94,11 @@ if (!confirmed) {
 
 // ---- the calls -----------------------------------------------------------------
 
-const stem = `appended-readings-trial.${model}`;
+const stem = `appended-readings-trial.${JUDGE.id}`;
 const run = nextRun(stem);
 let leg: Awaited<ReturnType<typeof judgeHunt>>;
 try {
-  leg = await judgeHunt(huntDays, { model, run });
+  leg = await judgeHunt(huntDays, { model: JUDGE, run });
 } catch (e) {
   if (!(e instanceof UsageStopError)) throw e;
   console.error(`\n${e.message}. Nothing was written, and the calls made so far are cached: run the same command again after the reset.`);
@@ -178,7 +177,7 @@ for (const m of score.misses) console.log(`  MISS ${m.word} for ${m.seedWord} [$
 
 const date = today();
 const path = writeRunReport(date, stem, run, {
-  date, command: `appendedReadingsTrial ${argv.join(" ")}`.trim(), run, model, answeredBy: leg.answeredBy, calls: leg.calls,
+  date, command: `appendedReadingsTrial ${argv.join(" ")}`.trim(), run, model: JUDGE.id, effort: JUDGE.effort, answeredBy: leg.answeredBy, calls: leg.calls,
   note:
     "A one-off trial (#296; ADR-0021, 2026-11-02 amendment): every scored Answer on a scheduled day's Rhyme Key (or its merged keys) " +
     "only through readings Normalisation appended, put to the Judge once, rhyme and wordhood apart, as the No False Accepts hunt asks. " +

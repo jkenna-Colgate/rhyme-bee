@@ -54,7 +54,7 @@ import { appendTierOverride } from "../web/tierOverrideFile.ts";
 import { pinnedEvidenceContext } from "./editorAdd.ts";
 import { writeCorrection, type CorrectionAsk } from "./editorCorrection.ts";
 import { askBoth, type JudgeCalls } from "./judgeRun.ts";
-import { root } from "./modelCall.ts";
+import { root, type PinnedModel } from "./modelCall.ts";
 import { checkLocalSources, WIKTIONARY_SOURCE } from "./sourceMirror.ts";
 
 const dataDir = resolve(root, "data");
@@ -135,7 +135,7 @@ export interface HuntLeg {
 const NO_RULING: RhymeRuling = { verdict: "no-ruling", reading: null, confidence: "low", why: "no reply" };
 
 /** Ask the Judge both questions of every hunted Answer: the rhyme prompt as it was measured, and wordhood apart from it. */
-export async function judgeHunt(days: readonly HuntDay[], opts: { model: string; run: number }): Promise<HuntLeg> {
+export async function judgeHunt(days: readonly HuntDay[], opts: { model: PinnedModel; run: number }): Promise<HuntLeg> {
   const pairs = days.flatMap((d) => d.hunted.map((answer) => ({ word: answer.word, seedWord: d.seedWord, rhymeKey: d.rhymeKey, answer })));
   const { rhyme, wordhood, calls, answeredBy } = await askBoth(pairs, { ...opts, label: "hunt" });
   const rulings: HuntRuling[] = pairs.map((p) => {
