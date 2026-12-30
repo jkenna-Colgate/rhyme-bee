@@ -15,7 +15,7 @@
 import { resolve } from "node:path";
 import { echoLines, scheduleEchoes } from "../../src/echo.ts";
 import { runSeedWordTest } from "../../src/seedWordRun.ts";
-import { loadIndex } from "../judge/judgeRun.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 

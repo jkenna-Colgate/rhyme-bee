@@ -9,8 +9,8 @@
  */
 
 import { applyNormalisation, NORMALISATION_NAMES } from "./normalise.ts";
-import { isPhoneme, rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
-import { keysCountingAs } from "./schwaTwins.ts";
+import { isPhoneme, type Pronunciation, type RhymeKey } from "./phonology.ts";
+import { matchingPronunciation } from "./rhymeIndex.ts";
 
 // ---- the rhyme prompt -------------------------------------------------------
 
@@ -260,8 +260,7 @@ export function phonemesOf(reading: string | null): Pronunciation | null {
 
 /** True if any of these readings, as the index holds them, has the key, directly or by its Schwa Twin. */
 export function readingsReachKey(readings: readonly Pronunciation[], key: RhymeKey): boolean {
-  const keys = keysCountingAs(key);
-  return readings.some((reading) => keys.some((k) => k === rhymeKeyOf(reading)));
+  return matchingPronunciation(key, readings) !== null;
 }
 
 /**

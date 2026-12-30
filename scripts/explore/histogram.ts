@@ -7,19 +7,10 @@
  * `BAND_MIN` / `BAND_MAX` set the size band. Needs `npm run build:index` first.
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { RhymeIndex } from "../../src/rhymeIndex.ts";
-import { deserialise, type SerialisedIndex } from "../../src/serialise.ts";
 import { curate, DEFAULT_PLAYABLE_BAND } from "../../src/curation.ts";
-import { indexArtifactPath } from "../shared/indexArtifact.ts";
-import { repoRoot } from "../shared/repoRoot.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 
-const artifact = JSON.parse(
-  readFileSync(indexArtifactPath(resolve(repoRoot, "dist-data")), "utf8"),
-) as SerialisedIndex;
-
-const index: RhymeIndex = deserialise(artifact);
+const index = loadIndex();
 
 const MIN = Number(process.env.BAND_MIN ?? DEFAULT_PLAYABLE_BAND.min);
 const MAX = Number(process.env.BAND_MAX ?? DEFAULT_PLAYABLE_BAND.max);

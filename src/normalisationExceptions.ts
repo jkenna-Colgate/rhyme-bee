@@ -10,7 +10,7 @@
 import { markReadings, withoutAppended, type AppendedFrom } from "./appendedReadings.ts";
 import { normaliseWord } from "./cmudict.ts";
 import { mergeWeakVowels } from "./normalise.ts";
-import type { Pronunciation } from "./phonology.ts";
+import { isPhoneme, type Pronunciation } from "./phonology.ts";
 
 /** One word and one exact reading Normalisation appended to it, as the index holds it. */
 export interface NormalisationException {
@@ -42,8 +42,6 @@ export interface NormalisationExceptionTarget {
   unmergedReadings?: Map<string, Pronunciation[]>;
 }
 
-const PHONEME = /^[A-Z]{1,2}[012]?$/;
-
 /** One exception as a newline-terminated line, ready to append. */
 export function serialiseNormalisationException(exception: NormalisationException): string {
   return `${normaliseWord(exception.word)} ${exception.reading.join(" ")}\n`;
@@ -57,7 +55,7 @@ export function parseNormalisationExceptions(text: string): { entries: Normalisa
     const line = raw.split("#")[0]!.trim();
     if (line === "") continue;
     const [word, ...reading] = line.split(/\s+/);
-    if (reading.length === 0 || !reading.every((p) => PHONEME.test(p))) malformed.push(line);
+    if (reading.length === 0 || !reading.every(isPhoneme)) malformed.push(line);
     else entries.push({ word: normaliseWord(word!), reading });
   }
   return { entries, malformed };

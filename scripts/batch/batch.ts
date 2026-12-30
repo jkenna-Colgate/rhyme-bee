@@ -34,7 +34,7 @@ import {
 } from "../../src/batch.ts";
 import { parseDeclines } from "../../src/declines.ts";
 import { TIER_BATCH, type TierAnswer, type TierRuling } from "../../src/judge.ts";
-import { askTier, DEFAULT_PLAYER, JUDGE, loadIndex, runJudge } from "../judge/judgeRun.ts";
+import { askTier, DEFAULT_PLAYER, JUDGE, runJudge } from "../judge/judgeRun.ts";
 import { huntListing, type NoFalseAcceptsResult } from "../../src/noFalseAccepts.ts";
 import { tierAgreement, type Decision, type RulingItem } from "../../src/rulingList.ts";
 import { noteLeg, playLooks, type BuiltIndex, type Day } from "./looks.ts";
@@ -67,6 +67,7 @@ import {
   type PinnedModel,
 } from "../judge/modelCall.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 // ---- the settings --------------------------------------------------------------

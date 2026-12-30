@@ -15,7 +15,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds } from "../../src/curation.ts";
 import { parseLabelSet } from "../../src/judgeLabels.ts";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import { parsePrevalenceCsv } from "../../src/pipeline.ts";
 import { splitFamily, type RhymeIndex } from "../../src/rhymeIndex.ts";
 import { DEFAULT_SCORING_CONFIG } from "../../src/scoring.ts";
@@ -38,7 +37,8 @@ import {
   type SittingDay,
   unscheduledPool,
 } from "../../src/tierSitting.ts";
-import { indexArtifactPath, readIndexManifest } from "../shared/indexArtifact.ts";
+import { readIndexManifest } from "../shared/indexArtifact.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { sittingDays } from "./sittingDays.ts";
 import { sittingPage } from "./tierSittingPage.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
@@ -51,10 +51,8 @@ function flag(args: string[], name: string, fallback: string): string {
   return i >= 0 && args[i + 1] !== undefined ? args[i + 1]! : fallback;
 }
 
-function loadIndex(): { index: RhymeIndex; hash: string } {
-  const manifest = readIndexManifest(distData);
-  if (!manifest) throw new Error("no built index in dist-data/: run npm run build:index");
-  return { index: loadRhymeIndex(indexArtifactPath(distData)), hash: manifest.hash };
+function loadIndexWithHash(): { index: RhymeIndex; hash: string } {
+  return { index: loadIndex(), hash: readIndexManifest(distData)!.hash };
 }
 
 /** Every scheduled day with the Answers its Puzzle holds in the built index. */
@@ -83,7 +81,7 @@ function draw(args: string[]) {
   const set = flag(args, "set", "tier-1");
   const labeller = flag(args, "labeller", "jkenna");
   const out = resolve(repoRoot, flag(args, "out", "dist/tier-sitting.html"));
-  const { index, hash } = loadIndex();
+  const { index, hash } = loadIndexWithHash();
   const items = drawSample(scheduledDays(index));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, sittingPage({ set, labeller, indexHash: hash, draw: DEFAULT_DRAW, items }));
@@ -107,7 +105,7 @@ function place(args: string[]) {
   const file = resolve(repoRoot, flag(args, "file", `data/judge-labels/${name}.json`));
   const set = parseLabelSet(JSON.parse(readFileSync(file, "utf8")));
   const labeller = flag(args, "labeller", set.labelledBy[0] ?? "");
-  const { index, hash } = loadIndex();
+  const { index, hash } = loadIndexWithHash();
   const frequency = parsePrevalenceCsv(readFileSync(resolve(repoRoot, "data/prevalence.csv"), "utf8"), "FreqZipfUS");
 
   const marks: MarkedWord[] = [];

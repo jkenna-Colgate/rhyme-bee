@@ -8,9 +8,8 @@ import { resolve } from "node:path";
 import { parseDemotions } from "../../src/demotions.ts";
 import { parseWordList } from "../../src/pipeline.ts";
 import type { DerivedWord } from "../../src/coverage.ts";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import { supplementReadings } from "../../src/supplement.ts";
-import { indexArtifactPath } from "../shared/indexArtifact.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import {
   formatFamilyLookup,
   formatWordLookup,
@@ -38,7 +37,7 @@ if (args.kind === "help") {
 }
 
 const distData = resolve(repoRoot, "dist-data");
-const index = loadRhymeIndex(indexArtifactPath(distData));
+const index = loadIndex();
 
 if (args.kind === "key") {
   console.log(formatFamilyLookup(lookUpFamily(index, args.rhymeKey)));

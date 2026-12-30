@@ -119,7 +119,7 @@ const byMemberWord = (a: FamilyMember, b: FamilyMember) => a.word.localeCompare(
  * The reading of `prons` that rhymes on `seedKey`, or null: one on the key itself
  * before one on its Schwa Twin. This is the Rhyme test, for every caller.
  */
-export function matchingPronunciation(seedKey: RhymeKey, prons: Pronunciation[]): Pronunciation | null {
+export function matchingPronunciation(seedKey: RhymeKey, prons: readonly Pronunciation[]): Pronunciation | null {
   for (const key of keysCountingAs(seedKey)) {
     for (const pron of prons) {
       if (rhymeKeyOf(pron) === key) return pron;

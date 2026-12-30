@@ -13,9 +13,8 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import { parsePrevalenceCsv, parseWordList } from "../../src/pipeline.ts";
-import { indexArtifactPath } from "../shared/indexArtifact.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { readPulledRecords, SESSION_RECORDS_DIR } from "../players/sessionRecordStore.ts";
 import { runTierMoves } from "./tierMovesRun.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
@@ -29,7 +28,7 @@ const existing = data.tierMoves.text();
 
 const run = runTierMoves({
   records: pulled.records,
-  openIndex: () => loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data"))),
+  openIndex: loadIndex,
   measured: parsePrevalenceCsv(readFileSync(resolve(data.folder, "prevalence.csv"), "utf8")),
   names: parseWordList(readFileSync(resolve(data.folder, "names.txt"), "utf8")),
   overrides: data.tierOverrides.text(),

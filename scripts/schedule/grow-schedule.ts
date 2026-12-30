@@ -16,7 +16,7 @@ import { resolve } from "node:path";
 import { echoLines, scheduleEchoes } from "../../src/echo.ts";
 import { addDays, localCalendarDate, type SizeBand } from "../../src/schedule.ts";
 import { growSchedule } from "../../src/scheduleGrowth.ts";
-import { loadIndex } from "../judge/judgeRun.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 

@@ -5,8 +5,6 @@
  * writes the run report.
  */
 
-import { resolve } from "node:path";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import {
   classifyRuling,
   judgeQuestion,
@@ -32,20 +30,14 @@ import type { RulesLexicon } from "../../src/judgeRules.ts";
 import { applyNormalisation } from "../../src/normalise.ts";
 import { rhymeKeyOf, type RhymeKey } from "../../src/phonology.ts";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
-import { indexArtifactPath } from "../shared/indexArtifact.ts";
 import { callModel, inParallel, type PinnedModel } from "./modelCall.ts";
 import type { DataFiles } from "../shared/dataFiles.ts";
-import { repoRoot } from "../shared/repoRoot.ts";
 
 /** The model and effort the Judge was measured at. Neither moves without a `judge --score` run at the new setting (ADR-0021). */
 export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
 
 /** The Synthetic Player's model is a setting (ADR-0021). */
 export const DEFAULT_PLAYER: PinnedModel = { id: "claude-opus-5-6", effort: "high" };
-
-export function loadIndex(): RhymeIndex {
-  return loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data")));
-}
 
 export function wordFacts(index: RhymeIndex, word: string): WordFacts {
   return {

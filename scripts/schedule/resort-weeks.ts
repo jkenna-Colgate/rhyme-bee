@@ -15,7 +15,7 @@ import { DAYS_PER_WEEK, localCalendarDate, parseSchedule, weekdayOf, WEEKDAYS, t
 import { playedWeekOf, resortWeeks, type Measured } from "../../src/scheduleResort.ts";
 import { DEFAULT_SCORING_CONFIG } from "../../src/scoring.ts";
 import { consequencesAt } from "../../src/tierSitting.ts";
-import { loadIndex } from "../judge/judgeRun.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 import { sittingDays } from "../tier/sittingDays.ts";

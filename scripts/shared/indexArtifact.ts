@@ -88,6 +88,9 @@ export function indexArtifactPath(outDir: string): string {
   return resolve(outDir, manifest.index);
 }
 
+/** The build, from the repo root. */
+export const INDEX_BUILD_SCRIPT = "scripts/index/build-index.ts";
+
 // --- Is the built artifact still current? --------------------------------------
 
 /**
@@ -139,7 +142,7 @@ export function missingInputs(root: string): string[] {
  * rather than the import graph, because over-reaching costs a rebuild and
  * under-reaching reaches players. The rest of `scripts/` cannot change a verdict.
  */
-const CODE_INPUTS = ["scripts/index/build-index.ts", "scripts/shared/indexArtifact.ts", "scripts/shared/dataFiles.ts"];
+const CODE_INPUTS = [INDEX_BUILD_SCRIPT, "scripts/shared/indexArtifact.ts", "scripts/shared/dataFiles.ts"];
 const CODE_INPUT_DIR = "src";
 const CODE_INPUT_PATTERN = /\.ts$/;
 const CODE_INPUT_SKIP = /^(__tests__|__fixtures__)$/;

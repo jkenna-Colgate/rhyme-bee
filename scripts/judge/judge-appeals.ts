@@ -23,7 +23,6 @@ import {
   candidatePair,
   JUDGE,
   landJudgeLeg,
-  loadIndex,
   noCalls,
   noWrites,
   pairLine,
@@ -37,6 +36,7 @@ import {
 import { describeModel, nextRun, today } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, planAppeals, type AppealsPart } from "./monthlyRun.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 const at = process.argv.indexOf("--limit");

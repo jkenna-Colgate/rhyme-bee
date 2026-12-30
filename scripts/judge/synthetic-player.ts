@@ -15,9 +15,10 @@ import { resolve } from "node:path";
 import { judgeQuestion } from "../../src/judge.ts";
 import { startSession } from "../../src/session.ts";
 import { parsePlayerReply, playerPrompt, playWords } from "../../src/syntheticPlayer.ts";
-import { DEFAULT_PLAYER, JUDGE, landingCounts, loadIndex, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
+import { DEFAULT_PLAYER, JUDGE, landingCounts, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
 import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);

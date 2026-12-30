@@ -92,6 +92,13 @@ describe("a Normalisation Exception in the build", () => {
     expect(readings("flower")).toEqual(["F L AW1 ER0"]);
   });
 
+  it.each(["flower F L AW1 XX", "flower F L AW R", "flower F L1 AW1 R"])("reports a reading that is not all phonemes as unreadable, not as stale: %s", (line) => {
+    const { excepted } = build(`${line}\n`);
+
+    expect(excepted.malformed).toEqual([line]);
+    expect(excepted.stale).toEqual([]);
+  });
+
   it("takes an appended reading and one appended to it, both named", () => {
     // Stress promotion appends `AY2 R` to vampire, and glide-r appends `AY2 ER0` to that.
     const before = build();

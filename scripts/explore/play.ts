@@ -12,17 +12,14 @@
  */
 
 import { createInterface } from "node:readline";
-import { resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds, type FamilyEntry } from "../../src/curation.ts";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import type { SeedWord } from "../../src/rhymeIndex.ts";
 import { isAccepted, REJECTION_MESSAGE } from "../../src/verdict.ts";
-import { indexArtifactPath } from "../shared/indexArtifact.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { DAYS, parsePlayArgs, type PlayArgs } from "./playArgs.ts";
 import { Session, type SubmissionResult } from "../../src/session.ts";
-import { repoRoot } from "../shared/repoRoot.ts";
 
-const index = loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data")));
+const index = loadIndex();
 
 const BAND_MIN = Number(process.env.BAND_MIN ?? DEFAULT_PLAYABLE_BAND.min);
 const BAND_MAX = Number(process.env.BAND_MAX ?? DEFAULT_PLAYABLE_BAND.max);

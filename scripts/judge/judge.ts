@@ -26,7 +26,6 @@ import { decide } from "../../src/judgeRules.ts";
 import {
   JUDGE,
   landJudgeLeg,
-  loadIndex,
   readRulings,
   reportRuling,
   rhymeCalls,
@@ -39,6 +38,7 @@ import {
 } from "./judgeRun.ts";
 import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
 import { openDataFiles } from "../shared/dataFiles.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);

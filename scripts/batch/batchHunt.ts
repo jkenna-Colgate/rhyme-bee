@@ -54,6 +54,7 @@ import { askBoth, type JudgeCalls } from "../judge/judgeRun.ts";
 import type { PinnedModel } from "../judge/modelCall.ts";
 import { checkLocalSources, WIKTIONARY_SOURCE } from "../index/sourceMirror.ts";
 import { holdingDataFiles, type DataFiles, type HeldLine } from "../shared/dataFiles.ts";
+import { INDEX_BUILD_SCRIPT } from "../shared/indexArtifact.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 const dataDir = resolve(repoRoot, "data");
@@ -173,7 +174,7 @@ function wiktionaryOffered(extract: WiktionaryExtract, word: string): Pronunciat
 
 /** Rebuild the Rhyme Index, as a Batch does after each look that lands a write and once after the sitting. */
 export function rebuild(): RebuildResult {
-  const built = spawnSync("npx", ["tsx", "scripts/index/build-index.ts"], { cwd: repoRoot, shell: true, encoding: "utf8" });
+  const built = spawnSync("npx", ["tsx", INDEX_BUILD_SCRIPT], { cwd: repoRoot, shell: true, encoding: "utf8" });
   return built.status === 0 ? { ok: true } : { ok: false, error: built.stderr };
 }
 

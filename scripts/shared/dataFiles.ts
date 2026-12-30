@@ -6,7 +6,7 @@
  * whole. Only the Appeal queue is uncommitted.
  */
 
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseBatchRecord, recordBatches, serialiseBatchRecord, type BatchRecord } from "../../src/batch.ts";
 import { serialiseDecline } from "../../src/declines.ts";
@@ -74,7 +74,7 @@ export function openDataFiles(folder: string, held?: HeldLine[]) {
       /** Takes a word's lines on one key off the list, and says whether there were any. */
       remove(word: string, rhymeKey: RhymeKey): boolean {
         const listed = withoutUnconfirmed(unconfirmedRhymes.text(), word, rhymeKey);
-        if (listed.removed > 0) writeFileSync(unconfirmedRhymes.path, listed.text);
+        if (listed.removed > 0) replaceFile(unconfirmedRhymes.path, listed.text);
         return listed.removed > 0;
       },
     },
@@ -129,7 +129,7 @@ function lineFileAt(path: string, head: string): LineFile {
     addLines(lines) {
       if (lines.length === 0) return;
       const existing = text();
-      if (existing.trim() === "") writeFileSync(path, head + lines.join(""));
+      if (existing.trim() === "") replaceFile(path, head + lines.join(""));
       // A hand edit can lose the last newline, and two fused lines read as one wrong ruling or stop the build.
       else appendFileSync(path, (existing.endsWith("\n") ? "" : "\n") + lines.join(""));
     },
@@ -167,7 +167,7 @@ type DealtSchedule = Schedule & { scoring: ScoringConfig } & Record<string, unkn
 
 function scheduleAt(path: string) {
   const fields = () => JSON.parse(readFileSync(path, "utf8")) as DealtSchedule;
-  const write = (file: DealtSchedule) => writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`);
+  const write = (file: DealtSchedule) => replaceFile(path, `${JSON.stringify(file, null, 2)}\n`);
   return {
     path,
     exists: () => existsSync(path),

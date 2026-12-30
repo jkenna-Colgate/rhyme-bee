@@ -12,9 +12,9 @@
  */
 
 import { resolve } from "node:path";
-import { loadRhymeIndex } from "../../src/loader.ts";
 import { replaySessionRecord } from "../../src/sessionRecordReplay.ts";
-import { indexArtifactPath, readIndexManifest } from "../shared/indexArtifact.ts";
+import { readIndexManifest } from "../shared/indexArtifact.ts";
+import { loadIndex } from "../shared/loadIndex.ts";
 import { readPulledRecords, SESSION_RECORDS_DIR } from "./sessionRecordStore.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
@@ -35,7 +35,7 @@ if (records.length === 0) {
   process.exit(0);
 }
 
-const index = loadRhymeIndex(indexArtifactPath(distData));
+const index = loadIndex();
 const builtHash = readIndexManifest(distData)?.hash;
 
 for (const record of records) {

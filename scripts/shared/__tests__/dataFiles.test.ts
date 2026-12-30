@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -456,6 +456,25 @@ describe("the Schedule", () => {
     start();
     data.schedule.deal(dealt);
     expect(onDisk()).toBe(asWritten(dealt));
+  });
+});
+
+describe("a file rewritten whole", () => {
+  const line = "clique judge:claude-sonnet-5-5 overrule high IH K\n";
+  it.each([
+    ["the Schedule", "schedule.json", asWritten(SCHEDULE_FILE), () => data.schedule.rewrite({ days: [] })],
+    ["the Unconfirmed Rhymes, one taken off", "unconfirmed-rhymes.txt", line, () => data.unconfirmedRhymes.remove("clique", "IH K")],
+    ["the Batch record", "batches.json", '{"seeds": {}}', () => data.batches.add([])],
+  ])("leaves the old one whole until the new one takes its place: %s", (_name, name, text, rewrite) => {
+    const path = join(dir, name);
+    const theOldFile = join(dir, "the-old-file");
+    writeFileSync(path, text);
+    linkSync(path, theOldFile);
+
+    rewrite();
+
+    expect(readFileSync(path, "utf8")).not.toBe(text);
+    expect(readFileSync(theOldFile, "utf8")).toBe(text);
   });
 });
 
