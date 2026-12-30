@@ -191,11 +191,11 @@ describe("a replace that keeps several readings, through a real build (#292)", (
   });
 
   it("holds exactly the readings kept, and what Normalisation appends to them", () => {
-    expect(kept.readingsOf("environmental").map((r) => `${r.pronunciation.join(" ")}${r.generated ? " (appended)" : ""}`)).toEqual([
+    expect(kept.readingsOf("environmental").map((r) => `${r.pronunciation.join(" ")}${r.madeFrom ? ` (from ${r.madeFrom.join(" ")})` : ""}`)).toEqual([
       "IH0 N V AY2 R AH0 N M EH1 N T AH0 L",
       "EH0 N V AY2 R AH0 N M EH1 N T AH0 L",
-      "IH0 N V AY2 R AH0 N M EH1 N T L (appended)",
-      "EH0 N V AY2 R AH0 N M EH1 N T L (appended)",
+      "IH0 N V AY2 R AH0 N M EH1 N T L (from IH0 N V AY2 R AH0 N M EH1 N T AH0 L)",
+      "EH0 N V AY2 R AH0 N M EH1 N T L (from EH0 N V AY2 R AH0 N M EH1 N T AH0 L)",
     ]);
   });
 });

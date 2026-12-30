@@ -19,4 +19,3 @@ hospital HH AA1 S P IH2 D L
 hospital HH AA1 S P AH0 T L
 question K W EH1 S CH N
 marveled M AA1 R V EH2 L D
-turret T ER1 T

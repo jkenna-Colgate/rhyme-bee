@@ -9,6 +9,7 @@
  * coverage's candidate set. The Unconfirmed Rhyme list needs the finished readings.
  */
 
+import type { AppendedFrom } from "./appendedReadings.ts";
 import { parseCmudict } from "./cmudict.ts";
 import { applyCoverage, type DerivedWord } from "./coverage.ts";
 import { applyDemotions, type AppliedDemotion } from "./demotions.ts";
@@ -100,10 +101,11 @@ export function manufactureIndexData(inputs: PinnedInputs): ManufacturedIndex {
   // to the accent, not an exemption. The unmerged readings a Weak Rhyme is worked
   // out from are kept only for words with wordhood, since nothing else reads them.
   const unmerged = new Map<string, Pronunciation[]>();
-  applyNormalisation({ pronunciations, unmergedReadings: unmerged });
+  const appendedFrom: AppendedFrom = new Map();
+  applyNormalisation({ pronunciations, unmergedReadings: unmerged, appendedFrom });
 
   // 4b. Normalisation Exceptions, before anything reads a Rhyme Key.
-  const excepted = applyNormalisationExceptions(inputs.normalisationExceptions ?? "", { pronunciations, unmergedReadings: unmerged });
+  const excepted = applyNormalisationExceptions(inputs.normalisationExceptions ?? "", { pronunciations, appendedFrom, unmergedReadings: unmerged });
   const unmergedReadings = new Map([...unmerged].filter(([word]) => words.has(word)));
 
   // 5. The Tier layers, last: see the header.
@@ -132,7 +134,7 @@ export function manufactureIndexData(inputs: PinnedInputs): ManufacturedIndex {
   const unconfirmedRhymes = unconfirmedKeysByWord(unconfirmed.kept);
 
   return {
-    data: { pronunciations, unmergedReadings, words, names, prevalence, unconfirmedRhymes },
+    data: { pronunciations, appendedFrom, unmergedReadings, words, names, prevalence, unconfirmedRhymes },
     demoted,
     derived,
     dropped,

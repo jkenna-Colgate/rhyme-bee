@@ -455,3 +455,54 @@ describe("stress promotion stops at a vowel the syllabic consonant rule exposed 
     expect(keysOf("cruel", [["K", "R", "UW1", "AH0", "L"]])).toContain("UW L");
   });
 });
+
+describe("the reading each appended reading was made from (#374)", () => {
+  const madeFrom = (word: string, ...readings: string[]) => {
+    const index = makeTestIndex({ pronunciations: [[word, readings.map((r) => r.split(" "))]], words: [word] });
+    return index.readingsOf(word).map((r) => [r.pronunciation.join(" "), r.madeFrom?.join(" ") ?? null]);
+  };
+
+  it("is held as Normalisation left it, for each rule that appends", () => {
+    expect(madeFrom("module", "M AA1 JH UW0 L")).toEqual([
+      ["M AA1 JH UW0 L", null],
+      ["M AA1 JH UW2 L", "M AA1 JH UW0 L"],
+    ]);
+    expect(madeFrom("power", "P AW1 ER0")).toEqual([
+      ["P AW1 ER0", null],
+      ["P AW1 R", "P AW1 ER0"],
+    ]);
+    // The tap writes a d in the reading the dictionary gave, and leaves the t of the one made from it.
+    expect(madeFrom("platinum", "P L AE1 T AH0 N AH0 M")).toEqual([
+      ["P L AE1 D AH0 N AH0 M", null],
+      ["P L AE1 T AH0 N M", "P L AE1 D AH0 N AH0 M"],
+    ]);
+  });
+
+  it("is an appended reading where that is what the rule read", () => {
+    expect(madeFrom("vampire", "V AE1 M P AY0 R")).toEqual([
+      ["V AE1 M P AY0 R", null],
+      ["V AE1 M P AY2 R", "V AE1 M P AY0 R"],
+      ["V AE1 M P AY2 ER0", "V AE1 M P AY2 R"],
+    ]);
+  });
+
+  it("is nothing for a reading the dictionary gave, though a rule would make it from another", () => {
+    expect(madeFrom("cruel", "K R UW1 AH0 L", "K R UW1 L")).toEqual([
+      ["K R UW1 AH0 L", null],
+      ["K R UW1 L", null],
+    ]);
+    expect(madeFrom("fire", "F AY1 ER0", "F AY1 R").map(([, from]) => from)).toEqual([null, null]);
+  });
+
+  it("is the one reading left where the merges made two readings one", () => {
+    expect(madeFrom("article", "AA1 R T AH0 K AH0 L", "AA1 R T IH0 K AH0 L")).toEqual([
+      ["AA1 R D AH0 K AH0 L", null],
+      ["AA1 R D AH0 K L", "AA1 R D AH0 K AH0 L"],
+    ]);
+    // A third reading, not one the dictionary gives, stands after the two that became one.
+    expect(madeFrom("article", "AA1 R T AH0 K AH0 L", "AA1 R T IH0 K AH0 L", "AA2 R T IH1 K AH0 L").at(-1)).toEqual([
+      "AA2 R T IH1 K L",
+      "AA2 R T IH1 K AH0 L",
+    ]);
+  });
+});

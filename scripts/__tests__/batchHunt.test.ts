@@ -32,30 +32,55 @@ function builds(result: RebuildResult = { ok: true }) {
 
 describe("what a keep that excepts a reading writes (#323)", () => {
   const p = (s: string) => s.split(" ");
-  const held = (...readings: [string, boolean][]) => readings.map(([s, generated]) => ({ pronunciation: p(s), generated }));
+  const held = (...readings: [string, string | null][]) => readings.map(([s, from]) => ({ pronunciation: p(s), madeFrom: from ? p(from) : null }));
 
   it("writes only the exception when the keep leaves the word's own readings as they are", () => {
     // acquittal's variant keeps its t, and the reading it was made from is held tapped: written back to the
     // supplement, that reading would make the variant again with a d, and the exception would name no reading.
-    const acquittal = held(["AH0 K W IH1 D AH0 L", false], ["AH0 K W IH1 T L", true]);
+    const acquittal = held(["AH0 K W IH1 D AH0 L", null], ["AH0 K W IH1 T L", "AH0 K W IH1 D AH0 L"]);
     expect(keepWrites(acquittal, { kind: "keep", readings: [p("AH0 K W IH1 D AH0 L")], excepted: [p("AH0 K W IH1 T L")] }))
       .toEqual({ rewrite: false, excepted: [p("AH0 K W IH1 T L")], notRemade: [] });
   });
 
   it("rewrites the readings and writes the exception when the keep changes them and the variant is made again as spelt", () => {
-    const flower = held(["F L AW1 ER0", false], ["F L AW1 R", true]);
+    const flower = held(["F L AW1 ER0", null], ["F L AW1 R", "F L AW1 ER0"]);
     expect(keepWrites(flower, { kind: "keep", readings: [p("F L AW1 ER0"), p("F L AA1 ER0")], excepted: [p("F L AW1 R")] }))
       .toEqual({ rewrite: true, excepted: [p("F L AW1 R")], notRemade: [] });
   });
 
   it("writes no exception the rewritten readings would leave naming nothing, and says which", () => {
-    const acquittal = held(["AH0 K W IH1 D AH0 L", false], ["AH0 K W IH1 T L", true]);
+    const acquittal = held(["AH0 K W IH1 D AH0 L", null], ["AH0 K W IH1 T L", "AH0 K W IH1 D AH0 L"]);
     expect(keepWrites(acquittal, { kind: "keep", readings: [p("AH0 K W IH1 D AH0 L"), p("AE1 K W IH0 T")], excepted: [p("AH0 K W IH1 T L")] }))
       .toEqual({ rewrite: true, excepted: [], notRemade: [p("AH0 K W IH1 T L")] });
   });
 
+  it("excepts a given reading the keep leaves out when the readings kept would make it again", () => {
+    const fire = held(["F AY1 ER0", null], ["F AY1 R", null]);
+    expect(keepWrites(fire, { kind: "keep", readings: [p("F AY1 ER0")] })).toEqual({ rewrite: true, excepted: [p("F AY1 R")], notRemade: [] });
+  });
+
+  it("excepts an appended reading left out with the one it was made from, when another reading kept would make it", () => {
+    // Glide-r makes the second reading from the first, and the syllabic consonant then makes the fourth from it.
+    const fireman = held(
+      ["F AY1 ER0 M AH0 N", null],
+      ["F AY1 R M AH0 N", null],
+      ["F AY1 ER0 M N", "F AY1 ER0 M AH0 N"],
+      ["F AY1 R M N", "F AY1 R M AH0 N"],
+    );
+    const decision = { kind: "keep" as const, readings: [p("F AY1 ER0 M AH0 N")] };
+    expect(keepWrites(fireman, { ...decision, excepted: [p("F AY1 ER0 M N")] }))
+      .toEqual({ rewrite: true, excepted: [p("F AY1 R M AH0 N"), p("F AY1 ER0 M N"), p("F AY1 R M N")], notRemade: [] });
+    // The third reading kept, and the readings it was not made from left out.
+    expect(keepWrites(fireman, decision)).toEqual({ rewrite: true, excepted: [p("F AY1 R M AH0 N"), p("F AY1 R M N")], notRemade: [] });
+  });
+
+  it("writes no exception for a given reading left out that nothing kept would make", () => {
+    const tear = held(["T IH1 R", null], ["T EH1 R", null]);
+    expect(keepWrites(tear, { kind: "keep", readings: [p("T IH1 R")] })).toEqual({ rewrite: true, excepted: [], notRemade: [] });
+  });
+
   it("rewrites the readings as before when nothing is excepted", () => {
-    const flower = held(["F L AW1 ER0", false], ["F L AW1 R", true]);
+    const flower = held(["F L AW1 ER0", null], ["F L AW1 R", "F L AW1 ER0"]);
     expect(keepWrites(flower, { kind: "keep", readings: [p("F L AW1 ER0")] })).toEqual({ rewrite: true, excepted: [], notRemade: [] });
   });
 });
@@ -209,7 +234,7 @@ describe("writing a ruling to a data folder", () => {
 
   it("writes only the exception for a keep that leaves the given readings alone", () => {
     const before = data.supplement.text();
-    const held = [{ pronunciation: p("F L AW1 ER0"), generated: false }, { pronunciation: p("F L AW1 R"), generated: true }];
+    const held = [{ pronunciation: p("F L AW1 ER0"), madeFrom: null }, { pronunciation: p("F L AW1 R"), madeFrom: p("F L AW1 ER0") }];
     const { wrote } = write(undecided("flower"), { kind: "keep", readings: [p("F L AW1 ER0")], excepted: [p("F L AW1 R")] }, held);
 
     expect(wrote).toBe("data/normalisation-exceptions.txt: flower F L AW1 R");

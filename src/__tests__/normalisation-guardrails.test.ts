@@ -82,7 +82,7 @@ function seedsOf(word: string): SeedWord[] {
   const keys = new Set(
     index
       .readingsOf(word)
-      .filter(({ generated }) => !generated)
+      .filter(({ madeFrom }) => madeFrom === null)
       .map(({ pronunciation }) => rhymeKeyOf(pronunciation)),
   );
   return [...keys].filter((key) => key !== null).map((key) => index.pinSeed(word, key));

@@ -5,25 +5,10 @@
  * is passed in by the caller, never held here.
  */
 
-import {
-  bareSound,
-  isVowel,
-  rhymeKeyOf,
-  stressOf,
-  withSound,
-  withStress,
-  type Pronunciation,
-  type RhymeKey,
-} from "./phonology.ts";
+import { markReadings, type AppendedFrom, type MarkedReading } from "./appendedReadings.ts";
+import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 import { normaliseWord } from "./cmudict.ts";
-import {
-  BEFORE_R_MERGES,
-  GLIDING_VOWELS,
-  isSyllabicConsonantVariantOf,
-  mergeWeakVowels,
-  RHOTIC,
-  WEAK_ER,
-} from "./normalise.ts";
+import { mergeWeakVowels } from "./normalise.ts";
 import { Derivation, IndexDataSource } from "./derivation.ts";
 import { knownStem } from "./lemmatise.ts";
 import { respell } from "./respelling.ts";
@@ -100,6 +85,8 @@ export interface Puzzle {
 export interface RhymeIndexData {
   /** Surface form -> its pronunciations (from CMUdict). */
   pronunciations: Map<string, Pronunciation[]>;
+  /** What each reading Normalisation appended was made from. */
+  appendedFrom: AppendedFrom;
   /**
    * Each word a scoring-only Normalisation changed -> its readings without it,
    * which a Weak Rhyme is worked out from. Optional: absent, every word reads the
@@ -127,65 +114,6 @@ export interface RhymeIndexConfig {
 const VALID_SUBMISSION = /^[a-z]+$/;
 
 const byMemberWord = (a: FamilyMember, b: FamilyMember) => a.word.localeCompare(b.word);
-
-/**
- * True if `candidate` is `earlier` with one unstressed vowel promoted to secondary
- * stress, the shape stress promotion appends, or with that vowel then respelled by
- * the vowel-before-r rule (`graybeard`'s `IY0 R D` gains `IH2 R D`).
- */
-function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  if (candidate.length !== earlier.length) return false;
-  let diffIndex = -1;
-  for (let i = 0; i < earlier.length; i++) {
-    if (candidate[i] === earlier[i]) continue;
-    if (diffIndex !== -1) return false; // more than one phoneme differs
-    diffIndex = i;
-  }
-  if (diffIndex === -1) return false; // identical readings, not a variant
-  const original = earlier[diffIndex]!;
-  if (!isVowel(original) || stressOf(original) !== 0) return false;
-  const promoted = withStress(original, 2);
-  if (candidate[diffIndex] === promoted) return true;
-  // Vowel-before-r runs after promotion. Its "a" cannot apply: promotion stresses
-  // only the last vowel, and "a" merges only before `r` and a vowel.
-  const respelled = BEFORE_R_MERGES.get(bareSound(original));
-  return (
-    respelled !== undefined &&
-    earlier[diffIndex + 1] === RHOTIC &&
-    candidate[diffIndex] === withSound(promoted, respelled)
-  );
-}
-
-/**
- * True if `candidate` is `earlier` with the `ER0` after `AY`, `AW` or `OY` read as
- * `R`, or that `R` as `ER0`: the shape the glide-r rule appends. Looser than the
- * rule, so a word written both ways (`fire`) has its second reading taken for
- * generated, which refuses a pin and never allows one.
- */
-function isGlideRVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  if (candidate.length !== earlier.length) return false;
-  const diffs = earlier.flatMap((phoneme, i) => (candidate[i] === phoneme ? [] : [i]));
-  if (diffs.length !== 1) return false;
-  const i = diffs[0]!;
-  const glide = earlier[i - 1];
-  if (glide === undefined || !GLIDING_VOWELS.has(bareSound(glide))) return false;
-  const [was, now] = [earlier[i], candidate[i]];
-  return (was === WEAK_ER && now === RHOTIC) || (was === RHOTIC && now === WEAK_ER);
-}
-
-/**
- * True if `candidate` is a reading Normalisation appended to `earlier`, not one
- * the data transcribed. These three shapes are every appending rule (ADR-0011);
- * a replacing rule needs only an allowance in one of them where it rewrites a
- * variant differently from its source (see `RULES` in src/normalise.ts).
- */
-export function isGeneratedVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  return (
-    isSyllabicConsonantVariantOf(candidate, earlier) ||
-    isStressPromotionVariantOf(candidate, earlier) ||
-    isGlideRVariantOf(candidate, earlier)
-  );
-}
 
 /**
  * The reading of `prons` that rhymes on `seedKey`, or null: one on the key itself
@@ -242,13 +170,10 @@ export class RhymeIndex {
     return this.#data.names.has(normaliseWord(word));
   }
 
-  /** Every reading of a surface form, in order, each marked if Normalisation appended it. */
-  readingsOf(word: string): { pronunciation: Pronunciation; generated: boolean }[] {
-    const prons = this.#data.pronunciations.get(normaliseWord(word)) ?? [];
-    return prons.map((pronunciation, i) => ({
-      pronunciation,
-      generated: prons.slice(0, i).some((earlier) => isGeneratedVariantOf(pronunciation, earlier)),
-    }));
+  /** Every reading of a surface form, in order, each with the reading Normalisation made it from, if it did. */
+  readingsOf(word: string): MarkedReading[] {
+    const w = normaliseWord(word);
+    return markReadings(this.#data.pronunciations.get(w) ?? [], this.#data.appendedFrom.get(w));
   }
 
   /**
@@ -309,7 +234,7 @@ export class RhymeIndex {
    */
   #requireBaseKey(word: string, rhymeKey: RhymeKey): void {
     const hasBaseReading = this.readingsOf(word).some(
-      ({ pronunciation, generated }) => !generated && rhymeKeyOf(pronunciation) === rhymeKey,
+      ({ pronunciation, madeFrom }) => madeFrom === null && rhymeKeyOf(pronunciation) === rhymeKey,
     );
     if (!hasBaseReading) {
       throw new Error(

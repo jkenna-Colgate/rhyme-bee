@@ -162,7 +162,7 @@ export interface BuildProvenance {
 /**
  * A supplemented word has every upstream reading replaced, and a derived word
  * had none to begin with, so a word's base readings share one source. Only a
- * reading Normalisation appended differs, and the index recognises those.
+ * reading Normalisation appended differs, and the index marks those.
  */
 function baseSource(word: string, provenance: BuildProvenance): ReadingSource {
   if (provenance.supplemented.has(word)) return { kind: "supplement" };
@@ -176,11 +176,11 @@ export function lookUpWord(index: RhymeIndex, word: string, provenance: BuildPro
   const base = baseSource(normalised, provenance);
   return {
     word: normalised,
-    readings: index.readingsOf(normalised).map(({ pronunciation, generated }) => ({
+    readings: index.readingsOf(normalised).map(({ pronunciation, madeFrom }) => ({
       pronunciation,
       respelling: respell(pronunciation),
       rhymeKey: rhymeKeyOf(pronunciation),
-      source: generated ? { kind: "normalisation" } : base,
+      source: madeFrom ? { kind: "normalisation" } : base,
     })),
     inWordList: provenance.wordList.has(normalised),
     hasWordhood: index.hasWord(normalised),

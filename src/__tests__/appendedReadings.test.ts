@@ -3,16 +3,16 @@ import { reachesKeyOnlyByAppended } from "../appendedReadings.ts";
 import type { Pronunciation } from "../phonology.ts";
 
 const r = (s: string): Pronunciation => s.split(" ");
-const source = (s: string) => ({ pronunciation: r(s), generated: false });
-const appended = (s: string) => ({ pronunciation: r(s), generated: true });
+const source = (s: string) => ({ pronunciation: r(s), madeFrom: null });
+const appended = (s: string, from: string) => ({ pronunciation: r(s), madeFrom: r(from) });
 
 describe("reachesKeyOnlyByAppended", () => {
   it("holds for a word whose only reading on the key Normalisation appended (`annual` for `cool` before the fix)", () => {
-    expect(reachesKeyOnlyByAppended([source("AE1 N Y UW0 AH0 L"), appended("AE1 N Y UW2 L")], ["UW L"])).toBe(true);
+    expect(reachesKeyOnlyByAppended([source("AE1 N Y UW0 AH0 L"), appended("AE1 N Y UW2 L", "AE1 N Y UW0 AH0 L")], ["UW L"])).toBe(true);
   });
 
   it("does not hold when a reading a source transcribed reaches the key as well (`module`)", () => {
-    expect(reachesKeyOnlyByAppended([source("M AA1 JH UW0 L"), source("M AA1 JH UW2 L"), appended("M AA1 JH AH0 L")], ["UW L"])).toBe(false);
+    expect(reachesKeyOnlyByAppended([source("M AA1 JH UW0 L"), source("M AA1 JH UW2 L"), appended("M AA1 JH AH0 L", "M AA1 JH UW0 L")], ["UW L"])).toBe(false);
   });
 
   it("does not hold for a word with no reading on the key at all", () => {
@@ -22,10 +22,10 @@ describe("reachesKeyOnlyByAppended", () => {
   it("reads the merged keys as the key: a source reading on the Schwa Twin keeps the word out", () => {
     const keys = ["EH K SH AH N", "EH K SH N"];
     expect(reachesKeyOnlyByAppended([source("S AH1 B S EH2 K SH N")], keys)).toBe(false);
-    expect(reachesKeyOnlyByAppended([source("IH0 N S EH1 K SH AH0 N"), appended("IH0 N S EH1 K SH N")], keys)).toBe(false);
+    expect(reachesKeyOnlyByAppended([source("IH0 N S EH1 K SH AH0 N"), appended("IH0 N S EH1 K SH N", "IH0 N S EH1 K SH AH0 N")], keys)).toBe(false);
   });
 
   it("and an appended reading on the Schwa Twin, with nothing from a source on either key, puts it in", () => {
-    expect(reachesKeyOnlyByAppended([source("K AH1 M EH0 K SH AH0 N"), appended("K AH1 M EH2 K SH N")], ["EH K SH AH N", "EH K SH N"])).toBe(true);
+    expect(reachesKeyOnlyByAppended([source("K AH1 M EH0 K SH AH0 N"), appended("K AH1 M EH2 K SH N", "K AH1 M EH0 K SH AH0 N")], ["EH K SH AH N", "EH K SH N"])).toBe(true);
   });
 });

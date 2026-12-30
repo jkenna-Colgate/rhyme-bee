@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { markReadings, type AppendedFrom, type MarkedReading } from "../src/appendedReadings.ts";
 import { rhymeBatches, WORDHOOD_BATCH, type RhymeRuling, type TierAnswer } from "../src/judge.ts";
 import {
   huntAnswers,
@@ -248,22 +249,38 @@ export function rebuildAfterSitting(
  * variant `T L` comes back as `D L`, and an exception naming `T L` would name
  * nothing. So a keep that leaves the readings alone writes only the exceptions,
  * and one that changes them excepts only what is remade; the rest are `notRemade`,
- * for the maintainer to be told.
+ * for the maintainer to be told. What is remade can be a given reading left out:
+ * `fire` is given both ways, and either makes the other.
  */
 export function keepWrites(
-  held: readonly { pronunciation: Pronunciation; generated: boolean }[],
+  held: readonly MarkedReading[],
   decision: Extract<Decision, { kind: "keep" }>,
 ): { rewrite: boolean; excepted: Pronunciation[]; notRemade: Pronunciation[] } {
   const spelt = (reading: Pronunciation) => reading.join(" ");
   const excepted = decision.excepted ?? [];
-  if (!excepted.length) return { rewrite: true, excepted: [], notRemade: [] };
-  const given = held.filter((h) => !h.generated).map((h) => spelt(h.pronunciation));
+  const given = held.filter((h) => h.madeFrom === null).map((h) => spelt(h.pronunciation));
   const kept = new Set(decision.readings.map(spelt));
-  if (kept.size === given.length && given.every((g) => kept.has(g))) return { rewrite: false, excepted, notRemade: [] };
-  const pronunciations = new Map([["", decision.readings.map((r) => [...r])]]);
-  applyNormalisation({ pronunciations });
-  const made = new Set(pronunciations.get("")!.map(spelt));
-  return { rewrite: true, excepted: excepted.filter((e) => made.has(spelt(e))), notRemade: excepted.filter((e) => !made.has(spelt(e))) };
+  if (excepted.length && kept.size === given.length && given.every((g) => kept.has(g))) return { rewrite: false, excepted, notRemade: [] };
+
+  const remade = appendedSpellings(decision.readings);
+  const sourceOf = new Map(held.map((h) => [spelt(h.pronunciation), h.madeFrom]));
+  const isKept = (reading: Pronunciation): boolean => {
+    const source = sourceOf.get(spelt(reading));
+    return kept.has(spelt(reading)) || (!!source && !excepted.some((e) => spelt(e) === spelt(reading)) && isKept(source));
+  };
+  return {
+    rewrite: true,
+    excepted: held.map((h) => h.pronunciation).filter((r) => remade.has(spelt(r)) && !isKept(r)),
+    notRemade: excepted.filter((e) => !remade.has(spelt(e))),
+  };
+}
+
+/** The readings Normalisation appends to a word given these. */
+function appendedSpellings(readings: readonly Pronunciation[]): Set<string> {
+  const pronunciations = new Map([["", readings.map((r) => [...r])]]);
+  const appendedFrom: AppendedFrom = new Map();
+  applyNormalisation({ pronunciations, appendedFrom });
+  return new Set(markReadings(pronunciations.get("")!, appendedFrom.get("")).filter((r) => r.madeFrom).map((r) => r.pronunciation.join(" ")));
 }
 
 /** From the pinned norms, unpatched: a Tier verdict's measured value is the word's own row. */

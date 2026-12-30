@@ -223,6 +223,7 @@ export function makeTestIndex(inputs: TestInputs = {}): RhymeIndex {
 export function makeTestData(): RhymeIndexData {
   return {
     pronunciations: parseCmudict(cmudictText),
+    appendedFrom: new Map(),
     words: new Set(words),
     names: new Set(names),
     prevalence: new Map(prevalence),

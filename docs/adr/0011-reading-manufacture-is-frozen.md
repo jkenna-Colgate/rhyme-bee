@@ -1,6 +1,6 @@
 # Reading manufacture is frozen; a correction lands in the data, not in a new rule
 
-**Status:** amended 2026-07-30, 2026-10-07, 2026-10-14, 2026-10-16, 2026-10-26, 2026-11-02 and 2026-11-14. Reading manufacture is still frozen, now at seven normalisation rules, all built, and thirty affix rules. Stress promotion no longer stresses a vowel the syllabic consonant rule exposed (decided, not built). A name or a non-word the word list holds is corrected by a Demotion in `data/demotions.txt`, not in `data/names.txt` or `data/words.txt`, and the Judge writes a reading unattended only for a Missing Reading, never a Demotion. A reading Normalisation appended that is wrong for one word is taken off that word by a Normalisation Exception in `data/normalisation-exceptions.txt`, with no rule changed.
+**Status:** amended 2026-07-30, 2026-10-07, 2026-10-14, 2026-10-16, 2026-10-26, 2026-11-02, 2026-11-14 and 2026-12-30. Reading manufacture is still frozen, now at seven normalisation rules, all built, and thirty affix rules. Stress promotion no longer stresses a vowel the syllabic consonant rule exposed (decided, not built). A name or a non-word the word list holds is corrected by a Demotion in `data/demotions.txt`, not in `data/names.txt` or `data/words.txt`, and the Judge writes a reading unattended only for a Missing Reading, never a Demotion. A reading Normalisation appended that is wrong for one word is taken off that word by a Normalisation Exception in `data/normalisation-exceptions.txt`, with no rule changed. Each appended reading records the reading it was made from, and only one so recorded can be excepted.
 
 The build manufactures readings in two stages — coverage derivation
 (`src/coverage.ts`, `src/affixes.ts`) composes a reading for a known word that
@@ -595,9 +595,9 @@ word was given is corrected in the supplement, where this ADR already sends it.
 A line whose word no longer holds the reading is stale and is named too, as a
 stale Demotion is.
 
-Whether a reading was appended is told the way the index already tells it, by
-its shape against an earlier reading of the same word (`isGeneratedVariantOf`).
-That test is a little loose on purpose: a word the dictionary writes both ways
+Whether a reading was appended is told the way the index already tells it (until
+the amendment of 2026-12-30), by its shape against an earlier reading of the
+same word (`isGeneratedVariantOf`). That test is a little loose on purpose: a word the dictionary writes both ways
 (`fire`) has its second reading taken for appended. So an exception can take
 that reading off too. The ruling list marks the same readings as appended, and
 using one test in both places is what stops the list writing a line the build
@@ -624,6 +624,45 @@ against: a limit drawn from a handful of words, with a blast radius nobody has
 measured. Where a rule's own error rate has been measured and a limit holds
 across the family, the rule is amended, as on 2026-11-02. The exception is for
 the leftovers.
+
+## Amendment, 2026-12-30: an appended reading records what it was made from
+
+Settled in [#365](https://github.com/jkenna-Colgate/rhyme-bee/issues/365), built
+in [#374](https://github.com/jkenna-Colgate/rhyme-bee/issues/374). No rule is
+added or changed, and no verdict moves. This replaces the test of 2026-11-14 that
+told an appended reading by its shape.
+
+**Why there was a guess.** [#75](https://github.com/jkenna-Colgate/rhyme-bee/issues/75)
+needed to know which readings a Seed Word may be pinned to. Appended readings
+came after the ones they were made from, so shape and order could tell them
+apart with no change to the stored data, and a wrong guess only refused a Seed
+Word. #323 then used the same guess for the Normalisation Exceptions, so that the
+ruling list never writes a line the build refuses. That agreement is the part
+worth protecting, and it does not need the guess.
+
+**What is recorded.** Normalisation keeps, for each reading it appends, the
+reading it made it from, and the index carries that to the browser, where a Seed
+Word is pinned. The build's exceptions, the ruling list and pinning all read that
+one record. The rule's name is not recorded, because nothing in the game uses it.
+Where two readings would each make the same one, the first is recorded. Where an
+exception takes off a reading another was made from, the one left is held as made
+from the reading before it. An index built before this is refused, not read as
+having no appended readings.
+
+**What changes.**
+
+- A reading the dictionary gives is no longer taken for appended because another
+  of the word's readings would make it. 100 word and key pairs may now be Seed
+  Words (`cruel` on the key of `cool`, `fire`, `trial`), and `platinum` and
+  `retinal` no longer may on the reading Normalisation appended, whose shape the
+  guess missed.
+- **An exception can no longer take off a reading the dictionary gives.** That is
+  the supplement's job. `turret` was the one line that did: CMUdict gives it a
+  reading of one syllable, and a supplement row now holds the other alone.
+- For `fire`, given both ways, a supplement row is not enough by itself: either
+  reading makes the other. So a keep in the ruling list that leaves out a given
+  reading writes the row, and an exception for it when the readings kept would
+  make it again.
 
 ## Appendix: what the affix rules' limits were measured on
 

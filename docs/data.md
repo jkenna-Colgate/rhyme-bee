@@ -28,10 +28,11 @@ data/                                         dist-data/            (uncommitted
 The index is **content-addressed**: its filename carries a hash of its contents,
 so a rebuilt judge is a new filename rather than new bytes under an old one, and
 the artifact can be served immutably and still reach every player on the next
-deploy. `index.manifest.json` names the current one. Nothing reads the manifest
-at runtime — the web build reads it here and bakes the filename into the bundle
-— and it is kept anyway as the upgrade path to a split deploy. `scripts/indexArtifact.ts`
-owns the naming and is what every reader resolves through; `web/README.md` has
+deploy. It also states its format, and the code refuses to load one in any other,
+which a rebuild puts right. `index.manifest.json` names the current one. Nothing
+reads the manifest at runtime — the web build reads it here and bakes the
+filename into the bundle — and it is kept anyway as the upgrade path to a split
+deploy. `scripts/indexArtifact.ts` owns the naming and is what every reader resolves through; `web/README.md` has
 the deploy half.
 
 `dist-data/` is a working directory as well as a build output — the two reports
