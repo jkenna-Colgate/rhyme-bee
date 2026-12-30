@@ -5,29 +5,14 @@
  * is passed in by the caller, never held here.
  */
 
-import {
-  bareSound,
-  isVowel,
-  rhymeKeyOf,
-  stressOf,
-  withSound,
-  withStress,
-  type Pronunciation,
-  type RhymeKey,
-} from "./phonology.ts";
+import { markReadings, type AppendedFrom, type MarkedReading } from "./appendedReadings.ts";
+import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 import { normaliseWord } from "./cmudict.ts";
-import {
-  BEFORE_R_MERGES,
-  GLIDING_VOWELS,
-  isSyllabicConsonantVariantOf,
-  mergeWeakVowels,
-  RHOTIC,
-  WEAK_ER,
-} from "./normalise.ts";
+import { mergeWeakVowels } from "./normalise.ts";
 import { Derivation, IndexDataSource } from "./derivation.ts";
 import { knownStem } from "./lemmatise.ts";
 import { respell } from "./respelling.ts";
-import { schwaTwinOf } from "./schwaTwins.ts";
+import { keysCountingAs } from "./schwaTwins.ts";
 import { tierFor, type Tier, type Verdict } from "./verdict.ts";
 import { isWeakRhyme } from "./weakRhyme.ts";
 
@@ -67,10 +52,7 @@ export interface FamilyMember {
 export interface RhymeFamily {
   rhymeKey: RhymeKey;
   members: FamilyMember[];
-  /**
-   * The Schwa Twin keys folded into this one (`schwaTwins.ts`). `members` already
-   * holds theirs; this says which keys merged.
-   */
+  /** The Schwa Twin that counts as this key, if any (`schwaTwins.ts`). `members` already holds its words. */
   mergedKeys: RhymeKey[];
 }
 
@@ -103,6 +85,8 @@ export interface Puzzle {
 export interface RhymeIndexData {
   /** Surface form -> its pronunciations (from CMUdict). */
   pronunciations: Map<string, Pronunciation[]>;
+  /** What each reading Normalisation appended was made from. */
+  appendedFrom: AppendedFrom;
   /**
    * Each word a scoring-only Normalisation changed -> its readings without it,
    * which a Weak Rhyme is worked out from. Optional: absent, every word reads the
@@ -132,118 +116,13 @@ const VALID_SUBMISSION = /^[a-z]+$/;
 const byMemberWord = (a: FamilyMember, b: FamilyMember) => a.word.localeCompare(b.word);
 
 /**
- * True if `candidate` is `earlier` with one unstressed vowel promoted to secondary
- * stress, the shape stress promotion appends, or with that vowel then respelled by
- * the vowel-before-r rule (`graybeard`'s `IY0 R D` gains `IH2 R D`).
+ * The reading of `prons` that rhymes on `seedKey`, or null: one on the key itself
+ * before one on its Schwa Twin. This is the Rhyme test, for every caller.
  */
-function isStressPromotionVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  if (candidate.length !== earlier.length) return false;
-  let diffIndex = -1;
-  for (let i = 0; i < earlier.length; i++) {
-    if (candidate[i] === earlier[i]) continue;
-    if (diffIndex !== -1) return false; // more than one phoneme differs
-    diffIndex = i;
-  }
-  if (diffIndex === -1) return false; // identical readings, not a variant
-  const original = earlier[diffIndex]!;
-  if (!isVowel(original) || stressOf(original) !== 0) return false;
-  const promoted = withStress(original, 2);
-  if (candidate[diffIndex] === promoted) return true;
-  // Vowel-before-r runs after promotion. Its "a" cannot apply: promotion stresses
-  // only the last vowel, and "a" merges only before `r` and a vowel.
-  const respelled = BEFORE_R_MERGES.get(bareSound(original));
-  return (
-    respelled !== undefined &&
-    earlier[diffIndex + 1] === RHOTIC &&
-    candidate[diffIndex] === withSound(promoted, respelled)
-  );
-}
-
-/**
- * True if `candidate` is `earlier` with the `ER0` after `AY`, `AW` or `OY` read as
- * `R`, or that `R` as `ER0`: the shape the glide-r rule appends. Looser than the
- * rule, so a word written both ways (`fire`) has its second reading taken for
- * generated, which refuses a pin and never allows one.
- */
-function isGlideRVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  if (candidate.length !== earlier.length) return false;
-  const diffs = earlier.flatMap((phoneme, i) => (candidate[i] === phoneme ? [] : [i]));
-  if (diffs.length !== 1) return false;
-  const i = diffs[0]!;
-  const glide = earlier[i - 1];
-  if (glide === undefined || !GLIDING_VOWELS.has(bareSound(glide))) return false;
-  const [was, now] = [earlier[i], candidate[i]];
-  return (was === WEAK_ER && now === RHOTIC) || (was === RHOTIC && now === WEAK_ER);
-}
-
-/**
- * True if `candidate` is a reading Normalisation appended to `earlier`, not one
- * the data transcribed. These three shapes are every appending rule (ADR-0011);
- * a replacing rule needs only an allowance in one of them where it rewrites a
- * variant differently from its source (see `RULES` in src/normalise.ts).
- */
-export function isGeneratedVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  return (
-    isSyllabicConsonantVariantOf(candidate, earlier) ||
-    isStressPromotionVariantOf(candidate, earlier) ||
-    isGlideRVariantOf(candidate, earlier)
-  );
-}
-
-/**
- * Fold every Schwa Twin pair in a family map into one entry under the schwa-ful
- * key, with both keys' members. `families()` files a word under its own readings'
- * keys, so without this it would disagree with `#matchingPronunciation`'s twin
- * fallback. The schwa-ful key survives, and curation picks Seed Words from it,
- * because it is the one the data transcribes; it is longer by one `AH`.
- */
-function mergeSchwaTwins(raw: Map<RhymeKey, RhymeFamily>): Map<RhymeKey, RhymeFamily> {
-  const schwalessOf = new Map<RhymeKey, RhymeKey>(); // schwa-ful key -> schwa-less key
-  const absorbed = new Set<RhymeKey>(); // every schwa-less key folded elsewhere
-  for (const key of raw.keys()) {
-    const twin = schwaTwinOf(key);
-    if (twin === null || !raw.has(twin)) continue;
-    if (key.split(" ").length > twin.split(" ").length) {
-      schwalessOf.set(key, twin);
-      absorbed.add(twin);
-    }
-  }
-
-  const merged = new Map<RhymeKey, RhymeFamily>();
-  for (const [key, family] of raw) {
-    if (absorbed.has(key)) continue; // folded into its schwa-ful sibling below
-    const schwaless = schwalessOf.get(key);
-    if (schwaless === undefined) {
-      merged.set(key, family);
-      continue;
-    }
-    const twinFamily = raw.get(schwaless)!;
-    const byWord = new Map(family.members.map((m) => [m.word, m]));
-    for (const member of twinFamily.members) {
-      if (!byWord.has(member.word)) byWord.set(member.word, member);
-    }
-    merged.set(key, {
-      rhymeKey: key,
-      members: [...byWord.values()].sort(byMemberWord),
-      mergedKeys: [schwaless],
-    });
-  }
-  return merged;
-}
-
-/**
- * The reading of `prons` that rhymes on `seedKey`, or null. Exported so the build
- * asks whether an Unconfirmed Rhyme now rhymes by itself on the very rule
- * adjudication applies.
- */
-export function matchingPronunciation(seedKey: RhymeKey, prons: Pronunciation[]): Pronunciation | null {
-  for (const pron of prons) {
-    if (rhymeKeyOf(pron) === seedKey) return pron;
-  }
-  const twin = schwaTwinOf(seedKey);
-  if (twin !== null) {
+export function matchingPronunciation(seedKey: RhymeKey, prons: readonly Pronunciation[]): Pronunciation | null {
+  for (const key of keysCountingAs(seedKey)) {
     for (const pron of prons) {
-      if (rhymeKeyOf(pron) === twin) return pron;
+      if (rhymeKeyOf(pron) === key) return pron;
     }
   }
   return null;
@@ -291,13 +170,10 @@ export class RhymeIndex {
     return this.#data.names.has(normaliseWord(word));
   }
 
-  /** Every reading of a surface form, in order, each marked if Normalisation appended it. */
-  readingsOf(word: string): { pronunciation: Pronunciation; generated: boolean }[] {
-    const prons = this.#data.pronunciations.get(normaliseWord(word)) ?? [];
-    return prons.map((pronunciation, i) => ({
-      pronunciation,
-      generated: prons.slice(0, i).some((earlier) => isGeneratedVariantOf(pronunciation, earlier)),
-    }));
+  /** Every reading of a surface form, in order, each with the reading Normalisation made it from, if it did. */
+  readingsOf(word: string): MarkedReading[] {
+    const w = normaliseWord(word);
+    return markReadings(this.#data.pronunciations.get(w) ?? [], this.#data.appendedFrom.get(w));
   }
 
   /**
@@ -358,7 +234,7 @@ export class RhymeIndex {
    */
   #requireBaseKey(word: string, rhymeKey: RhymeKey): void {
     const hasBaseReading = this.readingsOf(word).some(
-      ({ pronunciation, generated }) => !generated && rhymeKeyOf(pronunciation) === rhymeKey,
+      ({ pronunciation, madeFrom }) => madeFrom === null && rhymeKeyOf(pronunciation) === rhymeKey,
     );
     if (!hasBaseReading) {
       throw new Error(
@@ -445,7 +321,7 @@ export class RhymeIndex {
     if (prons.length === 0) {
       return { outcome: "rejected", reason: "not-a-known-word" };
     }
-    const match = this.#matchingPronunciation(seed.rhymeKey, prons);
+    const match = matchingPronunciation(seed.rhymeKey, prons);
     if (!match) {
       const used = prons[0];
       return {
@@ -469,9 +345,8 @@ export class RhymeIndex {
    * The family of one Rhyme Key, in one scan of the word list. A caller wanting
    * every key should ask `families()`, not loop over this.
    *
-   * Membership includes the Schwa Twin's members through `#matchingPronunciation`
-   * (`subsection` arrives through `EH K SH N`), so `mergedKeys` names the twin
-   * whenever one exists, not only when a member needed it.
+   * `mergedKeys` names the Schwa Twin whenever the key has one, whether or not a
+   * word uses it.
    */
   familyOf(rhymeKey: RhymeKey): RhymeFamily {
     const members: FamilyMember[] = [];
@@ -480,34 +355,34 @@ export class RhymeIndex {
       if (member) members.push(member);
     }
     members.sort(byMemberWord);
-    const twin = schwaTwinOf(rhymeKey);
-    return { rhymeKey, members, mergedKeys: twin === null ? [] : [twin] };
+    return { rhymeKey, members, mergedKeys: keysCountingAs(rhymeKey).filter((key) => key !== rhymeKey) };
   }
 
   /**
-   * A family per Rhyme Key, in a single pass over the word list. Each word is
-   * filed under its own readings' keys, so a Schwa Twin pair comes out as two
-   * entries until `mergeSchwaTwins` folds them. That merge and the twin fallback in
-   * `#matchingPronunciation` state one equivalence from two sides: change one
-   * without the other and curation and adjudication disagree on the same Seed Word.
+   * Every family, in one scan of the word list, each holding what `familyOf` gives
+   * for its key. Schwa Twins that words use both of make one family, under the key
+   * with the schwa: the data mostly transcribes that one, so a Seed Word can be pinned to it.
    */
   families(): Map<RhymeKey, RhymeFamily> {
-    const families = new Map<RhymeKey, RhymeFamily>();
-    for (const [word, prons] of this.wordhoodEntries()) {
-      const seen = new Set<RhymeKey>();
-      for (const pron of prons) {
-        const key = rhymeKeyOf(pron);
-        if (key === null || seen.has(key)) continue;
-        seen.add(key);
-        const member = this.#memberOf(word, prons, key);
-        if (member === null) continue;
-        const family = families.get(key);
-        if (family) family.members.push(member);
-        else families.set(key, { rhymeKey: key, members: [member], mergedKeys: [] });
+    const entriesOn = new Map<RhymeKey, (readonly [string, Pronunciation[]])[]>();
+    for (const entry of this.wordhoodEntries()) {
+      for (const key of this.rhymeKeysOf(entry[0])) {
+        const entries = entriesOn.get(key);
+        if (entries) entries.push(entry);
+        else entriesOn.set(key, [entry]);
       }
     }
-    for (const family of families.values()) family.members.sort(byMemberWord);
-    return mergeSchwaTwins(families);
+
+    const families = new Map<RhymeKey, RhymeFamily>();
+    for (const key of entriesOn.keys()) {
+      const keys = keysCountingAs(key).filter((k) => entriesOn.has(k));
+      const [rhymeKey, ...mergedKeys] = keys.sort((a, b) => b.length - a.length);
+      if (key !== rhymeKey) continue;
+      const entries = new Map(keys.flatMap((k) => entriesOn.get(k)!));
+      const members = [...entries].map(([word, prons]) => this.#memberOf(word, prons, key)!);
+      families.set(key, { rhymeKey, members: members.sort(byMemberWord), mergedKeys });
+    }
+    return families;
   }
 
   /**
@@ -528,7 +403,7 @@ export class RhymeIndex {
     // Respell the Seed Word in its pinned reading, so a homograph like `bass` is
     // shown in the one reading its Rhyme Key fixes.
     const seedProns = this.#data.pronunciations.get(normaliseWord(seed.word)) ?? [];
-    const seedMatch = this.#matchingPronunciation(seed.rhymeKey, seedProns);
+    const seedMatch = matchingPronunciation(seed.rhymeKey, seedProns);
     const seedRespelling = seedMatch ? respell(seedMatch) : "";
 
     return {
@@ -567,22 +442,10 @@ export class RhymeIndex {
     prons: Pronunciation[],
     rhymeKey: RhymeKey,
   ): FamilyMember | null {
-    const match = this.#matchingPronunciation(rhymeKey, prons);
+    const match = matchingPronunciation(rhymeKey, prons);
     if (!match) return null;
     const { tier, knownness } = this.#tier(word);
     return { word, length: word.length, knownness, pronunciation: match, tier };
-  }
-
-  /**
-   * A literal match always wins, so a Submission keeps rhyming on the reading it
-   * always matched. Only when none matches is the Seed key's Schwa Twin tried,
-   * which can turn a rejection into an acceptance and never the reverse.
-   */
-  #matchingPronunciation(
-    seedKey: RhymeKey,
-    prons: Pronunciation[],
-  ): Pronunciation | null {
-    return matchingPronunciation(seedKey, prons);
   }
 
   /**

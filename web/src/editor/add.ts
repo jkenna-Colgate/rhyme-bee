@@ -7,10 +7,11 @@
  */
 
 import { normaliseWord } from "../../../src/cmudict.ts";
-import type { DayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import type { ScheduledSeedWordCheck } from "../../../src/seedWord.ts";
-import type { AddOutcome } from "./addOutcome.ts";
+import type { AddOutcome } from "../../../scripts/editor/addOutcome.ts";
+import type { RebuildResult } from "../../../scripts/editor/rebuildResult.ts";
 
 /** A scheduled day or a Rhyme Key named outright, as a union so a queue cannot be aimed at both or neither. */
 export type AddAim =
@@ -40,7 +41,7 @@ export const MAX_QUEUED_WORDS = 50;
 export const MAX_SUBMITTED_WORDS = 2000;
 
 /**
- * The per-word agent bound in `scripts/editorAdd.ts`, copied because importing
+ * The per-word agent bound in `scripts/editor/editorAdd.ts`, copied because importing
  * it would pull process spawning into the browser bundle. It only sizes a
  * sentence about how long a Submit might take.
  */
@@ -61,8 +62,8 @@ export type QueueResult = { ok: true; queue: string[] } | { ok: false; error: st
 
 /**
  * Add a typed word to the queue, normalised as the demotion parser and route
- * normalise. A duplicate is refused: it would append the same line to
- * `data/supplement.dict` twice.
+ * normalise. A duplicate is refused: it would ask an agent for the
+ * same reading twice.
  */
 export function queueAdd(queue: readonly string[], typed: string): QueueResult {
   const word = normaliseWord(typed);
@@ -128,15 +129,9 @@ export interface AddSubmitRequest {
   /** The Rhyme Key a Candidate supplied, aimed at directly. Absent for an ordinary add, aimed by its day. */
   rhymeKey?: RhymeKey;
   words: string[];
-  /** Which of `words` came from the Candidate Queue, so their supplement lines say a player asked for them. */
+  /** Which of `words` came from the Candidate Queue, so their supplement rows say a player asked for them. */
   appealed: string[];
 }
-
-/**
- * Whether Submit's rebuild ran. A failure is not the adds': their readings are
- * already in `data/supplement.dict`, and the editor should rebuild, not retype.
- */
-export type RebuildResult = { ok: true } | { ok: false; error: string };
 
 /**
  * What the endpoint answers a Submit with. `readout` is null when the rebuild

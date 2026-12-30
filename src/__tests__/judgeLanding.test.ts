@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseCmudict } from "../cmudict.ts";
 import { classifyRuling, judgeQuestion, parseRhymeReply, parseWordhoodReply, type WordFacts } from "../judge.ts";
 import {
-  JUDGE_SECTION,
   land,
   parseRulingRecords,
   planJudging,
   serialiseRulingRecord,
-  supplementAppend,
   type RuledCandidate,
 } from "../judgeLanding.ts";
 import type { RhymeKey } from "../phonology.ts";
@@ -39,7 +36,7 @@ describe("what a ruling lands as", () => {
     const c = judged("grates", "plates", "EY T S", noReading, rhymeReply("grates", "rhyme", "g r ey1 t s", "high"), wordhoodReply("grates", "word"));
     const out = land([c], ctx);
 
-    expect(out.readings).toEqual([{ word: "grates", phonemes: ["G", "R", "EY1", "T", "S"], note: expect.stringContaining("claude-sonnet-5-5") }]);
+    expect(out.readings).toEqual([{ word: "grates", phonemes: ["G", "R", "EY1", "T", "S"], seedWord: "plates" }]);
     expect(out.unconfirmedRhymes).toEqual([]);
     expect(out.records).toMatchObject([{ word: "grates", rhymeKey: "EY T S", knew: "missing-reading", confidence: "high", landed: "reading", wordhood: { verdict: "word" } }]);
   });
@@ -175,22 +172,6 @@ describe("once per Candidate", () => {
 });
 
 describe("the files it writes", () => {
-  const readings = [
-    { word: "grates", phonemes: ["G", "R", "EY1", "T", "S"], note: "# grates (#266): a note." },
-    { word: "slates", phonemes: ["S", "L", "EY1", "T", "S"], note: "# slates (#266): a note." },
-  ];
-
-  it("appends the Judge's readings under one section, written once, that the supplement reads back", () => {
-    const once = "# header\nviceroy V AY1 S R OY2\n";
-    const first = supplementAppend(once, readings.slice(0, 1));
-    const twice = once + first + supplementAppend(once + first, readings.slice(1));
-
-    expect(twice.split(JUDGE_SECTION).length).toBe(2);
-    expect(parseCmudict(twice).get("slates")).toEqual([["S", "L", "EY1", "T", "S"]]);
-    expect(parseCmudict(twice).get("grates")).toEqual([["G", "R", "EY1", "T", "S"]]);
-    expect(supplementAppend(once, [])).toBe("");
-  });
-
   it("writes an Unconfirmed Rhyme the list reads back", () => {
     const c = judged("clique", "week", "IY K", holds("K L IH1 K"), rhymeReply("clique", "rhyme", "K L IY1 K", "high"), wordhoodReply("clique", "word"));
     const text = land([c], ctx).unconfirmedRhymes.map(serialiseUnconfirmedRhyme).join("");

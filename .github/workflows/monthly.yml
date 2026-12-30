@@ -23,7 +23,7 @@
 #   - The Appeals limit per run: APPEALS_LIMIT below, the most Candidates sent
 #     to the Judge in one run. Anyone can send an Appeal, and each one judged
 #     spends the maintainer's plan. A manual run may set its own.
-#   - The model: JUDGE in scripts/judgeRun.ts, the exact model id and effort the
+#   - The model: JUDGE in scripts/judge/judgeRun.ts, the exact model id and effort the
 #     Judge was measured at, never an alias. It moves only after judge --score.
 #
 # Secrets (repository secrets):
@@ -170,5 +170,5 @@ jobs:
     steps:
       - name: Mark the run failed, because the Appeals step failed
         run: |
-          echo "::error::The Appeals step failed, so no Appeal was judged. The Tier moves, the commit and the deploy ran without it. Check CLAUDE_CODE_OAUTH_TOKEN and the model id in scripts/judgeRun.ts."
+          echo "::error::The Appeals step failed, so no Appeal was judged. The Tier moves, the commit and the deploy ran without it. Check CLAUDE_CODE_OAUTH_TOKEN and the model id in scripts/judge/judgeRun.ts."
           exit 1

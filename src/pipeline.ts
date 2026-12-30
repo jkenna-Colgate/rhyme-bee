@@ -46,7 +46,7 @@ export function parsePrevalenceCsv(text: string, column: string = PREVALENCE_COL
   return out;
 }
 
-/** Handles double-quoted fields with commas; shared with `tierOverride.ts`, so both CSVs follow one quoting rule. */
+/** Handles double-quoted fields with commas. The supplement and the Tier overrides are read by this and written by `csvField`. */
 export function splitCsvRow(line: string): string[] {
   const fields: string[] = [];
   let field = "";
@@ -68,4 +68,10 @@ export function splitCsvRow(line: string): string[] {
   }
   fields.push(field);
   return fields;
+}
+
+/** Quote a field only when it needs it, so the file stays readable in a diff. */
+export function csvField(value: string): string {
+  if (!/[",\r\n]/.test(value)) return value;
+  return `"${value.replace(/"/g, '""')}"`;
 }

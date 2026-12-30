@@ -5,7 +5,7 @@
  * screen says "this pass": a reload puts the button back though the Candidate stands.
  */
 
-import type { AddTarget, ReadsOnAnotherKeyOutcome } from "./addOutcome.ts";
+import type { AddTarget, ReadsOnAnotherKeyOutcome } from "../../../scripts/editor/addOutcome.ts";
 import { disagreementKey, disagreementReport } from "./disagreement.ts";
 import type { Disagreer } from "./useDisagreement.ts";
 

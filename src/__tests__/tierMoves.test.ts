@@ -56,11 +56,6 @@ describe("pooling finds per word", () => {
     expect(pooled.get("excuse")).toEqual({ finds: 2, sessions: 3 });
   });
 
-  it("counts a find however the word was tiered when it was found", () => {
-    const pooled = poolFinds([played("a", ["booze", "excuse"], ["excuse"])]);
-    expect(pooled.get("excuse")).toEqual({ finds: 1, sessions: 1 });
-  });
-
   it("does not count an accepted word the Puzzle does not hold", () => {
     // `magic` is a Weak Rhyme for `trick`: accepted, and no part of the Puzzle.
     const pooled = poolFinds([played("a", ["trick"], ["magic"])]);

@@ -312,12 +312,16 @@ describe("a derived index adjudicates the words the issue names", () => {
 
 describe("a participle base belongs only to the `-ed` suffix variants", () => {
   // The `-ed` of an adverb is a syllable (`abashedly`) where the participle's is not (`abashed`).
-  const index = makeTestIndex();
+  const index = makeTestIndex({
+    pronunciations: [["absentminded", [["AE2", "B", "S", "AH0", "N", "T", "M", "AY1", "N", "D", "AH0", "D"]]]],
+    words: ["absentminded", "absentmindedly"],
+    // Derivation reads only words the prevalence norms hold.
+    prevalence: [["absentmindedly", 1.8]],
+  });
 
   it("leaves a word underived rather than reading it from the participle", () => {
-    expect(index.adjudicate(index.pinSeed("justly"), "absentmindedly")).toMatchObject({
-      outcome: "rejected",
-    });
+    expect(index.rhymeKeysOf("absentminded")).not.toEqual([]);
+    expect(index.rhymeKeysOf("absentmindedly")).toEqual([]);
   });
 
   it("still derives an ordinary `-ly` word whose base is not a participle", () => {

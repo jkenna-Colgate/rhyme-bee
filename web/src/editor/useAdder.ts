@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
 import { EDITOR_ADD_PATH } from "../endpoints.ts";
 import {
   aimClash,
@@ -38,7 +38,7 @@ export interface Adder {
   /** The word half-typed into the entry, held here because the day panel unmounts on another tab. */
   typed: string;
   setTyped: (typed: string) => void;
-  /** Which words came from the Candidate Queue: their supplement lines say a player asked. */
+  /** Which words came from the Candidate Queue: their supplement rows say a player asked. */
   appealed: readonly string[];
   /** The standing queue's aim, or `null` when it is empty. */
   aim: AddAim | null;
@@ -47,7 +47,7 @@ export interface Adder {
   /**
    * Which gesture is in flight, from the click until adds, rebuild and re-read
    * are done. Either disables every button, since two would race over
-   * `data/supplement.dict` and rebuild twice; only its own panel draws progress.
+   * `data/supplement.csv` and rebuild twice; only its own panel draws progress.
    */
   inFlight: AddGesture | null;
   /** Milliseconds since the click, so a long Submit is visibly running. */

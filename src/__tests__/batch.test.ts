@@ -259,7 +259,7 @@ describe("the committed record of which Seed Words have been through a Batch", (
 
   it("reads back every Batch a Seed Word has been through, by Seed Word", () => {
     let record = recordBatches(parseBatchRecord(null), [{ seedWord: "trick", entry: passed }, { seedWord: "laird", entry: untested }]);
-    record = recordBatches(parseBatchRecord(serialiseBatchRecord(record)), [{ seedWord: "trick", entry: { ...passed, date: "2026-11-20", trust: "fail" } }]);
+    record = recordBatches(parseBatchRecord(serialiseBatchRecord(record)), [{ seedWord: "trick", entry: { ...passed, date: "2026-11-20", trust: "fail", report: "data/judge-runs/later.json" } }]);
     const back = parseBatchRecord(serialiseBatchRecord(record));
     expect(batchesOf(back, "trick").map((e) => [e.date, e.trust])).toEqual([["2026-10-30", "pass"], ["2026-11-20", "fail"]]);
     expect(batchesOf(back, "laird")).toEqual([untested]);
@@ -267,9 +267,15 @@ describe("the committed record of which Seed Words have been through a Batch", (
   });
 
   it("reads a Batch that names its efforts beside one from before they were set", () => {
-    const withEfforts: BatchEntry = { ...passed, playerEffort: "high", judgeEffort: "low" };
+    const withEfforts: BatchEntry = { ...passed, playerEffort: "high", judgeEffort: "low", report: "data/judge-runs/later.json" };
     const record = recordBatches(parseBatchRecord(null), [{ seedWord: "trick", entry: passed }, { seedWord: "trick", entry: withEfforts }]);
     expect(batchesOf(parseBatchRecord(serialiseBatchRecord(record)), "trick")).toEqual([passed, withEfforts]);
+  });
+
+  it("keeps one result for a Batch recorded twice, as one resumed after a stop at the end is", () => {
+    const first = recordBatches(parseBatchRecord(null), [{ seedWord: "trick", entry: { ...passed, report: "data/judge-runs/earlier.json" } }, { seedWord: "trick", entry: passed }]);
+    const again: BatchEntry = { ...passed, trust: "fail" };
+    expect(batchesOf(recordBatches(first, [{ seedWord: "trick", entry: again }]), "trick")).toEqual([{ ...passed, report: "data/judge-runs/earlier.json" }, again]);
   });
 
   it("writes the Seed Words in alphabetical order, so a diff shows only the ones a Batch touched", () => {

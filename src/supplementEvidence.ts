@@ -39,7 +39,7 @@ export interface WordEvidence {
   composed: ComposedReading | null;
 }
 
-/** A word and one reading of it, the pair `data/supplement.dict` records a line at a time. */
+/** A word and one reading of it. */
 export interface WordReading {
   word: string;
   phonemes: Pronunciation;

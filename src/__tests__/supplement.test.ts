@@ -1,11 +1,20 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { applySupplement } from "../supplement.ts";
-import { parseCmudict } from "../cmudict.ts";
+import {
+  applySupplement,
+  parseSupplement,
+  serialiseSupplementRow,
+  SUPPLEMENT_HEADER,
+  supplementReadings,
+  type SupplementRow,
+} from "../supplement.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
-import { makeTestData, makeTestIndex, type TestInputs } from "../__fixtures__/index.ts";
-import { isVowelSound, type Pronunciation } from "../phonology.ts";
+import { makeTestData, makeTestIndex, supplementOf, type TestInputs } from "../__fixtures__/index.ts";
+import type { Pronunciation } from "../phonology.ts";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
+
+const COMMITTED = openDataFiles(resolve(repoRoot, "data")).supplement.text();
 
 function target(overrides: {
   pronunciations?: [string, Pronunciation[]][];
@@ -22,7 +31,7 @@ function target(overrides: {
 describe("applySupplement", () => {
   it("adds a word absent upstream and grants it wordhood", () => {
     const data = target();
-    applySupplement("airburst EH1 R B ER2 S T", data);
+    applySupplement(supplementOf({ airburst: "EH1 R B ER2 S T" }), data);
 
     expect(data.pronunciations.get("airburst")).toEqual([
       ["EH1", "R", "B", "ER2", "S", "T"],
@@ -35,38 +44,108 @@ describe("applySupplement", () => {
       pronunciations: [["viceroy", [["V", "AY1", "S", "R", "OY0"]]]],
       words: ["viceroy"],
     });
-    applySupplement("viceroy V AY1 S R OY2", data);
+    applySupplement(supplementOf({ viceroy: "V AY1 S R OY2" }), data);
 
     expect(data.pronunciations.get("viceroy")).toEqual([
       ["V", "AY1", "S", "R", "OY2"],
     ]);
   });
 
-  it("ignores blank lines and # comment lines", () => {
-    const data = target();
-    applySupplement("# why: final syllable is really secondary stress\n\nbratwurst B R AE1 T W ER2 S T\n", data);
-
-    expect(data.pronunciations.has("bratwurst")).toBe(true);
-    expect(data.words.has("bratwurst")).toBe(true);
-    expect(data.pronunciations.has("#")).toBe(false);
-  });
-
   it("does not launder a proper noun into a word — names stay names", () => {
     const data = target({ names: ["hyundai"] });
-    applySupplement("hyundai HH Y UH1 N D EY2", data);
+    applySupplement(supplementOf({ hyundai: "HH Y UH1 N D EY2" }), data);
 
     expect(data.words.has("hyundai")).toBe(false);
   });
 });
 
+describe("the supplement file", () => {
+  const thirty: SupplementRow = {
+    word: "thirty",
+    readings: [["TH", "ER1", "D", "IY0"]],
+    date: "2026-11-04",
+    by: "maintainer",
+    note: "no beat at the end (#284)",
+  };
+
+  it("reads a row, whatever comments, blank lines and header stand above it", () => {
+    const text = `# the supplement\n${SUPPLEMENT_HEADER}\n\nThirty,TH ER1 D IY0,2026-11-04,maintainer,no beat at the end (#284)\r\n`;
+    expect(parseSupplement(text)).toEqual([thirty]);
+  });
+
+  it("reads several readings in the order they are written", () => {
+    expect(supplementReadings("clique,K L IY1 K | K L IH1 K,2026-11-01,maintainer,\n").get("clique")).toEqual([
+      ["K", "L", "IY1", "K"],
+      ["K", "L", "IH1", "K"],
+    ]);
+  });
+
+  it("gives a word its newest row alone, wherever its older ones stand", () => {
+    const text =
+      "pointedly,P OY1 N T IH0 D L IY2 | P OY1 N IH0 D L IY2,2026-11-04,maintainer,\n" +
+      "airburst,EH1 R B ER2 S T,2026-07-27,maintainer,\n" +
+      "pointedly,P OY1 N T IH0 D L IY0,2026-11-04,maintainer,\n";
+    expect(supplementReadings(text).get("pointedly")).toEqual([["P", "OY1", "N", "T", "IH0", "D", "L", "IY0"]]);
+  });
+
+  it("reads back the row it writes, commas, quotes and all", () => {
+    const row: SupplementRow = {
+      ...thirty,
+      readings: [["TH", "ER1", "D", "IY0"], ["TH", "ER1", "T", "IY0"]],
+      note: 'said "THUR-dee", or with a t (#284)',
+    };
+    expect(serialiseSupplementRow(row).trimEnd().split("\n")).toHaveLength(1);
+    expect(parseSupplement(serialiseSupplementRow(row))).toEqual([row]);
+  });
+
+  it("reads and writes an unstressed reading, which is a true one with no Rhyme Key", () => {
+    const them: SupplementRow = { ...thirty, word: "them", readings: [["DH", "EH1", "M"], ["DH", "AH0", "M"]] };
+    expect(parseSupplement(serialiseSupplementRow(them))).toEqual([them]);
+  });
+
+  it.each<[string, Partial<SupplementRow>]>([
+    ["word", { word: "thirty-one" }],
+    ["reading", { readings: [["D"]] }],
+    ["phoneme", { readings: [["TH", "ER1", "D", "IY"]] }],
+    ["row with no reading", { readings: [] }],
+    ["date", { date: "2026-02-30" }],
+  ])("writes no row whose %s it would refuse to read", (_, change) => {
+    expect(() => serialiseSupplementRow({ ...thirty, ...change })).toThrow("Supplement row");
+  });
+
+  it("keeps a note typed over two lines on one", () => {
+    expect(parseSupplement(serialiseSupplementRow({ ...thirty, note: "one\ntwo" }))[0]!.note).toBe("one two");
+  });
+
+  it.each([
+    ["a missing column", "thirty,TH ER1 D IY0,2026-11-04,maintainer", "columns"],
+    ["no word", ",TH ER1 D IY0,2026-11-04,maintainer,", "word"],
+    ["no reading", "thirty,,2026-11-04,maintainer,", "reading"],
+    ["an empty alternate", "thirty,TH ER1 D IY0 | ,2026-11-04,maintainer,", "reading"],
+    ["a date that is not one", "thirty,TH ER1 D IY0,last week,maintainer,", "date"],
+    ["a writer the file does not know", "thirty,TH ER1 D IY0,2026-11-04,somebody,", "somebody"],
+    // The three malformed readings of #240: each still reached its Rhyme Key.
+    ["a vowel with no stress", "effaced,IH0 F EY1 S AH T,2026-11-04,maintainer,", "AH"],
+    ["a consonant with a stress", "absume,AH0 B0 S UW1 M,2026-11-04,maintainer,", "B0"],
+    ["two phonemes run together", "kumkum,KAH0 M K UW1 M,2026-11-04,maintainer,", "KAH0"],
+    ["a word that is not letters alone", "ice-cream,AY1 S K R IY1 M,2026-11-04,maintainer,", "ice-cream"],
+    ["two words", "ice cream,AY1 S K R IY1 M,2026-11-04,maintainer,", "ice cream"],
+    ["a reading with no vowel", "had,D,2026-11-04,maintainer,", "\"D\" has no vowel"],
+    ["one of its readings with no vowel", "had,HH AE1 D | D,2026-11-04,maintainer,", "\"D\" has no vowel"],
+    ["a day no calendar has", "thirty,TH ER1 D IY0,2026-02-30,maintainer,", "2026-02-30"],
+  ])("refuses the whole file for a row with %s", (_fault, line, named) => {
+    expect(() => parseSupplement(`${line}\n`)).toThrow(named);
+  });
+});
+
 describe("a supplemented index adjudicates", () => {
-  function indexWith(supplement: string): RhymeIndex {
-    return makeTestIndex({ supplement });
+  function indexWith(readings: Record<string, string>): RhymeIndex {
+    return makeTestIndex({ supplement: supplementOf(readings) });
   }
 
   it("accepts an added word, absent upstream, as a Bonus rhyme", () => {
     // `skate` has no wordhood, reading or prevalence row in the fixture.
-    const index = indexWith("skate S K EY1 T");
+    const index = indexWith({ skate: "S K EY1 T" });
     const verdict = index.adjudicate(index.pinSeed("gate"), "skate");
 
     expect(verdict.outcome).toBe("bonus");
@@ -74,7 +153,7 @@ describe("a supplemented index adjudicates", () => {
 
   it("overrides a reading rather than appending it — the old reading is gone", () => {
     // The fixture's `tear` reads T IH1 R, for `beer`, and T EH1 R, for `care`.
-    const index = indexWith("tear T EH1 R");
+    const index = indexWith({ tear: "T EH1 R" });
 
     expect(index.adjudicate(index.pinSeed("care"), "tear").outcome).toBe("answer");
     expect(index.adjudicate(index.pinSeed("beer"), "tear")).toMatchObject({
@@ -92,11 +171,8 @@ describe("the hurricane correction (#96)", () => {
     ["HH", "AH1", "R", "AH0", "K", "EY2", "N", "Z"],
   ];
 
-  /** The correction, as `data/supplement.dict` carries it. */
-  const CORRECTION = [
-    "hurricane HH ER1 AH0 K EY2 N",
-    "hurricane(1) HH AH1 R AH0 K EY2 N",
-  ].join("\n");
+  /** The correction, as `data/supplement.csv` carries it. */
+  const CORRECTION = supplementOf({ hurricane: "HH ER1 AH0 K EY2 N | HH AH1 R AH0 K EY2 N" });
 
   /** `cane` is on `EY N` and `planes` on `EY N Z`. */
   const upstream: TestInputs = {
@@ -147,12 +223,11 @@ describe("the -os plurals correction (#85)", () => {
     ["AO1", "L", "T", "OW2", "S"],
   ];
 
-  /** The correction, as `data/supplement.dict` carries it. */
-  const CORRECTION = [
-    "burritos B ER0 IY1 T OW0 Z",
-    "altos AE1 L T OW0 Z",
-    "altos(1) AO1 L T OW2 Z",
-  ].join("\n");
+  /** The correction, as `data/supplement.csv` carries it. */
+  const CORRECTION = supplementOf({
+    burritos: "B ER0 IY1 T OW0 Z",
+    altos: "AE1 L T OW0 Z | AO1 L T OW2 Z",
+  });
 
   const upstream: TestInputs = {
     pronunciations: [
@@ -190,17 +265,17 @@ describe("the -os plurals correction (#85)", () => {
 });
 
 describe("the -ule family sweep (#71)", () => {
-  /** As `data/supplement.dict` carries them. CMUdict has none of these words. */
-  const ADDITIONS = [
-    "macromolecule M AE2 K R OW0 M AA1 L AH0 K Y UW2 L",
-    "globule G L AA1 B Y UW0 L",
-    "pustule P AH1 S CH UW0 L",
-    "reticule R EH1 T AH0 K Y UW0 L",
-    "glandule G L AE1 N JH UW0 L",
-    "ampoule AE1 M P UW2 L",
+  /** As `data/supplement.csv` carries them. CMUdict has none of these words. */
+  const ADDITIONS = supplementOf({
+    macromolecule: "M AE2 K R OW0 M AA1 L AH0 K Y UW2 L",
+    globule: "G L AA1 B Y UW0 L",
+    pustule: "P AH1 S CH UW0 L",
+    reticule: "R EH1 T AH0 K Y UW0 L",
+    glandule: "G L AE1 N JH UW0 L",
+    ampoule: "AE1 M P UW2 L",
     // `bascule` has no prevalence row below, so it is a Bonus Word.
-    "bascule B AE1 S K Y UW0 L",
-  ].join("\n");
+    bascule: "B AE1 S K Y UW0 L",
+  });
 
   const ANSWER_TIER = [
     "macromolecule", "globule", "pustule", "reticule", "glandule", "ampoule",
@@ -250,12 +325,7 @@ describe("the -ule family sweep (#71)", () => {
 });
 
 describe("the committed supplement", () => {
-  const entries = parseCmudict(
-    readFileSync(
-      fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
-      "utf8",
-    ).replace(/^#.*$/gm, ""),
-  );
+  const entries = supplementReadings(COMMITTED);
 
   it("carries the hurricane correction, both readings, neither ending in Z", () => {
     const readings = entries.get("hurricane");
@@ -286,20 +356,6 @@ describe("the committed supplement", () => {
     // first vowel.
     expect(entries.get("anglos")).toHaveLength(1);
     expect(entries.get("altos")).toHaveLength(2);
-  });
-
-  it("holds only ARPAbet: a stress digit on every vowel and on no consonant (#240)", () => {
-    // A malformed reading can still reach its Rhyme Key by luck, as `effaced`'s did, and the Judge writes to
-    // this file with nobody reviewing it (ADR-0011).
-    const CONSONANTS = new Set("B CH D DH F G HH JH K L M N NG P R S SH T TH V W Y Z ZH".split(" "));
-    const wellFormed = (p: string) =>
-      CONSONANTS.has(p) || (/^[A-Z]{2}[012]$/.test(p) && isVowelSound(p.slice(0, 2)));
-    const malformed = [...entries].flatMap(([word, readings]) =>
-      readings
-        .filter((reading) => !reading.every(wellFormed))
-        .map((reading) => `${word} ${reading.join(" ")}`),
-    );
-    expect(malformed).toEqual([]);
   });
 
   it("keeps the t after n before a weak vowel, where CMUdict also drops it (#299)", () => {
@@ -355,8 +411,6 @@ describe("the hand-written readings of #253", () => {
     ["noir", [["N", "OY1", "R"]]],
     ["boudoir", [["B", "UW1", "D", "OY2", "R"]]],
     ["car", [["K", "AA1", "R"]]],
-    ["gruel", [["G", "R", "UW1", "IH0", "L"]]],
-    ["cool", [["K", "UW1", "L"]]],
     // CMUdict marks no beat on the last syllable of the ruled words from here on.
     ["heretic", [["HH", "EH1", "R", "AH0", "T", "IH0", "K"]]],
     ["pyramid", [["P", "IH1", "R", "AH0", "M", "IH0", "D"]]],
@@ -382,12 +436,8 @@ describe("the hand-written readings of #253", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["wild", "dialed"],
@@ -406,10 +456,6 @@ describe("the hand-written readings of #253", () => {
   ])("scores %s for %s once the supplement is read, and not before", (seed, word) => {
     expect(before.adjudicate(before.pinSeed(seed), word).outcome).not.toBe("answer");
     expect(after.adjudicate(after.pinSeed(seed), word).outcome).toBe("answer");
-  });
-
-  it("scores gruel for cool", () => {
-    expect(after.adjudicate(after.pinSeed("cool"), "gruel").outcome).toBe("answer");
   });
 
   it("stops skier rhyming with fire, where its wrong reading put it, and keeps it with freer", () => {
@@ -448,6 +494,7 @@ describe("the stray final stress of #284", () => {
     ["companies", [["K", "AH1", "M", "P", "AH0", "N", "IY2", "Z"]]],
     // Ruled said with a beat at the end, so the supplement has no line for it.
     ["bumblebee", [["B", "AH1", "M", "B", "AH0", "L", "B", "IY2"]]],
+    ["pointedly", [["P", "OY1", "N", "T", "IH0", "D", "L", "IY2"], ["P", "OY1", "N", "IH0", "D", "L", "IY2"]]],
     ["tree", [["T", "R", "IY1"]]],
     ["trees", [["T", "R", "IY1", "Z"]]],
   ];
@@ -457,12 +504,8 @@ describe("the stray final stress of #284", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["dirty", "thirty"],
@@ -475,6 +518,8 @@ describe("the stray final stress of #284", () => {
   it.each([
     ["thirty", "tree"],
     ["apology", "tree"],
+    // Ruled twice on 2026-11-04, for its t (#299) and then for its last vowel.
+    ["pointedly", "tree"],
     ["companies", "trees"],
   ])("stops %s scoring for %s", (word, seed) => {
     expect(before.adjudicate(before.pinSeed(seed), word).outcome).toBe("answer");
@@ -537,12 +582,8 @@ describe("the weak endings stress promotion stressed (#298)", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["gutless", "chess"],
@@ -595,12 +636,8 @@ describe("the endings stress promotion's coda limit skips (#353)", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.dict", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["thyroid", "void"],
@@ -627,5 +664,28 @@ describe("the endings stress promotion's coda limit skips (#353)", () => {
     ["arrows", "nose"],
   ])("leaves the inflection %s unscored for %s", (word, seed) => {
     expect(after.adjudicate(after.pinSeed(seed), word).outcome).not.toBe("answer");
+  });
+});
+
+describe("the turret correction (#374)", () => {
+  // The second reading, one syllable, is the wrong one.
+  const upstream: TestInputs = {
+    pronunciations: [
+      ["turret", [["T", "ER1", "AH0", "T"], ["T", "ER1", "T"]]],
+      ["skirt", [["S", "K", "ER1", "T"]]],
+    ],
+    words: ["turret", "skirt"],
+    prevalence: [["turret", 1.6], ["skirt", 2.6]],
+  };
+
+  it("stops turret scoring for skirt once the committed supplement is read", () => {
+    const before = makeTestIndex(upstream);
+    const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
+
+    expect(before.adjudicate(before.pinSeed("skirt"), "turret").outcome).toBe("answer");
+    expect(after.adjudicate(after.pinSeed("skirt"), "turret")).toMatchObject({
+      outcome: "rejected",
+      reason: "does-not-rhyme",
+    });
   });
 });

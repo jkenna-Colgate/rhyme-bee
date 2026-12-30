@@ -10,10 +10,14 @@ const CMUDICT = [
   "FLOWER  F L AW1 ER0",
   "POWER  P AW1 ER0",
   "SCOUR  S K AW1 R",
+  "FIRE  F AY1 ER0",
+  "FIRE(1)  F AY1 R",
   "TEAR  T IH1 R",
   "TEAR(1)  T EH1 R",
   "CAUGHT  K AO1 T",
   "VAMPIRE  V AE1 M P AY0 R",
+  "EMPIRE  EH1 M P AY0 R",
+  "EMPIRE(1)  AA1 M P AY0 R",
   "BAPTISM  B AE1 P T IH0 Z AH0 M",
   "ARTICLE  AA1 R T AH0 K AH0 L",
   "ARTICLE(1)  AA1 R T IH0 K AH0 L",
@@ -22,7 +26,7 @@ const CMUDICT = [
 function build(exceptions?: string) {
   const built = manufactureIndexData({
     cmudict: CMUDICT,
-    words: "flower\npower\nscour\ntear\ncaught\nvampire\nbaptism\narticle",
+    words: "flower\npower\nscour\nfire\ntear\ncaught\nvampire\nempire\nbaptism\narticle",
     names: "",
     prevalence: "Word,Prevalence\nflower,2.4\npower,2.4\nscour,2.0",
     demotions: "",
@@ -88,6 +92,13 @@ describe("a Normalisation Exception in the build", () => {
     expect(readings("flower")).toEqual(["F L AW1 ER0"]);
   });
 
+  it.each(["flower F L AW1 XX", "flower F L AW R", "flower F L1 AW1 R"])("reports a reading that is not all phonemes as unreadable, not as stale: %s", (line) => {
+    const { excepted } = build(`${line}\n`);
+
+    expect(excepted.malformed).toEqual([line]);
+    expect(excepted.stale).toEqual([]);
+  });
+
   it("takes an appended reading and one appended to it, both named", () => {
     // Stress promotion appends `AY2 R` to vampire, and glide-r appends `AY2 ER0` to that.
     const before = build();
@@ -98,6 +109,40 @@ describe("a Normalisation Exception in the build", () => {
     expect(readings("vampire")).toEqual(["V AE1 M P AY0 R"]);
     expect(excepted.refused).toEqual([]);
     expect(excepted.applied).toHaveLength(2);
+  });
+
+  it("still holds a reading as appended when the appended one it was made from is taken off", () => {
+    const { index, readings } = build("vampire V AE1 M P AY2 R\n");
+
+    expect(readings("vampire")).toEqual(["V AE1 M P AY0 R", "V AE1 M P AY2 ER0"]);
+    expect(index.readingsOf("vampire")[1]!.madeFrom?.join(" ")).toBe("V AE1 M P AY0 R");
+    expect(() => index.pinSeed("vampire", "AY ER")).toThrow(/generated variant/);
+  });
+
+  it("holds what is left as given, and still pins the word, when its last appended reading is taken off", () => {
+    const { index } = build("flower F L AW1 R\n");
+
+    expect(index.readingsOf("flower").map((r) => r.madeFrom)).toEqual([null]);
+    expect(index.pinSeed("flower")).toEqual({ word: "flower", rhymeKey: "AW ER" });
+  });
+
+  it("leaves the word's other appended readings held as made from what they were", () => {
+    const { index } = build("empire EH1 M P AY2 R\n");
+
+    expect(index.readingsOf("empire").map((r) => [r.pronunciation.join(" "), r.madeFrom?.join(" ") ?? null])).toEqual([
+      ["EH1 M P AY0 R", null],
+      ["AA1 M P AY0 R", null],
+      ["AA1 M P AY2 R", "AA1 M P AY0 R"],
+      ["EH1 M P AY2 ER0", "EH1 M P AY0 R"],
+      ["AA1 M P AY2 ER0", "AA1 M P AY2 R"],
+    ]);
+  });
+
+  it("refuses a reading the dictionary gave, though a rule would make it from another", () => {
+    const { readings, excepted } = build("fire F AY1 R\n");
+
+    expect(readings("fire")).toEqual(["F AY1 ER0", "F AY1 R"]);
+    expect(excepted.refused.map((r) => r.reason)).toEqual(["not-appended"]);
   });
 
   it("takes the reading a Weak Rhyme is worked out from as well", () => {

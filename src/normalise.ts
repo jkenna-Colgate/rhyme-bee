@@ -6,25 +6,24 @@
  * It runs after the supplement and coverage derivation, because a hand-written
  * reading is an input to the accent, never an exemption from it.
  *
- * A rule's place in `RULES` is part of the rule. The index tells an appended
- * reading from a transcribed one only by its shape (`isGeneratedVariantOf` in
- * src/rhymeIndex.ts), so a replacing rule that runs after an appending one must
- * rewrite the variant as it rewrites its source, or that recogniser must be
- * taught the difference, or a Seed Word can be pinned to the variant. An
- * appending rule must also stay where its reach was measured (ADR-0010, appendix).
+ * A rule's place in `RULES` is part of the rule, and an appending rule must stay
+ * where its reach was measured (ADR-0010, appendix).
  */
 
 import {
   bareSound,
   isStressed,
   isVowel,
+  isVowelSound,
   lastStressedIndex,
   rhymeKeyOf,
   stressOf,
   withSound,
   withStress,
+  type Phoneme,
   type Pronunciation,
 } from "./phonology.ts";
+import type { AppendedFrom } from "./appendedReadings.ts";
 
 /**
  * Wordhood is absent on purpose: normalisation restates how a word sounds, never
@@ -37,21 +36,34 @@ export interface NormalisationTarget {
    * without them, which a Weak Rhyme is worked out from (ADR-0020).
    */
   unmergedReadings?: Map<string, Pronunciation[]>;
+  /** Filled if given: each word that gained a reading -> what each of those was made from. */
+  appendedFrom?: AppendedFrom;
 }
 
-export interface NormalisationRule {
+interface Rule {
   name: string;
   /**
    * True for a rule that decides a Rhyme but must not reach the reading a Weak
    * Rhyme is worked out from (ADR-0020).
    */
   scoringOnly?: boolean;
-  apply(readings: readonly Pronunciation[]): Pronunciation[];
 }
+
+interface ReplacingRule extends Rule {
+  rewrite(reading: Pronunciation): Pronunciation;
+}
+
+interface AppendingRule extends Rule {
+  /** True for a rule that makes nothing from a reading an earlier rule appended. */
+  givenReadingsOnly?: boolean;
+  variantsOf(reading: Pronunciation): Pronunciation[];
+}
+
+type NormalisationRule = ReplacingRule | AppendingRule;
 
 const CAUGHT_VOWEL = "AO";
 const COT_VOWEL = "AA";
-export const RHOTIC = "R";
+const RHOTIC = "R";
 
 /**
  * Rule 1: the cot–caught merger. `AO` becomes `AA` except before `R` (ADR-0010).
@@ -60,9 +72,9 @@ export const RHOTIC = "R";
  * excluded, or `for` would rhyme with `far`; before `L` is not, so `ball` rhymes
  * with `doll`.
  */
-const cotCaughtMerger: NormalisationRule = {
+const cotCaughtMerger: ReplacingRule = {
   name: "cot-caught-merger",
-  apply: (readings) => readings.map(mergeCotCaught),
+  rewrite: mergeCotCaught,
 };
 
 function mergeCotCaught(reading: Pronunciation): Pronunciation {
@@ -73,10 +85,8 @@ function mergeCotCaught(reading: Pronunciation): Pronunciation {
   );
 }
 
-// `schwaTwins.ts` restates these five; a limit changed here must change there.
-
 /** The schwa, and the sonorants that can carry a syllable without one. */
-const SCHWA = "AH";
+export const SCHWA = "AH";
 const SYLLABIFIABLE_SONORANTS = new Set(["L", "N", "M"]);
 
 /** After a vowel, the one sonorant that absorbs the schwa. */
@@ -89,71 +99,55 @@ const UNABSORBING_VOWELS = new Set(["IY", "ER", "EY"]);
 const LIQUIDS = new Set(["L", "R"]);
 
 /**
- * Rule 2: the syllabic consonant. A reading ending in an unstressed schwa before
- * `L`, `N` or `M` gains a reading without the schwa: `gruel` is `G R UW1 AH0 L`
- * and `G R UW1 L`, the same word at two speech rates.
+ * True if nobody hears a schwa said after `before` and ahead of a word-final
+ * `sonorant`. Sounds may carry their stress digit or not. The limits were
+ * measured (ADR-0010, appendix):
  *
- * It appends, so the reading the data asserts stays first: the rule can only
- * turn a rejection into an acceptance, and a Seed Word is still respelled as the
- * data reads it. Its limits were measured (ADR-0010, appendix):
- *
- *   - Only `AH0`. A full vowel is not reducible (`crayon` is not `crane`), and
- *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
- *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
- *     reach (`chocolate`'s schwa sits mid-word).
  *   - After a vowel, only `L` absorbs the schwa (`cruel`, `towel`); a nasal keeps
  *     it (`ruin` must not rhyme with `moon`). Nor after `IY`, `ER` or `EY`, which
  *     hold their own syllable (`museum` must not rhyme with `dream`).
  *   - Never after a liquid (`forum` must not join `storm`).
  *
  * The `ER` and `EY` limit and the liquid limit stand provisional (ADR-0018).
- * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
- * the supplement writes their "oo" unstressed.
  */
-const syllabicConsonant: NormalisationRule = {
-  name: "syllabic-consonant",
-  apply: (readings) => [...readings, ...readings.flatMap(syllabicVariantsOf)],
-};
-
-function syllabicVariantsOf(reading: Pronunciation): Pronunciation[] {
-  const sonorant = reading.at(-1);
-  const schwa = reading.at(-2);
-  if (sonorant === undefined || schwa === undefined) return [];
-  if (!SYLLABIFIABLE_SONORANTS.has(sonorant)) return [];
-  if (bareSound(schwa) !== SCHWA || stressOf(schwa) !== 0) return [];
-
-  const preceding = reading.at(-3);
-  if (preceding !== undefined) {
-    if (isVowel(preceding)) {
-      if (sonorant !== VOWEL_ABSORBING_SONORANT) return [];
-      if (UNABSORBING_VOWELS.has(bareSound(preceding))) return [];
-    } else if (LIQUIDS.has(bareSound(preceding))) return [];
-  }
-
-  const variant = [...reading.slice(0, -2), sonorant];
-  return rhymeKeyOf(variant) === null ? [] : [variant];
+export function schwaDropsBetween(before: Phoneme, sonorant: Phoneme): boolean {
+  if (!SYLLABIFIABLE_SONORANTS.has(sonorant)) return false;
+  const sound = bareSound(before);
+  if (isVowelSound(sound)) return sonorant === VOWEL_ABSORBING_SONORANT && !UNABSORBING_VOWELS.has(sound);
+  return !LIQUIDS.has(sound);
 }
 
 /**
- * True if `candidate` is `earlier` with its final unstressed schwa dropped: the
- * shape the syllabic consonant rule appends. Pinning and stress promotion know an
- * appended reading by its shape alone. This is looser than the rule, so it can
- * only call a transcribed reading generated, which refuses a pin and never
- * allows one.
+ * Rule 2: the syllabic consonant. A reading ending in an unstressed schwa before
+ * `L`, `N` or `M` gains a reading without the schwa: `gruel` is `G R UW1 AH0 L`
+ * and `G R UW1 L`, the same word at two speech rates.
+ *
+ * It appends, so the reading the data asserts stays first: the rule can only
+ * turn a rejection into an acceptance, and a Seed Word is still respelled as the
+ * data reads it. `schwaDropsBetween` holds the limits on the sounds around the
+ * schwa; these two are the reading's own (ADR-0010, appendix):
+ *
+ *   - Only `AH0`. A full vowel is not reducible (`crayon` is not `crane`), and
+ *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
+ *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
+ *     reach (`chocolate`'s schwa sits mid-word).
+ *
+ * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
+ * the supplement writes their "oo" unstressed.
  */
-export function isSyllabicConsonantVariantOf(candidate: Pronunciation, earlier: Pronunciation): boolean {
-  if (candidate.length !== earlier.length - 1) return false;
-  const schwa = earlier.at(-2);
-  const sonorant = earlier.at(-1);
-  if (schwa === undefined || sonorant === undefined) return false;
-  if (bareSound(schwa) !== SCHWA || stressOf(schwa) !== 0) return false;
-  if (candidate.at(-1) !== sonorant) return false;
-  // The tap runs later and rewrites the full reading's t, not the variant's:
-  // `metal` is `M EH1 D AH0 L` beside `M EH1 T L`.
-  const consonant = candidate.length - 2;
-  return candidate
-    .slice(0, -1)
-    .every((phoneme, i) => phoneme === earlier[i] || (i === consonant && phoneme === "T" && earlier[i] === TAP));
+const syllabicConsonant: AppendingRule = {
+  name: "syllabic-consonant",
+  variantsOf: syllabicVariantsOf,
+};
+
+function syllabicVariantsOf(reading: Pronunciation): Pronunciation[] {
+  const [before, schwa, sonorant] = reading.slice(-3);
+  if (before === undefined || schwa === undefined || sonorant === undefined) return [];
+  if (bareSound(schwa) !== SCHWA || stressOf(schwa) !== 0) return [];
+  if (!schwaDropsBetween(before, sonorant)) return [];
+
+  const variant = [...reading.slice(0, -2), sonorant];
+  return rhymeKeyOf(variant) === null ? [] : [variant];
 }
 
 /**
@@ -191,19 +185,11 @@ function isLoneInflectionalCoda(coda: Pronunciation): boolean {
  *     closes real syllables (`earpiece`, `invoice`). It refuses some real
  *     rhymes too (`thyroid` for `void`): a rule sees readings, never the word.
  */
-const stressPromotion: NormalisationRule = {
+const stressPromotion: AppendingRule = {
   name: "stress-promotion",
-  apply: (readings) => [
-    ...readings,
-    ...readings.flatMap((reading, i) =>
-      exposedBySyllabicConsonant(reading, readings.slice(0, i)) ? [] : promotedVariantsOf(reading),
-    ),
-  ],
+  givenReadingsOnly: true,
+  variantsOf: promotedVariantsOf,
 };
-
-function exposedBySyllabicConsonant(reading: Pronunciation, earlier: readonly Pronunciation[]): boolean {
-  return earlier.some((source) => isSyllabicConsonantVariantOf(reading, source));
-}
 
 function promotedVariantsOf(reading: Pronunciation): Pronunciation[] {
   const vowelIndex = lastVowelIndex(reading);
@@ -244,10 +230,10 @@ const WEAK_IH = "IH";
  * It is `scoringOnly`: a Weak Rhyme sees the weak vowel the dictionary wrote, so
  * `aspirin` for `win` is accepted and `muffin` is not (ADR-0020).
  */
-const weakVowelMerge: NormalisationRule = {
+const weakVowelMerge: ReplacingRule = {
   name: "weak-vowel-merge",
   scoringOnly: true,
-  apply: (readings) => readings.map(mergeWeakVowels),
+  rewrite: mergeWeakVowels,
 };
 
 export function mergeWeakVowels(reading: Pronunciation): Pronunciation {
@@ -262,7 +248,7 @@ export function mergeWeakVowels(reading: Pronunciation): Pronunciation {
 
 /** The two consonants General American says as one tap, and the one it is written as. */
 const TAP_SPELLINGS = new Set(["T", "D"]);
-export const TAP = "D";
+const TAP = "D";
 /** The vowel whose length is heard before t and d, so neither is tapped after it. */
 const RAISED_GLIDE = "AY";
 /** The weak vowels a syllabic n is written with. */
@@ -282,9 +268,9 @@ const SYLLABIC_N_VOWELS = new Set([SCHWA, WEAK_IH]);
  * tap opens the syllable after it, so it is never in the last-syllable rime a
  * Weak Rhyme compares.
  */
-const tap: NormalisationRule = {
+const tap: ReplacingRule = {
   name: "tap",
-  apply: (readings) => readings.map(tapReading),
+  rewrite: tapReading,
 };
 
 function tapReading(reading: Pronunciation): Pronunciation {
@@ -314,8 +300,8 @@ function opensSyllabicN(reading: Pronunciation, i: number): boolean {
 }
 
 /** The vowels that end in a glide, after which "er" and plain `r` are one sound. */
-export const GLIDING_VOWELS = new Set(["AY", "AW", "OY"]);
-export const WEAK_ER = "ER0";
+const GLIDING_VOWELS = new Set(["AY", "AW", "OY"]);
+const WEAK_ER = "ER0";
 
 /**
  * Rule 5: where "eye", "ow" or "oy" opens the Rhyme Key, "er" (`ER0`) and plain
@@ -326,13 +312,10 @@ export const WEAK_ER = "ER0";
  * `AY ER` and `AY R` families hold the same words. That holds only while both
  * directions act on the same words, so neither may skip an `r` or "er" that a
  * vowel follows (`fiery` and `expiry` each score for the other).
- *
- * The index knows the variant by shape (`isGlideRVariantOf` in src/rhymeIndex.ts),
- * so a word written both ways (`fire`) pins only on its first reading.
  */
-const glideR: NormalisationRule = {
+const glideR: AppendingRule = {
   name: "glide-r",
-  apply: (readings) => [...readings, ...readings.flatMap(glideRVariantsOf)],
+  variantsOf: glideRVariantsOf,
 };
 
 function glideRVariantsOf(reading: Pronunciation): Pronunciation[] {
@@ -352,7 +335,7 @@ function glideRVariantsOf(reading: Pronunciation): Pronunciation[] {
 }
 
 /** The stressed vowels before `r` that are written the way the second of each pair is. */
-export const BEFORE_R_MERGES = new Map([
+const BEFORE_R_MERGES = new Map([
   ["IY", "IH"],
   ["EY", "EH"],
   ["UW", "UH"],
@@ -369,9 +352,9 @@ const BEFORE_R_VOWEL_MERGES = new Map([["AE", "EH"]]);
  * Puzzles: "uu" before r against "or" is split word by word in General American.
  * Not `scoringOnly`: the contrast is no more audible to a Weak Rhyme than to a Rhyme.
  */
-const vowelBeforeR: NormalisationRule = {
+const vowelBeforeR: ReplacingRule = {
   name: "vowel-before-r",
-  apply: (readings) => readings.map(mergeVowelsBeforeR),
+  rewrite: mergeVowelsBeforeR,
 };
 
 function mergeVowelsBeforeR(reading: Pronunciation): Pronunciation {
@@ -394,11 +377,9 @@ function mergeVowelsBeforeR(reading: Pronunciation): Pronunciation {
  *  1. `cotCaughtMerger`, first, so every later rule sees one low-back vowel.
  *  2. `syllabicConsonant`.
  *  3. `weakVowelMerge` and 4. `tap`, after the syllabic rule and before stress
- *     promotion. Both find the Rhyme Key by the stress digits, and a promoted
- *     variant must be a promotion of the rewritten reading, or
- *     `isStressPromotionVariantOf` cannot tell it was appended. The merge
- *     rewrites a syllabic variant as it rewrites its source; the tap leaves the
- *     variant's t, which `isSyllabicConsonantVariantOf` allows.
+ *     promotion. Both find the Rhyme Key by the stress digits, so run after it
+ *     they would leave a promoted variant's weak vowels and t as written. The tap
+ *     leaves a syllabic variant's t, which has no vowel after it (`metal`).
  *  5. `stressPromotion`.
  *  6. `vowelBeforeR`, after promotion, which can stress the vowel before `r`
  *     (`graybeard`'s `IY0 R D` becomes `IY2 R D`, and only then joins `beard`).
@@ -422,17 +403,30 @@ export const NORMALISATION_NAMES: readonly string[] = RULES.map((rule) => rule.n
 function normaliseReadings(
   readings: readonly Pronunciation[],
   rules: readonly NormalisationRule[] = RULES,
-): Pronunciation[] {
-  let out: Pronunciation[] = [...readings];
-  for (const rule of rules) out = rule.apply(out);
+): { readings: Pronunciation[]; madeFrom: number[] } {
+  let out: { reading: Pronunciation; source: number | null }[] = readings.map((reading) => ({ reading, source: null }));
+  for (const rule of rules) {
+    out = "rewrite" in rule
+      ? out.map(({ reading, source }) => ({ reading: rule.rewrite(reading), source }))
+      : [
+          ...out,
+          ...out.flatMap(({ reading, source }, place) =>
+            rule.givenReadingsOnly && source !== null ? [] : rule.variantsOf(reading).map((variant) => ({ reading: variant, source: place })),
+          ),
+        ];
+  }
 
-  const seen = new Set<string>();
-  return out.filter((reading) => {
-    const key = reading.join(" ");
-    if (seen.has(key)) return false;
-    seen.add(key);
+  const placeOf = new Map<string, number>();
+  const kept = out.filter(({ reading }) => {
+    const spelling = reading.join(" ");
+    if (placeOf.has(spelling)) return false;
+    placeOf.set(spelling, placeOf.size);
     return true;
   });
+  return {
+    readings: kept.map(({ reading }) => reading),
+    madeFrom: kept.flatMap(({ source }) => (source === null ? [] : [placeOf.get(out[source]!.reading.join(" "))!])),
+  };
 }
 
 const UNMERGED_RULES = RULES.filter((rule) => !rule.scoringOnly);
@@ -443,9 +437,10 @@ function sameReadings(a: readonly Pronunciation[], b: readonly Pronunciation[]):
 
 export function applyNormalisation(target: NormalisationTarget): void {
   for (const [word, readings] of target.pronunciations) {
-    const normalised = normaliseReadings(readings);
+    const { readings: normalised, madeFrom } = normaliseReadings(readings);
+    if (madeFrom.length > 0) target.appendedFrom?.set(word, madeFrom);
     if (target.unmergedReadings) {
-      const unmerged = normaliseReadings(readings, UNMERGED_RULES);
+      const unmerged = normaliseReadings(readings, UNMERGED_RULES).readings;
       if (!sameReadings(unmerged, normalised)) target.unmergedReadings.set(word, unmerged);
     }
     target.pronunciations.set(word, normalised);

@@ -3,7 +3,7 @@
 #
 # `<word> <ARPAbet reading>`, `#` comments, applied by `npm run build:index`
 # straight after Normalisation. The reading is written exactly as the index
-# holds it (`npx tsx scripts/lookup.ts <word>` shows it, marked as appended by
+# holds it (`npx tsx scripts/explore/lookup.ts <word>` shows it, marked as appended by
 # Normalisation). The word keeps the reading the variant was made from and
 # loses the variant, on every day the word appears on. No rule changes.
 #
@@ -13,10 +13,10 @@
 # carries on without either.
 #
 # Written by the Batch's ruling list, when a keep includes the reading an
-# appended one was made from and leaves the appended one out, and by hand.
+# appended one was made from and leaves the appended one out, or leaves out a
+# given reading that Normalisation would then append to a kept one, and by hand.
 # Taking an exception back is a hand edit: delete the line and rebuild.
 hospital HH AA1 S P IH2 D L
 hospital HH AA1 S P AH0 T L
 question K W EH1 S CH N
 marveled M AA1 R V EH2 L D
-turret T ER1 T

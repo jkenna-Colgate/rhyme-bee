@@ -95,11 +95,11 @@ export function planJudging<T extends { word: string; rhymeKey: RhymeKey }>(
   return { send, ruledBefore, declined };
 }
 
-/** A reading for `data/supplement.dict`, with the line that says who wrote it. */
+/** A reading for `data/supplement.csv`, and the Seed Word it makes the word a Rhyme for. */
 export interface WrittenReading {
   word: string;
   phonemes: string[];
-  note: string;
+  seedWord: string;
 }
 
 export interface Landings {
@@ -137,11 +137,7 @@ export function land(candidates: readonly RuledCandidate[], ctx: LandingContext)
     let heldBack: JudgeRulingRecord["heldBack"];
     if (cl.lands === "reading") {
       landed = "reading";
-      out.readings.push({
-        word,
-        phonemes: phonemesOf(c.ruling.reading)!,
-        note: `# ${word} (#266): no reading upstream; the Judge (${ctx.model}, ${ctx.date}) ruled it a Rhyme for \`${c.seedWord}\` on ${c.rhymeKey} at high confidence.`,
-      });
+      out.readings.push({ word, phonemes: phonemesOf(c.ruling.reading)!, seedWord: c.seedWord });
     } else if (cl.lands === "unconfirmed-rhyme" && ctx.scheduledSeeds.has(word)) {
       heldBack = "scheduled-seed-word";
     } else if (cl.lands === "unconfirmed-rhyme") {
@@ -171,20 +167,6 @@ export function land(candidates: readonly RuledCandidate[], ctx: LandingContext)
 }
 
 // ---- the files -----------------------------------------------------------------
-
-/** The section of `data/supplement.dict` the Judge's readings go under, written once. */
-export const JUDGE_SECTION =
-  "# --- Adds by the Judge: a Missing Reading ruled a Rhyme at high confidence, its\n" +
-  "# reading reaching the Rhyme Key and the word found to be a word (ADR-0011,\n" +
-  "# amended 2026-10-14). Written with nobody reviewing them; see data/judge-runs/. ---";
-
-/** The text to append to `data/supplement.dict` for these readings, given what it holds now. */
-export function supplementAppend(existing: string, readings: readonly WrittenReading[]): string {
-  if (readings.length === 0) return "";
-  const section = existing.includes(JUDGE_SECTION) ? "" : `\n${JUDGE_SECTION}\n`;
-  const sep = existing === "" || existing.endsWith("\n") ? "" : "\n";
-  return `${sep}${section}${readings.map((r) => `${r.note}\n${r.word} ${r.phonemes.join(" ")}\n`).join("")}`;
-}
 
 /** One record as a line of JSON. */
 export function serialiseRulingRecord(record: JudgeRulingRecord): string {

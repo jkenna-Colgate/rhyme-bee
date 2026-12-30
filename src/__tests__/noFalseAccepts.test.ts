@@ -24,8 +24,8 @@ const WIKTIONARY: Record<string, Pronunciation[]> = {
   trial: [r("T R AY1 AH0 L")],
 };
 const NAMES = new Set(["kate", "grace", "chocolate"]);
-const source = (s: string): MarkedReading => ({ pronunciation: r(s), generated: false });
-const appended = (s: string): MarkedReading => ({ pronunciation: r(s), generated: true });
+const source = (s: string): MarkedReading => ({ pronunciation: r(s), madeFrom: null });
+const appended = (s: string, from: string): MarkedReading => ({ pronunciation: r(s), madeFrom: r(from) });
 const facts = {
   wiktionaryReadings: (w: string) => WIKTIONARY[w] ?? [],
   isName: (w: string) => NAMES.has(w),
@@ -63,10 +63,10 @@ describe("which scored Answers the hunt puts to the Judge", () => {
     // `EH N T`.
     const WIKT: Record<string, Pronunciation[]> = { comment: [r("K AA1 M EH2 N T")], vestment: [r("V EH1 S T M AH0 N T")] };
     const GAME: Record<string, MarkedReading[]> = {
-      vestment: [source("V EH1 S T M AH0 N T"), appended("V EH1 S T M EH2 N T")],
-      comment: [source("K AA1 M EH0 N T"), appended("K AA1 M EH2 N T")],
+      vestment: [source("V EH1 S T M AH0 N T"), appended("V EH1 S T M EH2 N T", "V EH1 S T M AH0 N T")],
+      comment: [source("K AA1 M EH0 N T"), appended("K AA1 M EH2 N T", "K AA1 M EH0 N T")],
       lament: [source("L AH0 M EH1 N T")],
-      segment: [source("S EH1 G M EH2 N T"), appended("S EH1 G M EH0 N T")],
+      segment: [source("S EH1 G M EH2 N T"), appended("S EH1 G M EH0 N T", "S EH1 G M EH2 N T")],
     };
     const onEvent = { ...facts, wiktionaryReadings: (w: string) => WIKT[w] ?? [], readingsOf: (w: string) => GAME[w] ?? [] };
 
@@ -87,7 +87,7 @@ describe("which scored Answers the hunt puts to the Judge", () => {
     });
 
     it("counts the key's Schwa Twin as the key, as the other reason does", () => {
-      const onFile = { ...facts, readingsOf: (w: string) => (w === "trial" ? [appended("T R AY1 AH0 L")] : []) };
+      const onFile = { ...facts, readingsOf: (w: string) => (w === "trial" ? [appended("T R AY1 AH0 L", "T R AY1 L")] : []) };
       expect(huntAnswers(["trial"], "AY L", onFile).map((h) => h.reasons)).toEqual([["appended-only"]]);
     });
   });

@@ -5,7 +5,7 @@ been measured over the playable lexicon and its error rate stated". Both numbers
 can be satisfied in full by a rule whose measurable reach is almost entirely a
 consequence of errors in the upstream readings — and such a rule scores *well*,
 because the verdicts it produces are correct. The bar then certifies a rule for
-work `data/supplement.dict` exists to do one word at a time.
+work `data/supplement.csv` exists to do one word at a time.
 
 Reach is therefore measured **net**: the population excludes any verdict a
 per-word supplement correction would produce anyway. A rule is admitted on the
@@ -16,7 +16,7 @@ freeze is not invoked — nothing here changes a reading or a rule.
 
 ## The measurement
 
-Over `main` at `d17f082`, via `scripts/measure-syllabic-reach.ts`, for the
+Over `main` at `d17f082`, via `scripts/explore/measure-syllabic-reach.ts`, for the
 syllabic-consonant rule as it ships after #209's two conditions:
 
 | | words |

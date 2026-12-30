@@ -14,7 +14,7 @@ import type {
   CorrectionMode,
   CorrectionOutcome,
   CorrectionWriteResult,
-} from "./correction.ts";
+} from "../../../scripts/editor/correctionOutcome.ts";
 import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 
 export interface Corrector {

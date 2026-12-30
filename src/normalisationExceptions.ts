@@ -1,17 +1,16 @@
 /**
  * Normalisation Exceptions (ADR-0011 amended 2026-11-14), applied right after
  * Normalisation: the supplement cannot take off an appended variant, since what it
- * writes goes back through every rule. Only an appended reading can be excepted,
- * told by its shape against an earlier reading as the index tells it
- * (`isGeneratedVariantOf`), so a word can never be left with no reading. Other
- * lines are refused and reported; a reading the word does not hold is stale.
+ * writes goes back through every rule. Only an appended reading can be excepted, so
+ * a word can never be left with no reading. Other lines are refused and reported; a
+ * reading the word does not hold is stale.
  * File: `data/normalisation-exceptions.txt`, `<word> <ARPAbet reading>` a line.
  */
 
+import { markReadings, withoutAppended, type AppendedFrom } from "./appendedReadings.ts";
 import { normaliseWord } from "./cmudict.ts";
 import { mergeWeakVowels } from "./normalise.ts";
-import type { Pronunciation } from "./phonology.ts";
-import { isGeneratedVariantOf } from "./rhymeIndex.ts";
+import { isPhoneme, type Pronunciation } from "./phonology.ts";
 
 /** One word and one exact reading Normalisation appended to it, as the index holds it. */
 export interface NormalisationException {
@@ -34,15 +33,14 @@ export interface AppliedNormalisationExceptions {
   malformed: string[];
 }
 
-/** The part of the index build's data this stage touches. Both are mutated. */
+/** The part of the index build's data this stage touches. All are mutated. */
 export interface NormalisationExceptionTarget {
   /** Surface form -> its readings, after Normalisation. */
   pronunciations: Map<string, Pronunciation[]>;
+  appendedFrom: AppendedFrom;
   /** Surface form -> the readings a Weak Rhyme is worked out from, where they differ (ADR-0020). */
   unmergedReadings?: Map<string, Pronunciation[]>;
 }
-
-const PHONEME = /^[A-Z]{1,2}[012]?$/;
 
 /** One exception as a newline-terminated line, ready to append. */
 export function serialiseNormalisationException(exception: NormalisationException): string {
@@ -57,7 +55,7 @@ export function parseNormalisationExceptions(text: string): { entries: Normalisa
     const line = raw.split("#")[0]!.trim();
     if (line === "") continue;
     const [word, ...reading] = line.split(/\s+/);
-    if (reading.length === 0 || !reading.every((p) => PHONEME.test(p))) malformed.push(line);
+    if (reading.length === 0 || !reading.every(isPhoneme)) malformed.push(line);
     else entries.push({ word: normaliseWord(word!), reading });
   }
   return { entries, malformed };
@@ -78,11 +76,11 @@ export function applyNormalisationExceptions(text: string, target: Normalisation
   const going = new Map<string, Set<number>>();
 
   for (const entry of entries) {
-    const readings = target.pronunciations.get(entry.word) ?? [];
-    const at = readings.findIndex((r) => spelt(r) === spelt(entry.reading));
+    const readings = markReadings(target.pronunciations.get(entry.word) ?? [], target.appendedFrom.get(entry.word));
+    const at = readings.findIndex((r) => spelt(r.pronunciation) === spelt(entry.reading));
     if (at === -1 || going.get(entry.word)?.has(at)) out.stale.push(entry);
     else if (readings.length === 1) out.refused.push({ ...entry, reason: "only-reading" });
-    else if (!readings.slice(0, at).some((earlier) => isGeneratedVariantOf(readings[at]!, earlier))) out.refused.push({ ...entry, reason: "not-appended" });
+    else if (readings[at]!.madeFrom === null) out.refused.push({ ...entry, reason: "not-appended" });
     else {
       going.set(entry.word, (going.get(entry.word) ?? new Set()).add(at));
       out.applied.push(entry);
@@ -92,7 +90,10 @@ export function applyNormalisationExceptions(text: string, target: Normalisation
   for (const [word, places] of going) {
     const readings = target.pronunciations.get(word)!;
     const unmerged = target.unmergedReadings?.get(word);
-    target.pronunciations.set(word, readings.filter((_, i) => !places.has(i)));
+    const left = withoutAppended(readings, target.appendedFrom.get(word)!, places);
+    target.pronunciations.set(word, left.readings);
+    if (left.madeFrom.length > 0) target.appendedFrom.set(word, left.madeFrom);
+    else target.appendedFrom.delete(word);
     if (unmerged) {
       const aligned = unmerged.length === readings.length;
       const excepted = new Set([...places].map((i) => spelt(readings[i]!)));

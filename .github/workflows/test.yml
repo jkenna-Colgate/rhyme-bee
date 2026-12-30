@@ -52,7 +52,7 @@ jobs:
       - name: Check the added comment lines
         if: env.BASE_SHA != ''
         continue-on-error: true
-        run: npx tsx scripts/checkComments.ts --base "$BASE_SHA" --github
+        run: npx tsx scripts/repo/checkComments.ts --base "$BASE_SHA" --github
 
       - name: Fetch the index sources from the mirror
         run: npm run sources:fetch

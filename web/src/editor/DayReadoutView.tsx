@@ -1,6 +1,5 @@
 /**
- * A day of the Editor's Pass on screen; `scripts/editorRead.ts` renders the
- * same readout to a terminal (ADR-0016). No figure is this page's own: each is
+ * A day of the Editor's Pass on screen. No figure is this page's own: each is
  * read off the readout or re-measured by `correctedDay`, and a day the editor
  * has moved has its band verdicts withdrawn rather than recomputed.
  */
@@ -11,11 +10,11 @@ import type {
   ScheduledDayReadout,
   UnpinnableDayReadout,
   UnscheduledDateReadout,
-} from "../../../scripts/editorDay.ts";
+} from "../../../scripts/editor/editorDay.ts";
 import { DEMOTION_REASONS, type Demotion, type DemotionReason } from "../../../src/demotions.ts";
 import type { DriftReason } from "../../../src/schedule.ts";
 import { VERDICTS, type TierVerdict } from "../../../src/tierOverride.ts";
-import type { CandidateQueueReadout } from "../../../scripts/editorCandidates.ts";
+import type { CandidateQueueReadout } from "../../../scripts/editor/editorCandidates.ts";
 import { AddQueueView } from "./AddQueueView.tsx";
 import { DayCandidatesView, DayUnconfirmedRhymesView, type CandidateActs } from "./CandidateQueueView.tsx";
 import { correctedDay } from "./correctedDay.ts";

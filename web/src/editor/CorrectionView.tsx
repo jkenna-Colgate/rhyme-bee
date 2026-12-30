@@ -9,14 +9,13 @@
 import { useState } from "react";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import type { ReadingEvidence } from "../../../src/supplementEvidence.ts";
+import type { CorrectionProposal, CorrectionWriteResult } from "../../../scripts/editor/correctionOutcome.ts";
 import {
   CORRECTION_MODE_CONSEQUENCE,
   CORRECTION_MODE_LABEL,
   CORRECTION_REACH,
   correctionModes,
   movedDays,
-  type CorrectionProposal,
-  type CorrectionWriteResult,
 } from "./correction.ts";
 import { SeedWordChecks } from "./SeedWordChecks.tsx";
 import type { Corrector } from "./useCorrector.ts";
@@ -201,8 +200,8 @@ function Landed({ result }: { result: CorrectionWriteResult }) {
     <div className="editor-correction-landed">
       <p>
         Wrote {result.written.length === 1 ? "one reading" : `${result.written.length} readings`} to{" "}
-        <code>data/supplement.dict</code>
-        {result.mode === "join" ? ", as alternates the parser merges into one set" : ""}:{" "}
+        <code>data/supplement.csv</code>
+        {result.mode === "join" ? ", as alternates in the word's one row" : ""}:{" "}
         {result.written.map((phonemes) => (
           <code key={phonemes.join(" ")}>{phonemes.join(" ")}</code>
         ))}

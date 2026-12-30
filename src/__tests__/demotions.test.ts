@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   DEMOTION_REASONS,
@@ -10,6 +9,8 @@ import {
 } from "../demotions.ts";
 import { makeTestIndex, type TestInputs } from "../__fixtures__/index.ts";
 import type { Pronunciation } from "../phonology.ts";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 
 function target(overrides: { words?: string[]; names?: string[] } = {}) {
   return {
@@ -149,10 +150,7 @@ describe("a demoted index adjudicates", () => {
 });
 
 describe("the committed demotion list", () => {
-  const text = readFileSync(
-    fileURLToPath(new URL("../../data/demotions.txt", import.meta.url)),
-    "utf8",
-  );
+  const text = openDataFiles(resolve(repoRoot, "data")).demotions.text();
   const entries = parseDemotions(text);
 
   it("parses, and every entry carries a rejection reason", () => {

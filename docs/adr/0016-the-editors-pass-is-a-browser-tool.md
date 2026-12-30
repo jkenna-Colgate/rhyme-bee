@@ -1,6 +1,8 @@
 # The Editor's Pass is a browser tool, not a CLI
 
-The Editor's Pass moves from `scripts/editor.ts` to a **dev-only web mode**, and the CLI retires once it works. The browser renders and clicks; every computation stays in Node, reached through dev-server endpoints in the established `apply: "serve"` Vite plugin pattern of `web/supplementPlugin.ts`. Both halves of the pass move together — the readout, the Tier judgements ([ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md)) and the adds — because a pass split across two surfaces is worse than either surface alone.
+**Status:** amended 2026-12-29. The CLI is gone, and auditioning a replacement Seed Word went with it: it never became a button, because nobody used it.
+
+The Editor's Pass moves from `scripts/editor.ts` to a **dev-only web mode**, and the CLI retires once it works. The browser renders and clicks; every computation stays in Node, reached through dev-server endpoints in the established `apply: "serve"` Vite plugin pattern of `web/dev/supplementPlugin.ts`. Both halves of the pass move together — the readout, the Tier judgements ([ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md)) and the adds — because a pass split across two surfaces is worse than either surface alone.
 
 ## Why the CLI is the wrong shape for this work
 
@@ -12,7 +14,7 @@ The pass is a *read*, not a play: the editor scans a day's Answers and Bonus Wor
 
 **A Tier judgement is pick-from-a-displayed-list**, which is the task a command line is worst at and a UI is for. This is the half the CLI serves least well, and it is the half [ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md) is about to make routine.
 
-The adds are different — composing a pronunciation is genuinely hard, and `scripts/editorAdd.ts`'s per-word verify-and-refuse readout is good at it. That asymmetry argued for moving only the Tier half. It is rejected: a pass where judgements happen in a browser and adds happen in a terminal means remembering which surface owns which act, every night, forever. One surface that is imperfect for one of its two jobs beats two surfaces that are each ideal for one.
+The adds are different — composing a pronunciation is genuinely hard, and `scripts/editor/editorAdd.ts`'s per-word verify-and-refuse readout is good at it. That asymmetry argued for moving only the Tier half. It is rejected: a pass where judgements happen in a browser and adds happen in a terminal means remembering which surface owns which act, every night, forever. One surface that is imperfect for one of its two jobs beats two surfaces that are each ideal for one.
 
 ## Why not an interactive terminal session
 
@@ -26,7 +28,7 @@ Two further options were considered and rejected. A **worklist file round-trip**
 
 The player's shell loads the 15 MB index and adjudicates client-side. The editor does not, and asks Node for a day's readout instead — a few KB.
 
-The decisive reason is that **`add` must be server-side regardless**: it appends to `data/supplement.dict`, shells out to an agent to author readings, and writes the deferred queue. Computing the readout in the browser and the add in Node would rebuild the split-surface problem *inside* the new UI. Beyond that, nothing is lost by moving compute server-side: `scripts/editorRead.ts:192` and `web/src/bootPuzzle.ts:102` already call the same `pinSeed` and `buildPuzzle` on the same `RhymeIndex`, differing only in whether the index came from disk or `fetch`, so a readout computed in Node is identical to one computed in the browser.
+The decisive reason is that **`add` must be server-side regardless**: it appends to `data/supplement.csv`, shells out to an agent to author readings, and writes the deferred queue. Computing the readout in the browser and the add in Node would rebuild the split-surface problem *inside* the new UI. Beyond that, nothing is lost by moving compute server-side: `scripts/editorRead.ts:192` and `web/src/bootPuzzle.ts:102` already call the same `pinSeed` and `buildPuzzle` on the same `RhymeIndex`, differing only in whether the index came from disk or `fetch`, so a readout computed in Node is identical to one computed in the browser.
 
 **This does not weaken [ADR-0013](./0013-adjudication-never-crosses-the-network.md).** That ADR is about the *player's* Session — no request in flight, offline play, a Reveal the client cannot be made to leak, and no server to depend on. The editor is a maintainer reading their own repository over localhost, with no player, no Session and no adjudication of anyone's Submission. The game still ships as a static client-side artifact; nothing here is deployed.
 
@@ -55,3 +57,19 @@ The decisive reason is that **`add` must be server-side regardless**: it appends
 ## Superseded in part (2026-08-11)
 
 [ADR-0017](./0017-candidates-are-judged-in-the-editors-pass.md) supersedes one narrow point recorded alongside this pass — that a disagreement over a reading is settled **offline against the Candidate Queue** rather than from the browser. Judging Candidates becomes a surface inside the Editor's Pass. **Nothing this ADR decides is amended:** the browser still computes nothing, dev-only is still structural, and the queue's readout is served over a dev-only endpoint exactly as the day's is.
+
+## Amendment, 2026-12-29: the CLI is gone, and `audition` is dropped
+
+Settled in #365 and carried out in #369. The web mode covers the pass, so the CLI
+retired as the Consequences above planned: `scripts/editor.ts`,
+`scripts/editorArgs.ts`, `scripts/editorRead.ts` and the two `editor:*` commands
+are deleted.
+
+**`audition` does not become a button.** The Consequences above planned one beside
+the day it would replace. It was never built, and nobody used the command, so
+reading an unscheduled Seed Word before committing to it is dropped rather than
+moved. A day whose Seed Word fails is repaired by the Seed Word test
+(`npm run seeds:test`) and by the Continuity check at each index build
+([ADR-0012](./0012-the-schedule-is-a-reviewed-artifact.md), amended), and a word
+with no place in the Schedule is read by giving it a Batch
+([ADR-0021](./0021-the-unattended-loop-calls-a-model-in-one-place.md)).

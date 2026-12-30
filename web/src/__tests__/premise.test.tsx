@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { DEFAULT_RANK_LADDER } from "../../../src/scoring.ts";
-import { renderSharePage } from "../../sharePageRenderer.ts";
+import { renderSharePage } from "../../bundle/sharePageRenderer.ts";
 import { PuzzleView } from "../PuzzleView.tsx";
 import { shareTargets } from "../share/shareTargets.ts";
 

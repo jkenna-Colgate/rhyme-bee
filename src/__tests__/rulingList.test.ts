@@ -20,15 +20,15 @@ const r = (s: string): Pronunciation => s.split(" ");
 describe("the readings shown for a ruling", () => {
   it("lists the game's readings first, marking those Normalisation appended, then Wiktionary's the game lacks", () => {
     const game = [
-      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L"), generated: false },
-      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N AH0 L"), generated: false },
-      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N T L"), generated: true },
+      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L"), madeFrom: null },
+      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N AH0 L"), madeFrom: null },
+      { pronunciation: r("IH0 N V AY2 R AH0 N M EH1 N T L"), madeFrom: r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L") },
     ];
     const wiktionary = [r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L"), r("EH0 N V AY2 R AH0 N M EH1 N T AH0 L"), r("EH0 N V AY2 R AH0 N M EH1 N T AH0 L")];
     expect(shownReadings(game, wiktionary)).toEqual([
       { reading: r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L"), from: "game" },
       { reading: r("IH0 N V AY2 R AH0 N M EH1 N AH0 L"), from: "game" },
-      { reading: r("IH0 N V AY2 R AH0 N M EH1 N T L"), from: "normalisation", madeFrom: [r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L")] },
+      { reading: r("IH0 N V AY2 R AH0 N M EH1 N T L"), from: "normalisation", madeFrom: r("IH0 N V AY2 R AH0 N M EH1 N T AH0 L") },
       { reading: r("EH0 N V AY2 R AH0 N M EH1 N T AH0 L"), from: "wiktionary" },
     ]);
   });
@@ -36,7 +36,7 @@ describe("the readings shown for a ruling", () => {
 
 describe("reading the maintainer's ruling", () => {
   const shown = shownReadings(
-    [{ pronunciation: r("CH AA1 K L AH0 T"), generated: false }, { pronunciation: r("CH AA1 K L EY2 T"), generated: false }],
+    [{ pronunciation: r("CH AA1 K L AH0 T"), madeFrom: null }, { pronunciation: r("CH AA1 K L EY2 T"), madeFrom: null }],
     [r("CH AA1 K AH0 L AH0 T")],
   );
 
@@ -77,7 +77,7 @@ describe("reading the maintainer's ruling", () => {
   describe("with a reading Normalisation appended (#323)", () => {
     // camel's syllabic variant, numbered 2 after the reading it was made from; 3 is Wiktionary's.
     const appended = shownReadings(
-      [{ pronunciation: r("K AE1 M AH0 L"), generated: false }, { pronunciation: r("K AE1 M L"), generated: true }],
+      [{ pronunciation: r("K AE1 M AH0 L"), madeFrom: null }, { pronunciation: r("K AE1 M L"), madeFrom: r("K AE1 M AH0 L") }],
       [r("K AA1 M AH0 L")],
     );
 
@@ -116,9 +116,9 @@ describe("reading the maintainer's ruling", () => {
       // Stress promotion appends vampire's second reading, and glide-r appends the third to that.
       const chain = shownReadings(
         [
-          { pronunciation: r("V AE1 M P AY0 R"), generated: false },
-          { pronunciation: r("V AE1 M P AY2 R"), generated: true },
-          { pronunciation: r("V AE1 M P AY2 ER0"), generated: true },
+          { pronunciation: r("V AE1 M P AY0 R"), madeFrom: null },
+          { pronunciation: r("V AE1 M P AY2 R"), madeFrom: r("V AE1 M P AY0 R") },
+          { pronunciation: r("V AE1 M P AY2 ER0"), madeFrom: r("V AE1 M P AY2 R") },
         ],
         [],
       );
@@ -142,7 +142,7 @@ describe("reading the maintainer's ruling", () => {
 
 describe("asking the maintainer for a ruling", () => {
   const shown = shownReadings(
-    [{ pronunciation: r("K AE1 M AH0 L"), generated: false }, { pronunciation: r("K AE1 M L"), generated: true }],
+    [{ pronunciation: r("K AE1 M AH0 L"), madeFrom: null }, { pronunciation: r("K AE1 M L"), madeFrom: r("K AE1 M AH0 L") }],
     [r("K AA1 M AH0 L")],
   );
 
@@ -166,7 +166,7 @@ describe("asking the maintainer for a ruling", () => {
   });
 
   it("says when Wiktionary has no reading the game lacks", () => {
-    const prompt = rulingPrompt(shownReadings([{ pronunciation: r("CH AA1 K L AH0 T"), generated: false }], [r("CH AA1 K L AH0 T")]));
+    const prompt = rulingPrompt(shownReadings([{ pronunciation: r("CH AA1 K L AH0 T"), madeFrom: null }], [r("CH AA1 K L AH0 T")]));
     expect(prompt.slice(0, 3)).toEqual([
       "The game's readings of this word (ARPAbet):",
       "  1. CH AA1 K L AH0 T",

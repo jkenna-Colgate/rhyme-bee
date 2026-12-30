@@ -60,13 +60,13 @@ describe("step 1: the same Seed Word on its current Rhyme Key", () => {
 
 describe("step 3: the day is Free Play, and is counted", () => {
   it("counts a Seed that leads its own family and still cannot pin to it (#208), and leaves it unwritten", () => {
-    const stale = day("2026-11-13", "cool", "UW UW L");
+    const stale = day("2026-11-13", "cool", "UW AH L");
     const report = checkContinuity([stale], index);
 
     expect(report.days).toEqual([stale]);
     expect(report.repairs).toEqual([]);
     expect(report.freePlay).toEqual([
-      { date: "2026-11-13", seed: "cool", rhymeKey: "UW UW L", detail: expect.stringContaining("cool") },
+      { date: "2026-11-13", seed: "cool", rhymeKey: "UW AH L", detail: expect.stringContaining("cool") },
     ]);
   });
 });

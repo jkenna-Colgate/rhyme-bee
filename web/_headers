@@ -18,7 +18,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # The index manifest is generated but unused by the client (see web/README.md
-# and scripts/indexArtifact.ts). It is the one mutable file of the set, so it is
+# and scripts/shared/indexArtifact.ts). It is the one mutable file of the set, so it is
 # deliberately off the immutable glob above: a split deploy that starts reading
 # it must see the current one.
 /index.manifest.json

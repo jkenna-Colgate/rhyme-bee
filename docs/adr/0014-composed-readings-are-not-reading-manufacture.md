@@ -1,5 +1,7 @@
 # A composed reading for a word the editor named is not reading manufacture
 
+**Status:** amended 2026-12-29. Composition stands as decided. An add is now a row in `data/supplement.csv` that says when it was written, by whom and by which path, where it used to carry no comment at all.
+
 [ADR-0011](./0011-reading-manufacture-is-frozen.md) froze reading manufacture on
 2026-07-30 at three normalisation rules and thirty affix rules, closed sets, and
 named the sites where a correction lands instead. The Editor's Pass (#134) adds
@@ -16,8 +18,8 @@ named.** A rule reaches every word in the lexicon whose shape it matches,
 whether or not anyone asked — `suffix:ly` touched 1,646 words on its own — and
 it is that unasked reach which makes an unbounded rule set a scope failure.
 Composition produces **one verified reading for one word the editor named**, on
-the night they named it, and its output lands as a committed line in
-`data/supplement.dict` — the site ADR-0011 itself directs corrections to, and
+the night they named it, and its output lands as a committed row in
+`data/supplement.csv` — the site ADR-0011 itself directs corrections to, and
 which [ADR-0009](./0009-pronunciation-supplement-is-the-permanent-override-layer.md)
 established as the permanent override layer. The line is indistinguishable from
 one typed by hand, because it is one: the same file, the same merge over
@@ -148,12 +150,12 @@ of those. Composition first, agent as the fallback for what it cannot resolve.
 
 - **The freeze stands.** This ADR does not amend ADR-0011, does not invoke its
   unfreeze clause, and leaves `src/normalise.ts` and `src/affixes.ts` closed.
-- **`data/supplement.dict` remains the correction site**, and now gains entries
+- **`data/supplement.csv` remains the correction site**, and now gains entries
   by machine as well as by hand. Both arrive through the same verification.
-- **A composed entry carries no per-entry comment.** The reason for an add is
-  constant — the word was absent from the pinned sources — so a sentence
-  restating it on every line carries no information. The existing hand-authored
-  comments are history, not a convention to extend.
+- **A composed entry carries no per-entry comment** *(amended 2026-12-29)*. The
+  reason for an add is constant — the word was absent from the pinned sources —
+  so a sentence restating it on every line carries no information. The existing
+  hand-authored comments are history, not a convention to extend.
 - **Composition only fills a gap; it never overrides.** A word that already has a
   reading which does not rhyme is a *correction*, and correcting an upstream
   pronunciation by machine is a materially bigger claim than this ADR licenses.
@@ -168,3 +170,14 @@ of those. Composition first, agent as the fallback for what it cannot resolve.
 - **A second composition rule is deferred** until the deferred queue can decide
   it from a number. Proposing one before then is proposing it on the same
   evidence the freeze was written to stop.
+
+## Amendment, 2026-12-29: an add's row says where it came from
+
+The supplement became a CSV with one row a word
+([ADR-0009](./0009-pronunciation-supplement-is-the-permanent-override-layer.md),
+amended the same day). It has no section headings, and the heading was what told
+an Editor's Pass add from the Judge's readings and the hand corrections around
+it. So each add's row now carries its date, `maintainer` in `by`, and the note
+`Editor's Pass add (#134)`, or `Editor's Pass add, a player Appealed it (...)`
+for a word raised from the Candidate Queue. The note names the path and not the
+reason, which is still constant and still not restated.

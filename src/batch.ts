@@ -1,6 +1,6 @@
 /**
  * A Batch's rules (ADR-0021). This module calls no model and touches no file;
- * `scripts/batch.ts` does both, and everything it decides is decided here.
+ * `scripts/batch/batch.ts` does both, and everything it decides is decided here.
  *
  * A run whose words fall mostly on another Rhyme Key misheard the Seed Word and
  * says nothing about the day; the off-key line sits in a measured gap. The
@@ -461,11 +461,11 @@ export function batchesOf(record: BatchRecord, seedWord: string): BatchEntry[] {
   return record.seeds[seedWord] ?? [];
 }
 
-/** The record with these Batches added after any a Seed Word already has. */
+/** The record with these Batches added after any a Seed Word already has. The same Batch again replaces its own result. */
 export function recordBatches(record: BatchRecord, results: readonly { seedWord: string; entry: BatchEntry }[]): BatchRecord {
   const seeds: Record<string, BatchEntry[]> = {};
   for (const [seed, entries] of Object.entries(record.seeds)) seeds[seed] = [...entries];
-  for (const { seedWord, entry } of results) (seeds[seedWord] ??= []).push(entry);
+  for (const { seedWord, entry } of results) seeds[seedWord] = [...(seeds[seedWord] ?? []).filter((e) => e.report !== entry.report), entry];
   return { seeds };
 }
 

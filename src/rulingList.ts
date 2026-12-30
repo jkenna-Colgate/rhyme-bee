@@ -5,12 +5,12 @@
  * Decisions its kind can make. Nothing here calls a model or touches a file.
  */
 
+import type { MarkedReading } from "./appendedReadings.ts";
 import type { UndecidedRhyme, UntieredWord, WrittenInAnswer } from "./batch.ts";
 import type { DemotionReason } from "./demotions.ts";
 import { agreementOver, phonemesOf, readingReachesKey, type Agreement, type TierAnswer, type TierRuling } from "./judge.ts";
 import type { AppendedGroup, ListedAnswer } from "./noFalseAccepts.ts";
 import { isVowelSound, type Pronunciation, type RhymeKey } from "./phonology.ts";
-import { isGeneratedVariantOf } from "./rhymeIndex.ts";
 
 // ---- the maintainer's ruling ---------------------------------------------------
 
@@ -18,28 +18,24 @@ import { isGeneratedVariantOf } from "./rhymeIndex.ts";
  * A reading shown when ruling on a word: one the game holds, one Normalisation
  * appended, or one only Wiktionary has (ARPABET before Normalisation, which the
  * build applies to whatever is written). An appended reading is never written as
- * a source line, because the build makes it again while a reading in `madeFrom` is
+ * a source line, because the build makes it again while the one it was made from is
  * kept; leaving it out of such a keep takes a Normalisation Exception.
  */
 export interface ShownReading {
   reading: Pronunciation;
   from: "game" | "normalisation" | "wiktionary";
-  /** The earlier readings of the word an appended reading was made from. Only on `normalisation`. */
-  madeFrom?: Pronunciation[];
+  /** Only on `normalisation`. */
+  madeFrom?: Pronunciation;
 }
 
 /** The game's readings as the index holds them, then each of Wiktionary's the game lacks, once. */
 export function shownReadings(
-  game: readonly { pronunciation: Pronunciation; generated: boolean }[],
+  game: readonly MarkedReading[],
   wiktionary: readonly Pronunciation[],
 ): ShownReading[] {
-  const out: ShownReading[] = game.map((g, i) => g.generated
-    ? {
-        reading: [...g.pronunciation],
-        from: "normalisation",
-        madeFrom: game.slice(0, i).filter((earlier) => isGeneratedVariantOf(g.pronunciation, earlier.pronunciation)).map((earlier) => [...earlier.pronunciation]),
-      }
-    : { reading: [...g.pronunciation], from: "game" });
+  const out: ShownReading[] = game.map(({ pronunciation, madeFrom }) => madeFrom
+    ? { reading: [...pronunciation], from: "normalisation", madeFrom: [...madeFrom] }
+    : { reading: [...pronunciation], from: "game" });
   const seen = new Set(out.map((s) => s.reading.join(" ")));
   for (const reading of wiktionary) {
     const spelling = reading.join(" ");
@@ -84,19 +80,17 @@ const commandLine = (typed: string, effect: string): string => `  ${typed.padEnd
 
 const spelt = (reading: Pronunciation): string => reading.join(" ");
 
-/** What an appended reading's line says after it: which numbers it was made from, and what leaving it out does. */
-function appendedNote(appended: ShownReading, shown: readonly ShownReading[]): string {
-  const sources = (appended.madeFrom ?? []).map((source) => shown.findIndex((s) => spelt(s.reading) === spelt(source)) + 1);
-  return sources.length
-    ? `  (appended by Normalisation to ${sources.join(" and ")}: keep ${sources.join(" or ")} without it and a Normalisation Exception is written for it)`
-    : "  (appended by Normalisation)";
+/** What an appended reading's line says after it: which number it was made from, and what leaving it out does. */
+function appendedNote(madeFrom: Pronunciation, shown: readonly ShownReading[]): string {
+  const source = shown.findIndex((s) => spelt(s.reading) === spelt(madeFrom)) + 1;
+  return `  (appended by Normalisation to ${source}: keep ${source} without it and a Normalisation Exception is written for it)`;
 }
 
 /** The readings by who holds them, numbered, appended ones marked, then each command `parseDecision` reads with its effect. */
 export function rulingPrompt(shown: readonly ShownReading[]): string[] {
   const lines = shown.map((s, i) => ({
     from: s.from,
-    text: `  ${i + 1}. ${s.reading.join(" ")}${s.from === "normalisation" ? appendedNote(s, shown) : ""}`,
+    text: `  ${i + 1}. ${s.reading.join(" ")}${s.madeFrom ? appendedNote(s.madeFrom, shown) : ""}`,
   }));
   const game = lines.filter((l) => l.from !== "wiktionary").map((l) => l.text);
   const wiktionary = lines.filter((l) => l.from === "wiktionary").map((l) => l.text);
@@ -132,7 +126,7 @@ function numberedReading(shown: readonly ShownReading[], n: string): Pronunciati
 
 /**
  * `k <n> <n> ... [<ARPAbet>]`: at least one number, since a reading typed alone is
- * a correction. An appended reading can be kept only beside a reading it was made
+ * a correction. An appended reading can be kept only beside the one it was made
  * from, or nothing would make it. Left out, it is excepted when the build would
  * make it again: when its source is kept, or is itself being excepted here.
  */
@@ -147,8 +141,7 @@ function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decisi
   const places = [...numbers.map(Number), ...(typedAt === -1 ? [] : [typedAt + 1])];
   const kept = [...new Set(places)].sort((a, b) => a - b).map((n) => shown[n - 1]!);
   const isKept = (reading: Pronunciation) => kept.some((k) => spelt(k.reading) === spelt(reading));
-  const appendedKept = kept.filter((s) => s.from === "normalisation");
-  if (appendedKept.some((s) => !(s.madeFrom ?? []).some(isKept))) return null;
+  if (kept.some((s) => s.madeFrom && !isKept(s.madeFrom))) return null;
 
   const readings = kept.filter((s) => s.from !== "normalisation").map((s) => [...s.reading]);
   if (typed && typedAt === -1) readings.push(typed);
@@ -157,7 +150,7 @@ function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decisi
   const excepted: Pronunciation[] = [];
   const madeAgain = (reading: Pronunciation) => isKept(reading) || excepted.some((e) => spelt(e) === spelt(reading));
   for (const s of shown) {
-    if (s.from === "normalisation" && !isKept(s.reading) && (s.madeFrom ?? []).some(madeAgain)) excepted.push([...s.reading]);
+    if (s.madeFrom && !isKept(s.reading) && madeAgain(s.madeFrom)) excepted.push([...s.reading]);
   }
   return { kind: "keep", readings, ...(excepted.length ? { excepted } : {}) };
 }
@@ -175,7 +168,7 @@ export function parseDecision(input: string, shown: readonly ShownReading[]): De
       return keepOf(rest, shown);
     case "c": {
       if (/^\d+$/.test(arg)) {
-        // Not to a reading Normalisation appended: alone, it would be kept without a reading it was made from.
+        // Not to a reading Normalisation appended: alone, it would be kept without the one it was made from.
         const reading = shown[Number(arg) - 1]?.from === "normalisation" ? null : numberedReading(shown, arg);
         return reading ? { kind: "correction", reading } : null;
       }

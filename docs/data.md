@@ -19,7 +19,7 @@ data/                                         dist-data/            (uncommitted
   prevalence.csv  knownness        (fetched)    derived-report.json   what gained a reading
   sources.json    pinned versions  (committed)
   sources.sha256  pinned bytes     (committed)
-  demotions.txt, supplement.dict, normalisation-exceptions.txt,
+  demotions.txt, supplement.csv, normalisation-exceptions.txt,
   tier-overrides.csv, tier-moves.csv, unconfirmed-rhymes.txt
                   corrections      (committed, see below)
   schedule.json   the Schedule     (committed; the build may repair it)
@@ -28,10 +28,11 @@ data/                                         dist-data/            (uncommitted
 The index is **content-addressed**: its filename carries a hash of its contents,
 so a rebuilt judge is a new filename rather than new bytes under an old one, and
 the artifact can be served immutably and still reach every player on the next
-deploy. `index.manifest.json` names the current one. Nothing reads the manifest
-at runtime — the web build reads it here and bakes the filename into the bundle
-— and it is kept anyway as the upgrade path to a split deploy. `scripts/indexArtifact.ts`
-owns the naming and is what every reader resolves through; `web/README.md` has
+deploy. It also states its format, and the code refuses to load one in any other,
+which a rebuild puts right. `index.manifest.json` names the current one. Nothing
+reads the manifest at runtime — the web build reads it here and bakes the
+filename into the bundle — and it is kept anyway as the upgrade path to a split
+deploy. `scripts/shared/indexArtifact.ts` owns the naming and is what every reader resolves through; `web/README.md` has
 the deploy half.
 
 `dist-data/` is a working directory as well as a build output — the two reports
@@ -65,13 +66,13 @@ The pinned inputs pass through an ordered sequence of stages before the index is
 constructed. The **order is a contract**, not an implementation detail: adding a
 stage means choosing a position in this list and saying why. The whole order
 lives behind one call, `manufactureIndexData` in `src/manufacture.ts`, whose
-comments carry the same numbers, so `scripts/build-index.ts` cannot run a stage
+comments carry the same numbers, so `scripts/index/build-index.ts` cannot run a stage
 out of turn, twice, or not at all.
 
 | # | Stage | Code | What it asserts |
 |---|---|---|---|
 | 1 | Committed demotions | `src/demotions.ts` | *wordhood*: proper nouns and junk the upstream word list wrongly holds (#90) |
-| 2 | Committed supplement | `src/supplement.ts` | *readings*: hand-authored adds and stress corrections (ADR-0009) |
+| 2 | Committed supplement | `src/supplement.ts` | *readings*: adds and corrections, each replacing what the sources give the word (ADR-0009) |
 | 3 | Coverage derivation | `src/coverage.ts` | *readings*: composed from a known stem, for well-known words CMUdict has none for |
 | 4 | Normalisation | `src/normalise.ts` | the *accent*: contrasts a General American listener cannot hear are erased (ADR-0010) |
 | 4b | Normalisation Exceptions | `src/normalisationExceptions.ts` | *readings*: one appended reading taken off one word (#323, ADR-0011 amended 2026-11-14) |
@@ -146,14 +147,14 @@ and counted as Free Play where it cannot (#256). The check never fails the build
 | `prevalence.csv` | header with `Word`,`Prevalence` | knownness (lemma → score) |
 | `sources.json` | `{ "<name>": "<version/url>" }` | **committed** pinned provenance |
 | `sources.sha256` | `<sha256>  <file>` | **committed** checksums of the four fetched sources; the build refuses bytes that do not match (#272) |
-| `supplement.dict` | CMUdict text, `#` comments | **committed** human adds + stress corrections (ADR-0009) |
+| `supplement.csv` | `word,readings,date,by,note`, `#` comments | **committed** adds and corrections, the maintainer's and the Judge's: one row a word holding all its readings, and the newest row wins (ADR-0009) |
 | `demotions.txt` | `<word> <reason>`, `#` comments | **committed** human wordhood corrections (#90) |
 | `normalisation-exceptions.txt` | `<word> <ARPAbet reading>`, `#` comments | **committed** Normalisation Exceptions: each takes one reading Normalisation appended off one word (#323) |
 | `tier-overrides.csv` | `word,verdict,measured,decided,note`, plus an optional `locked` column, `#` comments | **committed** the editor's Tier verdicts, written by the Editor's Pass; optional to the build (ADR-0015) |
 | `tier-moves.csv` | `word,moved,finds,sessions,lower_bound` | **committed** Bonus Words moved to Answer from Session Records, written by `npm run tier:moves`; optional to the build, and absent until the first move (ADR-0015 amended 2026-10-25, #270) |
 | `schedule.json` | JSON: the dealt days, with the size band and scoring settings they were dealt under | **committed** the Schedule; the one file in `data/` the build may write, when the Continuity check repairs a day (#256) |
 | `unconfirmed-rhymes.txt` | `<word> <writer> <ruling> <confidence> <rhyme key>`, `#` comments | **committed** Unconfirmed Rhymes the Judge writes, accepted without Points on their key (#259) |
-| `wiktionary.tsv` | `<word><TAB><IPA>`, `#` header | General American transcriptions from Wiktionary, read by a Batch's No False Accepts hunt only and **not** by the build (#268, `scripts/extract-wiktionary.ts`) |
+| `wiktionary.tsv` | `<word><TAB><IPA>`, `#` header | General American transcriptions from Wiktionary, read by a Batch's No False Accepts hunt only and **not** by the build (#268, `scripts/index/extract-wiktionary.ts`) |
 
 `words.txt` is the wordhood authority and must exclude proper nouns, so CMUdict's
 surnames do not leak in (ADR-0003). `names.txt` only affects the *reason* a
@@ -177,7 +178,7 @@ receive.
 | Wiktionary, via Kaikki's Wiktextract dump | pin in `sources.json` | CC BY-SA 4.0 and GFDL; Batch-time only, never shipped ✅ |
 
 ✅ CMUdict's BSD-2-Clause notice must be retained wherever its material is
-redistributed, which here means the committed ARPAbet in `supplement.dict` and
+redistributed, which here means the committed ARPAbet in `supplement.csv` and
 `deferred-readings.jsonl` as well as the served index. The notice text is
 vendored in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 

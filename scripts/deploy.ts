@@ -9,13 +9,11 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { indexStaleness } from "./indexArtifact.ts";
+import { resolve } from "node:path";
+import { indexStaleness } from "./shared/indexArtifact.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-
-const staleness = indexStaleness(root);
+const staleness = indexStaleness(repoRoot);
 if (staleness.stale) {
   console.log(`Rebuilding the Rhyme Index: ${explain(staleness.reason, staleness.input)}.`);
   run("npm run build:index");
@@ -28,7 +26,7 @@ run("npm run --prefix web deploy");
 
 /** Why the rebuild is happening, so a half-minute wait is never a mystery. */
 function explain(reason: string | null, input: string | undefined): string {
-  const name = input === undefined ? "" : ` (${resolve(input).slice(root.length + 1)})`;
+  const name = input === undefined ? "" : ` (${resolve(input).slice(repoRoot.length + 1)})`;
   switch (reason) {
     case "no-artifact":
       return "no index has been built here yet";

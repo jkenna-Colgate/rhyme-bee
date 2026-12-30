@@ -16,7 +16,7 @@ import {
   type TierVerdict,
 } from "../../../src/tierOverride.ts";
 import { tierFor } from "../../../src/verdict.ts";
-import type { DayWord } from "../../../scripts/editorDay.ts";
+import type { DayWord } from "../../../scripts/editor/editorDay.ts";
 
 /** The two lists of a day, which is all of a readout this module touches. */
 export interface DayLists {

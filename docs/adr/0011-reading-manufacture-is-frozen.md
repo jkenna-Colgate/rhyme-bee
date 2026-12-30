@@ -1,6 +1,6 @@
 # Reading manufacture is frozen; a correction lands in the data, not in a new rule
 
-**Status:** amended 2026-07-30, 2026-10-07, 2026-10-14, 2026-10-16, 2026-10-26, 2026-11-02 and 2026-11-14. Reading manufacture is still frozen, now at seven normalisation rules, all built, and thirty affix rules. Stress promotion no longer stresses a vowel the syllabic consonant rule exposed (decided, not built). A name or a non-word the word list holds is corrected by a Demotion in `data/demotions.txt`, not in `data/names.txt` or `data/words.txt`, and the Judge writes a reading unattended only for a Missing Reading, never a Demotion. A reading Normalisation appended that is wrong for one word is taken off that word by a Normalisation Exception in `data/normalisation-exceptions.txt`, with no rule changed.
+**Status:** amended 2026-07-30, 2026-10-07, 2026-10-14, 2026-10-16, 2026-10-26, 2026-11-02, 2026-11-14 and 2026-12-30. Reading manufacture is still frozen, now at seven normalisation rules, all built, and thirty affix rules. Stress promotion no longer stresses a vowel the syllabic consonant rule exposed. A name or a non-word the word list holds is corrected by a Demotion in `data/demotions.txt`, not in `data/names.txt` or `data/words.txt`, and the Judge writes a reading unattended only for a Missing Reading, never a Demotion. A reading Normalisation appended that is wrong for one word is taken off that word by a Normalisation Exception in `data/normalisation-exceptions.txt`, with no rule changed. Each appended reading records the reading it was made from, and only one so recorded can be excepted.
 
 The build manufactures readings in two stages — coverage derivation
 (`src/coverage.ts`, `src/affixes.ts`) composes a reading for a known word that
@@ -10,7 +10,7 @@ ever had a stated endpoint, and that is the defect this ADR fixes.
 
 **As of 2026-07-30 the rule set is frozen at three normalisation rules and thirty
 affix rules.** No further rule is proposed, designed or landed. A pronunciation
-that comes out wrong is corrected in `data/supplement.dict`, a name that reaches
+that comes out wrong is corrected in `data/supplement.csv`, a name that reaches
 the word list in `data/names.txt`, a non-word in `data/words.txt`.
 
 The Rhyme rule is unchanged, again. ADR-0001 has never been amended by any of
@@ -44,7 +44,7 @@ Coverage derivation is thirty rules, the largest being `suffix:ly` (1,646),
 `suffix:ness` (1,400), `suffix:er` (1,118) and `prefix:un` (882), the smallest
 `suffix:est` (3). So roughly **fourteen thousand nine hundred word-level effects
 from thirty-three rules — about 450 words per rule — against the thirty-five
-hand-written entries in `data/supplement.dict`.**
+hand-written entries in `data/supplement.csv`.**
 
 Reproduce by building the index three times with `applyCoverage` and
 `applyNormalisation` ablated, and diffing `rhymeKeyOf` over each word's readings.
@@ -117,7 +117,7 @@ evidence that the tail is empty, and this ADR does not claim it is.
   and applies to every Puzzle that word ever appears in; an overlay is dead the
   day its Puzzle ships. Global-only is what makes the maintainer's nightly
   workload decay instead of recur.
-- **The correction sites are three, and they are named**: `data/supplement.dict`
+- **The correction sites are three, and they are named**: `data/supplement.csv`
   (readings and stress), `data/names.txt` (proper nouns reaching the word list),
   `data/words.txt` (junk with wordhood). A header in the supplement points at
   this ADR, because that file is where the temptation will actually be felt.
@@ -223,7 +223,7 @@ rate.
   source reading ("sky-r") that already scores for `expire` today. Off the
   schedule the rule joins `lawyer` and `destroyer` to `noir` and `boudoir`,
   which the source writes with "oy". The three readings are corrected in
-  `data/supplement.dict`. The families off the schedule were read only in part.
+  `data/supplement.csv`. The families off the schedule were read only in part.
 - **Guardrails.** The nine committed pairs still refuse, and so do `fire` /
   `far`, `fire` / `fur`, `player` / `hair` and `lower` / `lore`.
 
@@ -252,8 +252,8 @@ understate any class whose rejection looks deliberate. The clause stands for
 every further rule, and so does the discipline that made these two admissible:
 reach measured, error rate stated, guardrails intact.
 
-The header in `data/supplement.dict` that says "three normalisation rules" is
-corrected when the rules are built.
+The supplement's header, which says "three normalisation rules", is corrected
+when the rules are built.
 
 ## Amendment, 2026-10-14: the Judge writes readings with nobody reviewing them
 
@@ -456,7 +456,7 @@ General American listener and the guardrail set survives.
   for the contrasts next to the merge: `here` / `hair`, `fear` / `fair`,
   `fair` / `fur`, `poor` / `purr`, `tour` / `tar`.
 - **Readings it exposes.** Joining "oo" + `r` to `cure` would score three
-  wrong readings, corrected in `data/supplement.dict` rather than kept out of
+  wrong readings, corrected in `data/supplement.csv` rather than kept out of
   the rule: `voyeur` and `raconteur` end in "er", and `doer` is two
   syllables. `grandeur` stays: "GRAN-joor" rhymes with `cure`.
 
@@ -528,7 +528,7 @@ hundred words, a correction beats another rule's reach. Built, it took 71
 words off a family on 19 keys: 36 `-ual` words leaving `cool` (33 of its
 Answers; it keeps 56, in band), #86's shapes and their `-woman` kin (23),
 and 12 others. Four of those were real rhymes and are corrected in
-`data/supplement.dict` with the light stress they carry (`subsection`,
+`data/supplement.csv` with the light stress they carry (`subsection`,
 `rectangle`, `bifocal`, `orgasm`); `coarticulation` is left out of the
 `-ation` family. No other scheduled day changes. The `-ual` words are now Weak
 Rhymes for `cool`: accepted, with no Points.
@@ -538,7 +538,7 @@ verdict. An "oo" before "-al" rhymes on `UW L` only when it carries the word's
 main stress (`dual`, `cruel`, `accrual`, `renewal`, `fuel`), and otherwise it
 does not. CMUdict marks a few with secondary stress, so they still scored for
 `cool` after the rule change (`spiritual`, `contextual`, `textual`,
-`unusual`). `data/supplement.dict` now writes their "oo" unstressed, and the
+`unusual`). `data/supplement.csv` now writes their "oo" unstressed, and the
 same for `actually`, `unusually`, `homosexuals` and `spirituals`. `cool` keeps
 52 Answers.
 
@@ -557,7 +557,7 @@ before anything is decided.
 **Readings with the t dropped.** CMUdict holds `gentle`, `dental` and
 `environmental` with their t dropped, and those readings put about 20 `-ental`
 words in the `kennel` family. The maintainer ruled that they do not rhyme with
-`kennel`. They are removed word by word in `data/supplement.dict`, which is
+`kennel`. They are removed word by word in `data/supplement.csv`, which is
 where this ADR says a wrong reading is corrected. Whether every t-dropped
 reading should go (`twenty`, `winter`) is measured separately.
 
@@ -595,9 +595,9 @@ word was given is corrected in the supplement, where this ADR already sends it.
 A line whose word no longer holds the reading is stale and is named too, as a
 stale Demotion is.
 
-Whether a reading was appended is told the way the index already tells it, by
-its shape against an earlier reading of the same word (`isGeneratedVariantOf`).
-That test is a little loose on purpose: a word the dictionary writes both ways
+Whether a reading was appended is told the way the index already tells it (until
+the amendment of 2026-12-30), by its shape against an earlier reading of the
+same word (`isGeneratedVariantOf`). That test is a little loose on purpose: a word the dictionary writes both ways
 (`fire`) has its second reading taken for appended. So an exception can take
 that reading off too. The ruling list marks the same readings as appended, and
 using one test in both places is what stops the list writing a line the build
@@ -624,6 +624,45 @@ against: a limit drawn from a handful of words, with a blast radius nobody has
 measured. Where a rule's own error rate has been measured and a limit holds
 across the family, the rule is amended, as on 2026-11-02. The exception is for
 the leftovers.
+
+## Amendment, 2026-12-30: an appended reading records what it was made from
+
+Settled in [#365](https://github.com/jkenna-Colgate/rhyme-bee/issues/365), built
+in [#374](https://github.com/jkenna-Colgate/rhyme-bee/issues/374). No rule is
+added or changed, and no verdict moves. This replaces the test of 2026-11-14 that
+told an appended reading by its shape.
+
+**Why there was a guess.** [#75](https://github.com/jkenna-Colgate/rhyme-bee/issues/75)
+needed to know which readings a Seed Word may be pinned to. Appended readings
+came after the ones they were made from, so shape and order could tell them
+apart with no change to the stored data, and a wrong guess only refused a Seed
+Word. #323 then used the same guess for the Normalisation Exceptions, so that the
+ruling list never writes a line the build refuses. That agreement is the part
+worth protecting, and it does not need the guess.
+
+**What is recorded.** Normalisation keeps, for each reading it appends, the
+reading it made it from, and the index carries that to the browser, where a Seed
+Word is pinned. The build's exceptions, the ruling list and pinning all read that
+one record. The rule's name is not recorded, because nothing in the game uses it.
+Where two readings would each make the same one, the first is recorded. Where an
+exception takes off a reading another was made from, the one left is held as made
+from the reading before it. An index built before this is refused, not read as
+having no appended readings.
+
+**What changes.**
+
+- A reading the dictionary gives is no longer taken for appended because another
+  of the word's readings would make it. 100 word and key pairs may now be Seed
+  Words (`cruel` on the key of `cool`, `fire`, `trial`), and `platinum` and
+  `retinal` no longer may on the reading Normalisation appended, whose shape the
+  guess missed.
+- **An exception can no longer take off a reading the dictionary gives.** That is
+  the supplement's job. `turret` was the one line that did: CMUdict gives it a
+  reading of one syllable, and a supplement row now holds the other alone.
+- For `fire`, given both ways, a supplement row is not enough by itself: either
+  reading makes the other. So a keep in the ruling list that leaves out a given
+  reading writes the row, and an exception for it when the readings kept would
+  make it again.
 
 ## Appendix: what the affix rules' limits were measured on
 

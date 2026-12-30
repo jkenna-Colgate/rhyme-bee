@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSlice } from "../__fixtures__/build.ts";
+import { makeTestIndex } from "../__fixtures__/index.ts";
 import { curate } from "../curation.ts";
 import type { Pronunciation } from "../phonology.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
@@ -106,5 +107,45 @@ describe("adjudication is otherwise unchanged (guardrail)", () => {
       outcome: "rejected",
       reason: "does-not-rhyme",
     });
+  });
+});
+
+describe("families() holds what familyOf() holds", () => {
+  const p = (reading: string): Pronunciation => reading.split(" ");
+  const index = makeTestIndex({
+    pronunciations: [
+      ["incidental", [p("IH2 N S IH0 D EH1 N T AH0 L")]],
+      ["departmental", [p("D IH0 P AA0 R T M EH1 N T L")]], // only on `EH N T L`
+      ["mental", [p("M EH1 N T L"), p("M EH1 N T AH0 L")]], // on both keys, the shorter first
+      ["bottom", [p("B AA1 T M")]], // no word uses the twin with the schwa
+    ],
+    words: ["incidental", "departmental", "mental", "bottom"],
+  });
+  const families = index.families();
+  const words = (members: readonly { word: string }[]) => members.map((m) => m.word);
+
+  it("under every key a family goes by", () => {
+    for (const [key, family] of families) {
+      expect(family.members, key).toEqual(index.familyOf(key).members);
+      for (const twin of family.mergedKeys) expect(words(index.familyOf(twin).members), twin).toEqual(words(family.members));
+    }
+  });
+
+  it("and leaves no Rhyme Key of a real word without a family", () => {
+    const filed = [...families].flatMap(([key, family]) => [key, ...family.mergedKeys]).sort();
+    const inUse = new Set([...index.wordhoodEntries()].flatMap(([word]) => index.rhymeKeysOf(word)));
+    expect(filed).toEqual([...inUse].sort());
+  });
+
+  it("with twins in one family under the key that writes the schwa, each word once", () => {
+    const family = families.get("EH N T AH L")!;
+    expect(words(family.members)).toEqual(["departmental", "incidental", "mental"]);
+    expect(family.mergedKeys).toEqual(["EH N T L"]);
+    expect(families.has("EH N T L")).toBe(false);
+  });
+
+  it("and under the key without it when no word uses the other", () => {
+    expect(words(families.get("AA T M")!.members)).toEqual(["bottom"]);
+    expect(families.get("AA T M")!.mergedKeys).toEqual([]);
   });
 });

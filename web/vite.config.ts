@@ -6,26 +6,29 @@ import {
   MANIFEST_FILENAME,
   UNBUILT_ARTIFACT_FILENAME,
   readIndexManifest,
-} from "../scripts/indexArtifact.ts";
-import { deployHeadersPlugin } from "./deployHeadersPlugin.ts";
-import { frontPagePlugin } from "./frontPagePlugin.ts";
-import { indexAssetPlugin } from "./indexAssetPlugin.ts";
-import { fontLicencePlugin } from "./servedFonts.ts";
-import { shareAssetPlugin } from "./shareAssetPlugin.ts";
-import { editorAddPlugin } from "./editorAddPlugin.ts";
-import { editorCandidatesPlugin } from "./editorCandidatesPlugin.ts";
-import { editorCorrectionPlugin } from "./editorCorrectionPlugin.ts";
-import { editorDayPlugin } from "./editorDayPlugin.ts";
-import { editorDeclinePlugin } from "./editorDeclinePlugin.ts";
-import { editorDemotionPlugin } from "./editorDemotionPlugin.ts";
-import { editorEvidencePlugin } from "./editorEvidencePlugin.ts";
-import { editorStatusPlugin } from "./editorStatusPlugin.ts";
-import { editorTierPlugin } from "./editorTierPlugin.ts";
-import { feedbackPlugin } from "./feedbackPlugin.ts";
-import { supplementPlugin } from "./supplementPlugin.ts";
+} from "../scripts/shared/indexArtifact.ts";
+import { openDataFiles } from "../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
+import { deployHeadersPlugin } from "./bundle/deployHeadersPlugin.ts";
+import { frontPagePlugin } from "./bundle/frontPagePlugin.ts";
+import { indexAssetPlugin } from "./bundle/indexAssetPlugin.ts";
+import { fontLicencePlugin } from "./bundle/servedFonts.ts";
+import { shareAssetPlugin } from "./bundle/shareAssetPlugin.ts";
+import { editorAddPlugin } from "./dev/editorAddPlugin.ts";
+import { editorCandidatesPlugin } from "./dev/editorCandidatesPlugin.ts";
+import { editorCorrectionPlugin } from "./dev/editorCorrectionPlugin.ts";
+import { editorDayPlugin } from "./dev/editorDayPlugin.ts";
+import { editorDeclinePlugin } from "./dev/editorDeclinePlugin.ts";
+import { editorDemotionPlugin } from "./dev/editorDemotionPlugin.ts";
+import { editorEvidencePlugin } from "./dev/editorEvidencePlugin.ts";
+import { editorStatusPlugin } from "./dev/editorStatusPlugin.ts";
+import { editorTierPlugin } from "./dev/editorTierPlugin.ts";
+import { feedbackPlugin } from "./dev/feedbackPlugin.ts";
+import { supplementPlugin } from "./dev/supplementPlugin.ts";
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
-const distDataDir = resolve(rootDir, "../dist-data");
+const distDataDir = resolve(repoRoot, "dist-data");
+const data = openDataFiles(resolve(repoRoot, "data"));
 
 /**
  * Where this build is served from, for the absolute URLs a link card needs.
@@ -81,17 +84,17 @@ export default defineConfig(({ command }) => {
       frontPagePlugin(shareOrigin),
       indexAssetPlugin(distDataDir),
       shareAssetPlugin(shareOrigin),
-      editorDayPlugin(),
+      editorDayPlugin(data),
       editorStatusPlugin(),
-      editorCandidatesPlugin(),
-      editorTierPlugin(),
-      editorDemotionPlugin(),
-      editorDeclinePlugin(),
-      editorEvidencePlugin(),
-      editorCorrectionPlugin(),
-      editorAddPlugin(),
+      editorCandidatesPlugin(data),
+      editorTierPlugin(data),
+      editorDemotionPlugin(data),
+      editorDeclinePlugin(data),
+      editorEvidencePlugin(data),
+      editorCorrectionPlugin(data),
+      editorAddPlugin(data),
       feedbackPlugin(),
-      supplementPlugin(),
+      supplementPlugin(data),
     ],
     build: {
       /**

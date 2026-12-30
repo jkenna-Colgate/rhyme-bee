@@ -3,7 +3,7 @@
  * (ADR-0009). It judges nothing (ADR-0013); `src/supplementCandidate.ts` owns
  * the record, the validation and the key. Its refusal sentences are written for
  * a player: in dev the Editor's Pass reaches this path through
- * `web/supplementPlugin.ts` instead.
+ * `web/dev/supplementPlugin.ts` instead.
  */
 
 import {

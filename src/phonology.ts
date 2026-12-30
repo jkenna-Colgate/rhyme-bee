@@ -26,6 +26,15 @@ export function isVowelSound(sound: Phoneme): boolean {
   return VOWEL_SOUNDS.has(sound);
 }
 
+const CONSONANTS = new Set([
+  "B", "CH", "D", "DH", "F", "G", "HH", "JH", "K", "L", "M", "N", "NG", "P", "R", "S", "SH", "T", "TH", "V", "W", "Y", "Z", "ZH",
+]);
+
+/** True for one ARPABET phoneme as a reading holds it: a vowel with its stress digit, or a consonant with none. */
+export function isPhoneme(token: string): token is Phoneme {
+  return CONSONANTS.has(token) || (isVowel(token) && isVowelSound(bareSound(token)));
+}
+
 /** The stress digit of a vowel phoneme (0/1/2), or null for a consonant. */
 export function stressOf(phoneme: Phoneme): 0 | 1 | 2 | null {
   const match = phoneme.match(/([0-2])$/);
