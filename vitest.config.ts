@@ -16,5 +16,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, "**/.claude/**"],
+    // Away from UTC, where the local date and the UTC date differ for part of every day.
+    env: { TZ: "America/Los_Angeles" },
   },
 });

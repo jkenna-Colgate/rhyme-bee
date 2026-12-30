@@ -216,7 +216,13 @@ describe("a word corrected by join, through a real build", () => {
 });
 
 describe("a replace that keeps several readings, through a real build (#292)", () => {
+  // As CMUdict gives them. The replace should drop the one said without its T.
+  const upstream: Pronunciation[] = [
+    ["IH0", "N", "V", "AY2", "R", "AH0", "N", "M", "EH1", "N", "T", "AH0", "L"],
+    ["IH0", "N", "V", "AY2", "R", "AH0", "N", "M", "EH1", "N", "AH0", "L"],
+  ];
   const kept = makeTestIndex({
+    pronunciations: [["environmental", upstream]],
     supplement: correctionLines({
       word: "environmental",
       mode: "replace",

@@ -175,7 +175,7 @@ describe("a Candidate whose word now rhymes", () => {
     expect(readout.groups[0]!.outstanding).toBe(0);
   });
 
-  it("records no Decline for it, and writes nothing at all", () => {
+  it("writes nothing at all", () => {
     for (const write of Object.values(fsWrites)) write.mockClear();
 
     const readout = readCandidateQueue(
@@ -265,15 +265,16 @@ describe("grouping by Rhyme Key", () => {
   it("sinks a fully worked group below one that still wants a ruling", () => {
     const readout = readCandidateQueue(
       [
-        candidate("talked", "docked", DOCKED),
-        candidate("grates", "ate", ATE),
+        candidate("eight", "ate", ATE),
+        candidate("chocolate", "docked", DOCKED),
       ],
-      { ...SCHEDULE, days: [SCHEDULE.days[1]!, SCHEDULE.days[0]!] },
+      SCHEDULE,
       [],
       contextFor(),
     );
 
-    expect(readout.groups.map((g) => g.rhymeKey)).toEqual([ATE, DOCKED]);
+    // The `ate` day is the earlier, so date order alone would put it first.
+    expect(readout.groups.map((g) => [g.rhymeKey, g.outstanding])).toEqual([[DOCKED, 1], [ATE, 0]]);
   });
 });
 

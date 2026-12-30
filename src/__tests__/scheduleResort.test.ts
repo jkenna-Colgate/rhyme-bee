@@ -65,6 +65,7 @@ describe("re-sorting the weeks", () => {
     const after = resortWeeks(before, measured(before, (s) => (s === "spare" ? 0 : -n(s))), "2026-08-12");
 
     expect(seedsFrom(after, "2026-08-10", "2026-08-16")).toEqual(["s6", "s7", "s8", "s9", "s10", "s11", "s12"]);
+    expect(seedsFrom(after, "2026-08-04", "2026-08-09")).toEqual(["s5", "s4", "s3", "s2", "s1", "s0"]);
     // The week of 2026-08-17 is ahead of today, and is re-sorted too.
     expect(seedsFrom(after, "2026-08-17", "2026-08-23")).toEqual(["s19", "s18", "s17", "s16", "s15", "s14", "s13"]);
   });

@@ -150,9 +150,9 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     const answered = await call(handler, post({ word: "kate", reason: "not-a-known-word" }));
 
     expect(answered.status).toBe(409);
-    const error: string = JSON.parse(answered.body).error;
-    expect(error).toMatch(/already demoted, as proper-noun/);
-    expect(error).not.toMatch(/still a word/);
+    expect(JSON.parse(answered.body).error).toBe(
+      "kate is already demoted, as proper-noun. Reversing a demotion is a hand edit of data/demotions.txt.",
+    );
     expect(written).toEqual([]);
   });
 

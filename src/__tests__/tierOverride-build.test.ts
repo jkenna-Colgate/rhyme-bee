@@ -91,7 +91,7 @@ describe("the override layer, merged into the composed build", () => {
     expect(withoutInput.index.tierOf("objurgate")).toEqual(withEmptyText.index.tierOf("objurgate"));
   });
 
-  it("does not open a second tiering path — the override reaches Tier only through prevalence", () => {
+  it("writes the verdict into the built `data.prevalence`", () => {
     const { data } = buildTestIndex({
       tierOverrides: row({ word: "objurgate", verdict: "bonus" }),
       knownnessThreshold: SHIPPED_THRESHOLD,

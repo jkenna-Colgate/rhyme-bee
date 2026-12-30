@@ -81,19 +81,6 @@ describe("choosing what to pull", () => {
     expect(second.append).toBe("");
   });
 
-  it("still skips a record the maintainer has already judged", () => {
-    // Judging never writes to the queue file, so the queue after it is the queue before it.
-    const queueBeforeJudging = serialiseCandidate(airburst);
-    const queueAfterJudging = queueBeforeJudging;
-
-    const selection = selectNewCandidates(
-      [objectFor(airburst), objectFor(overjoy)],
-      candidateKeysIn(queueAfterJudging),
-    );
-
-    expect(selection.added).toEqual([overjoy]);
-  });
-
   it("keeps a record the queue has not seen alongside ones it has", () => {
     const selection = selectNewCandidates(
       [objectFor(airburst), objectFor(overjoy)],

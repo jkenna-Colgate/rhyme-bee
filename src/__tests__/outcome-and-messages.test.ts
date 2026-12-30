@@ -88,12 +88,15 @@ describe("one rejection-message table serves both clients", () => {
   });
 
   it("has a message for every rejection the engine actually issues", () => {
-    const session = Session.start(index, "ate");
-    const submissions = ["ate", "hat", "kate", "zzzz", "l8", "late"];
-    for (const word of submissions) {
-      const { verdict } = session.submit(word).result!;
-      if (verdict.outcome !== "rejected") continue;
-      expect(REJECTION_MESSAGE[verdict.reason]).toBeTruthy();
+    let session = Session.start(index, "ate");
+    const issued: RejectionReason[] = [];
+    for (const word of ["ate", "hat", "kate", "zzzz", "l8", "late", "late"]) {
+      const submitted = session.submit(word);
+      session = submitted.session;
+      const { verdict } = submitted.result!;
+      if (verdict.outcome === "rejected") issued.push(verdict.reason);
     }
+    expect([...issued].sort()).toEqual([...reasons].sort());
+    for (const reason of issued) expect(REJECTION_MESSAGE[reason]).toBeTruthy();
   });
 });

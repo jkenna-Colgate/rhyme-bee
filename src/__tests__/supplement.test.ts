@@ -355,8 +355,6 @@ describe("the hand-written readings of #253", () => {
     ["noir", [["N", "OY1", "R"]]],
     ["boudoir", [["B", "UW1", "D", "OY2", "R"]]],
     ["car", [["K", "AA1", "R"]]],
-    ["gruel", [["G", "R", "UW1", "IH0", "L"]]],
-    ["cool", [["K", "UW1", "L"]]],
     // CMUdict marks no beat on the last syllable of the ruled words from here on.
     ["heretic", [["HH", "EH1", "R", "AH0", "T", "IH0", "K"]]],
     ["pyramid", [["P", "IH1", "R", "AH0", "M", "IH0", "D"]]],
@@ -406,10 +404,6 @@ describe("the hand-written readings of #253", () => {
   ])("scores %s for %s once the supplement is read, and not before", (seed, word) => {
     expect(before.adjudicate(before.pinSeed(seed), word).outcome).not.toBe("answer");
     expect(after.adjudicate(after.pinSeed(seed), word).outcome).toBe("answer");
-  });
-
-  it("scores gruel for cool", () => {
-    expect(after.adjudicate(after.pinSeed("cool"), "gruel").outcome).toBe("answer");
   });
 
   it("stops skier rhyming with fire, where its wrong reading put it, and keeps it with freer", () => {

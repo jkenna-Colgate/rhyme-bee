@@ -4,14 +4,11 @@ import { respell } from "../respelling.ts";
 describe("respelling", () => {
   it("reads back a pronunciation without phonetic symbols or digits", () => {
     const text = respell(["IH0", "M", "P", "R", "EH1", "G", "N", "EY2", "T"]);
-    expect(text).not.toMatch(/[0-9]/);
-    expect(text.toLowerCase()).toBe(text.toLowerCase());
+    expect(text).toMatch(/^[A-Za-z]+(-[A-Za-z]+)*$/);
   });
 
   it("marks the stressed syllable by upper-casing it", () => {
-    const text = respell(["L", "EY1", "T"]);
-    expect(text).toBe(text.toUpperCase() === "" ? text : text);
-    expect(/[A-Z]/.test(text)).toBe(true);
+    expect(respell(["L", "EY1", "T"])).toBe("LAY-t");
   });
 
   it("upper-cases the primary-stressed syllable specifically", () => {

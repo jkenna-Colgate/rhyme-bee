@@ -244,17 +244,17 @@ function makeRepresentativeIndex(): RhymeIndex {
   const p = (...phonemes: string[]): Pronunciation[] => [phonemes];
   const pronunciations = new Map<string, Pronunciation[]>([
     ["ln", p("L", "EY1", "N")],
-    ["gained", p("G", "EY1", "N", "D")],
+    ["regain", p("R", "IY0", "G", "EY1", "N")],
     ["gain", p("G", "EY1", "N")],
     ["lane", p("L", "EY1", "N")],
     ["drain", p("D", "R", "EY1", "N")],
   ]);
   return buildSlice({
     pronunciations: new Map([...pronunciations, ["gaining", p("G", "EY1", "N", "IH0", "NG")]]),
-    words: ["ln", "gained", "gain", "lane", "drain", "gaining"],
+    words: ["ln", "regain", "gain", "lane", "drain", "gaining"],
     prevalence: new Map([
       ["ln", 1.0],
-      ["gained", 3.0],
+      ["regain", 3.0],
       ["gain", 2.0],
       ["lane", 1.5],
       ["drain", 1.4],
@@ -263,7 +263,8 @@ function makeRepresentativeIndex(): RhymeIndex {
 }
 
 describe("the representative is the best-known native word", () => {
-  const family = curate(makeRepresentativeIndex(), { sizeBand: { min: 1, max: 100 } }).families.find(
+  const index = makeRepresentativeIndex();
+  const family = curate(index, { sizeBand: { min: 1, max: 100 } }).families.find(
     (f) => f.rhymeKey === "EY N",
   );
 
@@ -273,7 +274,8 @@ describe("the representative is the best-known native word", () => {
   });
 
   it("prefers a native word to a better-known derived one", () => {
-    expect(family?.representative).not.toBe("gained");
+    expect(index.familyOf("EY N").members.map((m) => m.word)).toContain("regain");
+    expect(family?.representative).not.toBe("regain");
   });
 });
 

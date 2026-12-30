@@ -111,7 +111,7 @@ describe("the Tier question", () => {
   it("asks about Retrieval, naming each word's Seed Word, and asks for JSON", () => {
     const prompt = tierQuestionPrompt([
       { word: "throwdown", seedWord: "down" },
-      { word: "unignited", seedWord: "excited" },
+      { word: "hotrod", seedWord: "nod" },
     ]);
 
     expect(prompt.startsWith("You are helping Tier words for Rhyming Bee")).toBe(true);
@@ -119,7 +119,7 @@ describe("the Tier question", () => {
     expect(prompt).toContain("producing the word, not recognising it");
     expect(prompt).toContain('"unignited"');
     expect(prompt).toContain('"verdict": "answer" | "bonus"');
-    expect(prompt.endsWith('\nWords:\n- "throwdown" for the Seed Word "down"\n- "unignited" for the Seed Word "excited"')).toBe(true);
+    expect(prompt.endsWith('\nWords:\n- "throwdown" for the Seed Word "down"\n- "hotrod" for the Seed Word "nod"')).toBe(true);
   });
 
   it("reads each ruling against the word it was asked about, and no other", () => {

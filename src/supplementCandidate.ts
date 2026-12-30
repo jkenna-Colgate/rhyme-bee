@@ -68,9 +68,9 @@ const RHYME_KEY_SHAPE = /^[A-Z]+( [A-Z]+)*$/;
 /** Hyphen-joined syllables of letters, as `respell` emits. */
 const RESPELLING_SHAPE = /^[A-Za-z]+(-[A-Za-z]+)*$/;
 
-const MAX_WORD_LENGTH = 45;
-const MAX_RHYME_KEY_LENGTH = 60;
-const MAX_RESPELLING_LENGTH = 120;
+export const MAX_WORD_LENGTH = 45;
+export const MAX_RHYME_KEY_LENGTH = 60;
+export const MAX_RESPELLING_LENGTH = 120;
 
 /** A whole candidate or a refusal, never half a record. Shares its shape with `NoteReport` via `Validated`. */
 export type CandidateReport = Validated<"candidate", SupplementCandidate>;

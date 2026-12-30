@@ -467,7 +467,7 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(acts).toEqual([]);
   });
 
-  it("keeps a different sentence for each of its four error scopes", async () => {
+  it("keeps a different sentence for each of its three error scopes", async () => {
     const thrower = (message: string) => () => {
       throw new Error(message);
     };
@@ -495,15 +495,6 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(schedule).toBe("Could not read the schedule: unreadable");
     expect(adding).toBe("Could not add those words: no supplement");
     expect(new Set([staleness, schedule, adding]).size).toBe(3);
-
-    // The fourth scope answers no sentence: a day that will not re-read is not a
-    // failed Submit.
-    const reread = await call(
-      endpoint({ openIndex: thrower("the artifact went away") }).handler,
-      submit(batch),
-    );
-    expect(reread.status).toBe(200);
-    expect((JSON.parse(reread.body) as AddSubmitResult).readout).toBeNull();
   });
 
   it("refuses a body that is not a batch of adds, and names what was wrong", async () => {

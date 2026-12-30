@@ -4,6 +4,9 @@ import { rhymeKeyOf } from "../../src/phonology.ts";
 import { respell } from "../../src/respelling.ts";
 import {
   MAX_REPORT_BYTES,
+  MAX_RESPELLING_LENGTH,
+  MAX_RHYME_KEY_LENGTH,
+  MAX_WORD_LENGTH,
   candidateFromReport,
   serialiseCandidate,
 } from "../../src/supplementCandidate.ts";
@@ -139,13 +142,14 @@ describe("the report the existing endpoint is sent", () => {
   });
 
   it("fits the endpoint's body cap at the longest word it would accept", () => {
-    const long = "a".repeat(45);
-    const report = disagreementReport(long, [], long, "AH N T EY SH AH N");
-    const body = JSON.stringify({
-      ...report,
-      engineRespelling: "AH-buh-kuh-duh-buh-ruh-tuh-nuh-suh-luh-muh-nuh",
-    });
+    const long = "a".repeat(MAX_WORD_LENGTH);
+    const report = {
+      ...disagreementReport(long, [], long, "A".repeat(MAX_RHYME_KEY_LENGTH)),
+      engineRespelling: "a".repeat(MAX_RESPELLING_LENGTH),
+    };
+    const body = JSON.stringify(report);
 
+    expect(candidateFromReport(report, "2026-08-09T22:15:00.000Z").ok).toBe(true);
     expect(Buffer.byteLength(body, "utf8")).toBeLessThan(MAX_REPORT_BYTES);
   });
 
