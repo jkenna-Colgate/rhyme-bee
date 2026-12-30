@@ -1,15 +1,6 @@
 /**
- * The No False Accepts half of a Batch. A scored Answer goes to the Judge when
- * Wiktionary's General American readings all miss the Seed Word's Rhyme Key (one
- * agreeing reading is enough, as for a Rhyme), when the names data holds it (no
- * doubt by itself, since most such Answers are ordinary words), or when only an
- * appended Normalisation reading puts it on the key, which Wiktionary's readings
- * cannot confirm because they pass through the same rules.
- *
- * Nothing the hunt finds lands on the Judge's word: a correction here would be an
- * Overrule, and once the maintainer has left nothing undoes a wrong Demotion. So
- * high-confidence doubts go on the ruling list, and below that the Answer stays
- * scored. A skip fails the day, since the Answer then stays scored on nobody's word.
+ * Nothing the hunt finds lands on the Judge's word: a correction here would be an Overrule, and once
+ * the maintainer has left nothing undoes a wrong Demotion.
  */
 
 import { reachesKeyOnlyByAppended, type MarkedReading } from "./appendedReadings.ts";
@@ -18,29 +9,25 @@ import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 import { keysCountingAs } from "./schwaTwins.ts";
 import type { Decision } from "./rulingList.ts";
 
-// ---- the hunt ------------------------------------------------------------------
-
-/** Why the hunt sent an Answer to the Judge. */
+/**
+ * `names-hit` is no doubt by itself, since most such Answers are ordinary words. `appended-only` is
+ * sent because Wiktionary cannot confirm it: its readings pass through the same Normalisation.
+ */
 export type HuntReason = "another-key" | "names-hit" | "appended-only";
 
 export interface HuntedAnswer {
   word: string;
   reasons: HuntReason[];
-  /** The Rhyme Keys of its Wiktionary readings. Empty when Wiktionary has none. */
   wiktionaryKeys: RhymeKey[];
 }
 
-/** What the hunt reads about an Answer. */
 export interface AnswerFacts {
-  /** Its Wiktionary readings, normalised as the build normalises CMUdict's. */
+  /** Normalised as the build normalises CMUdict's. */
   wiktionaryReadings: (word: string) => readonly Pronunciation[];
-  /** Whether the names data holds it. */
   isName: (word: string) => boolean;
-  /** The game's readings, each marked if Normalisation appended it (`RhymeIndex.readingsOf`). */
   readingsOf: (word: string) => readonly MarkedReading[];
 }
 
-/** The scored Answers of one Seed Word the hunt puts to the Judge, in alphabetical order. */
 export function huntAnswers(answers: readonly string[], seedKey: RhymeKey, facts: AnswerFacts): HuntedAnswer[] {
   const seedKeys = keysCountingAs(seedKey);
   const out: HuntedAnswer[] = [];
@@ -57,9 +44,6 @@ export function huntAnswers(answers: readonly string[], seedKey: RhymeKey, facts
   return out;
 }
 
-// ---- the ruling list -----------------------------------------------------------
-
-/** One hunted Answer with what the Judge said of it. */
 export interface HuntRuling {
   seedWord: string;
   rhymeKey: RhymeKey;
@@ -69,15 +53,13 @@ export interface HuntRuling {
   wordhood?: WordhoodRuling;
 }
 
-/** What a high-confidence ruling doubts about a scored Answer. */
 export type Doubt = "no-rhyme" | "name" | "not-a-word";
 
-/** A ruling as it is listed, with what it doubts. A member of a day's group the Judge did not hold doubts nothing. */
 export interface ListedAnswer extends HuntRuling {
+  /** Empty for a member of a day's group the Judge did not hold. */
   doubts: Doubt[];
 }
 
-/** What a ruling holds the Answer for: each high-confidence doubt it has, if any. */
 function doubtsOf(r: HuntRuling): Doubt[] {
   const doubts: Doubt[] = [];
   if (r.rhyme.verdict === "no-rhyme" && r.rhyme.confidence === "high") doubts.push("no-rhyme");
@@ -85,7 +67,6 @@ function doubtsOf(r: HuntRuling): Doubt[] {
   return doubts;
 }
 
-/** The rulings that go on the maintainer's list: those with a high-confidence doubt, in the order given. */
 export function rulingList(rulings: readonly HuntRuling[]): ListedAnswer[] {
   return rulings.flatMap((r) => {
     const doubts = doubtsOf(r);
@@ -94,10 +75,9 @@ export function rulingList(rulings: readonly HuntRuling[]): ListedAnswer[] {
 }
 
 /**
- * A day's appended-only Answers, listed together once the Judge holds any one: it
- * is an alarm for the day, not a verdict per word. On `event` it held `vestment`
- * and passed `comment`, the same shape, and ruling those apart would itself be a
- * Trust failure. Only a held member carries doubts.
+ * Listed together once the Judge holds any one: it is an alarm for the day, not a verdict per word.
+ * On `event` it held `vestment` and passed `comment`, the same shape, and ruling those apart would
+ * itself be a Trust failure.
  */
 export interface AppendedGroup {
   seedWord: string;
@@ -105,7 +85,6 @@ export interface AppendedGroup {
   members: ListedAnswer[];
 }
 
-/** The groups, then every other high-confidence doubt, in order; a word in a group is listed only there. */
 export function huntListing(rulings: readonly HuntRuling[]): { answers: ListedAnswer[]; groups: AppendedGroup[] } {
   const appendedOnly = (r: HuntRuling) => r.answer.reasons.includes("appended-only");
   const heldDays = new Set(rulings.filter((r) => appendedOnly(r) && doubtsOf(r).length).map((r) => r.seedWord));
@@ -119,17 +98,14 @@ export function huntListing(rulings: readonly HuntRuling[]): { answers: ListedAn
   return { answers: rulingList(rulings.filter((r) => !grouped(r))), groups };
 }
 
-// ---- the gate ------------------------------------------------------------------
-
 export interface NoFalseAcceptsResult {
   result: "pass" | "fail";
-  /** Listed Answers with no ruling, in alphabetical order. */
   unruled: string[];
   /** Answers corrected or demoted that the rebuilt index still scores. */
   stillScored: string[];
 }
 
-/** The gate on one Seed Word after ruling; `isScored` reads the rebuilt index. */
+/** A skip fails the day, since the Answer then stays scored on nobody's word. */
 export function noFalseAcceptsResult(
   listed: readonly string[],
   decisions: ReadonlyMap<string, Decision>,

@@ -1,16 +1,3 @@
-/**
- * The Judge's landing step: ADR-0017's table made to act. It says what to write
- * and the caller in `scripts/` writes it: a reading for a high-confidence Missing
- * Reading (ADR-0011, amended 2026-10-14), an Unconfirmed Rhyme for a medium one or
- * a high Overrule unless the word is a scheduled Seed Word, and a ruling record
- * for every ruling. A suggested Demotion writes only its record: making it is the
- * editor's act.
- *
- * The record keeps a pair from being sent twice: the Judge is steady but not
- * fixed (one run of five ruled `mow` for `eyebrow` a Rhyme), so one run decides.
- * A reply that could not be read is no ruling, and is sent again.
- */
-
 import { normaliseWord } from "./cmudict.ts";
 import { declineKey, declinedPairs, type Decline } from "./declines.ts";
 import {
@@ -24,7 +11,7 @@ import {
 import type { RhymeKey } from "./phonology.ts";
 import type { UnconfirmedRhyme } from "./unconfirmedRhymes.ts";
 
-/** What one ruling wrote. A suggested Demotion writes only its record. */
+/** A `suggested-demotion` writes only its record: making it is the editor's act. */
 export type Landed = "reading" | "unconfirmed-rhyme" | "suggested-demotion" | "nothing";
 
 /** One line of `data/judge-rulings.jsonl`: a Candidate the Judge ruled on, and what landed. */
@@ -33,24 +20,18 @@ export interface JudgeRulingRecord {
   date: string;
   word: string;
   rhymeKey: RhymeKey;
-  /** The Seed Word it was typed for. The pair is the word and the key, and this is context. */
   seedWord: string;
-  /** The exact model id that ruled. */
   model: string;
   knew: WhatTheGameKnew;
   verdict: "rhyme" | "no-rhyme";
-  /** The reading the Judge heard, as it wrote it. */
   reading: string | null;
   confidence: Confidence;
   why: string;
-  /** The wordhood question's answer, asked only of a ruling that would act. */
   wordhood?: { verdict: "word" | "name" | "not-a-word"; confidence: Confidence; why: string };
   landed: Landed;
-  /** Why a ruling that earned an Unconfirmed Rhyme wrote nothing. */
   heldBack?: "scheduled-seed-word";
 }
 
-/** One Candidate as the Judge's leg returns it. */
 export interface RuledCandidate {
   word: string;
   seedWord: string;
@@ -61,17 +42,15 @@ export interface RuledCandidate {
   classification?: Classification;
 }
 
-/** How a pair is looked up in the record: the word and the Rhyme Key together. */
 export const rulingKey = (word: string, rhymeKey: RhymeKey) => `${normaliseWord(word)} ${rhymeKey}`;
 
-/** The pairs already ruled on, each with the record that ruled it. */
 export function ruledPairs(records: readonly JudgeRulingRecord[]): Map<string, JudgeRulingRecord> {
   return new Map(records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
 }
 
 /**
- * Each pair once, none already ruled and none Declined, since the editor rules
- * after the Judge. A Candidate set aside stays in `send` for the caller to report.
+ * A pair already ruled on is never sent again: the Judge is steady but not fixed (one run of five
+ * ruled `mow` for `eyebrow` a Rhyme), so one run decides (ADR-0017).
  */
 export function planJudging<T extends { word: string; rhymeKey: RhymeKey }>(
   candidates: readonly T[],
@@ -95,7 +74,6 @@ export function planJudging<T extends { word: string; rhymeKey: RhymeKey }>(
   return { send, ruledBefore, declined };
 }
 
-/** A reading for `data/supplement.csv`, and the Seed Word it makes the word a Rhyme for. */
 export interface WrittenReading {
   word: string;
   phonemes: string[];
@@ -103,7 +81,6 @@ export interface WrittenReading {
 }
 
 export interface Landings {
-  /** One per Candidate ruled, in the order given. */
   records: JudgeRulingRecord[];
   readings: WrittenReading[];
   unconfirmedRhymes: UnconfirmedRhyme[];
@@ -112,15 +89,10 @@ export interface Landings {
 export interface LandingContext {
   date: string;
   model: string;
-  /** Every scheduled Seed Word, none of which is ever listed as an Unconfirmed Rhyme. */
   scheduledSeeds: ReadonlySet<string>;
 }
 
-/**
- * What each ruling writes. A Candidate the Judge was not asked about writes
- * nothing and is not recorded; nor is one whose reply could not be read. The
- * wordhood question must have been asked of every ruling that would act.
- */
+/** A Candidate whose reply could not be read is not recorded, so it is sent again. */
 export function land(candidates: readonly RuledCandidate[], ctx: LandingContext): Landings {
   const out: Landings = { records: [], readings: [], unconfirmedRhymes: [] };
   const done = new Set<string>();
@@ -166,9 +138,6 @@ export function land(candidates: readonly RuledCandidate[], ctx: LandingContext)
   return out;
 }
 
-// ---- the files -----------------------------------------------------------------
-
-/** One record as a line of JSON. */
 export function serialiseRulingRecord(record: JudgeRulingRecord): string {
   return `${JSON.stringify(record)}\n`;
 }

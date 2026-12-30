@@ -13,7 +13,7 @@ import { matchingPronunciation, type RhymeIndex } from "./rhymeIndex.ts";
 import type { ScheduleDay } from "./schedule.ts";
 import { keysCountingAs } from "./schwaTwins.ts";
 
-/** The words one other reading rhymes with that the pinned reading does not. */
+/** The words one other reading, an appended one included, rhymes with and the pinned reading does not. */
 export interface StrayRhymes {
   rhymeKey: RhymeKey;
   words: string[];
@@ -25,7 +25,6 @@ export type SeedWordTest =
   | { passes: false; reason: "not-an-answer"; knownness: number | null }
   | { passes: false; reason: "unconfirmed-rhyme" };
 
-/** Run the test on `word` pinned to `rhymeKey`, reporting the first part it fails. */
 export function testSeedWord(index: RhymeIndex, word: string, rhymeKey: RhymeKey): SeedWordTest {
   const strays = strayRhymes(index, word, rhymeKey);
   if (strays.length > 0) return { passes: false, reason: "not-heard-one-way", strays };
@@ -35,22 +34,16 @@ export function testSeedWord(index: RhymeIndex, word: string, rhymeKey: RhymeKey
   return { passes: true };
 }
 
-/**
- * The family's Seed Word: its best-ranked word (`chooseRepresentative`'s
- * order) that passes the test, or null when none does. A day whose Seed Word
- * fails goes here, keeping its Rhyme Key.
- */
 export function seedWordFor(words: string[], index: RhymeIndex, rhymeKey: RhymeKey): string | null {
   return rankSeedWords(words, index, rhymeKey).find((w) => testSeedWord(index, w, rhymeKey).passes) ?? null;
 }
 
-/** Other readings' rhymes the pinned one misses, wherever the reading came from; a Schwa Twin reading takes nothing away (`fiction`). */
 function strayRhymes(index: RhymeIndex, word: string, rhymeKey: RhymeKey): StrayRhymes[] {
   const strays: StrayRhymes[] = [];
   const asked = new Set<RhymeKey>([rhymeKey]);
   for (const other of index.rhymeKeysOf(word)) {
-    // A Schwa Twin of a key already asked holds the same family, and saying
-    // so twice would read as two readings where the player hears one.
+    // A Schwa Twin of a key already asked holds the same family, and naming it twice would read as two
+    // readings where the player hears one.
     if (keysCountingAs(other).some((key) => asked.has(key))) continue;
     asked.add(other);
     const words = index
@@ -63,7 +56,7 @@ function strayRhymes(index: RhymeIndex, word: string, rhymeKey: RhymeKey): Stray
   return strays;
 }
 
-/** One scheduled day's verdict as a sentence, and the word it would go to on failing (null when it passes or would be Free Play). */
+/** `next` is the word a failing day would go to, or null when it passes or would be Free Play. */
 export interface ScheduledSeedWordCheck {
   date: string;
   seed: string;
@@ -73,16 +66,14 @@ export interface ScheduledSeedWordCheck {
   next: string | null;
 }
 
-/** Every scheduled day whose Seed Word is one of `words`, in Schedule order. */
 export function daysSeededBy(days: readonly ScheduleDay[], words: readonly string[]): ScheduleDay[] {
   const asked = new Set(words.map(normaliseWord));
   return days.filter((day) => asked.has(normaliseWord(day.seed)));
 }
 
 /**
- * After a reading lands on a scheduled Seed Word, what each such day would become.
- * Writes nothing: the Seed Word run (`npm run seeds:test -- --write`) changes the
- * Schedule, on the repair path every day takes.
+ * What each such day would become. Writes nothing: `npm run seeds:test -- --write`
+ * changes the Schedule, on the repair path every day takes.
  */
 export function checkScheduledSeedWords(
   days: readonly ScheduleDay[],
@@ -104,9 +95,9 @@ export function checkScheduledSeedWords(
 }
 
 /**
- * The test after readings were written for `written`, off the rebuilt index. Empty
- * when no written word is a scheduled Seed Word. Null when one is and the test
- * could not run: a verdict from the old index would be about a word that is gone.
+ * Empty when no written word is a scheduled Seed Word. Null when one is and the
+ * test could not run: a verdict from the old index would be about readings that are
+ * gone.
  */
 export function seedWordChecksAfterWrite(
   days: readonly ScheduleDay[],
@@ -123,7 +114,6 @@ export function seedWordChecksAfterWrite(
   }
 }
 
-/** As terminal lines, matching the Editor's Pass panel: each verdict, where a failing day would go, and the command. */
 export function seedWordCheckLines(checks: readonly ScheduledSeedWordCheck[] | null): string[] {
   if (checks === null) {
     return ["A reading was written to a scheduled Seed Word, but the Seed Word test could not run on the rebuilt index. Run npm run build:index, then npm run seeds:test."];
@@ -138,7 +128,6 @@ export function seedWordCheckLines(checks: readonly ScheduledSeedWordCheck[] | n
   });
 }
 
-/** The test's verdict as one sentence, for the build, the once-now run and the Editor's Pass. */
 export function seedWordTestLine(word: string, rhymeKey: RhymeKey, test: SeedWordTest): string {
   if (test.passes) return `${word} passes the Seed Word test on ${rhymeKey}.`;
   switch (test.reason) {

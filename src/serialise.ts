@@ -1,5 +1,3 @@
-/** A built index to a plain JSON artifact and back; Maps and Sets are stored as arrays and rehydrated here. */
-
 import type { AppendedFrom } from "./appendedReadings.ts";
 import type { Pronunciation, RhymeKey } from "./phonology.ts";
 import {
@@ -12,18 +10,17 @@ import {
 const FORMAT = 1;
 
 export interface SerialisedIndex {
-  /** Absent from an older artifact, which does not say which readings are appended, so a Seed Word could be pinned to one. */
+  /**
+   * Absent from an older artifact, which does not say which readings are appended,
+   * so a Seed Word could be pinned to one.
+   */
   format: number;
-  /** Pinned source versions, for reproducibility. */
   sources: Record<string, string>;
-  /** A word, its readings and, only where Normalisation appended some, what each of those was made from (`AppendedFrom`). */
   pronunciations: [word: string, readings: Pronunciation[], madeFrom?: number[]][];
-  /** Optional, so an older artifact still loads; it reads every word as written. */
   unmergedReadings?: [string, Pronunciation[]][];
   words: string[];
   names: string[];
   prevalence: [string, number][];
-  /** Optional, so an older artifact still loads; it lists no Unconfirmed Rhyme. */
   unconfirmedRhymes?: [string, RhymeKey[]][];
   config: RhymeIndexConfig;
 }

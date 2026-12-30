@@ -1,8 +1,6 @@
 /**
- * Replay a Session Record against the current Rhyme Index (ADR-0019), as `resume`
- * does, but keeping each Submission's verdict. Against the current index, so a
- * record whose `indexHash` differs, or has none, says what today's index makes of
- * the Session, not exactly what the player saw.
+ * Replayed against the current index, so a record whose `indexHash` differs, or has none, says what
+ * today's index makes of the Session, not exactly what the player saw (ADR-0019).
  */
 
 import type { RhymeIndex, SeedWord } from "./rhymeIndex.ts";
@@ -10,18 +8,15 @@ import { Session, type Rank, type SessionOutcome } from "./session.ts";
 import type { SessionRecord } from "./sessionRecord.ts";
 import { REJECTION_MESSAGE, type RejectionReason, type Verdict } from "./verdict.ts";
 
-/** One Submission's verdict on replay. */
 export interface ReplayedSubmission {
   word: string;
   outcome: Verdict["outcome"];
-  /** Present on a rejection only. */
   reason?: RejectionReason;
 }
 
 export interface ReplayedRejection {
   word: string;
   reason: RejectionReason;
-  /** The sentence the player is shown for this reason. */
   message: string;
 }
 
@@ -34,7 +29,6 @@ export type SessionReplay =
       rank: Rank;
       outcome: SessionOutcome;
       found: { answers: string[]; bonus: string[] };
-      /** Every word the Puzzle holds, by Tier: what a Tier move counts a Session against. */
       held: { answers: string[]; bonusWords: string[] };
       totalAnswers: number;
       submissions: ReplayedSubmission[];
@@ -43,7 +37,6 @@ export type SessionReplay =
   | {
       replayed: false;
       record: SessionRecord;
-      /** Why the current index cannot replay it. */
       problem: string;
     };
 

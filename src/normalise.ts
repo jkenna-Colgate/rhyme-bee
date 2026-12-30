@@ -36,7 +36,6 @@ export interface NormalisationTarget {
    * without them, which a Weak Rhyme is worked out from (ADR-0020).
    */
   unmergedReadings?: Map<string, Pronunciation[]>;
-  /** Filled if given: each word that gained a reading -> what each of those was made from. */
   appendedFrom?: AppendedFrom;
 }
 
@@ -54,7 +53,6 @@ interface ReplacingRule extends Rule {
 }
 
 interface AppendingRule extends Rule {
-  /** True for a rule that makes nothing from a reading an earlier rule appended. */
   givenReadingsOnly?: boolean;
   variantsOf(reading: Pronunciation): Pronunciation[];
 }
@@ -130,7 +128,7 @@ export function schwaDropsBetween(before: Phoneme, sonorant: Phoneme): boolean {
  *   - Only `AH0`. A full vowel is not reducible (`crayon` is not `crane`), and
  *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
  *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
- *     reach (`chocolate`'s schwa sits mid-word).
+ *     reach (`chocolate` ends in `T`).
  */
 const syllabicConsonant: AppendingRule = {
   name: "syllabic-consonant",
@@ -176,7 +174,7 @@ function isLoneInflectionalCoda(coda: Pronunciation): boolean {
  *   - Never a word-final vowel, the reduction position: promoting one puts every
  *     `-y` word in one family. A minimum key length would be the wrong fix, since
  *     `high` / `buy` / `eye` is a real one-phoneme key.
- *   - Never a reduced vowel, which keeps `chocolate` off `ate`.
+ *   - Never a reduced vowel, which keeps `chocolate` off `hut`.
  *   - Never a coda of one lone `Z` or `D`, an inflection and not a closed
  *     syllable (`arrows` must not rhyme with `nose`). A lone `S` is promoted: it
  *     closes real syllables (`earpiece`, `invoice`). It refuses some real

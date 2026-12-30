@@ -7,7 +7,6 @@
 import type { RhymeKey } from "./phonology.ts";
 import { SCHWA, schwaDropsBetween } from "./normalise.ts";
 
-/** Every Rhyme Key that counts as `key`: `key` itself first, then its Schwa Twin if it has one. */
 export function keysCountingAs(key: RhymeKey): RhymeKey[] {
   const twin = schwaTwinOf(key);
   return twin === null ? [key] : [key, twin];
