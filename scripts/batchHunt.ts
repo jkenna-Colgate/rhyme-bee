@@ -42,6 +42,7 @@ import { parsePrevalenceCsv } from "../src/pipeline.ts";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import type { Schedule } from "../src/schedule.ts";
 import { seedWordCheckLines, seedWordChecksAfterWrite } from "../src/seedWord.ts";
+import { SupplementRowError } from "../src/supplement.ts";
 import type { TierVerdict } from "../src/tierOverride.ts";
 import type { RebuildResult } from "../web/src/editor/add.ts";
 import { startSession, type PuzzleContext, type ScoringConfig } from "../src/session.ts";
@@ -459,15 +460,25 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
     if (group && (ruled[i - 1]?.group !== group || i === rulings.length)) for (const line of groupLines(group)) console.error(`\n${line}`);
     console.error(`\n[${i + 1}/${ruled.length}] ${lines[0]}`);
     for (const line of lines.slice(1)) console.error(line);
-    let decision = parse(await ask("  your ruling > "));
-    while (!decision) {
-      console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
-      decision = parse(await ask("  your ruling > "));
+    const holdRuling = (decision: Decision | null) => {
+      if (!decision) return { refused: "That does not read." };
+      const holding = holdingDataFiles(data.folder);
+      try {
+        const { wrote, ...rest } = writeRuling(item, decision, shownIndex.readingsOf(word), { data: holding.data, today: ctx.today });
+        return { ruling: { decision, wrote, unwritten: holding.lines } satisfies SavedRuling, ...rest };
+      } catch (e) {
+        if (e instanceof SupplementRowError) return { refused: e.message };
+        throw e;
+      }
+    };
+    let held = holdRuling(parse(await ask("  your ruling > ")));
+    while ("refused" in held) {
+      console.error(`  ${held.refused} Nothing was written. Type one of the commands above, then Enter.`);
+      held = holdRuling(parse(await ask("  your ruling > ")));
     }
     // Written now; the rebuild and the Seed Word test run at the end of the sitting.
-    const holding = holdingDataFiles(data.folder);
-    const { wrote, changedReadings, notRemade } = writeRuling(item, decision, shownIndex.readingsOf(word), { data: holding.data, today: ctx.today });
-    const ruling: SavedRuling = { decision, wrote, unwritten: holding.lines };
+    const { ruling, changedReadings, notRemade } = held;
+    const { wrote } = ruling;
     rulings.push(ruling);
     ctx.save();
     writeSaved(ruling, ctx);

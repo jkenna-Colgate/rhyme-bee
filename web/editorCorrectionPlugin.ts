@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { localCalendarDate, type Schedule } from "../src/schedule.ts";
+import { SupplementRowError } from "../src/supplement.ts";
 import type { EvidenceContext } from "../src/supplementEvidence.ts";
 import { pinnedEvidenceContext, type AgentAuthor } from "../scripts/editorAdd.ts";
 import { applyCorrection, proposeCorrection } from "../scripts/editorCorrection.ts";
@@ -83,6 +84,7 @@ export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
       );
       sendJson(res, 200, result);
     } catch (error) {
+      if (error instanceof SupplementRowError) return sendJson(res, 400, { error: `Nothing was written. ${error.message}` });
       // A rebuild that merely failed comes back on `rebuilt` instead, beside the
       // written reading, so the editor does not approve the same correction twice.
       relayCause(res, "Could not approve that correction", error);

@@ -479,6 +479,21 @@ describe("the ruling list of a Batch that stops and is resumed", () => {
     expect(on.asked).toEqual(whole.asked);
   });
 
+  it("asks again when a ruling would write a reading the supplement refuses, and writes none of it", async () => {
+    const on = newMachine();
+    const typed = ["c L EY0 T", "k 1 L AH0 T", "l"];
+    const session = on.session();
+    const before = on.contents();
+    const settled = await settleRulingList([hunted("late")], {
+      index: on.index(), extract: new Map(), today: DATE, data: on.data, save: session.run.save, rulings: [],
+      rebuild: () => ({ ok: true }), loadIndex: on.index, ask: async () => typed.shift()!,
+    });
+    expect(outcome(settled)).toEqual([{ decision: { kind: "leave" }, wrote: null }]);
+    expect(typed).toEqual([]);
+    expect(on.contents()).toEqual(before);
+    expect(vi.mocked(console.error).mock.calls.map(([line]) => String(line)).filter((line) => line.includes("no stressed vowel"))).toHaveLength(2);
+  });
+
   it("needs no terminal once every word is ruled on", async () => {
     const on = newMachine();
     const end = await settleToEnd(on.session());

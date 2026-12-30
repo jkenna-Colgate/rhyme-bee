@@ -9,7 +9,7 @@
  */
 
 import { applyNormalisation, NORMALISATION_NAMES } from "./normalise.ts";
-import { isPhoneme, rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
+import { isPhoneme, isStressed, rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 import { schwaTwinOf } from "./schwaTwins.ts";
 
 // ---- the rhyme prompt -------------------------------------------------------
@@ -274,7 +274,8 @@ export function readingsReachKey(readings: readonly Pronunciation[], key: RhymeK
  */
 export function readingReachesKey(reading: string | null, key: RhymeKey): boolean {
   const phonemes = phonemesOf(reading);
-  if (!phonemes) return false;
+  // With no stress of its own it is no reading the supplement takes, though stress promotion can give it a key.
+  if (!phonemes?.some(isStressed)) return false;
   const pronunciations = new Map([["", [phonemes]]]);
   applyNormalisation({ pronunciations });
   return readingsReachKey(pronunciations.get("")!, key);

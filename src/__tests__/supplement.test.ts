@@ -98,6 +98,20 @@ describe("the supplement file", () => {
     expect(parseSupplement(serialiseSupplementRow(row))).toEqual([row]);
   });
 
+  it("reads a word stressed on a secondary beat alone", () => {
+    expect(supplementReadings("airburst,EH0 R B ER2 S T,2026-11-01,maintainer,\n").get("airburst")).toHaveLength(1);
+  });
+
+  it.each<[string, Partial<SupplementRow>]>([
+    ["word", { word: "thirty-one" }],
+    ["reading", { readings: [["TH", "ER0", "D", "IY0"]] }],
+    ["phoneme", { readings: [["TH", "ER1", "D", "IY"]] }],
+    ["row with no reading", { readings: [] }],
+    ["date", { date: "2026-02-30" }],
+  ])("writes no row whose %s it would refuse to read", (_, change) => {
+    expect(() => serialiseSupplementRow({ ...thirty, ...change })).toThrow("Supplement row");
+  });
+
   it("keeps a note typed over two lines on one", () => {
     expect(parseSupplement(serialiseSupplementRow({ ...thirty, note: "one\ntwo" }))[0]!.note).toBe("one two");
   });
@@ -113,6 +127,11 @@ describe("the supplement file", () => {
     ["a vowel with no stress", "effaced,IH0 F EY1 S AH T,2026-11-04,maintainer,", "AH"],
     ["a consonant with a stress", "absume,AH0 B0 S UW1 M,2026-11-04,maintainer,", "B0"],
     ["two phonemes run together", "kumkum,KAH0 M K UW1 M,2026-11-04,maintainer,", "KAH0"],
+    ["a word that is not letters alone", "ice-cream,AY1 S K R IY1 M,2026-11-04,maintainer,", "ice-cream"],
+    ["two words", "ice cream,AY1 S K R IY1 M,2026-11-04,maintainer,", "ice cream"],
+    ["no stressed vowel", "module,M AA0 JH UW0 L,2026-11-04,maintainer,", "M AA0 JH UW0 L"],
+    ["one of its readings unstressed", "them,DH EH1 M | DH AH0 M,2026-11-04,maintainer,", "DH AH0 M"],
+    ["a day no calendar has", "thirty,TH ER1 D IY0,2026-02-30,maintainer,", "2026-02-30"],
   ])("refuses the whole file for a row with %s", (_fault, line, named) => {
     expect(() => parseSupplement(`${line}\n`)).toThrow(named);
   });

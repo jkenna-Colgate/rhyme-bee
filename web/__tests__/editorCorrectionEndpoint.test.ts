@@ -203,6 +203,17 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     expect(supplement()).toBe("# a committed supplement\n");
   });
 
+  it("refuses an approval whose reading has no stressed vowel, saying so", async () => {
+    const answered = await call(
+      endpoint(),
+      post({ word: "cat", rhymeKey: "EY T", phonemes: ["K", "EY0", "T"], mode: "replace" }),
+    );
+
+    expect(answered.status).toBe(400);
+    expect(JSON.parse(answered.body).error).toContain("no stressed vowel");
+    expect(supplement()).toBe("# a committed supplement\n");
+  });
+
   it("refuses an approval that names no mode, rather than choosing one", async () => {
     const answered = await call(
       endpoint(),

@@ -3,8 +3,8 @@
  * wrong, what approving it writes, and what the editor reads first. The wire
  * shapes live here because the browser cannot import the script that builds
  * them. Proposing writes nothing (ADR-0017), so the approval names the reading
- * it approves rather than a token for one held on a server. A join writes the
- * old and new readings as alternate entries, which `parseCmudict` already merges.
+ * it approves rather than a token for one held on a server. Replace or join, it
+ * writes one row, which holds every reading the word has from then on.
  * Never make the supplement append by default: a wrong appended reading goes on
  * making words rhyme, silently.
  */

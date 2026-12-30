@@ -172,6 +172,11 @@ describe("the reading check", () => {
     expect(readingReachesKey("AH B S UW1 M", "UW M")).toBe(false);
   });
 
+  it("fails a reading with no stressed vowel, though Normalisation makes one from it that reaches the key", () => {
+    expect(readingReachesKey("M AA1 JH UW0 L", "UW L")).toBe(true);
+    expect(readingReachesKey("M AA0 JH UW0 L", "UW L")).toBe(false);
+  });
+
   it("fails a reading with a stray symbol rather than throw", () => {
     expect(readingReachesKey("G R EY1 T S.", "EY T S")).toBe(false);
   });

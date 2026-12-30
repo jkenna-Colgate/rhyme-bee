@@ -6,8 +6,9 @@
  */
 
 import { normaliseWord } from "./cmudict.ts";
-import { isPhoneme, type Pronunciation } from "./phonology.ts";
+import { isPhoneme, isStressed, type Pronunciation } from "./phonology.ts";
 import { csvField, splitCsvRow } from "./pipeline.ts";
+import { isCalendarDate } from "./schedule.ts";
 
 /** Who ruled on a row's readings: the maintainer, or the Judge with nobody reviewing it (ADR-0011). */
 export const SUPPLEMENT_WRITERS = ["maintainer", "judge"] as const;
@@ -28,12 +29,17 @@ export const SUPPLEMENT_HEADER = "word,readings,date,by,note";
 
 const COLUMNS = SUPPLEMENT_HEADER.split(",").length;
 const READING_SEPARATOR = "|";
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const WORD = /^[a-z]+$/;
 
-/** One newline-terminated line. The note is flattened, because the file is read a line at a time. */
+/** A row the file does not take. Read, it stops the build; asked for, it is not written. */
+export class SupplementRowError extends Error {}
+
+/** One newline-terminated line. The note is flattened, because the file is read a line at a time. Throws for a row `parseSupplement` would refuse. */
 export function serialiseSupplementRow({ word, readings, date, by, note }: SupplementRow): string {
   const cell = readings.map((reading) => reading.join(" ")).join(` ${READING_SEPARATOR} `);
-  return `${[word, cell, date, by, note.replace(/\r?\n/g, " ")].map(csvField).join(",")}\n`;
+  const line = [word, cell, date, by, note.replace(/\r?\n/g, " ")].map(csvField).join(",");
+  parseRow(line);
+  return `${line}\n`;
 }
 
 /**
@@ -52,21 +58,24 @@ export function parseSupplement(text: string): SupplementRow[] {
 
 function parseRow(line: string): SupplementRow {
   const refuse = (why: string): never => {
-    throw new Error(`Supplement row "${line}": ${why}`);
+    throw new SupplementRowError(`Supplement row "${line}": ${why}`);
   };
   const fields = splitCsvRow(line);
   if (fields.length !== COLUMNS) refuse(`expected ${COLUMNS} columns (${SUPPLEMENT_HEADER}), found ${fields.length}.`);
-  const [word, cell, date, by, note] = fields.map((field) => field.trim()) as [string, string, string, string, string];
+  const [surface, cell, date, by, note] = fields.map((field) => field.trim()) as [string, string, string, string, string];
 
-  if (word === "") refuse("it names no word.");
+  const word = normaliseWord(surface);
+  if (!WORD.test(word)) refuse(`"${surface}" is not a word, in letters alone.`);
   const readings = cell.split(READING_SEPARATOR).map((reading) => reading.trim().split(/\s+/));
   for (const phoneme of readings.flat()) {
     if (!isPhoneme(phoneme)) refuse(`a reading holds "${phoneme}", which is not an ARPAbet phoneme.`);
   }
-  if (!DATE.test(date)) refuse(`"${date}" is not a date, YYYY-MM-DD.`);
+  const unstressed = readings.find((reading) => !reading.some(isStressed));
+  if (unstressed) refuse(`the reading "${unstressed.join(" ")}" has no stressed vowel, so it has no Rhyme Key.`);
+  if (!isCalendarDate(date)) refuse(`"${date}" is not a calendar date, YYYY-MM-DD.`);
   if (!isWriter(by)) return refuse(`"${by}" is not a writer. Expected one of ${SUPPLEMENT_WRITERS.join(", ")}.`);
 
-  return { word: normaliseWord(word), readings, date, by, note };
+  return { word, readings, date, by, note };
 }
 
 function isWriter(value: string): value is SupplementWriter {

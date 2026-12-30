@@ -202,7 +202,7 @@ function Landed({ result }: { result: CorrectionWriteResult }) {
       <p>
         Wrote {result.written.length === 1 ? "one reading" : `${result.written.length} readings`} to{" "}
         <code>data/supplement.csv</code>
-        {result.mode === "join" ? ", as alternates the parser merges into one set" : ""}:{" "}
+        {result.mode === "join" ? ", as alternates in the word's one row" : ""}:{" "}
         {result.written.map((phonemes) => (
           <code key={phonemes.join(" ")}>{phonemes.join(" ")}</code>
         ))}
