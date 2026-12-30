@@ -11,7 +11,7 @@ import { rankSeedWords } from "./curation.ts";
 import type { RhymeKey } from "./phonology.ts";
 import { matchingPronunciation, type RhymeIndex } from "./rhymeIndex.ts";
 import type { ScheduleDay } from "./schedule.ts";
-import { schwaTwinOf } from "./schwaTwins.ts";
+import { keysCountingAs } from "./schwaTwins.ts";
 
 /** The words one other reading rhymes with that the pinned reading does not. */
 export interface StrayRhymes {
@@ -51,8 +51,7 @@ function strayRhymes(index: RhymeIndex, word: string, rhymeKey: RhymeKey): Stray
   for (const other of index.rhymeKeysOf(word)) {
     // A Schwa Twin of a key already asked holds the same family, and saying
     // so twice would read as two readings where the player hears one.
-    const twin = schwaTwinOf(other);
-    if (asked.has(other) || (twin !== null && asked.has(twin))) continue;
+    if (keysCountingAs(other).some((key) => asked.has(key))) continue;
     asked.add(other);
     const words = index
       .familyOf(other)

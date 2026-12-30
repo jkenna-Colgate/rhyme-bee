@@ -18,11 +18,13 @@ import {
   bareSound,
   isStressed,
   isVowel,
+  isVowelSound,
   lastStressedIndex,
   rhymeKeyOf,
   stressOf,
   withSound,
   withStress,
+  type Phoneme,
   type Pronunciation,
 } from "./phonology.ts";
 
@@ -73,10 +75,8 @@ function mergeCotCaught(reading: Pronunciation): Pronunciation {
   );
 }
 
-// `schwaTwins.ts` restates these five; a limit changed here must change there.
-
 /** The schwa, and the sonorants that can carry a syllable without one. */
-const SCHWA = "AH";
+export const SCHWA = "AH";
 const SYLLABIFIABLE_SONORANTS = new Set(["L", "N", "M"]);
 
 /** After a vowel, the one sonorant that absorbs the schwa. */
@@ -89,24 +89,39 @@ const UNABSORBING_VOWELS = new Set(["IY", "ER", "EY"]);
 const LIQUIDS = new Set(["L", "R"]);
 
 /**
- * Rule 2: the syllabic consonant. A reading ending in an unstressed schwa before
- * `L`, `N` or `M` gains a reading without the schwa: `gruel` is `G R UW1 AH0 L`
- * and `G R UW1 L`, the same word at two speech rates.
+ * True if nobody hears a schwa said after `before` and ahead of a word-final
+ * `sonorant`. Sounds may carry their stress digit or not. The limits were
+ * measured (ADR-0010, appendix):
  *
- * It appends, so the reading the data asserts stays first: the rule can only
- * turn a rejection into an acceptance, and a Seed Word is still respelled as the
- * data reads it. Its limits were measured (ADR-0010, appendix):
- *
- *   - Only `AH0`. A full vowel is not reducible (`crayon` is not `crane`), and
- *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
- *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
- *     reach (`chocolate`'s schwa sits mid-word).
  *   - After a vowel, only `L` absorbs the schwa (`cruel`, `towel`); a nasal keeps
  *     it (`ruin` must not rhyme with `moon`). Nor after `IY`, `ER` or `EY`, which
  *     hold their own syllable (`museum` must not rhyme with `dream`).
  *   - Never after a liquid (`forum` must not join `storm`).
  *
  * The `ER` and `EY` limit and the liquid limit stand provisional (ADR-0018).
+ */
+export function schwaDropsBetween(before: Phoneme, sonorant: Phoneme): boolean {
+  if (!SYLLABIFIABLE_SONORANTS.has(sonorant)) return false;
+  const sound = bareSound(before);
+  if (isVowelSound(sound)) return sonorant === VOWEL_ABSORBING_SONORANT && !UNABSORBING_VOWELS.has(sound);
+  return !LIQUIDS.has(sound);
+}
+
+/**
+ * Rule 2: the syllabic consonant. A reading ending in an unstressed schwa before
+ * `L`, `N` or `M` gains a reading without the schwa: `gruel` is `G R UW1 AH0 L`
+ * and `G R UW1 L`, the same word at two speech rates.
+ *
+ * It appends, so the reading the data asserts stays first: the rule can only
+ * turn a rejection into an acceptance, and a Seed Word is still respelled as the
+ * data reads it. `schwaDropsBetween` holds the limits on the sounds around the
+ * schwa; these two are the reading's own (ADR-0010, appendix):
+ *
+ *   - Only `AH0`. A full vowel is not reducible (`crayon` is not `crane`), and
+ *     `ER0` is already syllabic (`modern` must not become `M AA1 D N`).
+ *   - Only at the end of the reading, which keeps the `-ate` guardrails out of
+ *     reach (`chocolate`'s schwa sits mid-word).
+ *
  * `UW2` still absorbs, so `spiritual` and its like stay off `cool` only because
  * the supplement writes their "oo" unstressed.
  */
@@ -116,19 +131,10 @@ const syllabicConsonant: NormalisationRule = {
 };
 
 function syllabicVariantsOf(reading: Pronunciation): Pronunciation[] {
-  const sonorant = reading.at(-1);
-  const schwa = reading.at(-2);
-  if (sonorant === undefined || schwa === undefined) return [];
-  if (!SYLLABIFIABLE_SONORANTS.has(sonorant)) return [];
+  const [before, schwa, sonorant] = reading.slice(-3);
+  if (before === undefined || schwa === undefined || sonorant === undefined) return [];
   if (bareSound(schwa) !== SCHWA || stressOf(schwa) !== 0) return [];
-
-  const preceding = reading.at(-3);
-  if (preceding !== undefined) {
-    if (isVowel(preceding)) {
-      if (sonorant !== VOWEL_ABSORBING_SONORANT) return [];
-      if (UNABSORBING_VOWELS.has(bareSound(preceding))) return [];
-    } else if (LIQUIDS.has(bareSound(preceding))) return [];
-  }
+  if (!schwaDropsBetween(before, sonorant)) return [];
 
   const variant = [...reading.slice(0, -2), sonorant];
   return rhymeKeyOf(variant) === null ? [] : [variant];

@@ -15,7 +15,7 @@
 import { reachesKeyOnlyByAppended, type MarkedReading } from "./appendedReadings.ts";
 import { readingsReachKey, type RhymeRuling, type WordhoodRuling } from "./judge.ts";
 import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
-import { schwaTwinOf } from "./schwaTwins.ts";
+import { keysCountingAs } from "./schwaTwins.ts";
 import type { Decision } from "./rulingList.ts";
 
 // ---- the hunt ------------------------------------------------------------------
@@ -42,8 +42,7 @@ export interface AnswerFacts {
 
 /** The scored Answers of one Seed Word the hunt puts to the Judge, in alphabetical order. */
 export function huntAnswers(answers: readonly string[], seedKey: RhymeKey, facts: AnswerFacts): HuntedAnswer[] {
-  const twin = schwaTwinOf(seedKey);
-  const seedKeys = twin === null ? [seedKey] : [seedKey, twin];
+  const seedKeys = keysCountingAs(seedKey);
   const out: HuntedAnswer[] = [];
   for (const word of [...new Set(answers)].sort()) {
     const readings = facts.wiktionaryReadings(word);

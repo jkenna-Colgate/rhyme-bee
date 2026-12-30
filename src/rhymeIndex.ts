@@ -27,7 +27,7 @@ import {
 import { Derivation, IndexDataSource } from "./derivation.ts";
 import { knownStem } from "./lemmatise.ts";
 import { respell } from "./respelling.ts";
-import { schwaTwinOf } from "./schwaTwins.ts";
+import { keysCountingAs } from "./schwaTwins.ts";
 import { tierFor, type Tier, type Verdict } from "./verdict.ts";
 import { isWeakRhyme } from "./weakRhyme.ts";
 
@@ -67,10 +67,7 @@ export interface FamilyMember {
 export interface RhymeFamily {
   rhymeKey: RhymeKey;
   members: FamilyMember[];
-  /**
-   * The Schwa Twin keys folded into this one (`schwaTwins.ts`). `members` already
-   * holds theirs; this says which keys merged.
-   */
+  /** The Schwa Twin that counts as this key, if any (`schwaTwins.ts`). `members` already holds its words. */
   mergedKeys: RhymeKey[];
 }
 
@@ -191,59 +188,13 @@ export function isGeneratedVariantOf(candidate: Pronunciation, earlier: Pronunci
 }
 
 /**
- * Fold every Schwa Twin pair in a family map into one entry under the schwa-ful
- * key, with both keys' members. `families()` files a word under its own readings'
- * keys, so without this it would disagree with `#matchingPronunciation`'s twin
- * fallback. The schwa-ful key survives, and curation picks Seed Words from it,
- * because it is the one the data transcribes; it is longer by one `AH`.
- */
-function mergeSchwaTwins(raw: Map<RhymeKey, RhymeFamily>): Map<RhymeKey, RhymeFamily> {
-  const schwalessOf = new Map<RhymeKey, RhymeKey>(); // schwa-ful key -> schwa-less key
-  const absorbed = new Set<RhymeKey>(); // every schwa-less key folded elsewhere
-  for (const key of raw.keys()) {
-    const twin = schwaTwinOf(key);
-    if (twin === null || !raw.has(twin)) continue;
-    if (key.split(" ").length > twin.split(" ").length) {
-      schwalessOf.set(key, twin);
-      absorbed.add(twin);
-    }
-  }
-
-  const merged = new Map<RhymeKey, RhymeFamily>();
-  for (const [key, family] of raw) {
-    if (absorbed.has(key)) continue; // folded into its schwa-ful sibling below
-    const schwaless = schwalessOf.get(key);
-    if (schwaless === undefined) {
-      merged.set(key, family);
-      continue;
-    }
-    const twinFamily = raw.get(schwaless)!;
-    const byWord = new Map(family.members.map((m) => [m.word, m]));
-    for (const member of twinFamily.members) {
-      if (!byWord.has(member.word)) byWord.set(member.word, member);
-    }
-    merged.set(key, {
-      rhymeKey: key,
-      members: [...byWord.values()].sort(byMemberWord),
-      mergedKeys: [schwaless],
-    });
-  }
-  return merged;
-}
-
-/**
- * The reading of `prons` that rhymes on `seedKey`, or null. Exported so the build
- * asks whether an Unconfirmed Rhyme now rhymes by itself on the very rule
- * adjudication applies.
+ * The reading of `prons` that rhymes on `seedKey`, or null: one on the key itself
+ * before one on its Schwa Twin. This is the Rhyme test, for every caller.
  */
 export function matchingPronunciation(seedKey: RhymeKey, prons: Pronunciation[]): Pronunciation | null {
-  for (const pron of prons) {
-    if (rhymeKeyOf(pron) === seedKey) return pron;
-  }
-  const twin = schwaTwinOf(seedKey);
-  if (twin !== null) {
+  for (const key of keysCountingAs(seedKey)) {
     for (const pron of prons) {
-      if (rhymeKeyOf(pron) === twin) return pron;
+      if (rhymeKeyOf(pron) === key) return pron;
     }
   }
   return null;
@@ -445,7 +396,7 @@ export class RhymeIndex {
     if (prons.length === 0) {
       return { outcome: "rejected", reason: "not-a-known-word" };
     }
-    const match = this.#matchingPronunciation(seed.rhymeKey, prons);
+    const match = matchingPronunciation(seed.rhymeKey, prons);
     if (!match) {
       const used = prons[0];
       return {
@@ -469,9 +420,8 @@ export class RhymeIndex {
    * The family of one Rhyme Key, in one scan of the word list. A caller wanting
    * every key should ask `families()`, not loop over this.
    *
-   * Membership includes the Schwa Twin's members through `#matchingPronunciation`
-   * (`subsection` arrives through `EH K SH N`), so `mergedKeys` names the twin
-   * whenever one exists, not only when a member needed it.
+   * `mergedKeys` names the Schwa Twin whenever the key has one, whether or not a
+   * word uses it.
    */
   familyOf(rhymeKey: RhymeKey): RhymeFamily {
     const members: FamilyMember[] = [];
@@ -480,34 +430,34 @@ export class RhymeIndex {
       if (member) members.push(member);
     }
     members.sort(byMemberWord);
-    const twin = schwaTwinOf(rhymeKey);
-    return { rhymeKey, members, mergedKeys: twin === null ? [] : [twin] };
+    return { rhymeKey, members, mergedKeys: keysCountingAs(rhymeKey).filter((key) => key !== rhymeKey) };
   }
 
   /**
-   * A family per Rhyme Key, in a single pass over the word list. Each word is
-   * filed under its own readings' keys, so a Schwa Twin pair comes out as two
-   * entries until `mergeSchwaTwins` folds them. That merge and the twin fallback in
-   * `#matchingPronunciation` state one equivalence from two sides: change one
-   * without the other and curation and adjudication disagree on the same Seed Word.
+   * Every family, in one scan of the word list, each holding what `familyOf` gives
+   * for its key. Schwa Twins that words use both of make one family, under the key
+   * with the schwa: the data mostly transcribes that one, so a Seed Word can be pinned to it.
    */
   families(): Map<RhymeKey, RhymeFamily> {
-    const families = new Map<RhymeKey, RhymeFamily>();
-    for (const [word, prons] of this.wordhoodEntries()) {
-      const seen = new Set<RhymeKey>();
-      for (const pron of prons) {
-        const key = rhymeKeyOf(pron);
-        if (key === null || seen.has(key)) continue;
-        seen.add(key);
-        const member = this.#memberOf(word, prons, key);
-        if (member === null) continue;
-        const family = families.get(key);
-        if (family) family.members.push(member);
-        else families.set(key, { rhymeKey: key, members: [member], mergedKeys: [] });
+    const entriesOn = new Map<RhymeKey, (readonly [string, Pronunciation[]])[]>();
+    for (const entry of this.wordhoodEntries()) {
+      for (const key of this.rhymeKeysOf(entry[0])) {
+        const entries = entriesOn.get(key);
+        if (entries) entries.push(entry);
+        else entriesOn.set(key, [entry]);
       }
     }
-    for (const family of families.values()) family.members.sort(byMemberWord);
-    return mergeSchwaTwins(families);
+
+    const families = new Map<RhymeKey, RhymeFamily>();
+    for (const key of entriesOn.keys()) {
+      const keys = keysCountingAs(key).filter((k) => entriesOn.has(k));
+      const [rhymeKey, ...mergedKeys] = keys.sort((a, b) => b.length - a.length);
+      if (key !== rhymeKey) continue;
+      const entries = new Map(keys.flatMap((k) => entriesOn.get(k)!));
+      const members = [...entries].map(([word, prons]) => this.#memberOf(word, prons, key)!);
+      families.set(key, { rhymeKey, members: members.sort(byMemberWord), mergedKeys });
+    }
+    return families;
   }
 
   /**
@@ -528,7 +478,7 @@ export class RhymeIndex {
     // Respell the Seed Word in its pinned reading, so a homograph like `bass` is
     // shown in the one reading its Rhyme Key fixes.
     const seedProns = this.#data.pronunciations.get(normaliseWord(seed.word)) ?? [];
-    const seedMatch = this.#matchingPronunciation(seed.rhymeKey, seedProns);
+    const seedMatch = matchingPronunciation(seed.rhymeKey, seedProns);
     const seedRespelling = seedMatch ? respell(seedMatch) : "";
 
     return {
@@ -567,22 +517,10 @@ export class RhymeIndex {
     prons: Pronunciation[],
     rhymeKey: RhymeKey,
   ): FamilyMember | null {
-    const match = this.#matchingPronunciation(rhymeKey, prons);
+    const match = matchingPronunciation(rhymeKey, prons);
     if (!match) return null;
     const { tier, knownness } = this.#tier(word);
     return { word, length: word.length, knownness, pronunciation: match, tier };
-  }
-
-  /**
-   * A literal match always wins, so a Submission keeps rhyming on the reading it
-   * always matched. Only when none matches is the Seed key's Schwa Twin tried,
-   * which can turn a rejection into an acceptance and never the reverse.
-   */
-  #matchingPronunciation(
-    seedKey: RhymeKey,
-    prons: Pronunciation[],
-  ): Pronunciation | null {
-    return matchingPronunciation(seedKey, prons);
   }
 
   /**

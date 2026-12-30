@@ -35,6 +35,18 @@ describe("a Seed Word is heard one way", () => {
     expect(testSeedWord(twins, "fiction", "IH K SH AH N")).toEqual({ passes: true });
   });
 
+  it("names a stray reading once, though it is on two keys that are Schwa Twins", () => {
+    // `rebel` the noun is on `EH B AH L`, and on `EH B L` by Normalisation.
+    const rebels = makeTestIndex({
+      pronunciations: [
+        ["rebel", [["R", "IH0", "B", "EH1", "L"], ["R", "EH1", "B", "AH0", "L"]]],
+        ["pebble", [["P", "EH1", "B", "AH0", "L"]]],
+      ],
+      words: ["rebel", "pebble"],
+    });
+    expect(testSeedWord(rebels, "rebel", "EH L")).toMatchObject({ strays: [{ rhymeKey: "EH B AH L", words: ["pebble"] }] });
+  });
+
   it("passes a word whose other reading rhymes with nothing the pinned one misses", () => {
     const lone = makeTestIndex({
       pronunciations: [["hat", [["HH", "AE1", "T"], ["HH", "OY1", "ZH"]]]],
