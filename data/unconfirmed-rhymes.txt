@@ -135,7 +135,6 @@ unlicked judge:claude-sonnet-5-5 missing-reading medium IH K T
 reinflict judge:claude-sonnet-5-5 missing-reading medium IH K T
 cinques judge:claude-sonnet-5-5 missing-reading medium IH NG K S
 trog judge:claude-sonnet-5-5 missing-reading medium AA G
-wog judge:claude-sonnet-5-5 missing-reading medium AA G
 unlight judge:claude-sonnet-5-5 missing-reading medium AY T
 superalloy judge:claude-sonnet-5-5 missing-reading medium OY
 poi judge:claude-sonnet-5-5 missing-reading medium OY
