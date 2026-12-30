@@ -59,9 +59,12 @@ it.each([
   expect(document.querySelector(".feedback")!.textContent).toContain("thanks, sent");
 });
 
-it("offers no button on an Answer", () => {
-  submitWord("late");
+it.each([
+  ["an Answer", "late", "late, 4 points"],
+  ["a malformed Submission", "air burst", "letters only, please"],
+])("offers no button on %s", (_, word, message) => {
+  submitWord(word);
 
-  expect(document.querySelector(".feedback")!.textContent).toContain("late, 4 points");
+  expect(document.querySelector(".feedback")!.textContent).toContain(message);
   expect(appealButton()).toBeNull();
 });

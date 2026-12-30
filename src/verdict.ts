@@ -99,16 +99,20 @@ export type UnscoredOutcome = Exclude<AcceptedVerdict["outcome"], "answer">;
 const UNSCORED_OUTCOMES: Record<UnscoredOutcome, true> = { bonus: true, unconfirmed: true, weak: true };
 
 /** The rejection reason or unscored outcome an Appeal says the engine gave (ADR-0020). */
-export type AppealedVerdict = RejectionReason | UnscoredOutcome;
+export type AppealedVerdict = Exclude<RejectionReason, "malformed"> | UnscoredOutcome;
 
-/** Null for an Answer, which nobody Appeals; a client offers the Appeal control exactly when this is not null. */
+/**
+ * Null for an Answer, which nobody Appeals, and for a malformed Submission, since
+ * a report's word is letters only; a client offers the Appeal control exactly when this is not null.
+ */
 export function appealedVerdict(verdict: Verdict): AppealedVerdict | null {
-  if (verdict.outcome === "rejected") return verdict.reason;
+  if (verdict.outcome === "rejected") return verdict.reason === "malformed" ? null : verdict.reason;
   if (verdict.outcome === "answer") return null;
   return verdict.outcome;
 }
 
 /** True for a string an Appeal may carry as its verdict. */
 export function isAppealedVerdict(value: string): value is AppealedVerdict {
+  if (value === "malformed") return false;
   return Object.hasOwn(REJECTION_MESSAGE, value) || Object.hasOwn(UNSCORED_OUTCOMES, value);
 }

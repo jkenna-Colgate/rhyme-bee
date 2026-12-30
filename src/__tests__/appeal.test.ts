@@ -29,7 +29,7 @@ function reportOn(seedWord: string, word: string, alreadySubmitted: string[] = [
 
 /** What the player typed, and the report as it is sent. Exhaustive by type, so a new verdict needs a case here. */
 const APPEALS: Record<
-  Exclude<AppealedVerdict, "malformed">,
+  AppealedVerdict,
   { seed: string; word: string; alreadySubmitted?: string[]; sent: string }
 > = {
   "does-not-rhyme": {
@@ -86,14 +86,11 @@ describe("the report an Appeal sends", () => {
     });
   });
 
-  it("is built for a malformed Submission, and the validator refuses it for its word alone", () => {
-    const report = reportOn("ate", "air burst");
+  it("is not built for a malformed Submission, and the validator refuses one", () => {
+    expect(reportOn("ate", "air burst")).toBeNull();
 
-    expect(JSON.stringify(report)).toBe(
-      '{"word":"air burst","seedWord":"ate","seedRhymeKey":"EY T","reason":"malformed","engineRespelling":null}',
-    );
-    expect(candidateFromReport(report, TIMESTAMP)).toEqual({ ok: false, error: "A word is letters only." });
-    expect(candidateFromReport({ ...report, word: "airburst" }, TIMESTAMP).ok).toBe(true);
+    const report = { word: "airburst", seedWord: "ate", seedRhymeKey: "EY T", reason: "malformed" };
+    expect(candidateFromReport(report, TIMESTAMP).ok).toBe(false);
   });
 
   it("is not built for an Answer, and the validator refuses one", () => {
