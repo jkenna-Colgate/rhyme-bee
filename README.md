@@ -33,7 +33,7 @@ the ones that shipped and were later reversed.
 
 A word's Rhyme Key is its sounds from the **last stressed vowel** onward. The
 stress may be primary or secondary. Two words rhyme when they share a Rhyme Key.
-So `impregnate` rhymes with `ate` on its secondary stress. `chocolate` does not,
+So `celebrate` rhymes with `ate` on its secondary stress. `chocolate` does not,
 because its final vowel is an unstressed schwa and the vowel of `ate` is /eɪ/.
 Spelling is irrelevant, so `eight` counts.
 
