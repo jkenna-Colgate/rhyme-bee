@@ -1,37 +1,19 @@
 /**
- * A miniature Rhyme Index for the three-letter `-s` question (issue #97): does a
- * short plural reach its lemma, and only when the *sound* agrees?
- *
- * Hand-built rather than drawn from the pinned data files, so the assertions
- * stay put when upstream is repinned. Six pairs carry the whole rule:
- *
- *   - `up`/`ups`, `in`/`ins`, `el`/`els`: the reading agrees (base + `S`/`Z`),
- *     so the plural is derived. Each sits in a family of nothing but derived
- *     forms, which makes its key a Shadow Key with no Seed to offer.
- *   - `ha`/`has` and `ga`/`gas`: the vowel disagrees (`HH AE1 Z` against
- *     `HH AA1`), so the plural is native and its key keeps its content.
- *   - `wa`/`was` and `ye`/`yes`: the reading agrees, in the dictionary's own
- *     transcription, so both are derived. They are the rule's known misses:
- *     their families keep native members, and both words keep their own
- *     knownness because they appear in the prevalence norms.
- *
- * Every base carries a reading of its own, because the rule is a comparison of
- * two readings and a base with none could never license anything. That puts each
- * base in its own family (`up` in `AH P`, never in `AH P S`), which is exactly
- * where the real index puts it.
+ * Short plurals (`ups`), and words that only look like them (`has`): does a
+ * three-letter `-s` form reach its base, and only when the sound agrees?
+ * Hand-built, so the assertions stay put when the pinned sources change.
  */
 
 import type { Pronunciation } from "../phonology.ts";
 import type { RhymeIndex } from "../rhymeIndex.ts";
 import { buildSlice } from "./build.ts";
 
-/** The committed threshold, so `el` (below zero) tiers as the data says. */
 const KNOWNNESS_THRESHOLD = 0.0;
 
 const p = (...phonemes: string[]): Pronunciation[] => [phonemes];
 
 const pronunciations = new Map<string, Pronunciation[]>([
-  // AH P S: every member is a plural of a word in the `up` family.
+  // AH P S, a Shadow Key: every member is a plural of a word in the `up` family.
   ["ups", p("AH1", "P", "S")],
   ["cups", p("K", "AH1", "P", "S")],
   ["pups", p("P", "AH1", "P", "S")],
@@ -68,7 +50,7 @@ const pronunciations = new Map<string, Pronunciation[]>([
   ["thus", p("DH", "AH1", "S")],
 ]);
 
-/** Bases, present as words and as readings the phonological test can consult. */
+/** Every base needs a reading of its own, because the rule compares two readings. */
 const baseReadings = new Map<string, Pronunciation[]>([
   ["up", p("AH1", "P")],
   ["in", [["IH0", "N"], ["IH1", "N"]]],
@@ -86,19 +68,16 @@ const baseReadings = new Map<string, Pronunciation[]>([
 ]);
 
 /**
- * Knownness, on the same z-scale as the real norms. Every base is scored
- * differently from its plural, so a form that wrongly inherited its base's
- * knownness would show it. `ups`, `ins` and `els` are absent on purpose: their
- * lemma carries the score, which is the whole point of the lookup. `el` sits
- * below the threshold and `ha` well above it, the pair that rules out every
- * knownness-threshold version of this rule.
+ * Every base is scored differently from its plural, so a form that wrongly took its
+ * base's knownness would show it. `ups`, `ins` and `els` are absent on purpose:
+ * their base carries the score. `el` scores low and is a base, `ha` scores high and
+ * is not, so no knownness floor could stand in for the sound test.
  */
 const prevalence = new Map<string, number>([
   ["up", 2.0], ["in", 2.5], ["el", -0.324],
   ["ha", 1.28], ["ga", 0.5], ["wa", 0.1], ["ye", 0.3],
-  // `has` is absent, as it is from the real norms, so if the rule ever took
-  // `ha` as its base, `has` would jump from Bonus Word to Answer on knownness
-  // that is not its own. That flip is the test.
+  // `has` is absent, as it is from the real norms: if the rule took `ha` as its base, it would turn from
+  // Bonus Word to Answer.
   ["gas", 2.0], ["was", 2.4], ["yes", 2.3], ["bus", 1.9],
   ["cups", 1.7], ["pups", 1.5], ["pins", 1.6], ["wins", 1.8],
   ["bells", 1.4], ["cells", 1.6],
@@ -109,7 +88,6 @@ const prevalence = new Map<string, number>([
   ["bell", 1.9], ["cell", 2.0],
 ]);
 
-/** Built by the same call the real build makes, all four stages (#106). */
 export function makeShortPluralIndex(): RhymeIndex {
   const readings = new Map([...pronunciations, ...baseReadings]);
   return buildSlice(

@@ -518,7 +518,6 @@ describe("the stray final stress of #284", () => {
   it.each([
     ["thirty", "tree"],
     ["apology", "tree"],
-    // Ruled twice on 2026-11-04, for its t (#299) and then for its last vowel.
     ["pointedly", "tree"],
     ["companies", "trees"],
   ])("stops %s scoring for %s", (word, seed) => {

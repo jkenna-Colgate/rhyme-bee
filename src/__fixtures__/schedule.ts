@@ -16,8 +16,8 @@ export function scheduleDay(date: string, seed: string): ScheduleDay {
 }
 
 /**
- * A spare on Monday 2026-08-03, then a lap of three weeks from Tuesday 2026-08-04, so the last listed day is
- * the Monday of the week the next lap opens. The lap's Seed Words are `prefix` and a number from 0.
+ * A spare on Monday 2026-08-03, then a lap of three weeks from Tuesday 2026-08-04,
+ * so the last listed day is the Monday of the week the next lap opens.
  */
 export function threeWeekLap(prefix: string): Schedule {
   const days = [scheduleDay(START_DATE, "spare")];
@@ -25,7 +25,6 @@ export function threeWeekLap(prefix: string): Schedule {
   return { startDate: START_DATE, lapStart: "2026-08-04", days };
 }
 
-/** The Seed Words played from one date to another, both included. */
 export function seedsFrom(s: Schedule, from: string, to: string): (string | undefined)[] {
   const seeds: (string | undefined)[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) seeds.push(seedForDate(s, date)?.word);

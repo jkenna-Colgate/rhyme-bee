@@ -1,23 +1,14 @@
-/**
- * Derivation: is a word derived, and what lemmas could it reduce to (ADR-0008)?
- * Both ask wordhood and readings of the same Rhyme Index, so the pair comes as one
- * `Derivation` object and cannot be assembled from two sources.
- */
-
 import { PREFIX_SPELLINGS } from "./affixes.ts";
 import { normaliseWord } from "./cmudict.ts";
 import { lemmaCandidates } from "./lemmatise.ts";
 import type { Pronunciation } from "./phonology.ts";
 
-/** Implemented by the index's adapter and by test doubles, never by two loose functions at a call site. */
+/** Wordhood and readings come from one object, so the two cannot be read from different sources. */
 export interface DerivationSource {
-  /** True if the surface form is in the wordhood word list (names excluded). */
   hasWord(word: string): boolean;
-  /** The readings of a surface form, empty if it has none. */
   readingsOf(word: string): Pronunciation[];
 }
 
-/** Both lookups off one object, for the index and for scripts holding the pinned inputs before an index exists. */
 export class IndexDataSource implements DerivationSource {
   readonly #words: ReadonlySet<string>;
   readonly #pronunciations: ReadonlyMap<string, Pronunciation[]>;
@@ -50,10 +41,9 @@ function shortSFormBase(w: string): string | null {
 }
 
 /**
- * The coverage stage's own prefixes: a prefix that gives a word a reading but that
- * this detector did not know would score the word as native and let a Shadow Key
- * stand as a Seed. The minimum stem length is not shared, since recognising `redo`
- * is safe where inventing a two-letter stem's reading is not.
+ * Shared with coverage derivation (see `PREFIXES`), but not its minimum stem
+ * length: two letters are enough here, so that `redo` is derived from `do`. That
+ * lets in false bases too (see `isDerived`).
  */
 const DERIVATIONAL_PREFIXES = PREFIX_SPELLINGS;
 
@@ -65,26 +55,29 @@ export class Derivation {
   }
 
   /**
-   * `lemmaCandidates`, plus a three-letter `-s` form's base when the sound agrees:
-   * the form's reading must be the base's plus a final S or Z (`ups` is `up` +
-   * `S`; `has` is not `ha` + `Z`). Spelling alone admits junk bases, and no
-   * knownness floor separates `els` from `has`. Known misses, left alone because
-   * no outcome changes: `was` and `yes` read as inflections of `wa` and `ye`.
+   * `lemmaCandidates`, plus a three-letter `-s` form's base when the sound agrees
+   * (`ups` is `up` + `S`; `has` is not `ha` + `Z`). Spelling alone admits junk
+   * bases, and no knownness floor separates `els` from `has`. Known misses, left
+   * alone because no outcome changes: `was` and `yes` read as inflections of `wa`
+   * and `ye`.
    */
   lemmaCandidates(word: string): string[] {
     const w = word.trim().toLowerCase();
     const candidates = lemmaCandidates(w);
     const base = shortSFormBase(w);
     if (base === null || !this.#soundsInflected(w, base)) return candidates;
-    // Last, because the surface form is still consulted first: `was` is in the
-    // prevalence norms and keeps its own knownness, whatever `wa` scores.
+    // Last, because the surface form is still consulted first: `was` is in the prevalence norms and keeps
+    // its own knownness.
     return [...new Set([...candidates, base])];
   }
 
   /**
-   * A regular inflection or a common-prefix form of a dictionary word (ADR-0008);
-   * anything else is native. Both passes are needed, or `unaided` passes as
-   * native. A prefix counts only on a real base, so the `re` in `read` does not.
+   * Derived is a regular inflection or a common-prefix form of a dictionary word;
+   * anything else is native (ADR-0008). Both passes are needed, or `unaided` passes
+   * as native.
+   *
+   * Known fault: a prefix is matched by spelling alone, and the word list holds
+   * `ad`, `al` and `it`, so `read`, `real` and `unit` count as derived.
    */
   isDerived(word: string): boolean {
     const w = word.trim().toLowerCase();
@@ -98,13 +91,11 @@ export class Derivation {
     return false;
   }
 
-  /** An inflection of some other dictionary word; a word that is its own only candidate is not one. */
   #isInflection(word: string): boolean {
     return this.lemmaCandidates(word)
       .some((base) => base !== word && this.#source.hasWord(base));
   }
 
-  /** True if a reading of `form` is exactly a reading of `base` plus S or Z. */
   #soundsInflected(form: string, base: string): boolean {
     const baseReadings = this.#source.readingsOf(base);
     if (baseReadings.length === 0) return false;

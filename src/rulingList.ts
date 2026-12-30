@@ -1,10 +1,3 @@
-/**
- * The Batch's ruling list: every item a Batch puts to the maintainer after its
- * last model call, what is shown for each, and how what they type is read. Each
- * kind of item has its own prompt and parser, and a parser returns only the
- * Decisions its kind can make. Nothing here calls a model or touches a file.
- */
-
 import type { MarkedReading } from "./appendedReadings.ts";
 import type { UndecidedRhyme, UntieredWord, WrittenInAnswer } from "./batch.ts";
 import type { DemotionReason } from "./demotions.ts";
@@ -12,14 +5,11 @@ import { agreementOver, phonemesOf, readingReachesKey, type Agreement, type Tier
 import type { AppendedGroup, ListedAnswer } from "./noFalseAccepts.ts";
 import { isVowelSound, type Pronunciation, type RhymeKey } from "./phonology.ts";
 
-// ---- the maintainer's ruling ---------------------------------------------------
-
 /**
- * A reading shown when ruling on a word: one the game holds, one Normalisation
- * appended, or one only Wiktionary has (ARPABET before Normalisation, which the
- * build applies to whatever is written). An appended reading is never written as
- * a source line, because the build makes it again while the one it was made from is
- * kept; leaving it out of such a keep takes a Normalisation Exception.
+ * A `wiktionary` reading is ARPABET before Normalisation, which the build applies to whatever is
+ * written. An appended (`normalisation`) reading is never written as a source line, because the build
+ * makes it again while the one it was made from is kept; leaving it out of such a keep takes a
+ * Normalisation Exception.
  */
 export interface ShownReading {
   reading: Pronunciation;
@@ -28,7 +18,6 @@ export interface ShownReading {
   madeFrom?: Pronunciation;
 }
 
-/** The game's readings as the index holds them, then each of Wiktionary's the game lacks, once. */
 export function shownReadings(
   game: readonly MarkedReading[],
   wiktionary: readonly Pronunciation[],
@@ -47,10 +36,9 @@ export function shownReadings(
 }
 
 /**
- * What the maintainer decided about an item. A keep's `readings` leave out the
- * appended ones the build makes again, and its `excepted` are those left out that
- * the build would still make, each written as a Normalisation Exception. `leave`
- * writes nothing and keeps the word as it is; `unruled` is an item skipped.
+ * A keep's `readings` leave out the appended ones the build makes again, and its `excepted` are those
+ * left out that the build would still make. `leave` keeps the word as it is; `unruled` is an item
+ * skipped.
  */
 export type Decision =
   | { kind: "correction"; reading: Pronunciation }
@@ -62,12 +50,6 @@ export type Decision =
   | { kind: "tier"; tier: TierAnswer }
   | { kind: "unruled" };
 
-/**
- * One item of the ruling list: a hunted Answer the Judge doubts, a day's group of
- * Answers only Normalisation puts on the key (each ruled as a hunted Answer is), a
- * rhyme the Judge left undecided, or a written-in word to Tier, with no knownness
- * or with one that makes it an Answer.
- */
 export type RulingItem =
   | { kind: "hunted"; listed: ListedAnswer }
   | { kind: "appended-group"; group: AppendedGroup }
@@ -75,18 +57,15 @@ export type RulingItem =
   | { kind: "tier"; untiered: UntieredWord; judge?: TierRuling }
   | { kind: "written-in-answer"; written: WrittenInAnswer };
 
-/** One command a line: what is typed, padded, then its effect. */
 const commandLine = (typed: string, effect: string): string => `  ${typed.padEnd(20)} ${effect}`;
 
 const spelt = (reading: Pronunciation): string => reading.join(" ");
 
-/** What an appended reading's line says after it: which number it was made from, and what leaving it out does. */
 function appendedNote(madeFrom: Pronunciation, shown: readonly ShownReading[]): string {
   const source = shown.findIndex((s) => spelt(s.reading) === spelt(madeFrom)) + 1;
   return `  (appended by Normalisation to ${source}: keep ${source} without it and a Normalisation Exception is written for it)`;
 }
 
-/** The readings by who holds them, numbered, appended ones marked, then each command `parseDecision` reads with its effect. */
 export function rulingPrompt(shown: readonly ShownReading[]): string[] {
   const lines = shown.map((s, i) => ({
     from: s.from,
@@ -118,17 +97,15 @@ export function rulingPrompt(shown: readonly ShownReading[]): string[] {
   ];
 }
 
-/** The reading numbered `n` in the list shown, or null when there is none. */
 function numberedReading(shown: readonly ShownReading[], n: string): Pronunciation | null {
   const reading = /^\d+$/.test(n) ? shown[Number(n) - 1]?.reading : undefined;
   return reading ? [...reading] : null;
 }
 
 /**
- * `k <n> <n> ... [<ARPAbet>]`: at least one number, since a reading typed alone is
- * a correction. An appended reading can be kept only beside the one it was made
- * from, or nothing would make it. Left out, it is excepted when the build would
- * make it again: when its source is kept, or is itself being excepted here.
+ * At least one number, since a reading typed alone is a correction. An appended reading can be kept
+ * only beside the one it was made from, or nothing would make it. Left out, it is excepted when the
+ * build would make it again: when its source is kept, or is itself being excepted here.
  */
 function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decision | null {
   const firstTyped = args.findIndex((a) => !/^\d+$/.test(a));
@@ -155,11 +132,7 @@ function keepOf(args: readonly string[], shown: readonly ShownReading[]): Decisi
   return { kind: "keep", readings, ...(excepted.length ? { excepted } : {}) };
 }
 
-/**
- * `k <n> ...` keeps the numbered readings, `c <n>` or `c <ARPAbet>` corrects to one
- * (not to an appended one), `d` demotes as a name and `d word` as not a word, `l`
- * leaves it, `s` skips it. Null when it does not read: ask again, write nothing.
- */
+/** Null when it does not read: ask again, write nothing. */
 export function parseDecision(input: string, shown: readonly ShownReading[]): Decision | null {
   const [command, ...rest] = input.trim().split(/\s+/);
   const arg = rest.join(" ");
@@ -168,7 +141,7 @@ export function parseDecision(input: string, shown: readonly ShownReading[]): De
       return keepOf(rest, shown);
     case "c": {
       if (/^\d+$/.test(arg)) {
-        // Not to a reading Normalisation appended: alone, it would be kept without the one it was made from.
+        // Not to an appended reading: alone, it would be kept without the one it was made from.
         const reading = shown[Number(arg) - 1]?.from === "normalisation" ? null : numberedReading(shown, arg);
         return reading ? { kind: "correction", reading } : null;
       }
@@ -186,22 +159,15 @@ export function parseDecision(input: string, shown: readonly ShownReading[]): De
   }
 }
 
-// ---- a rhyme the Judge left undecided ------------------------------------------
-
 const KNEW: Record<UndecidedRhyme["knew"], (key: RhymeKey) => string> = {
   "missing-reading": () => "the game has no reading of it (a Missing Reading)",
   overrule: (key) => `the game's readings miss /${key}/ (an Overrule)`,
 };
 
-/**
- * The reading confirming may write: one that reaches the key once Normalisation has
- * read it, as the Judge's own must to land. One that misses would leave the word no
- * Rhyme on the key it was confirmed for.
- */
+/** A reading that misses the key would leave the word no Rhyme on the key it was confirmed for. */
 const confirmable = (reading: Pronunciation | null, key: RhymeKey): Pronunciation | null =>
   reading && readingReachesKey(reading.join(" "), key) ? [...reading] : null;
 
-/** A reading whose Rhyme Key is `key`: the key said as a word, its first vowel stressed. */
 const keyAsReading = (key: RhymeKey): string => {
   let stressed = false;
   return key.split(" ").map((sound) => {
@@ -212,12 +178,7 @@ const keyAsReading = (key: RhymeKey): string => {
   }).join(" ");
 };
 
-/**
- * What the Judge ruled and what the game knew, its reading and reasoning, then the
- * commands. Confirming the Judge's reading is offered only when it reaches the key.
- * The letters differ from a hunted Answer's, so a `d` meant for a Demotion never
- * declines here.
- */
+/** The letters differ from a hunted Answer's, so a `d` meant for a Demotion never declines here. */
 export function undecidedPrompt(rhyme: UndecidedRhyme): string[] {
   const { word, rhymeKey: key } = rhyme;
   const reading = confirmable(rhyme.reading, key);
@@ -238,7 +199,6 @@ export function undecidedPrompt(rhyme: UndecidedRhyme): string[] {
   ];
 }
 
-/** `y` or `y <ARPAbet>` confirms, `n` declines, `s` skips. Null when it does not read or misses the key. */
 export function parseUndecided(input: string, rhyme: UndecidedRhyme): Decision | null {
   const [command, ...rest] = input.trim().split(/\s+/);
   switch (command?.toLowerCase()) {
@@ -255,14 +215,7 @@ export function parseUndecided(input: string, rhyme: UndecidedRhyme): Decision |
   }
 }
 
-// ---- a written-in word with no knownness ---------------------------------------
-
-/**
- * The Retrieval question (ADR-0015) naming the Seed Word, with the Judge's answer
- * and confidence when it was asked. That answer is only a default: Enter accepts
- * it, and nothing is written until the maintainer rules. The letters differ from
- * the other items', so a `d` or `y` meant for one never Tiers here.
- */
+/** The letters differ from the other items', so a `d` or `y` meant for one never Tiers here. */
 export function tierPrompt(untiered: UntieredWord, judge?: TierRuling): string[] {
   const effect: Record<TierAnswer, string> = {
     answer: "Answer: a Tier verdict is written to data/tier-overrides.csv, so it scores from the next build",
@@ -285,11 +238,9 @@ export function tierPrompt(untiered: UntieredWord, judge?: TierRuling): string[]
 
 const TIER_NAME: Record<TierAnswer, string> = { answer: "Answer", bonus: "Bonus Word" };
 
-/** The Tier the Judge's answer fills in, or null when it gave none that reads. */
 const judgeDefault = (judge: TierRuling | undefined): TierAnswer | null =>
   judge && judge.verdict !== "no-ruling" ? judge.verdict : null;
 
-/** `a` Answer, `b` Bonus Word, `s` skip, Enter alone for the Judge's answer. Null when it does not read. */
 export function parseTier(input: string, judge?: TierRuling): Decision | null {
   switch (input.trim().toLowerCase()) {
     case "": {
@@ -307,12 +258,9 @@ export function parseTier(input: string, judge?: TierRuling): Decision | null {
   }
 }
 
-// ---- a written-in word that scores ---------------------------------------------
-
 /**
- * Shows that the word scores with nobody having looked, then the Retrieval question.
- * Enter keeps the Tier it holds and writes nothing. The Judge is not asked: over the
- * maintainer's blind marks it called half the marked Answers Bonus Words.
+ * The Judge is not asked: over the maintainer's blind marks it called half the marked Answers Bonus
+ * Words (ADR-0021).
  */
 export function writtenInAnswerPrompt(written: WrittenInAnswer, answerLine: number): string[] {
   return [
@@ -326,7 +274,6 @@ export function writtenInAnswerPrompt(written: WrittenInAnswer, answerLine: numb
   ];
 }
 
-/** Enter or `a` keeps it an Answer, writing nothing; `b` makes it a Bonus Word. Null when it does not read. */
 export function parseWrittenInAnswer(input: string): Decision | null {
   switch (input.trim().toLowerCase()) {
     case "":
@@ -339,13 +286,11 @@ export function parseWrittenInAnswer(input: string): Decision | null {
   }
 }
 
-/** The maintainer's Tier rulings against the Judge's answers, for the run report. */
 export interface TierAgreement extends Agreement {
-  /** Every word put to the maintainer to Tier. */
+  /** Includes the words skipped or with no Judge answer, which `compared` leaves out. */
   words: number;
 }
 
-/** Compared over words both answered; one skipped, or with no Judge answer, counts in `words` only. */
 export function tierAgreement(settled: readonly { judge?: TierRuling; decision: Decision }[]): TierAgreement {
   const comparisons = settled.flatMap(({ judge, decision }) => {
     const proposed = judgeDefault(judge);

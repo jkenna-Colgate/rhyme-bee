@@ -1,28 +1,22 @@
 /**
- * The rhyme rules applied by machine: a labelling tool for measuring the Judge,
- * never part of the loop. A pair the rules decide is labelled at scoring time from
- * the index as it reads now, so a label never goes stale when a Normalisation
- * lands; only open pairs go to a person, and only a person's verdicts are stored
- * (`data/judge-labels/`). Readings, derived ones too, go through the build's
- * Normalisation. The question is Points only, so a Weak Rhyme is just "no Points".
+ * A labelling tool for measuring the Judge, never part of the loop. A pair is labelled at scoring
+ * time from the index as it reads now, so a label never goes stale when a Normalisation lands.
  */
 
 import { readingsReachKey } from "./judge.ts";
 import { applyNormalisation } from "./normalise.ts";
 import { bareSound, isVowel, isVowelSound, stressOf, type Pronunciation, type RhymeKey } from "./phonology.ts";
 
-/** What the rules read off the index. */
 export interface RulesLexicon {
-  /** The readings a Rhyme is decided on, Normalisation applied. */
   readingsOf(word: string): readonly Pronunciation[];
-  /** The same readings with each weak vowel as the dictionary wrote it. */
+  /** The same readings, with each weak vowel as the dictionary wrote it. */
   unmergedReadingsOf(word: string): readonly Pronunciation[];
   isWord(word: string): boolean;
   /** In the Answer band. The word list also holds `lish`, `kish` and `rick`, which split `abolish`, `bookish` and `derrick`. */
   known(word: string): boolean;
 }
 
-/** One pair, with Wiktionary's US transcriptions of its word (IPA, space-separated segments). */
+/** `wiktionary` is its US transcriptions of the word: IPA, space-separated segments. */
 export interface RulesPair {
   word: string;
   rhymeKey: RhymeKey;
@@ -35,16 +29,11 @@ export interface RuleDecision {
   why: string;
 }
 
-// ---- reading a derived reading the way the build reads one --------------------
-
-/** A derived reading as the index would hold it, and as the dictionary would have written it. */
 function asBuilt(readings: readonly Pronunciation[]): Pronunciation[] {
   const pronunciations = new Map([["", readings.map((r) => [...r])]]);
   applyNormalisation({ pronunciations });
   return pronunciations.get("")!;
 }
-
-// ---- the shapes the rules name ---------------------------------------------
 
 const sounds = (p: Pronunciation) => p.map(bareSound);
 const vowelsAt = (p: Pronunciation) => p.flatMap((x, i) => (isVowel(x) ? [i] : []));
@@ -52,10 +41,8 @@ const vowelsAt = (p: Pronunciation) => p.flatMap((x, i) => (isVowel(x) ? [i] : [
 const WEAK_CAPABLE = new Set(["IH", "AH", "ER"]);
 
 /**
- * The unruled shape (`lunatic`, `heretic`, `synonym`): a weak-capable vowel in the
- * last syllable, an unstressed syllable between it and the stress, read with the
- * weak vowels as the dictionary wrote them. Left unlabelled, as the label sets
- * were cut before the Judge was asked about it.
+ * The shape #232 left unruled (`lunatic`, `heretic`, `synonym`): a weak-capable vowel in the last
+ * syllable, and an unstressed syllable between it and the stress. Read it on unmerged weak vowels.
  */
 function disputedShape(reading: Pronunciation, key: RhymeKey): boolean {
   const parts = key.split(" ");
@@ -66,15 +53,13 @@ function disputedShape(reading: Pronunciation, key: RhymeKey): boolean {
   return sounds(reading.slice(last)).join(" ") === key && stressOf(reading[penult]!) === 0;
 }
 
-/** The last syllable's rime is the key, and the stress falls earlier: at most a Weak Rhyme, so no Points. */
+/** At most a Weak Rhyme, so no Points. */
 function matchesUnstressed(reading: Pronunciation, key: RhymeKey): boolean {
   if (key.split(" ").filter(isVowelSound).length !== 1) return false;
   const v = vowelsAt(reading);
   if (!v.length || readingsReachKey([reading], key)) return false;
   return sounds(reading.slice(v[v.length - 1]!)).join(" ") === key;
 }
-
-// ---- the second dictionary -------------------------------------------------
 
 const IPA: Record<string, string> = {
   ɪ: "IH", ə: "AH", i: "IY", ɛ: "EH", æ: "AE", ʊ: "UH", ɑ: "AA", ɒ: "AA", ɔ: "AO", ʌ: "AH", u: "UW", ɚ: "ER", ɝ: "ER", ɜ: "ER",
@@ -85,7 +70,7 @@ const IPA: Record<string, string> = {
 const JOIN: Record<string, string> = { "AA IH": "AY", "AA UH": "AW", "EY IH": "EY", "OW UH": "OW", "AO IH": "OY", "AH UH": "OW" };
 const GLIDE = new Set(["AY", "AW", "OY"]);
 
-/** One Wiktionary reading as bare sounds, or null when it holds a segment this crude table does not know. */
+/** Null when the reading holds a segment this crude table does not know. */
 function ipaToSounds(ipa: string): string[] | null {
   const out: string[] = [];
   let glided = false;
@@ -133,10 +118,9 @@ function wiktReadings(pair: RulesPair): string[][] {
 }
 
 /**
- * Does any Wiktionary reading end in the key's sounds? Stress is not in the
- * file, so this can refute a Rhyme and never prove one. Inside the key, weak
- * "ih" and weak "uh" are one sound, and a key's tap `D` after a vowel or `r` is
- * met by Wiktionary's t, as the build reads them.
+ * Stress is not in the file, so this can refute a Rhyme and never prove one. Inside the key, weak
+ * "ih" and weak "uh" are one sound, and a key's tap `D` after a vowel or `r` is met by Wiktionary's
+ * t, as the build reads them.
  */
 function wiktEndsIn(pair: RulesPair, key: RhymeKey): boolean | null {
   const readings = wiktReadings(pair);
@@ -160,8 +144,6 @@ function wiktProves(pair: RulesPair, key: RhymeKey): boolean {
   return wiktReadings(pair).some((r) => r.filter(isVowelSound).length === 1 && r.slice(-k.length).join(" ") === k.join(" "));
 }
 
-// ---- readings the rules derive ---------------------------------------------
-
 /** Stress marks nothing has settled: words the said-back test left open or has not been run on. Two have two syllables, which the shape test misses. */
 const NOT_RULED = new Set([
   "counterfeit", "gimmick", "anarchist", "maverick", "apocalypse", "derelict", "walnut",
@@ -172,7 +154,7 @@ const SIBILANT = new Set(["S", "Z", "SH", "ZH", "CH", "JH"]);
 const VOICELESS = new Set(["P", "T", "K", "F", "TH", "S", "SH", "CH"]);
 const doubles = (stem: string) => /[^aeiou][aeiou][^aeiouwxy]$/.test(stem);
 
-/** A regular -s, -ed or -ing form's readings, from its stem's: these endings do not move the stress. */
+/** The endings -s, -ed and -ing do not move the stress, so the stem's readings give the form's. */
 function inflected(word: string, lex: RulesLexicon): { stem: string; readings: Pronunciation[] } | null {
   const tries: [string, "s" | "ed" | "ing"][] = [];
   if (word.endsWith("ies")) tries.push([word.slice(0, -3) + "y", "s"]);
@@ -207,9 +189,8 @@ function inflected(word: string, lex: RulesLexicon): { stem: string; readings: P
 }
 
 /**
- * A compound whose last part is on the key, keeping its stress as a secondary.
- * Both parts in the Answer band, the first three letters or more and the last
- * four, which keeps `tann + in`, `re + sin` and `lump + ish` out.
+ * Both parts are in the Answer band, the first three letters or more and the last four, which keeps
+ * `tann + in`, `re + sin` and `lump + ish` out.
  */
 function compound(word: string, key: RhymeKey, lex: RulesLexicon): { parts: string; reading: Pronunciation } | null {
   for (let i = 3; i <= word.length - 4; i++) {
@@ -231,12 +212,7 @@ function lunaticRhythm(reading: Pronunciation, key: RhymeKey): boolean {
 
 const UNRULED = "the shape #232 did not rule";
 
-// ---- the decision ----------------------------------------------------------
-
-/**
- * What the rules make of a pair: a Rhyme, no Rhyme, a question for a person
- * (`ask`), or a pair kept out of the question altogether (`out`).
- */
+/** `ask` is a question for a person, and `out` keeps the pair out of the question altogether. */
 export function decide(pair: RulesPair, lex: RulesLexicon): RuleDecision {
   const { word, rhymeKey: key } = pair;
   if (!lex.isWord(word)) return { verdict: "out", why: "a wordhood question: not on the word list, so it has no right reading to rule on" };

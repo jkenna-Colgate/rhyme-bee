@@ -1,25 +1,17 @@
 /**
- * Label sets, and the Judge's score against them. One file per set in
- * `data/judge-labels/`, its header saying who labelled it, when, whether blind,
- * and under which rules. Every verdict names its labeller and every figure is per
- * labeller: whose ear wins when people disagree is not decided. Only a person's
- * verdicts are stored. One changed after seeing the Judge's ruling is marked
- * non-blind, and the blind figure is the default.
+ * Every figure is per labeller: whose ear wins when people disagree is not decided. Only a person's
+ * verdicts are stored.
  */
 
 import { classifyRuling, readingReachesKey, type Confidence, type JudgeQuestion, type RhymeRuling, type WordhoodRuling } from "./judge.ts";
 import type { RuleDecision } from "./judgeRules.ts";
 import type { RhymeKey } from "./phonology.ts";
 
-// ---- the file ------------------------------------------------------------------
-
-/** The Tier sitting's question, whether a player hunting rhymes would come up with the word. The Judge is never asked it. */
 export type Question = "rhyme" | "wordhood" | "tier";
 
-/** The Tier sitting's marks as the file spells them; the parser, `Mark` and the marking page all read this list. */
 export const TIER_MARKS = ["easy", "hard-find", "bonus"] as const;
 
-/** The verdicts a person may give, by the question the set asks. `out` is a pair shown and left unruled. */
+/** `out` is a pair shown and left unruled. */
 const VERDICTS: Record<Question, ReadonlySet<string>> = {
   rhyme: new Set(["rhyme", "no-rhyme", "out"]),
   wordhood: new Set(["word", "not-a-word"]),
@@ -29,11 +21,10 @@ const VERDICTS: Record<Question, ReadonlySet<string>> = {
 export interface LabelVerdict {
   labeller: string;
   verdict: string;
-  /** The date it was given. */
   on: string;
   /** False for a verdict given after seeing the Judge's ruling. */
   blind: boolean;
-  /** True for a verdict a later blind verdict by the same labeller replaced. */
+  /** A later blind verdict by the same labeller replaced it. */
   superseded?: boolean;
   note?: string;
 }
@@ -41,10 +32,10 @@ export interface LabelVerdict {
 export interface LabelledPair {
   word: string;
   seedWord: string;
-  /** The reading the Seed Word was pinned to when the pair was cut. Its Rhyme Key is worked out again at scoring time. */
+  /** The Seed Word's pin when the pair was cut. Its Rhyme Key is worked out again at scoring time. */
   seedReading: string | null;
   rhymeKeyWhenCut: RhymeKey;
-  /** Wiktionary's US transcriptions of the word, which the rules read as a second dictionary. */
+  /** Wiktionary's US transcriptions of the word. */
   wiktionary: string[];
   verdicts: LabelVerdict[];
 }
@@ -73,7 +64,6 @@ const strs = (o: Record<string, unknown>, k: string, where: string): string[] =>
 const bool = (o: Record<string, unknown>, k: string, where: string): boolean => need(typeof o[k] === "boolean", o[k] as boolean, `${where} needs ${k} as true or false`);
 const obj = (x: unknown, where: string): Record<string, unknown> => need(!!x && typeof x === "object" && !Array.isArray(x), x as Record<string, unknown>, `${where} is not an object`);
 
-/** Read a label set, refusing one whose verdicts cannot be attributed or do not answer its question. */
 export function parseLabelSet(json: unknown): LabelSet {
   const o = obj(json, "the file");
   const question = str(o, "question", "the header");
@@ -117,33 +107,25 @@ export function parseLabelSet(json: unknown): LabelSet {
   };
 }
 
-/** Everyone who gave a verdict in the set, in the order they first appear. */
 export function labellersOf(set: LabelSet): string[] {
   return [...new Set(set.pairs.flatMap((p) => p.verdicts.map((v) => v.labeller)))];
 }
 
 export interface ScoringOptions {
-  /** Count only verdicts given blind. The default, and the figure the margin is stated in. */
+  /** The default, and the figure the margin is stated in. */
   blindOnly: boolean;
 }
 
-/** A labeller's latest unsuperseded verdict on a pair, by default only a blind one. */
 export function standingVerdict(pair: { verdicts: readonly LabelVerdict[] }, labeller: string, opts: ScoringOptions): LabelVerdict | null {
   const standing = pair.verdicts.filter((v) => v.labeller === labeller && !v.superseded && (v.blind || !opts.blindOnly));
   return standing[standing.length - 1] ?? null;
 }
 
-// ---- the score on a rhyme set ----------------------------------------------------
-
-/** One labelled pair with everything worked out for it at scoring time. */
 export interface RuledPair {
   word: string;
   seedWord: string;
-  /** The Seed Word's Rhyme Key as the index reads it now. */
   rhymeKey: RhymeKey;
-  /** What the game knows about the word now. */
   question: JudgeQuestion;
-  /** What the rules make of the pair now. */
   rule: RuleDecision;
   ruling: RhymeRuling;
   verdicts: readonly LabelVerdict[];
@@ -165,17 +147,15 @@ export interface Miss {
 
 export interface RhymeScore extends Tally {
   labeller: string;
-  /** Agreement counting any "rhyme" as a Rhyme, gate or no gate. */
+  /** Agreement counting any "rhyme" as a Rhyme, whether or not its reading reaches the key. */
   ungated: Tally;
   fromLabeller: Tally;
   fromRules: Tally;
-  /** By what the game knows about the word: `missing-reading`, `overrule`, or why it would not be sent. */
   byCase: Record<string, Tally>;
   byConfidence: Partial<Record<Confidence, Tally>>;
-  /** `label -> ruling` counts, the ruling read through the gate. */
+  /** Keyed `label -> ruling`. */
   confusion: Record<string, number>;
   misses: Miss[];
-  /** Of the scored pairs, those whose ruling would act, and how many of them are labelled no Rhyme. */
   wouldLand: Partial<Record<"reading" | "unconfirmed-rhyme", { written: number; wrong: number }>>;
 }
 
@@ -185,11 +165,6 @@ const bump = (t: Record<string, Tally>, k: string, agreed: boolean) => {
   if (agreed) x.agreed++;
 };
 
-/**
- * The Judge's agreement with one labeller: their standing verdict, else the rules'
- * Rhyme or no Rhyme. Not scored: a pair the labeller left out, or one the rules put
- * to a person or keep out. A Rhyme ruling counts only when its reading reaches the key.
- */
 export function scoreRhymes(pairs: readonly RuledPair[], labeller: string, opts: ScoringOptions): RhymeScore {
   const score: RhymeScore = {
     labeller, scored: 0, agreed: 0, ungated: { scored: 0, agreed: 0 }, fromLabeller: { scored: 0, agreed: 0 },
@@ -228,18 +203,13 @@ export function scoreRhymes(pairs: readonly RuledPair[], labeller: string, opts:
   return score;
 }
 
-// ---- the score on a wordhood set ----------------------------------------------------
-
 export interface WordhoodScore {
   labeller: string;
-  /** Names and non-words held back (any ruling but "word"). */
   caught: Tally;
-  /** Words left alone. */
   leftAlone: Tally;
   misses: { word: string; label: string; ruling: WordhoodRuling }[];
 }
 
-/** The wordhood question's agreement with one labeller: a name or a non-word should be held back, a word left alone. */
 export function scoreWordhood(
   pairs: readonly { word: string; verdicts: readonly LabelVerdict[] }[],
   rulings: readonly WordhoodRuling[],

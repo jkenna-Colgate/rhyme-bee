@@ -27,7 +27,6 @@ function reportOn(seedWord: string, word: string, alreadySubmitted: string[] = [
   return appealReport(seed, word, index.adjudicate(seed, word, new Set(alreadySubmitted)));
 }
 
-/** What the player typed, and the report as it is sent. Exhaustive by type, so a new verdict needs a case here. */
 const APPEALS: Record<
   AppealedVerdict,
   { seed: string; word: string; alreadySubmitted?: string[]; sent: string }

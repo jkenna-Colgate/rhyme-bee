@@ -1,9 +1,3 @@
-/**
- * The Echo test (ADR-0008 amended 2026-11-12). A matter for the Schedule alone,
- * so it reads Puzzles and never a single Seed Word. It reports and never acts:
- * which day keeps its place is a person's call.
- */
-
 import { PREFIX_SPELLINGS, SUFFIX_RULES } from "./affixes.ts";
 import type { Derivation } from "./derivation.ts";
 import type { RhymeKey } from "./phonology.ts";
@@ -18,14 +12,13 @@ export interface EchoPuzzle {
   answers: readonly string[];
 }
 
-/** What the test asks of the Rhyme Index. `RhymeIndex` is one. */
 export interface EchoLexicon {
   derivation: Derivation;
   hasWord(word: string): boolean;
   rhymeKeysOf(word: string): RhymeKey[];
 }
 
-/** A day an Echo gives back, and the share of the Echo's Answers derived from its words. */
+/** `share` is of the Echo's Answers: those derived from this day's words. */
 export interface EchoedDay {
   date: string;
   seedWord: string;
@@ -35,11 +28,9 @@ export interface EchoedDay {
 
 export interface EchoTest {
   echo: boolean;
-  /** The Answers derived from nothing, under the Echo test's reading of derived. */
   native: string[];
-  /** The share of Answers derived from words in other scheduled Puzzles, each counted once. */
+  /** Of all the Answers, those derived from words in other scheduled Puzzles, each counted once. */
   share: number;
-  /** The days those words are in, the largest share first. */
   echoed: EchoedDay[];
 }
 
@@ -47,11 +38,9 @@ export interface EchoTest {
 const MIN_COMPOUND_PART = 3;
 
 /**
- * The words `word` is derived from under the Echo test's wide reading (ADR-0008
- * amended 2026-11-12); empty for a native word. Beyond the build detector's
- * reading it counts a configured suffix (`essentially`), which the detector
- * deliberately does not, and a compound whose last part is derived
- * (`shellshocked`). Both parts must be words, so `carpet` is never `car` + `pet`.
+ * Wider than the build detector's reading (ADR-0008, amended 2026-11-12): it also counts a configured
+ * suffix (`essentially`) and a compound whose last part is derived (`shellshocked`). The last part
+ * must be derived, so `carpet` is never `car` + `pet`.
  */
 export function derivedFrom(word: string, lex: EchoLexicon): string[] {
   const w = word.toLowerCase();
@@ -67,7 +56,6 @@ export function derivedFrom(word: string, lex: EchoLexicon): string[] {
   return [];
 }
 
-/** The stems of `w` as an inflection, a prefixed form or a suffixed form, without splitting a compound. */
 function directStems(w: string, lex: EchoLexicon): string[] {
   const stems = new Set<string>();
   const inflectionStems = (form: string) =>
@@ -88,13 +76,12 @@ function directStems(w: string, lex: EchoLexicon): string[] {
   return [...stems];
 }
 
-/** A Puzzle as the words it holds, the Seed Word with its Answers, as the one-place check compares them. */
 const puzzleWords = (p: EchoPuzzle): string => [p.seedWord, ...p.answers].sort().join(" ");
 
-/** Whether `puzzle` is an Echo of the `others`, which are the other scheduled Puzzles. */
+/** ADR-0008, amended 2026-11-12. */
 export function testEcho(puzzle: EchoPuzzle, others: readonly EchoPuzzle[], lex: EchoLexicon): EchoTest {
-  // Another day on this key, or another spelling of it, is this Puzzle again:
-  // an appending Normalisation can file one family under two key spellings.
+  // Another spelling of this key is this Puzzle again: an appending Normalisation can file one family
+  // under two.
   const own = puzzleWords(puzzle);
   const daysOn = new Map<RhymeKey, EchoPuzzle[]>();
   for (const other of others) {
@@ -125,10 +112,8 @@ export function testEcho(puzzle: EchoPuzzle, others: readonly EchoPuzzle[], lex:
   return { echo: native.length === 0 && share > 0.5, native, share, echoed };
 }
 
-/** A Puzzle found to be an Echo, with what it echoes. */
 export type Echo = EchoPuzzle & EchoTest;
 
-/** Every Echo among `puzzles`, each tested against all the others, in the order given. */
 export function echoesIn(puzzles: readonly EchoPuzzle[], lex: EchoLexicon): Echo[] {
   return puzzles
     .map((p) => ({ ...p, ...testEcho(p, puzzles.filter((o) => o !== p), lex) }))
@@ -147,7 +132,7 @@ export function schedulePuzzles(days: readonly ScheduleDay[], index: RhymeIndex)
   });
 }
 
-/** Echoes among days holding a place: from `lapStart` on, since a spare never comes round. */
+/** From `lapStart` on, since a spare never comes round. */
 export function scheduleEchoes(days: readonly ScheduleDay[], index: RhymeIndex, lapStart?: string): Echo[] {
   const placed = days.filter((d) => lapStart === undefined || d.date >= lapStart);
   return echoesIn(schedulePuzzles(placed, index), index);
@@ -155,18 +140,14 @@ export function scheduleEchoes(days: readonly ScheduleDay[], index: RhymeIndex, 
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
-/**
- * As terminal lines. A change passes `joining` (the days it adds or swaps in) and
- * `before` (the Echoes before it), so the lines say which Echoes are its doing.
- */
+/** `joining` is the days a change adds or swaps in, `before` the Echoes there were without it. */
 export function echoLines(
   echoes: readonly Echo[],
   change: { joining: readonly string[]; before: readonly Echo[] } = { joining: [], before: [] },
 ): string[] {
   if (echoes.length === 0) return ["Echoes: no scheduled day echoes another."];
   const joins = new Set(change.joining);
-  // Known by its Seed Word and Rhyme Key, since growing the Schedule moves the
-  // rest of the lap to later dates.
+  // Not known by date: growing the Schedule moves the rest of the lap to later dates.
   const pair = (e: Echo) => `${e.seedWord}|${e.rhymeKey}`;
   const already = new Set(change.before.map(pair));
   const lines = [

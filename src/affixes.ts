@@ -1,13 +1,11 @@
 /**
- * The affix inventory coverage derivation reads, as plain data: a new affix is
- * added here and nowhere else.
+ * The affixes coverage derivation composes readings with, a closed set (ADR-0011).
  *
  * A prefix's phonemes sit outside the Rhyme Key, so a wrong one is only a wrong
- * respelling; a stress-neutral suffix's land inside it, so a wrong one is a wrong
- * verdict. Each rule refuses a composition that breaks its claim. A prefix never
- * takes primary stress, which respelling would upper-case, moving the emphasis
- * off the rhyming stem. Suffixes that take or move stress (`-hood`, `-ity`,
- * `-ist`) are not configured.
+ * respelling; a suffix's land inside it, so a wrong one is a wrong verdict. A
+ * prefix never takes primary stress, which respelling would upper-case, moving the
+ * emphasis off the rhyming stem. Suffixes that take or move stress (`-hood`,
+ * `-ity`, `-ist`) are not configured.
  */
 
 import {
@@ -18,28 +16,20 @@ import {
   type Pronunciation,
 } from "./phonology.ts";
 
-/**
- * One way of building a word from a known stem. `stemsOf` proposes stems from the
- * spelling alone; the caller keeps those the dictionary holds.
- */
 export interface AffixRule {
-  /** Stable identifier, named in the derived-words report, e.g. `prefix:un`. */
   name: string;
-  /** Stems whose reading could compose `word`. Empty when the rule cannot apply. */
+  /** Proposed from the spelling alone: the caller keeps those the dictionary holds. */
   stemsOf(word: string): string[];
   /** Asked once per stem, so a rule can refuse a stem whose readings are really two different words. */
   admits(stemReadings: readonly Pronunciation[]): boolean;
-  /** Compose one derived reading from one of the stem's readings, or null. */
   read(stemReading: Pronunciation): Pronunciation | null;
 }
 
-/** A prefix: its spelling, and the phonemes it contributes to the front. */
 export interface Prefix {
   spelling: string;
   phonemes: Pronunciation;
 }
 
-/** A suffix: its spelling, and the phonemes it contributes to the end. */
 export interface Suffix {
   spelling: string;
   phonemes: Pronunciation;
@@ -75,7 +65,6 @@ export const PREFIXES: readonly Prefix[] = [
   { spelling: "counter", phonemes: ["K", "AW2", "N", "T", "ER0"] },
 ];
 
-/** Just the spellings, for the callers that judge words rather than sounds. */
 export const PREFIX_SPELLINGS: readonly string[] = PREFIXES.map((p) => p.spelling);
 
 /** Refused when the composition would move the Rhyme Key, which happens only when the stem has no stressed vowel. */
@@ -87,8 +76,6 @@ function prefixRule({ spelling, phonemes }: Prefix): AffixRule {
       const stem = word.slice(spelling.length);
       return stem.length >= MIN_STEM_LENGTH ? [stem] : [];
     },
-    // Any stem: the prefix sits outside the Rhyme Key, so every derived reading
-    // carries one of the stem's own keys.
     admits: () => true,
     read(stemReading) {
       const composed = [...phonemes, ...stemReading];
@@ -99,16 +86,15 @@ function prefixRule({ spelling, phonemes }: Prefix): AffixRule {
 }
 
 /**
- * Each suffix's phonemes are the reading CMUdict gives it in the clear majority
- * of its own entries; the minority differ only in an unstressed vowel's quality.
+ * Each suffix's phonemes are the reading CMUdict gives it in the clear majority of
+ * its own entries; the minority differ only in an unstressed vowel's quality.
  *
- * Not read by `isDerived`, unlike `PREFIX_SPELLINGS`, on purpose: sharing it would
- * bar three scheduled Seed Words that ADR-0008's Resolution (2026-08-06) accepts
- * as a deviation. Read that before "fixing" it.
+ * `isDerived` does not read these, unlike `PREFIX_SPELLINGS`, on purpose: see
+ * ADR-0008's Resolution (2026-08-06) before "fixing" it.
  *
  * `-edly` and `-edness` compose from the bare stem because adverbial `-ed` is
  * syllabic: `-ly` on `cussed`'s final `T` would put `cussedly` in the `justly`
- * family. Longest-first ordering in `AFFIX_RULES` tries them before `-ly`/`-ness`.
+ * family.
  */
 export const SUFFIXES: readonly Suffix[] = [
   { spelling: "ly", phonemes: ["L", "IY0"] },
@@ -124,10 +110,8 @@ export const SUFFIXES: readonly Suffix[] = [
   { spelling: "ment", phonemes: ["M", "AH0", "N", "T"] },
 ];
 
-/** So a suffix can refuse a participle base that its `ed`-prefixed variant owns. */
 const SUFFIX_SPELLINGS = new Set(SUFFIXES.map((suffix) => suffix.spelling));
 
-/** True when the two phonemes are the same consonant: a geminate at the seam. */
 function geminates(stemEnd: Phoneme | undefined, suffixStart: Phoneme): boolean {
   return stemEnd === suffixStart && !isVowel(suffixStart);
 }
@@ -146,12 +130,9 @@ function suffixed(stemReading: Pronunciation, phonemes: Pronunciation): Pronunci
 }
 
 /**
- * The stem spellings a suffixed word could come from, in a fixed order so the same
- * inputs always compose the same reading: before a vowel-initial suffix a restored
- * silent `e`, then the bare stem; before a consonant-initial one the bare stem
- * alone; then the undoubled final consonant; then a final `i` as `y`. The order
- * is measured (ADR-0011, appendix). `MIN_STEM_LENGTH` applies to each candidate,
- * which admits `use` + `-er` and keeps `at` + `-est` (`attest`) out.
+ * The first stem that composes wins, so the order matters, and it was measured
+ * (ADR-0011, appendix). `MIN_STEM_LENGTH` applies to each candidate, which admits
+ * `use` + `-er` and keeps `at` + `-est` (`attest`) out.
  */
 function stemSpellings(base: string, suffixStart: Phoneme): string[] {
   const candidates = isVowel(suffixStart) ? [base + "e", base] : [base];
@@ -172,10 +153,10 @@ function stressShape(reading: Pronunciation): string {
 }
 
 /**
- * Whether a stem's readings agree on where the stress falls. Where they disagree
- * the spelling is two words (`articulate` the verb ends `L EY2 T`, the adjective
- * `L AH0 T`), a suffix attaches to only one, and nothing says which, so the stem
- * is refused: composing on both put `articulately` in the `lately` family.
+ * Where a stem's readings disagree on stress the spelling is two words
+ * (`articulate` the verb ends `L EY2 T`, the adjective `L AH0 T`), a suffix
+ * attaches to only one, and nothing says which. Composing on both put
+ * `articulately` in the `lately` family.
  */
 function agreeOnStress(readings: readonly Pronunciation[]): boolean {
   return new Set(readings.map(stressShape)).size <= 1;
@@ -189,14 +170,11 @@ function suffixRule({ spelling, phonemes }: Suffix): AffixRule {
     stemsOf(word) {
       if (!word.endsWith(spelling)) return [];
       const base = word.slice(0, -spelling.length);
-      // A participle base belongs to this suffix's `ed`-prefixed variant where one
-      // is configured (`cussedly` is `-edly`'s), and otherwise stays underived.
-      // So configuring `-edness` is what makes `-ness` refuse.
+      // A participle base belongs to this suffix's `ed`-prefixed variant where one is configured
+      // (`cussedly` is `-edly`'s), and otherwise stays underived.
       if (base.endsWith("ed") && SUFFIX_SPELLINGS.has(`ed${spelling}`)) return [];
       const start = phonemes[0];
       if (start === undefined) return [];
-      // A candidate equal to the word itself would derive the word from itself:
-      // `curl` + `y` is `curly`, and `-ly`'s own base + `y` always is.
       return stemSpellings(base, start).filter((stem) => stem !== word);
     },
     read(stemReading) {
@@ -210,7 +188,6 @@ function suffixRule({ spelling, phonemes }: Suffix): AffixRule {
   };
 }
 
-/** The suffix rules, for the Echo test (`src/echo.ts`). `isDerived` does not read them. */
 export const SUFFIX_RULES: readonly AffixRule[] = SUFFIXES.map(suffixRule);
 
 /**

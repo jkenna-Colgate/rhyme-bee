@@ -1,20 +1,9 @@
-/**
- * The Seed Word test over every place in the Schedule. A failing day goes through
- * the Continuity repair with the test on; there is no second path. The re-rank
- * (`reRank`) is not a gate and ran once: it moved passing days on a secondary
- * stress to the family's main-stress word (`makeup` to `cup`), and some picks were
- * then corrected by hand, so a later re-rank would undo them. A day whose family
- * has only inflections on the main stress (`breathtaking`) keeps its Seed Word,
- * and a word another day holds is passed over.
- */
-
 import { checkContinuity, pinFailure, rePin, type FreePlayDay } from "./continuity.ts";
 import { carriesMainStress, rankSeedWords } from "./curation.ts";
 import type { RhymeIndex } from "./rhymeIndex.ts";
 import type { ScheduleDay } from "./schedule.ts";
 import { testSeedWord } from "./seedWord.ts";
 
-/** Why a day's Seed Word changed. */
 export type SeedWordChangeReason =
   | "re-ranked"
   | "not-heard-one-way"
@@ -30,15 +19,16 @@ export interface SeedWordChange {
 }
 
 export interface SeedWordRun {
-  /** Every day, with each change applied. */
   days: ScheduleDay[];
   changes: SeedWordChange[];
-  /** Days nothing could repair, counted against Continuity. */
   freePlay: FreePlayDay[];
 }
 
 export interface SeedWordRunOptions {
-  /** Also re-seed a passing day on a secondary stress, as the one re-rank did. Off unless named. */
+  /**
+   * Also moves a passing day off a secondary stress, to its family's main-stress word (`makeup` to `cup`).
+   * It ran once, and some picks were then corrected by hand, so running it again would undo them.
+   */
   reRank?: boolean;
 }
 
@@ -79,7 +69,6 @@ export function runSeedWordTest(
   return { days: result, changes, freePlay: repaired.freePlay };
 }
 
-/** The part of the test the day's recorded Seed Word failed, or that it no longer pinned. */
 function failureOf(index: RhymeIndex, day: ScheduleDay): SeedWordChangeReason {
   if (pinFailure(index, day.seed, day.rhymeKey) !== null) return "did-not-pin";
   const test = testSeedWord(index, day.seed, day.rhymeKey);
