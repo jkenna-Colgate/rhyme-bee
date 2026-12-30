@@ -481,7 +481,7 @@ describe("the ruling list of a Batch that stops and is resumed", () => {
 
   it("asks again when a ruling would write a reading the supplement refuses, and writes none of it", async () => {
     const on = newMachine();
-    const typed = ["c L EY0 T", "k 1 L AH0 T", "l"];
+    const typed = ["c L T", "k 1 L T", "l"];
     const session = on.session();
     const before = on.contents();
     const settled = await settleRulingList([hunted("late")], {
@@ -491,7 +491,23 @@ describe("the ruling list of a Batch that stops and is resumed", () => {
     expect(outcome(settled)).toEqual([{ decision: { kind: "leave" }, wrote: null }]);
     expect(typed).toEqual([]);
     expect(on.contents()).toEqual(before);
-    expect(vi.mocked(console.error).mock.calls.map(([line]) => String(line)).filter((line) => line.includes("no stressed vowel"))).toHaveLength(2);
+    expect(vi.mocked(console.error).mock.calls.map(([line]) => String(line)).filter((line) => line.includes("has no vowel"))).toHaveLength(2);
+  });
+
+  it("restates an unstressed reading a word has, for a keep and for a confirmed rhyme", async () => {
+    const on = newMachine();
+    writeFileSync(join(on.data.folder, "cmudict.dict"), "them DH EH1 M\nthem(2) DH AH0 M\n");
+    const index = makeTestIndex({ words: ["them"], pronunciations: [["them", [["DH", "EH1", "M"], ["DH", "AH0", "M"]]]] });
+    const rule = (item: RulingItem, typed: string) => settleRulingList([item], {
+      index, extract: new Map(), today: DATE, data: on.data, save: () => {}, rulings: [],
+      rebuild: () => ({ ok: true }), loadIndex: () => index, ask: vi.fn().mockRejectedValue(new Error("asked again")).mockResolvedValueOnce(typed),
+    });
+    const readings = () => supplementReadings(on.data.supplement.text()).get("them")!.map((r) => r.join(" "));
+
+    await rule(hunted("them"), "k 1 2");
+    expect(readings()).toEqual(["DH EH1 M", "DH AH0 M"]);
+    await rule(undecided("them", "DH EY1 T"), "y");
+    expect(readings()).toEqual(["DH EH1 M", "DH AH0 M", "DH EY1 T"]);
   });
 
   it("needs no terminal once every word is ruled on", async () => {

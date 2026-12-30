@@ -344,6 +344,13 @@ describe("applyCorrection", () => {
     }]);
   });
 
+  it("restates an unstressed reading the word has when it joins one", async () => {
+    const them = context({ pronunciations: [["them", [["DH", "EH1", "M"], ["DH", "AH0", "M"]]]], words: ["them"] });
+    const ask = { word: "them", phonemes: ["DH", "IH1", "M"], mode: "join" as const };
+    await applyCorrection(ask, { ...deps(""), context: () => them });
+    expect(supplementReadings(data.supplement.text()).get("them")).toEqual([["DH", "EH1", "M"], ["DH", "AH0", "M"], ["DH", "IH1", "M"]]);
+  });
+
   it("rechecks the union of the word's keys before and after", async () => {
     const result = await applyCorrection(joinAsk, deps(supplementOf({ gate: "G EY1 T | G AE1 T" })));
     expect(result.keysBefore).toEqual([ateKey]);

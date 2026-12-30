@@ -6,7 +6,7 @@
  */
 
 import { normaliseWord } from "./cmudict.ts";
-import { isPhoneme, isStressed, type Pronunciation } from "./phonology.ts";
+import { isPhoneme, isVowel, type Pronunciation } from "./phonology.ts";
 import { csvField, splitCsvRow } from "./pipeline.ts";
 import { isCalendarDate } from "./schedule.ts";
 
@@ -70,8 +70,8 @@ function parseRow(line: string): SupplementRow {
   for (const phoneme of readings.flat()) {
     if (!isPhoneme(phoneme)) refuse(`a reading holds "${phoneme}", which is not an ARPAbet phoneme.`);
   }
-  const unstressed = readings.find((reading) => !reading.some(isStressed));
-  if (unstressed) refuse(`the reading "${unstressed.join(" ")}" has no stressed vowel, so it has no Rhyme Key.`);
+  const unsayable = readings.find((reading) => !reading.some(isVowel));
+  if (unsayable) refuse(`the reading "${unsayable.join(" ")}" has no vowel.`);
   if (!isCalendarDate(date)) refuse(`"${date}" is not a calendar date, YYYY-MM-DD.`);
   if (!isWriter(by)) return refuse(`"${by}" is not a writer. Expected one of ${SUPPLEMENT_WRITERS.join(", ")}.`);
 
