@@ -5,7 +5,6 @@
  * writes the run report.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadRhymeIndex } from "../src/loader.ts";
 import {
@@ -33,8 +32,6 @@ import type { RulesLexicon } from "../src/judgeRules.ts";
 import { applyNormalisation } from "../src/normalise.ts";
 import { rhymeKeyOf, type RhymeKey } from "../src/phonology.ts";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
-import { parseSchedule, type Schedule } from "../src/schedule.ts";
-import type { ScoringConfig } from "../src/session.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { callModel, inParallel, type PinnedModel } from "./modelCall.ts";
 import type { DataFiles } from "./shared/dataFiles.ts";
@@ -85,35 +82,9 @@ export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: str
   return keys.length === 1 ? keys[0]! : null;
 }
 
-const SCHEDULE = resolve(repoRoot, "data/schedule.json");
-
-/** `data/schedule.json` as written, which a rewrite carries through, and as a Schedule. */
-export interface ScheduleFile {
-  raw: Record<string, unknown> & { scoring: ScoringConfig };
-  schedule: Schedule;
-}
-
-/** Read `data/schedule.json`, refusing a file that does not read as a Schedule. */
-export function readScheduleFile(): ScheduleFile {
-  const raw = JSON.parse(readFileSync(SCHEDULE, "utf8")) as ScheduleFile["raw"];
-  const schedule = parseSchedule(raw);
-  if (schedule === null) throw new Error(`${SCHEDULE} does not read as a Schedule`);
-  return { raw, schedule };
-}
-
-/** Write `data/schedule.json` with `changes` over the fields it was read with. Returns the path. */
-export function writeScheduleFile(raw: ScheduleFile["raw"], changes: Partial<Schedule>): string {
-  writeFileSync(SCHEDULE, `${JSON.stringify({ ...raw, ...changes }, null, 2)}\n`);
-  return SCHEDULE;
-}
-
-function scheduledDays(): { seed: string; rhymeKey: string }[] {
-  return readScheduleFile().schedule.days;
-}
-
 /** The Seed Word's key on the Schedule, where it has a day. */
-export function scheduledKey(seedWord: string): RhymeKey | undefined {
-  return scheduledDays().find((d) => d.seed === seedWord)?.rhymeKey;
+export function scheduledKey(seedWord: string, data: DataFiles): RhymeKey | undefined {
+  return data.schedule.read().days.find((d) => d.seed === seedWord)?.rhymeKey;
 }
 
 /** Every Candidate the Judge has ruled on. A line that does not read is named and dropped. */
@@ -129,7 +100,7 @@ export function readRulings(data: DataFiles): JudgeRulingRecord[] {
  * way resends what it had not recorded. Does not rebuild.
  */
 export function landJudgeLeg(leg: JudgeLeg, { data, ...ruled }: { model: string; date: string; data: DataFiles }): Landings {
-  const landings = land(leg.items, { ...ruled, scheduledSeeds: new Set(scheduledDays().map((d) => d.seed)) });
+  const landings = land(leg.items, { ...ruled, scheduledSeeds: new Set(data.schedule.read().days.map((d) => d.seed)) });
   data.supplement.appendJudgeReadings(landings.readings, ruled.date);
   data.unconfirmedRhymes.append(landings.unconfirmedRhymes);
   data.judgeRulings.append(landings.records);

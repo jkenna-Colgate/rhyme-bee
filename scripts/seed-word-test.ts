@@ -12,13 +12,17 @@
  * made to the one past ranking, so it must be named. The Echo check at the end reports and never fails the run.
  */
 
+import { resolve } from "node:path";
 import { echoLines, scheduleEchoes } from "../src/echo.ts";
 import { runSeedWordTest } from "../src/seedWordRun.ts";
-import { loadIndex, readScheduleFile, writeScheduleFile } from "./judgeRun.ts";
+import { loadIndex } from "./judgeRun.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 const write = process.argv.includes("--write");
 const reRank = process.argv.includes("--re-rank");
-const { raw, schedule } = readScheduleFile();
+const data = openDataFiles(resolve(repoRoot, "data"));
+const schedule = data.schedule.read();
 
 const index = loadIndex();
 const run = runSeedWordTest(schedule.days, index, { reRank });
@@ -44,7 +48,8 @@ for (const line of echoLines(scheduleEchoes(run.days, index, schedule.lapStart),
 }
 
 if (write && run.changes.length > 0) {
-  console.log(`Wrote ${writeScheduleFile(raw, { days: run.days })}.`);
+  data.schedule.rewrite({ days: run.days });
+  console.log(`Wrote ${data.schedule.path}.`);
 } else if (run.changes.length > 0) {
   console.log("Nothing written. Pass --write to write these to data/schedule.json.");
 }

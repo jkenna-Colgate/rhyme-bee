@@ -84,7 +84,7 @@ export default defineConfig(({ command }) => {
       frontPagePlugin(shareOrigin),
       indexAssetPlugin(distDataDir),
       shareAssetPlugin(shareOrigin),
-      editorDayPlugin(),
+      editorDayPlugin(data),
       editorStatusPlugin(),
       editorCandidatesPlugin(data),
       editorTierPlugin(data),

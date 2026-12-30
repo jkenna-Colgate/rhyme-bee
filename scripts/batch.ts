@@ -15,7 +15,6 @@
  * command it prints.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import {
   batchBlock,
@@ -28,9 +27,6 @@ import {
   keyCount,
   lookAttempt,
   namedBlock,
-  parseBatchRecord,
-  recordBatches,
-  serialiseBatchRecord,
   trustFailures,
   trustVerdict,
   undecidedRhymes,
@@ -59,7 +55,6 @@ import {
   loadIndex,
   noWrites,
   readRulings,
-  readScheduleFile,
   reportRuling,
   rhymeCalls,
   runJudge,
@@ -128,13 +123,13 @@ const maxJudgeCallsGiven = flag("max-judge-calls") === undefined ? undefined : n
 const confirmed = argv.includes("--yes");
 trustVerdict([0], gate); // refuses an n that leaves no look after a fix, before anything is called
 
-const BATCHES = resolve(repoRoot, "data/batches.json");
 const data = openDataFiles(resolve(repoRoot, "data"));
 /** Each word's standing Tier layers, read fresh, so a Trust tally sees the verdicts the index was built with. */
 const readTierLayers = () => standingLayers(data.tierOverrides.text(), data.tierMoves.text());
 
 const date = today();
-const { raw: scheduleRaw, schedule } = readScheduleFile();
+const schedule = data.schedule.read();
+const scoring = data.schedule.scoring();
 let index = loadIndex();
 let block: BatchSeed[];
 try {
@@ -151,7 +146,7 @@ if ("refused" in loaded) {
   process.exit(1);
 }
 const wiktionary = loaded;
-const huntPlan = huntCalls(planHunt(index, block, scheduleRaw.scoring, wiktionary));
+const huntPlan = huntCalls(planHunt(index, block, scoring, wiktionary));
 
 // ---- the plan ------------------------------------------------------------------
 
@@ -257,7 +252,7 @@ const noteLeg = (leg: { calls: Parameters<typeof addCalls>[1]; answeredBy: strin
 };
 
 function contextOf(day: Day): PuzzleContext | null {
-  const ctx = sessionOn(index, day.seed.seedWord, day.seed.rhymeKey, scheduleRaw.scoring);
+  const ctx = sessionOn(index, day.seed.seedWord, day.seed.rhymeKey, scoring);
   if ("failed" in ctx) {
     day.notChecked = `does not pin to its Rhyme Key: ${ctx.failed}`;
     return null;
@@ -376,7 +371,7 @@ for (const d of days) if (!d.result && !d.notChecked) d.notChecked = stopped ? "
 
 let huntAsked: { days: HuntDay[]; leg: HuntLeg } | null = null;
 if (!stopped) {
-  const huntDays = planHunt(index, days.filter((d) => !d.notChecked).map((d) => ({ ...d.seed, rhymeKey: d.rhymeKey })), scheduleRaw.scoring, wiktionary);
+  const huntDays = planHunt(index, days.filter((d) => !d.notChecked).map((d) => ({ ...d.seed, rhymeKey: d.rhymeKey })), scoring, wiktionary);
   const planned = huntCalls(huntDays);
   console.error(
     `\nNo False Accepts: ${planned.sent} scored Answers to the Judge (${planned.appendedOnly} sent as appended only), ` +
@@ -428,7 +423,7 @@ if (sittingEnd.rebuilt && !sittingEnd.rebuilt.ok) {
 }
 if (settled.some((s) => s.wrote)) index = loadIndex();
 const hunt: { days: HuntDay[]; leg: HuntLeg; settled: ReturnType<typeof settledHunted>; results: Map<string, NoFalseAcceptsResult> } | null = huntAsked
-  ? { ...huntAsked, settled: settledHunted(settled), results: huntResults(huntAsked.days, settled, index, scheduleRaw.scoring) }
+  ? { ...huntAsked, settled: settledHunted(settled), results: huntResults(huntAsked.days, settled, index, scoring) }
   : null;
 const undecidedSettled = settled.flatMap((s) => (s.item.kind === "undecided" ? [{ rhyme: s.item.rhyme, decision: s.decision, wrote: s.wrote }] : []));
 const undecidedSkipped = undecidedSettled.filter((s) => s.decision.kind === "unruled").map((s) => `${s.rhyme.word} /${s.rhyme.rhymeKey}/`);
@@ -586,8 +581,7 @@ const entries = days.filter((d) => d.result).map((d) => {
     } satisfies BatchEntry,
   };
 });
-const record = recordBatches(parseBatchRecord(existsSync(BATCHES) ? readFileSync(BATCHES, "utf8") : null), entries);
-writeFileSync(BATCHES, serialiseBatchRecord(record));
+data.batches.add(entries);
 
 console.log(`\n## Batch ${from} to ${to}, run ${run}`);
 for (const d of days) {

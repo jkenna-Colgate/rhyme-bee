@@ -8,11 +8,11 @@ import type { Plugin } from "vite";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { localCalendarDate, type Schedule } from "../src/schedule.ts";
 import { readScheduledDay } from "../scripts/editorDay.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { builtIndex } from "./builtIndex.ts";
 import { EDITOR_DAY_PATH } from "./src/endpoints.ts";
 import { MAX_REQUEST_BODY_BYTES, editorDayRequest } from "./editorDayRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
-import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 
 /**
@@ -54,10 +54,10 @@ export function editorDaySpec(deps: EditorDayDeps): EditorRouteSpec {
   };
 }
 
-export function editorDayPlugin(): Plugin {
+export function editorDayPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorDaySpec({
-      schedule: readSchedule,
+      schedule: data.schedule.read,
       openIndex: builtIndex,
       today: () => localCalendarDate(),
     }),

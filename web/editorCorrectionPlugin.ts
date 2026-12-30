@@ -16,7 +16,6 @@ import { applyCorrection, proposeCorrection } from "../scripts/editorCorrection.
 import { builtIndex } from "./builtIndex.ts";
 import { MAX_CORRECTION_BODY_BYTES, correctionRequest } from "./editorCorrectionRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
-import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { rebuildIndex } from "./indexRebuild.ts";
 import type { DataFiles } from "../scripts/shared/dataFiles.ts";
@@ -108,7 +107,7 @@ export function editorCorrectionPlugin(data: DataFiles): Plugin {
     editorCorrectionSpec({
       data,
       context: () => pinnedEvidenceContext(data),
-      schedule: readSchedule,
+      schedule: data.schedule.read,
       openIndex: builtIndex,
       rebuild: () => rebuildIndex(repoRoot),
     }),

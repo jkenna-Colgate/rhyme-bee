@@ -19,7 +19,6 @@ import { pinnedEvidenceContext } from "../scripts/editorAdd.ts";
 import { builtIndex, builtKnownnessThreshold } from "./builtIndex.ts";
 import { measuredPrevalence } from "./editorTierPlugin.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
-import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { EDITOR_CANDIDATES_PATH } from "./src/endpoints.ts";
@@ -81,7 +80,7 @@ export function editorCandidatesSpec(deps: EditorCandidatesDeps): EditorRouteSpe
 }
 
 export function editorCandidatesPlugin(data: DataFiles): Plugin {
-  return editorRoute(editorCandidatesSpec({ data, schedule: readSchedule, context: () => queueContext(data) }));
+  return editorRoute(editorCandidatesSpec({ data, schedule: data.schedule.read, context: () => queueContext(data) }));
 }
 
 /**

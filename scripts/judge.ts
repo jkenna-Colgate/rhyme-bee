@@ -65,7 +65,7 @@ else {
 async function rule(file: string) {
   const list = JSON.parse(readFileSync(resolve(file), "utf8")) as { word: string; seedWord: string; rhymeKey?: string }[];
   const candidates: JudgeItem[] = list.map((c) => {
-    const rhymeKey = index.pinSeed(c.seedWord, c.rhymeKey ?? scheduledKey(c.seedWord)).rhymeKey;
+    const rhymeKey = index.pinSeed(c.seedWord, c.rhymeKey ?? scheduledKey(c.seedWord, data)).rhymeKey;
     return { word: c.word.toLowerCase(), seedWord: c.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, c.word), rhymeKey) };
   });
   const { send, ruledBefore, declined } = planJudging(candidates, readRulings(data), parseDeclines(data.declines.text()));

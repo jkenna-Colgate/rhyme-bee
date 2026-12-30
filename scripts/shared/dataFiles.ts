@@ -1,16 +1,20 @@
 /**
- * The data files that rulings are added to, read and written in one named
- * folder. The line formats are `src/`'s. All but the Appeal queue are committed,
- * and most are edited by hand, so adding to one never rewrites what is there.
+ * The data files the code writes, read and written in one named folder. The
+ * formats are `src/`'s. Rulings are added to all but two: most of those are
+ * edited by hand, so adding to one never rewrites what is there. The Schedule
+ * and the Batch record are rewritten whole. Only the Appeal queue is uncommitted.
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseBatchRecord, recordBatches, serialiseBatchRecord, type BatchRecord } from "../../src/batch.ts";
 import { serialiseDecline } from "../../src/declines.ts";
 import { serialiseDemotion } from "../../src/demotions.ts";
 import { serialiseRulingRecord, type WrittenReading } from "../../src/judgeLanding.ts";
 import { serialiseNormalisationException } from "../../src/normalisationExceptions.ts";
 import type { RhymeKey } from "../../src/phonology.ts";
+import { parseSchedule, type Schedule } from "../../src/schedule.ts";
+import type { ScoringConfig } from "../../src/scoring.ts";
 import { serialiseSupplementRow, SUPPLEMENT_HEADER, supplementReadings, type SupplementRow } from "../../src/supplement.ts";
 import { serialiseCandidate } from "../../src/supplementCandidate.ts";
 import { serialiseTierMove, TIER_MOVES_HEADER, type TierMove } from "../../src/tierMoves.ts";
@@ -45,6 +49,8 @@ export function openDataFiles(folder: string) {
     judgeRulings: file("judge-rulings.jsonl", serialiseRulingRecord),
     deferredReadings: file("deferred-readings.jsonl", serialiseDeferredReading),
     appeals: file("supplement-candidates.jsonl", serialiseCandidate),
+    schedule: scheduleAt(resolve(folder, "schedule.json")),
+    batches: batchRecordAt(resolve(folder, "batches.json")),
   };
 }
 
@@ -98,6 +104,40 @@ function supplementIn(file: AddedToFile<SupplementRow>) {
         note: `rhyme for ${seedWord} (#266)`,
       })));
     },
+  };
+}
+
+/** `schedule.json` as a deal writes it: the Schedule, and fields no reader but a person needs. */
+type DealtSchedule = Schedule & { scoring: ScoringConfig } & Record<string, unknown>;
+
+function scheduleAt(path: string) {
+  const fields = () => JSON.parse(readFileSync(path, "utf8")) as DealtSchedule;
+  const write = (file: DealtSchedule) => writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`);
+  return {
+    path,
+    exists: () => existsSync(path),
+    /** Throws when there is no file, or it does not read as a Schedule. */
+    read(): Schedule {
+      const schedule = parseSchedule(fields());
+      if (schedule === null) throw new Error(`${path} is not a readable schedule artifact.`);
+      return schedule;
+    },
+    /** The scoring the Schedule was dealt under. */
+    scoring: (): ScoringConfig => fields().scoring,
+    /** Every field not named in `changes` stays as the file has it now, known here or not. */
+    rewrite: (changes: Partial<Schedule>) => write({ ...fields(), ...changes }),
+    /** Starts the file, or replaces it with nothing carried over. */
+    deal: write,
+  };
+}
+
+function batchRecordAt(path: string) {
+  /** A missing file is a record of no Batches. */
+  const read = (): BatchRecord => parseBatchRecord(existsSync(path) ? readFileSync(path, "utf8") : null);
+  return {
+    path,
+    read,
+    add: (results: Parameters<typeof recordBatches>[1]) => writeFileSync(path, serialiseBatchRecord(recordBatches(read(), results))),
   };
 }
 

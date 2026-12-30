@@ -1,19 +1,15 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import { addDays, localCalendarDate, nextDateOf, parseSchedule, seedForDate } from "../schedule.ts";
 
-const artifact: unknown = JSON.parse(
-  readFileSync(fileURLToPath(new URL("../../data/schedule.json", import.meta.url)), "utf8"),
-);
+const schedule = openDataFiles(resolve(repoRoot, "data")).schedule.read();
 
 describe("the committed schedule artifact parses", () => {
-  const schedule = parseSchedule(artifact);
-
   it("reads the artifact's flattened day shape", () => {
-    expect(schedule).not.toBeNull();
-    expect(schedule?.days).toHaveLength(260);
-    expect(schedule?.days[0]).toEqual({
+    expect(schedule.days).toHaveLength(260);
+    expect(schedule.days[0]).toEqual({
       date: "2026-08-03",
       weekday: "Mon",
       week: 1,
@@ -33,8 +29,7 @@ describe("the committed schedule artifact parses", () => {
 });
 
 describe("a date resolves to that day's Seed Word, pinned to its Rhyme Key", () => {
-  const schedule = parseSchedule(artifact);
-  const days = schedule?.days ?? [];
+  const days = schedule.days;
   const first = days[0]!;
   const last = days[days.length - 1]!;
 
@@ -74,12 +69,11 @@ describe("a date resolves to that day's Seed Word, pinned to its Rhyme Key", () 
 describe("the Schedule loops: a date past the last listed day repeats a lap earlier (#257)", () => {
   // The lap is the last 259 days, 2026-08-04 to 2027-04-19. `lopsided`, on 2026-08-03, is a spare before it
   // (ADR-0012).
-  const schedule = parseSchedule(artifact);
   const cage = { word: "cage", rhymeKey: "EY JH" };
   const fake = { word: "fake", rhymeKey: "EY K" };
 
   it("records the date the lap in progress began", () => {
-    expect(schedule?.lapStart).toBe("2026-08-04");
+    expect(schedule.lapStart).toBe("2026-08-04");
   });
 
   it("resolves the lap's first day and its last day as listed", () => {
@@ -127,7 +121,6 @@ describe("the Schedule loops: a date past the last listed day repeats a lap earl
 });
 
 describe("a listed day's next date on or after today (#257)", () => {
-  const schedule = parseSchedule(artifact)!;
   const day = (seed: string) => schedule.days.find((d) => d.seed === seed)!;
 
   it("is the listed date while that is still ahead, or is today", () => {
@@ -153,8 +146,7 @@ describe("a listed day's next date on or after today (#257)", () => {
 });
 
 describe("a date outside the schedule resolves to nothing", () => {
-  const schedule = parseSchedule(artifact);
-  const days = schedule?.days ?? [];
+  const days = schedule.days;
 
   it.each([
     ["the day before the run starts", "2026-08-02"],

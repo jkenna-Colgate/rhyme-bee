@@ -1,14 +1,16 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTestIndex, supplementOf } from "../../src/__fixtures__/index.ts";
+import type { BatchEntry } from "../../src/batch.ts";
 import { parseDeclines } from "../../src/declines.ts";
 import { parseDemotions } from "../../src/demotions.ts";
 import { classifyRuling, judgeQuestion, type RhymeRuling } from "../../src/judge.ts";
 import { land, parseRulingRecords, type JudgeRulingRecord, type RuledCandidate } from "../../src/judgeLanding.ts";
 import { parseNormalisationExceptions } from "../../src/normalisationExceptions.ts";
 import type { RhymeKey } from "../../src/phonology.ts";
+import { WEEKDAYS } from "../../src/schedule.ts";
 import { parseSupplement, SUPPLEMENT_HEADER, type SupplementRow } from "../../src/supplement.ts";
 import { parseCandidates, type SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { parseTierMoves } from "../../src/tierMoves.ts";
@@ -21,6 +23,7 @@ import {
 import { parseUnconfirmedRhymes, type UnconfirmedRhyme } from "../../src/unconfirmedRhymes.ts";
 import { parseDeferredReadings, type DeferredRecord } from "../editorDeferred.ts";
 import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
+import { repoRoot } from "../shared/repoRoot.ts";
 
 let dir: string;
 let data: DataFiles;
@@ -292,5 +295,137 @@ describe("taking a pair off the Unconfirmed Rhymes", () => {
   it("writes nothing for a pair that is not listed, or a list that is not there", () => {
     expect(data.unconfirmedRhymes.remove("clique", "IH K")).toBe(false);
     expect(() => readFileSync(data.unconfirmedRhymes.path)).toThrow("ENOENT");
+  });
+});
+
+/** A Schedule file with fields, at each level, that no code here knows. */
+const SCHEDULE_FILE = {
+  generated: "2026-08-06",
+  startDate: "2026-08-03",
+  lapStart: "2026-08-03",
+  reviewedBy: "the maintainer",
+  band: { min: 20, max: 120 },
+  scoring: { rareKnownnessCutoff: 1.278, rareBonus: 2, rankLadder: [{ threshold: 0, label: "Beginner" }] },
+  days: ["trick", "cage", "docked", "bed", "hat", "ate", "week"].map((seed, i) => ({
+    date: `2026-08-0${i + 3}`, weekday: WEEKDAYS[i]!, week: 1, seed, rhymeKey: "EY T", answerCount: 30, difficulty: 0.1, why: `for ${seed}`,
+  })),
+  note: "Edit by hand.",
+};
+const asWritten = (file: unknown) => `${JSON.stringify(file, null, 2)}\n`;
+const committed = (name: string) => readFileSync(resolve(repoRoot, "data", name), "utf8");
+
+describe("the Schedule", () => {
+  const onDisk = () => readFileSync(join(dir, "schedule.json"), "utf8");
+  const start = (text = asWritten(SCHEDULE_FILE)) => writeFileSync(join(dir, "schedule.json"), text);
+
+  it("is read from the folder that was opened, with the scoring it was dealt under", () => {
+    start();
+
+    expect(data.schedule.path).toBe(join(dir, "schedule.json"));
+    expect(data.schedule.read()).toEqual({
+      startDate: "2026-08-03", lapStart: "2026-08-03", band: { min: 20, max: 120 }, days: SCHEDULE_FILE.days,
+    });
+    expect(data.schedule.scoring()).toEqual(SCHEDULE_FILE.scoring);
+  });
+
+  it("is an error when it is not there, and is not started by a rewrite", () => {
+    expect(data.schedule.exists()).toBe(false);
+    expect(() => data.schedule.read()).toThrow("schedule.json");
+    expect(() => data.schedule.scoring()).toThrow("schedule.json");
+    expect(() => data.schedule.rewrite({ days: [] })).toThrow("schedule.json");
+    expect(data.schedule.exists()).toBe(false);
+  });
+
+  it("is an error when it does not read as a Schedule", () => {
+    start(asWritten({ ...SCHEDULE_FILE, days: [{ seed: "trick" }] }));
+    expect(() => data.schedule.read()).toThrow(/schedule\.json is not a readable schedule/);
+  });
+
+  it.each([["a file with fields no code knows", asWritten(SCHEDULE_FILE)], ["the committed file", committed("schedule.json")]])(
+    "comes back the same from a rewrite that changes nothing: %s",
+    (_name, text) => {
+      start(text);
+      const { lapStart, band, days } = data.schedule.read();
+
+      data.schedule.rewrite({ days });
+      expect(onDisk()).toBe(text);
+      data.schedule.rewrite({ lapStart, band, days });
+      expect(onDisk()).toBe(text);
+    },
+  );
+
+  it("changes only what it is given, where it stands, and carries every other field through", () => {
+    start();
+    const days = data.schedule.read().days.map((d) => (d.seed === "cage" ? { ...d, seed: "page", answerCount: 41 } : d));
+
+    data.schedule.rewrite({ band: { min: 10, max: 120 }, days });
+
+    expect(onDisk()).toBe(asWritten(SCHEDULE_FILE)
+      .replace('"min": 20', '"min": 10')
+      .replace('"seed": "cage",\n      "rhymeKey": "EY T",\n      "answerCount": 30', '"seed": "page",\n      "rhymeKey": "EY T",\n      "answerCount": 41'));
+  });
+
+  it("carries through a hand edit made since it was read", () => {
+    start();
+    const { days } = data.schedule.read();
+    start(asWritten({ ...SCHEDULE_FILE, note: "Edited while the command ran." }));
+
+    data.schedule.rewrite({ days });
+
+    expect(JSON.parse(onDisk()).note).toBe("Edited while the command ran.");
+  });
+
+  it("is started, or replaced whole, by a deal", () => {
+    const { reviewedBy, ...dealt } = SCHEDULE_FILE;
+    data.schedule.deal(dealt);
+    expect(onDisk()).toBe(asWritten(dealt));
+    expect(data.schedule.exists()).toBe(true);
+
+    start();
+    data.schedule.deal(dealt);
+    expect(onDisk()).toBe(asWritten(dealt));
+  });
+});
+
+describe("the Batch record", () => {
+  const onDisk = () => readFileSync(join(dir, "batches.json"), "utf8");
+  const passed: BatchEntry = {
+    date: "2026-12-29", rhymeKey: "IH K", trust: "pass", failuresPerLook: [2, 0], gate: { k: 1, n: 3 },
+    playerModel: "claude-opus-5-6", judgeModel: "claude-sonnet-5-5", report: "data/judge-runs/a.json",
+  };
+
+  it("is empty when it is not there, and is started by the first Batch", () => {
+    expect(data.batches.path).toBe(join(dir, "batches.json"));
+    expect(data.batches.read()).toEqual({ seeds: {} });
+
+    data.batches.add([{ seedWord: "trick", entry: passed }]);
+
+    expect(data.batches.read()).toEqual({ seeds: { trick: [passed] } });
+  });
+
+  it("comes back the same from a Batch that adds nothing: the committed file", () => {
+    writeFileSync(join(dir, "batches.json"), committed("batches.json"));
+    data.batches.add([]);
+    expect(onDisk()).toBe(committed("batches.json"));
+  });
+
+  it("gains a line for each new result, and keeps every line it had", () => {
+    data.batches.add([{ seedWord: "trick", entry: { ...passed, trust: "fail", soundedBy: "hand" } as BatchEntry }, { seedWord: "bed", entry: passed }]);
+    const before = onDisk().split("\n");
+
+    data.batches.add([{ seedWord: "trick", entry: { ...passed, date: "2027-01-05" } }]);
+
+    const after = onDisk().split("\n");
+    expect(after.filter((line) => !before.includes(line))).toHaveLength(2); // the new line, and the comma before it
+    expect(data.batches.read().seeds).toEqual({
+      bed: [passed],
+      trick: [{ ...passed, trust: "fail", soundedBy: "hand" }, { ...passed, date: "2027-01-05" }],
+    });
+  });
+
+  it("is an error, and is left alone, when it does not read", () => {
+    writeFileSync(join(dir, "batches.json"), '{"seeds": {"trick": [{"date": "2026-10-30"}]}}');
+    expect(() => data.batches.add([{ seedWord: "bed", entry: passed }])).toThrow(/trick/);
+    expect(onDisk()).toBe('{"seeds": {"trick": [{"date": "2026-10-30"}]}}');
   });
 });

@@ -8,16 +8,17 @@
  * existing file without `--force`.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds } from "../src/curation.ts";
 import { dealSchedule, lapStartOf, reviewSchedule } from "../src/schedule.ts";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { deserialise, type SerialisedIndex } from "../src/serialise.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
-const out = resolve(repoRoot, "data", "schedule.json");
+const { schedule } = openDataFiles(resolve(repoRoot, "data"));
 
 const args = process.argv.slice(2);
 const force = args.includes("--force");
@@ -27,9 +28,9 @@ if (startDate === undefined) {
   console.error("Usage: npm run build:schedule -- YYYY-MM-DD [--force]  (start must be a Monday)");
   process.exit(1);
 }
-if (existsSync(out) && !force) {
+if (schedule.exists() && !force) {
   console.error(
-    `${out} already exists.\n` +
+    `${schedule.path} already exists.\n` +
       "The schedule is reviewed by hand and then fixed (ADR-0012); regenerating\n" +
       "would discard that review. Pass --force if you really mean to redeal.",
   );
@@ -45,35 +46,28 @@ const seeds = playableSeeds(index, DEFAULT_PLAYABLE_BAND);
 const deal = dealSchedule(seeds, startDate);
 const { days } = deal;
 
-writeFileSync(
-  out,
-  `${JSON.stringify(
-    {
-      generated: new Date().toISOString().slice(0, 10),
-      startDate,
-      // The lap is the whole weeks counted back from the deal's last day; the days
-      // of week 1 in front of it are spares (ADR-0012, amended 2026-10-11).
-      lapStart: lapStartOf(deal),
-      band: DEFAULT_PLAYABLE_BAND,
-      // Difficulty means nothing without the scoring that produced it (ADR-0007),
-      // so the config is recorded whole and a reviewer can tell which ramp they approved.
-      scoring: DEFAULT_SCORING_CONFIG,
-      sources: artifact.sources,
-      note: "Reviewed artifact (ADR-0012). Edit by hand; do not regenerate.",
-      days: days.map((day) => ({
-        date: day.date,
-        weekday: day.weekday,
-        week: day.week,
-        seed: day.entry.representative,
-        rhymeKey: day.entry.rhymeKey,
-        answerCount: day.entry.answerCount,
-        difficulty: Number(day.entry.difficulty.toFixed(4)),
-      })),
-    },
-    null,
-    2,
-  )}\n`,
-);
+schedule.deal({
+  generated: new Date().toISOString().slice(0, 10),
+  startDate,
+  // The lap is the whole weeks counted back from the deal's last day; the days
+  // of week 1 in front of it are spares (ADR-0012, amended 2026-10-11).
+  lapStart: lapStartOf(deal),
+  band: DEFAULT_PLAYABLE_BAND,
+  // Difficulty means nothing without the scoring that produced it (ADR-0007),
+  // so the config is recorded whole and a reviewer can tell which ramp they approved.
+  scoring: DEFAULT_SCORING_CONFIG,
+  sources: artifact.sources,
+  note: "Reviewed artifact (ADR-0012). Edit by hand; do not regenerate.",
+  days: days.map((day) => ({
+    date: day.date,
+    weekday: day.weekday,
+    week: day.week,
+    seed: day.entry.representative,
+    rhymeKey: day.entry.rhymeKey,
+    answerCount: day.entry.answerCount,
+    difficulty: Number(day.entry.difficulty.toFixed(4)),
+  })),
+});
 
 // --- Review summary -------------------------------------------------------
 // The schedule only works if someone reads it. The judgement is `reviewSchedule`,
@@ -81,7 +75,7 @@ writeFileSync(
 
 const review = reviewSchedule(deal);
 
-console.log(`Wrote ${out}`);
+console.log(`Wrote ${schedule.path}`);
 console.log(
   `  pool ${seeds.length} -> ${review.totalDays} days (${review.weeks} weeks), from ${startDate}`,
 );

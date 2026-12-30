@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import {
   checkDayDrift,
   dealSchedule,
   DAYS_PER_WEEK,
-  parseSchedule,
   reviewSchedule,
   scheduleBands,
   type Reviewable,
@@ -117,10 +117,7 @@ describe("the days flagged as worth reading first", () => {
 });
 
 describe("the drift check", () => {
-  const artifact: unknown = JSON.parse(
-    readFileSync(fileURLToPath(new URL("../../data/schedule.json", import.meta.url)), "utf8"),
-  );
-  const schedule = parseSchedule(artifact)!;
+  const schedule = openDataFiles(resolve(repoRoot, "data")).schedule.read();
   const bands = scheduleBands(schedule);
   const monday = schedule.days.find((d) => d.weekday === "Mon")!;
   const mondayBand = bands.weekday.find((b) => b.weekday === "Mon")!;

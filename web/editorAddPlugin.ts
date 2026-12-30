@@ -21,7 +21,6 @@ import type { AddSubmitResult, RebuildResult } from "./src/editor/add.ts";
 import type { AddOutcome, AddTarget } from "./src/editor/addOutcome.ts";
 import { MAX_ADD_BODY_BYTES, addWriteRequest } from "./editorAddRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
-import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
@@ -154,7 +153,7 @@ function readDay(deps: EditorAddDeps, date: string): AddSubmitResult["readout"] 
 export function editorAddPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorAddSpec({
-      schedule: readSchedule,
+      schedule: data.schedule.read,
       runAdds: (words, aim, appealed) => add(words, aim, { data, appealed }),
       rebuild: () => rebuildIndex(repoRoot),
       openIndex: builtIndex,

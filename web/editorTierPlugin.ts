@@ -19,7 +19,6 @@ import { EDITOR_TIER_PATH } from "./src/endpoints.ts";
 import type { DayLists, TierPickerState, TierWriteResult } from "./src/editor/retier.ts";
 import { builtIndex, builtKnownnessThreshold } from "./builtIndex.ts";
 import { editorDayRequest } from "./editorDayRequest.ts";
-import { readSchedule } from "./editorSchedule.ts";
 import { reachOf, tierPickerState } from "./editorTierPayload.ts";
 import { MAX_TIER_BODY_BYTES, tierWriteRequest } from "./editorTierRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
@@ -142,7 +141,7 @@ export function measuredPrevalence(): ReadonlyMap<string, number> {
 export function editorTierPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorTierSpec({
-      schedule: readSchedule,
+      schedule: data.schedule.read,
       openIndex: builtIndex,
       today: () => localCalendarDate(),
       measured: measuredPrevalence,

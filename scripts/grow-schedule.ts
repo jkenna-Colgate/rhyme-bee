@@ -12,13 +12,12 @@
  * so later growths default to it.
  */
 
-import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseBatchRecord } from "../src/batch.ts";
 import { echoLines, scheduleEchoes } from "../src/echo.ts";
 import { addDays, localCalendarDate, type SizeBand } from "../src/schedule.ts";
 import { growSchedule } from "../src/scheduleGrowth.ts";
-import { loadIndex, readScheduleFile, writeScheduleFile } from "./judgeRun.ts";
+import { loadIndex } from "./judgeRun.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const args = process.argv.slice(2);
@@ -35,9 +34,9 @@ if (bandAt !== -1) {
 }
 const named = args.filter((a, i) => !a.startsWith("--") && (bandAt === -1 || i !== bandAt + 1));
 
-const { raw, schedule } = readScheduleFile();
-const batchesPath = resolve(repoRoot, "data", "batches.json");
-const record = parseBatchRecord(existsSync(batchesPath) ? readFileSync(batchesPath, "utf8") : null);
+const data = openDataFiles(resolve(repoRoot, "data"));
+const schedule = data.schedule.read();
+const record = data.batches.read();
 
 // A player east of the maintainer may already be on tomorrow, and that day's
 // week is the one in progress for them.
@@ -77,6 +76,6 @@ if (!write) {
   console.log(`Nothing written. The lap would start ${growth.grown.lapStart}; pass --write to write data/schedule.json.`);
 } else {
   const { lapStart, band: dealtBand, days } = growth.grown;
-  const path = writeScheduleFile(raw, { lapStart, band: dealtBand, days });
-  console.log(`Wrote ${path}: ${days.length} days, the lap from ${lapStart}.`);
+  data.schedule.rewrite({ lapStart, band: dealtBand, days });
+  console.log(`Wrote ${data.schedule.path}: ${days.length} days, the lap from ${lapStart}.`);
 }

@@ -18,7 +18,6 @@ import { parseLabelSet } from "../src/judgeLabels.ts";
 import { loadRhymeIndex } from "../src/loader.ts";
 import { parsePrevalenceCsv } from "../src/pipeline.ts";
 import { splitFamily, type RhymeIndex } from "../src/rhymeIndex.ts";
-import { parseSchedule } from "../src/schedule.ts";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { testSeedWord } from "../src/seedWord.ts";
 import {
@@ -42,6 +41,7 @@ import {
 import { indexArtifactPath, readIndexManifest } from "./indexArtifact.ts";
 import { sittingDays } from "./sittingDays.ts";
 import { sittingPage } from "./tierSittingPage.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const distData = resolve(repoRoot, "dist-data");
@@ -59,9 +59,7 @@ function loadIndex(): { index: RhymeIndex; hash: string } {
 
 /** Every scheduled day with the Answers its Puzzle holds in the built index. */
 function scheduledDays(index: RhymeIndex): SittingDay[] {
-  const schedule = parseSchedule(JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")));
-  if (!schedule) throw new Error("data/schedule.json does not read as a Schedule");
-  return sittingDays(index, schedule.days);
+  return sittingDays(index, openDataFiles(resolve(repoRoot, "data")).schedule.read().days);
 }
 
 /**

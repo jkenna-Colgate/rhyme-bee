@@ -7,7 +7,6 @@ import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
 import { parseSupplement, type SupplementRow } from "../../src/supplement.ts";
 import type { EvidenceContext, WordEvidence } from "../../src/supplementEvidence.ts";
 import type { AddTarget } from "../../web/src/editor/addOutcome.ts";
-import { parseSchedule } from "../../src/schedule.ts";
 import { add, pinnedEvidenceContext, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
 import { parseDeferredReadings } from "../editorDeferred.ts";
 import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
@@ -316,9 +315,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
 });
 
 describe("an add aimed at a date past the first lap (#257)", () => {
-  const schedule = parseSchedule(
-    JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")),
-  )!;
+  const schedule = openDataFiles(resolve(repoRoot, "data")).schedule.read();
 
   it("lands on the Rhyme Key of the day the date repeats", () => {
     // Tuesday 2027-04-20 repeats Tuesday 2026-08-04, the cage Puzzle.

@@ -11,13 +11,13 @@
  * rules a Rhyme with a reading that reaches the key.
  */
 
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { judgeQuestion } from "../src/judge.ts";
-import { startSession, type ScoringConfig } from "../src/session.ts";
+import { startSession } from "../src/session.ts";
 import { parsePlayerReply, playerPrompt, playWords } from "../src/syntheticPlayer.ts";
 import { DEFAULT_PLAYER, JUDGE, landingCounts, loadIndex, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
 import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);
@@ -34,12 +34,13 @@ if (!seeds.length) {
 }
 
 const index = loadIndex();
-const schedule = JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")) as { scoring: ScoringConfig };
+const data = openDataFiles(resolve(repoRoot, "data"));
 const stem = `synthetic-player.${seeds.join("+")}.${player.id}`;
 const run = nextRun(stem);
 console.error(`playing ${seeds.join(", ")} on ${describeModel(player)}, run ${run}: ${seeds.length} player calls`);
 
-const contexts = seeds.map((seed) => startSession(index, index.pinSeed(seed, scheduledKey(seed)), schedule.scoring));
+const scoring = data.schedule.scoring();
+const contexts = seeds.map((seed) => startSession(index, index.pinSeed(seed, scheduledKey(seed, data)), scoring));
 const replies = await inParallel(contexts.map((ctx) => () => callModel(player, playerPrompt(ctx.seed.word, ctx.puzzle.seedRespelling), run)));
 process.stderr.write("\n");
 

@@ -7,6 +7,8 @@ import { indexInputs, indexStaleness, missingInputs, writeIndexArtifact } from "
 import { openDataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
+const scheduleIn = (root: string) => openDataFiles(resolve(root, "data")).schedule.path;
+
 function inputsOf(root: string): string[] {
   return indexInputs(root).map((path) => path.slice(root.length).replace(/\\/g, "/"));
 }
@@ -33,7 +35,7 @@ function repo(skip: string[] = []): { root: string; artifact: string } {
     touch(input, DAY_AGO);
   }
   mkdirSync(resolve(root, "scripts"), { recursive: true });
-  writeFileSync(resolve(root, "data/schedule.json"), "{}");
+  writeFileSync(scheduleIn(root), "{}");
   writeFileSync(resolve(root, "scripts/play.ts"), "// the REPL");
 
   const outDir = resolve(root, "dist-data");
@@ -187,7 +189,7 @@ describe("the staleness predicate", () => {
 
   it("does not report stale when only the committed schedule was touched", () => {
     const { root } = repo();
-    touch(resolve(root, "data/schedule.json"));
+    touch(scheduleIn(root));
     expect(indexStaleness(root).stale).toBe(false);
   });
 

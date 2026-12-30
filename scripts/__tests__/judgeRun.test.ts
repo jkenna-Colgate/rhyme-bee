@@ -4,10 +4,14 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { supplementOf } from "../../src/__fixtures__/index.ts";
 import { classifyRuling, type RhymeRuling, type WordhoodRuling } from "../../src/judge.ts";
+import type { ScheduleDay } from "../../src/schedule.ts";
+import { DEFAULT_SCORING_CONFIG } from "../../src/scoring.ts";
 import { parseSupplement } from "../../src/supplement.ts";
 import { parseUnconfirmedRhymes } from "../../src/unconfirmedRhymes.ts";
-import { landJudgeLeg, noCalls, readRulings, type JudgedItem, type JudgeLeg } from "../judgeRun.ts";
+import { landJudgeLeg, noCalls, readRulings, scheduledKey, type JudgedItem, type JudgeLeg } from "../judgeRun.ts";
 import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
+
+const SCHEDULED: ScheduleDay = { date: "2026-08-03", weekday: "Mon", week: 1, seed: "zeep", rhymeKey: "IY P", answerCount: 30, difficulty: 0.1 };
 
 let dir: string;
 let data: DataFiles;
@@ -16,6 +20,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "rhyme-bee-judge-"));
   data = openDataFiles(dir);
   writeFileSync(data.supplement.path, supplementOf({ hat: "HH AE1 T" }));
+  data.schedule.deal({ startDate: "2026-08-03", scoring: DEFAULT_SCORING_CONFIG, days: [SCHEDULED] });
 });
 
 afterEach(() => {
@@ -57,12 +62,32 @@ describe("landing the Judge's rulings in a data folder", () => {
     expect(data.demotions.text()).toBe("");
   });
 
+  it("records a ruling on a Seed Word the folder's Schedule holds, and does not list it", () => {
+    landJudgeLeg(leg(judged("zeep", "overrule", "Z EY1 T"), judged("zorp", "overrule", "Z EY1 T")), { ...RUN, data });
+
+    expect(parseUnconfirmedRhymes(data.unconfirmedRhymes.text()).entries.map((e) => e.word)).toEqual(["zorp"]);
+    expect(readRulings(data).map((r) => [r.word, r.heldBack])).toEqual([["zeep", "scheduled-seed-word"], ["zorp", undefined]]);
+  });
+
+  it("writes nothing when the folder has no Schedule to check against", () => {
+    rmSync(data.schedule.path);
+
+    expect(() => landJudgeLeg(leg(judged("zorp", "overrule", "Z EY1 T")), { ...RUN, data })).toThrow("schedule.json");
+    expect([data.unconfirmedRhymes.text(), data.judgeRulings.text()]).toEqual(["", ""]);
+  });
+
   it("writes nothing for a leg with no rulings", () => {
     const before = data.supplement.text();
     landJudgeLeg(leg(), { ...RUN, data });
 
     expect(data.supplement.text()).toBe(before);
     expect([data.unconfirmedRhymes.text(), data.judgeRulings.text()]).toEqual(["", ""]);
+  });
+});
+
+describe("a Seed Word's scheduled Rhyme Key", () => {
+  it("is the one its day holds in the folder's Schedule, and none without a day", () => {
+    expect([scheduledKey("zeep", data), scheduledKey("ate", data)]).toEqual(["IY P", undefined]);
   });
 });
 

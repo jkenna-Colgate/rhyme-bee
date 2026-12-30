@@ -14,7 +14,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { manufactureIndexData } from "../src/manufacture.ts";
 import { checkContinuity, continuityLines } from "../src/continuity.ts";
-import { parseSchedule } from "../src/schedule.ts";
 import { deserialise, serialise } from "../src/serialise.ts";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { checkTierSentinels } from "../src/tierOverride.ts";
@@ -149,27 +148,21 @@ console.log(
 // comes round again. Repairs `data/schedule.json` where it can and counts Free Play
 // where it cannot. Never blocks the build: with nobody attending, a blocked build
 // never unblocks.
-const schedulePath = resolve(files.folder, "schedule.json");
 try {
-  const raw = JSON.parse(readFileSync(schedulePath, "utf8")) as Record<string, unknown>;
-  const schedule = parseSchedule(raw);
-  if (schedule === null) {
-    console.log(`Continuity: ${schedulePath} is not a readable schedule; nothing checked.`);
-  } else {
-    const report = checkContinuity(schedule.days, deserialise(artifact), { lapStart: schedule.lapStart });
-    if (report.repairs.length > 0) {
-      writeFileSync(schedulePath, `${JSON.stringify({ ...raw, days: report.days }, null, 2)}\n`);
-    }
-    for (const line of continuityLines(report)) console.log(line);
+  const schedule = files.schedule.read();
+  const report = checkContinuity(schedule.days, deserialise(artifact), { lapStart: schedule.lapStart });
+  if (report.repairs.length > 0) {
+    files.schedule.rewrite({ days: report.days });
+  }
+  for (const line of continuityLines(report)) console.log(line);
 
-    // A Seed Word that is also an Unconfirmed Rhyme is reported, not repaired: which
-    // side gives way is the editor's ruling (ADR-0012 amended).
-    for (const { date, seed, listedFor } of listedSeedWords(report.days, unconfirmed.kept)) {
-      console.log(
-        `Unconfirmed Rhymes: ${date}'s Seed Word "${seed}" is listed for ${listedFor.join(", ")}; ` +
-          `a Seed Word must not be one. Confirm or Decline the line in an Editor's Pass.`,
-      );
-    }
+  // A Seed Word that is also an Unconfirmed Rhyme is reported, not repaired: which
+  // side gives way is the editor's ruling (ADR-0012 amended).
+  for (const { date, seed, listedFor } of listedSeedWords(report.days, unconfirmed.kept)) {
+    console.log(
+      `Unconfirmed Rhymes: ${date}'s Seed Word "${seed}" is listed for ${listedFor.join(", ")}; ` +
+        `a Seed Word must not be one. Confirm or Decline the line in an Editor's Pass.`,
+    );
   }
 } catch (error) {
   console.log(`Continuity: the check could not run (${error instanceof Error ? error.message : String(error)}).`);
