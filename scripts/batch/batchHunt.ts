@@ -402,7 +402,7 @@ function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtr
 /**
  * Writes one ruling. A correction or keep replaces every reading the word had; a
  * confirm joins one. A keep that drops a reading Normalisation appended to a kept
- * one writes a Normalisation Exception too.
+ * one, or a given one it would then append, writes a Normalisation Exception too.
  */
 export function writeRuling(
   item: RuledItem,

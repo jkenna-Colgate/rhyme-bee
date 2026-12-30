@@ -13,7 +13,8 @@
 # carries on without either.
 #
 # Written by the Batch's ruling list, when a keep includes the reading an
-# appended one was made from and leaves the appended one out, and by hand.
+# appended one was made from and leaves the appended one out, or leaves out a
+# given reading that Normalisation would then append to a kept one, and by hand.
 # Taking an exception back is a hand edit: delete the line and rebuild.
 hospital HH AA1 S P IH2 D L
 hospital HH AA1 S P AH0 T L

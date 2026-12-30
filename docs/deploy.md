@@ -103,8 +103,7 @@ around it, then `wrangler deploy`. The Worker, the bundle and the index go up as
 half-updated site, and no player ever gets a bundle that names an index the
 deploy has not uploaded.
 
-The index build and the bundle build are timed in the `scripts/deploy.ts`
-header; the upload is not, because timing it means deploying. **If no Rhyme Index input has changed since the artifact was built, the deploy
+**If no Rhyme Index input has changed since the artifact was built, the deploy
 skips the rebuild.** It decides that for itself and says which
 branch it took; there is deliberately no flag, so there is no fast path to reach
 for by mistake. A Seed Word swap edits `data/schedule.json`, which the Index

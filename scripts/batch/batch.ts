@@ -11,7 +11,7 @@
  * plan and the calls and stops, and an Opus `--model` is refused without it. The
  * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
  * and `data/batches.json` with what landed. A run that stops anywhere before them
- * is resumed by the same command (`batch/savedRun.ts`), and `data/` may be
+ * is resumed by the same command (`savedRun.ts`), and `data/` may be
  * committed or edited by hand first. One with words to rule on ends at a terminal.
  */
 

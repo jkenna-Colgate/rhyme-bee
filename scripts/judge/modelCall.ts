@@ -3,10 +3,12 @@
  * maintainer's subscription, with an exact model id so every run report can say
  * which model answered.
  *
- * Raw output is cached in `.model-cache/`, keyed by model, effort, prompt and run number.
+ * Raw output is cached in `.model-cache/`, keyed by model, effort, prompt, run number and label.
  * The run number is one past the committed run reports, so the cache resumes an
- * interrupted run and never answers a deliberate re-run. Only a success is
- * cached: a cached usage-limit message would be read back as the model's words.
+ * interrupted run and never answers a re-run of a finished one. A run given up
+ * leaves no report and so shares its number with the next: a Batch puts its own
+ * id in the label, so one started fresh is not answered by the old replies. Only a
+ * success is cached: a cached usage-limit message would be read back as the model's words.
  *
  * Once a reply puts either usage window at `USAGE_STOP_AT` or over, or a call is
  * refused for the limit, no new uncached call starts; calls in flight finish and

@@ -1,8 +1,9 @@
 /**
  * The data files the code writes, read and written in one named folder. The
- * formats are `src/`'s. Rulings are added to all but two: most of those are
- * edited by hand, so adding to one never rewrites what is there. The Schedule
- * and the Batch record are rewritten whole. Only the Appeal queue is uncommitted.
+ * formats are `src/`'s, and one is `scripts/editor/editorDeferred.ts`'s. Rulings
+ * are added to all but two: most of those are edited by hand, so adding to one
+ * never rewrites what is there. The Schedule and the Batch record are rewritten
+ * whole. Only the Appeal queue is uncommitted.
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
