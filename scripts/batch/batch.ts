@@ -1,18 +1,6 @@
 /**
- * A Batch, from the command line (ADR-0021): the maintainer's sitting that checks
- * a block of Seed Words for Trust and No False Accepts before their dates.
- *
- *   npx tsx scripts/batch/batch.ts --from <date> --to <date> [settings] [--yes]
- *   npx tsx scripts/batch/batch.ts --seeds <word>[=<Rhyme Key>] ... [settings] [--yes]
- *
- *   settings: [--model <id>] [--effort <level>] [--k N] [--n N] [--off-key-ratio R] [--max-judge-calls N]
- *
- * Every call is on the maintainer's subscription: without `--yes` it prints the
- * plan and the calls and stops, and an Opus `--model` is refused without it. The
- * hunt needs `npm run sources:fetch -- wiktionary.tsv`. Commit `data/judge-runs/`
- * and `data/batches.json` with what landed. A run that stops anywhere before them
- * is resumed by the same command (`savedRun.ts`), and `data/` may be
- * committed or edited by hand first. One with words to rule on ends at a terminal.
+ * A Batch (ADR-0021). Run it with no arguments for its usage. Every call is on the maintainer's subscription,
+ * so none is made without `--yes`, and what lands is written to `data/`.
  */
 
 import { existsSync } from "node:fs";
@@ -70,8 +58,6 @@ import { openDataFiles } from "../shared/dataFiles.ts";
 import { loadIndex } from "../shared/loadIndex.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
-// ---- the settings --------------------------------------------------------------
-
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
   const i = argv.indexOf(`--${name}`);
@@ -106,7 +92,6 @@ if (byRange ? !from || !to || seedsAt >= 0 : named.length === 0) {
 const player: PinnedModel = { id: exactModelId(flag("model") ?? DEFAULT_PLAYER.id), effort: effortLevel(flag("effort") ?? DEFAULT_PLAYER.effort) };
 const gate: TrustGate = { k: number("k", DEFAULT_TRUST_GATE.k), n: number("n", DEFAULT_TRUST_GATE.n) };
 const offKeyRatio = number("off-key-ratio", DEFAULT_OFF_KEY_RATIO);
-/** The cap given on the command line, if any; the default scales with the Batch (`judgeCallCap`). */
 const maxJudgeCallsGiven = flag("max-judge-calls") === undefined ? undefined : number("max-judge-calls", 0);
 const confirmed = argv.includes("--yes");
 trustVerdict([0], gate); // refuses an n that leaves no look after a fix, before anything is called
@@ -135,7 +120,6 @@ const { date, run, block, looks } = batchRun.progress;
 const fromRoot = (path: string) => relative(repoRoot, path).replace(/\\/g, "/");
 const reportFromRoot = fromRoot(batchRun.reportPath);
 if (batchRun.resumed) {
-  // The report is written last, so a run that has one had only its progress left to clear away.
   if (existsSync(batchRun.reportPath)) {
     batchRun.finish();
     console.error(`Run ${run} of this Batch, started ${date}, is finished: ${reportFromRoot}. Nothing was called. Run the command again to start another run.`);
@@ -156,8 +140,6 @@ if ("refused" in loaded) {
 }
 const wiktionary = loaded;
 const huntPlan = huntCalls(planHunt(index, block, scoring, wiktionary));
-
-// ---- the plan ------------------------------------------------------------------
 
 console.error(`Batch ${what}: ${block.length} Seed Words, ${block.filter((s) => s.played).length} already played and put last`);
 for (const s of block) console.error(`  ${s.date ?? "(no place)"} ${s.seedWord} /${s.rhymeKey}/${s.played ? " (played)" : ""}`);
@@ -193,11 +175,7 @@ if (!confirmed) {
   process.exit(0);
 }
 
-// ---- the sitting ---------------------------------------------------------------
-
-/** The command that resumes this run, as typed. */
 const resume = `npx tsx scripts/batch/batch.ts ${argv.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)).join(" ")}`;
-/** At any stop this process can still speak of, say what is kept and how to go on. */
 async function orStop<T>(step: () => T | Promise<T>): Promise<T> {
   try {
     return await step();
@@ -230,11 +208,7 @@ await orStop(() => playLooks(batchRun, {
 }));
 const { days, stopped, calls, writes } = looks;
 
-// ---- the last model calls -------------------------------------------------------
-//
-// Made once: a resumed run is given the list these ended in, whatever the index
-// has come to hold since.
-
+// Planned once: a resumed run is given the same list, whatever the index has come to hold since.
 batchRun.progress.sitting ??= await orStop(planSitting);
 await orStop(batchRun.save);
 const { hunt: huntAsked, items: rulingItems, rulings } = batchRun.progress.sitting;
@@ -261,7 +235,6 @@ async function planSitting(): Promise<BatchSitting> {
   };
 }
 
-/** The No False Accepts hunt. */
 async function askHunt(): Promise<{ days: HuntDay[]; leg: HuntLeg }> {
   const huntDays = planHunt(index, days.filter((d) => !d.notChecked).map((d) => ({ ...d.seed, rhymeKey: d.rhymeKey })), scoring, wiktionary);
   const planned = huntCalls(huntDays);
@@ -274,10 +247,6 @@ async function askHunt(): Promise<{ days: HuntDay[]; leg: HuntLeg }> {
   return { days: huntDays, leg };
 }
 
-/**
- * The Tier question. Its answer is only the maintainer's default on the list. A
- * Batch stopped at the call cap asks nothing more.
- */
 async function askTierOf(untiered: ReturnType<typeof untieredWrittenIn>): Promise<Map<string, TierRuling>> {
   if (stopped || untiered.length === 0) return new Map();
   console.error(`\nThe Tier question: ${untiered.length} words written in with no knownness, ${Math.ceil(untiered.length / TIER_BATCH)} calls`);
@@ -286,15 +255,12 @@ async function askTierOf(untiered: ReturnType<typeof untieredWrittenIn>): Promis
   return asked.rulings;
 }
 
-// ---- the ruling list -----------------------------------------------------------
-
 const listing = huntListing(huntAsked?.leg.rulings ?? []);
 const terminal = askAtTerminal();
 const settled = await orStop(() => settleRulingList(rulingItems, {
   index, extract: wiktionary, today: date, data, rulings, save: batchRun.save, ask: terminal?.ask ?? null, rebuild, loadIndex,
 }));
 terminal?.close();
-// The sitting's one rebuild, then the Seed Word test for a reading given to a scheduled Seed Word.
 const sittingEnd = await orStop(() => {
   const end = rebuildAfterSitting(settled, { rebuild, loadIndex, schedule });
   if (end.rebuilt && !end.rebuilt.ok) throw new Error(`the index build failed:\n${end.rebuilt.error}`);
@@ -314,8 +280,6 @@ const tierSkipped = tierSettled.filter((s) => s.decision.kind === "unruled").map
 const answersWrittenInSettled = settled.flatMap((s) =>
   s.item.kind === "written-in-answer" ? [{ written: s.item.written, decision: s.decision, wrote: s.wrote }] : []);
 const answersWrittenInMoved = answersWrittenInSettled.filter((s) => s.decision.kind === "tier" && s.decision.tier === "bonus").map((s) => s.written.word);
-
-// ---- the report and the record -------------------------------------------------
 
 const result = (d: Day) => d.result ?? null;
 const report = {
@@ -439,7 +403,6 @@ const report = {
   },
 };
 
-/** The day's No False Accepts result as the record keeps it, when the hunt ran on it. */
 function huntEntry(seedWord: string): BatchEntry["noFalseAccepts"] {
   const r = hunt?.results.get(seedWord);
   const day = hunt?.days.find((h) => h.seedWord === seedWord);

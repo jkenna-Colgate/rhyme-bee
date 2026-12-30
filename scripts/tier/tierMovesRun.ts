@@ -1,8 +1,3 @@
-/**
- * One run of the Tier moves from Session Records (ADR-0015 amended), with no
- * file IO. The rules are `src/tierMoves.ts`'s and the precedence `tierOverride.ts`'s.
- */
-
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import { DEFAULT_RANK_LADDER } from "../../src/scoring.ts";
 import type { SessionRecord } from "../../src/sessionRecord.ts";
@@ -20,22 +15,16 @@ import {
 import type { DatedTierMove } from "../shared/dataFiles.ts";
 import { parseTierOverrides, resolveTierOverrides } from "../../src/tierOverride.ts";
 
-/** The Rank the Playability Bar's Reachability part names. */
 const REACHABILITY_RANK = "Laureate";
 
 export interface TierMovesRunInput {
   records: readonly SessionRecord[];
-  /** Opened only when there is a record to replay. */
   openIndex: () => RhymeIndex;
   /** The pinned prevalence norms, unpatched: the guard asks for the word's own row. */
   measured: ReadonlyMap<string, number>;
-  /** The names data. */
   names: ReadonlySet<string>;
-  /** `data/tier-overrides.csv` as text. */
   overrides: string;
-  /** `data/tier-moves.csv` as text. */
   moves: string;
-  /** When the run happened, as the moves file records it. */
   now: string;
   settings?: {
     share: number;
@@ -45,9 +34,7 @@ export interface TierMovesRunInput {
 }
 
 export interface TierMovesRun {
-  /** The moves to append to `data/tier-moves.csv`; empty when nothing moved. */
   moves: DatedTierMove[];
-  /** The run report, a line at a time. */
   report: string[];
 }
 

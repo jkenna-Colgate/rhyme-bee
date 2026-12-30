@@ -1,19 +1,4 @@
-/**
- * The Candidate Queue as a value: every outstanding Candidate grouped by Rhyme
- * Key, each group carrying the scheduled day for that key, and every Candidate
- * carrying a derived state. The endpoint and the view decide nothing. Opens no
- * file; the evidence context arrives as an argument.
- *
- * Resolution is derived, never stored: a fix landing anywhere in the build
- * clears a Candidate the next time this runs. An Appeal says the word should
- * have been an Answer, so a word that only rhymes, as a Bonus Word does, is not
- * resolved.
- *
- * The group is the Rhyme Key, not the Seed Word or the day: Candidates raised
- * from two Seed Words on one key are one family (`docked` in Free Play and
- * `shellshocked` on a day share `AA K T`), and a key the schedule holds no day
- * for still stands as a group. The day panel filters this readout.
- */
+/** A Candidate's state is derived on every read and never stored, so a fix landing anywhere in the build clears it. */
 
 import { declineKey, declinedPairs, type Decline } from "../../src/declines.ts";
 import type { DemotionReason } from "../../src/demotions.ts";
@@ -37,41 +22,18 @@ import {
   type DeferredSection,
 } from "./editorDeferred.ts";
 
-/**
- * Whether a word is an Answer today has every standing Tier verdict applied
- * (`standingTierOf`), so a verdict written in the pass resolves a Candidate
- * before the next build.
- */
 export interface CandidateQueueContext extends EvidenceContext {
+  /** Has every standing Tier verdict applied, so one written in the pass resolves a Candidate before the next build. */
   isAnswer: (word: string) => boolean;
-  /** The editor's calendar date, from which each group's next day is found. */
   today: string;
 }
 
-/** What every Candidate carries, whatever state it is in. */
 export interface CandidateIdentity {
-  /** The word as the engine reads it: normalised, as it is captured. */
   word: string;
-  /** The captured record, unaltered: the six fields and nothing added to them. */
   candidate: SupplementCandidate;
-  /** The Judge's ruling on this word and Rhyme Key, or null when it has not ruled. */
   judged: JudgeRulingRecord | null;
 }
 
-/**
- * One Candidate with its state derived. Each case carries only the evidence it
- * turns on, as `AddOutcome` does.
- *
- * - **resolved**: an Answer on this key today. Nothing to do.
- * - **declined**: a standing Decline names this word and key.
- * - **needs-tier**: rhymes here as a Bonus Word; wants a Tier verdict.
- * - **is-a-name**: in the names data; wants a Demotion, not a reading.
- * - **suggested-demotion**: the Judge found it a name or not a word, so it landed nothing.
- * - **unconfirmed-rhyme**: a standing Unconfirmed Rhyme; wants a confirm or a
- *   Decline, and the day's list leaves the line out so the pair shows once.
- * - **needs-correction**: the engine's own reading misses the target.
- * - **addable**: the engine has no reading it can accept.
- */
 export type ReadCandidate =
   | (CandidateIdentity & { state: "resolved"; readings: ReadingEvidence[] })
   | (CandidateIdentity & { state: "declined" })
@@ -79,125 +41,86 @@ export type ReadCandidate =
   | (CandidateIdentity & { state: "is-a-name" })
   | (CandidateIdentity & {
       state: "suggested-demotion";
-      /** The Demotion the Judge's answer suggests: a name is a Proper Noun, a non-word is not a known word. */
       reason: DemotionReason;
     })
   | (CandidateIdentity & {
       state: "unconfirmed-rhyme";
-      /** The standing line on this word and key, with what a Confirm offers. */
       listed: ReadUnconfirmedRhyme;
     })
   | (CandidateIdentity & { state: "needs-correction"; readings: ReadingEvidence[] })
   | (CandidateIdentity & {
       state: "addable";
-      /**
-       * Empty for the ordinary add. Non-empty only where the word reads on the
-       * target but lacks wordhood, which only the supplement can grant (ADR-0009).
-       */
+      /** Non-empty only where the word reads on the target but lacks wordhood, which only the supplement can grant (ADR-0009). */
       readings: ReadingEvidence[];
-      /** Inflectional relatives a derived reading could be built from. */
       relatives: RelativeEvidence[];
-      /** A reading composed from a compound split, when one reaches the target. */
       composed: ComposedReading | null;
     });
 
-/** The closed set of states, as names. */
 export type CandidateState = ReadCandidate["state"];
 
-/**
- * The two states that need no ruling. A settled Candidate is counted rather than
- * filtered out, so a fully judged group reads as done instead of vanishing.
- */
+/** Counted rather than filtered out, so a fully judged group reads as done instead of vanishing. */
 const SETTLED: ReadonlySet<CandidateState> = new Set<CandidateState>(["resolved", "declined"]);
 
-/** True when a Candidate still wants a ruling from the editor. */
 export function isOutstanding(candidate: ReadCandidate): boolean {
   return !SETTLED.has(candidate.state);
 }
 
-/**
- * Not a `ScheduleDay`: the answer count and Difficulty are the day readout's to
- * report, and a second copy here could disagree.
- */
+/** No answer count or Difficulty: those are the day readout's to report, and a second copy could disagree. */
 export interface CandidateDay {
-  /** ISO date, `YYYY-MM-DD`. */
   date: string;
   weekday: Weekday;
-  /** 1-based, for reading the schedule rather than for any behaviour. */
   week: number;
   seed: string;
 }
 
-/** Every Candidate aimed at one Rhyme Key, and the day that key belongs to. */
 export interface CandidateGroup {
   rhymeKey: RhymeKey;
   /** `null` is common: an Appeal raised in Free Play carries a Seed Word the schedule never had. */
   day: CandidateDay | null;
-  /** In first-seen order. More than one is two Puzzles' players Appealing into one family. */
+  /** More than one is two Puzzles' players Appealing into one family. */
   seedWords: string[];
   candidates: ReadCandidate[];
-  /** How many of them still want a ruling. */
   outstanding: number;
 }
 
-/** The whole queue, read. */
 export interface CandidateQueueReadout {
   groups: CandidateGroup[];
-  /** Every Candidate on the queue, settled ones included. */
   total: number;
-  /** How many across every group still want a ruling. */
   outstanding: number;
-  /**
-   * The newest Candidate's timestamp, or `null`. The R2 pull is a CLI step, so a
-   * list that is stale because nobody pulled must look stale rather than empty.
-   */
+  /** The R2 pull is a CLI step, so a list that is stale because nobody pulled must look stale rather than empty. */
   newest: string | null;
-  /** The queue's second section: readings the add path asked an agent for and did not get. */
   deferred: DeferredSection;
-  /** Every standing Unconfirmed Rhyme. Here, not on the day readout, which the day view narrows to its key. */
+  /** Here, not on the day readout, which the day view narrows to its key. */
   unconfirmedRhymes: ReadUnconfirmedRhyme[];
 }
 
-/** What the Judge left for the Editor's Pass: its rulings, the Unconfirmed Rhyme list, and the Demotions that overrule a line. */
 export interface JudgeLeftovers {
   rulings: readonly JudgeRulingRecord[];
-  /** `data/unconfirmed-rhymes.txt` as text. */
   unconfirmed: string;
   demotedWords: ReadonlySet<string>;
 }
 
 const NOTHING_FROM_THE_JUDGE: JudgeLeftovers = { rulings: [], unconfirmed: "", demotedWords: new Set() };
 
-/** The Judge's reading of a listed word, read as the build reads a reading. */
 export interface JudgeProposal {
   /** As the Judge wrote it, which is what a Confirm writes to the supplement. */
   phonemes: Pronunciation;
-  /** Its Rhyme Key after Normalisation: the line's own when it reaches it. */
+  /** After Normalisation: the line's own when it reaches it. */
   key: RhymeKey | null;
   reaches: boolean;
 }
 
-/**
- * One standing Unconfirmed Rhyme. Confirming it is an ordinary add or correction
- * (`confirmGesture`, `web/src/editor/judgeRuling.ts`); declining it is an
- * ordinary Decline, which also takes the line off the list.
- */
 export interface ReadUnconfirmedRhyme {
   line: UnconfirmedRhyme;
-  /** The ruling that wrote the line, or null for a line the record does not hold. */
   judged: JudgeRulingRecord | null;
-  /** The engine's readings of the word today, the "before" of a Confirm. Empty for a Missing Reading. */
   readings: ReadingEvidence[];
-  /** The Judge's reading, ready to confirm, or null when there is none to offer. */
   proposal: JudgeProposal | null;
 }
 
 /**
- * Takes the evidence context rather than the index because each Candidate's
- * question is exactly `gatherEvidence`'s, under the same Normalisation the build
- * applies, so a Rhyme Key computed here and one from the artifact agree. The
- * deferred section is derived against the same `ctx`, so a word cannot be
- * answered in one section and outstanding in the other.
+ * Takes the evidence context rather than the index: under the Normalisation the build applies, a Rhyme Key
+ * computed here and one from the artifact agree. The deferred section is derived against the same `ctx`, so a word
+ * cannot be answered in one section and outstanding in the other.
  */
 export function readCandidateQueue(
   candidates: readonly SupplementCandidate[],
@@ -210,8 +133,6 @@ export function readCandidateQueue(
   const declined = declinedPairs(declines);
   const ruled = ruledPairs(judge.rulings);
   const dayFor = daysByRhymeKey(schedule, ctx.today);
-  // Read before the Candidates rather than beside them, because a Candidate on a
-  // listed pair takes its state from the line (`readCandidate`).
   const unconfirmedRhymes = readUnconfirmedRhymes(judge, declined, ruled, ctx);
   const listed = new Map(unconfirmedRhymes.map((u) => [rulingKey(u.line.word, u.line.rhymeKey), u]));
 
@@ -237,8 +158,6 @@ export function readCandidateQueue(
     group.candidates.push(read);
     if (isOutstanding(read)) group.outstanding += 1;
 
-    // ISO 8601 instants sort lexicographically, which is why the queue's key
-    // format writes them the way it does (`candidateKey`).
     if (newest === null || candidate.timestamp > newest) newest = candidate.timestamp;
   }
 
@@ -257,10 +176,6 @@ export function readCandidateQueue(
   };
 }
 
-/**
- * The lines that stand, by the build's rule (`applyUnconfirmedRhymes`), less any
- * for a Declined pair: the screen should not offer a ruling already made.
- */
 function readUnconfirmedRhymes(
   judge: JudgeLeftovers,
   declined: ReadonlySet<string>,
@@ -285,7 +200,6 @@ function readUnconfirmedRhymes(
     });
 }
 
-/** The Judge's reading as a proposal, its key read after Normalisation as the build reads it. */
 function judgeProposal(reading: string | null, target: RhymeKey): JudgeProposal | null {
   const phonemes = phonemesOf(reading);
   if (phonemes === null) return null;
@@ -297,19 +211,10 @@ function judgeProposal(reading: string | null, target: RhymeKey): JudgeProposal 
 }
 
 /**
- * One Candidate's state, in the order the cases rule each other out.
- *
- * - **Resolved first**: a Decline made against an older index is stale once the
- *   word is an Answer. The test is the engine's Answer test, not the rhyme, so a
- *   word without wordhood or a Bonus Word is not resolved. A name is never
- *   resolved by rhyming, which keeps a name the engine accepts today in front of
- *   the editor.
- * - **Then the Decline, before the name check**: a Demotion does not change
- *   `evidence.isName`, so a name below that branch could never be settled.
- * - **Then an Unconfirmed Rhyme**, ahead of the Tier case and the two that want
- *   a reading, so one pair is never offered two gestures.
- * - `direct` and `relatives`/`composed` are exclusive by `gatherEvidence`'s
- *   construction, so the last two branches are total.
+ * The order matters. A Decline made against an older index is stale once the word is an Answer, so resolved comes
+ * first, though a name is never resolved by rhyming. The Decline comes before the name check, because a Demotion
+ * leaves `isName` as it is and a name could never be settled below it. An Unconfirmed Rhyme comes before the states
+ * that want a Tier or a reading, so one pair is never offered two gestures.
  */
 function readCandidate(
   candidate: SupplementCandidate,
@@ -356,10 +261,8 @@ function readCandidate(
 }
 
 /**
- * Each key's day, dated by the next time it plays on or after `today`, since
- * every first-lap date eventually passes. A day that will not play again names
- * no day. Should two days share a key the first wins; a duplicate key is a
- * Schedule defect (ADR-0012).
+ * Dated by the next time the day plays, since every first-lap date eventually passes. Two days on one key is a
+ * Schedule defect (ADR-0012), and the first wins.
  */
 function daysByRhymeKey(schedule: Schedule, today: string): ReadonlyMap<RhymeKey, CandidateDay> {
   const days = new Map<RhymeKey, CandidateDay>();
@@ -375,10 +278,6 @@ function toCandidateDay(day: ScheduleDay, date: string): CandidateDay {
   return { date, weekday: day.weekday, week: day.week, seed: day.seed };
 }
 
-/**
- * What wants work first, then the soonest day (dated before dateless), then the
- * key, so the order does not depend on the queue's append order.
- */
 function byUrgency(a: CandidateGroup, b: CandidateGroup): number {
   const worked = Number(a.outstanding === 0) - Number(b.outstanding === 0);
   if (worked !== 0) return worked;

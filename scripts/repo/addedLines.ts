@@ -1,5 +1,3 @@
-/** Reads the lines a `git diff --unified=0` adds, and says which files the comment check covers. */
-
 export function addedLines(diff: string): Map<string, Set<number>> {
   const files = new Map<string, Set<number>>();
   let path: string | undefined;

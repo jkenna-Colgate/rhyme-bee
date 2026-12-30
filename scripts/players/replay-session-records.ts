@@ -1,14 +1,6 @@
 /**
- * Replay the pulled Session Records against the current Rhyme Index (ADR-0019).
- *
- *   npm run records:replay
- *   npm run records:replay -- 2026-10-29
- *
- * For each record (or each on one date): its Rank, its Score of the maximum,
- * and every rejection with its reason. Pull them first with
- * `npm run records:pull`. A record whose index hash is not this build's says
- * what today's index makes of the Session rather than exactly what the player
- * saw, and one with no hash (a past date when it was sent) is marked the same.
+ * A record whose index hash is not this build's says what today's index makes of the Session, not exactly what the
+ * player saw (ADR-0019). One sent for a past date has no hash.
  */
 
 import { resolve } from "node:path";

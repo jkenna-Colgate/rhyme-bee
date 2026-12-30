@@ -1,8 +1,3 @@
-/**
- * The tested half of `scripts/explore/lookup.ts`: its flags, what one lookup holds, and
- * how it reads on a terminal. Loading the index stays in the shell.
- */
-
 import { normaliseWord } from "../../src/cmudict.ts";
 import { rhymeKeyOf, type Pronunciation, type RhymeKey } from "../../src/phonology.ts";
 import { respell } from "../../src/respelling.ts";
@@ -30,7 +25,6 @@ export type LookupArgs =
   | { kind: "words"; words: string[] }
   | { kind: "key"; rhymeKey: RhymeKey };
 
-/** Throws on input it cannot read; `lookup.ts` turns the throw into a clean exit. */
 export function parseLookupArgs(argv: string[]): LookupArgs {
   if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) return { kind: "help" };
   const [first, ...rest] = argv;
@@ -51,7 +45,6 @@ export function parseLookupArgs(argv: string[]): LookupArgs {
   return { kind: "words", words: argv.map(normaliseWord) };
 }
 
-/** Where one reading of a word came from in the build (`src/manufacture.ts`). */
 export type ReadingSource =
   | { kind: "cmudict" }
   | { kind: "supplement" }
@@ -61,7 +54,6 @@ export type ReadingSource =
 export interface Reading {
   pronunciation: Pronunciation;
   respelling: string;
-  /** Null for a reading with no stressed vowel, which anchors no rhyme. */
   rhymeKey: RhymeKey | null;
   source: ReadingSource;
 }
@@ -69,9 +61,9 @@ export interface Reading {
 export interface WordLookup {
   word: string;
   readings: Reading[];
-  /** In the upstream word list (`data/words.txt`), whatever any Demotion says. */
+  /** In `data/words.txt`, whatever any Demotion says. */
   inWordList: boolean;
-  /** Past the wordhood gate as built: after the Demotions and the supplement. */
+  /** After the Demotions and the supplement. */
   hasWordhood: boolean;
   /** In the names data as built, so including a demoted name. */
   isName: boolean;
@@ -80,7 +72,6 @@ export interface WordLookup {
   knownness: number | null;
 }
 
-/** General American IPA for each ARPAbet sound, so a key reads as the glossary writes it. */
 const IPA: Record<string, string> = {
   AA: "ɑ", AE: "æ", AH: "ə", AO: "ɔ", AW: "aʊ", AY: "aɪ", EH: "ɛ", ER: "ɝ",
   EY: "eɪ", IH: "ɪ", IY: "i", OW: "oʊ", OY: "ɔɪ", UH: "ʊ", UW: "u",
@@ -89,7 +80,6 @@ const IPA: Record<string, string> = {
   TH: "θ", V: "v", W: "w", Y: "j", Z: "z", ZH: "ʒ",
 };
 
-/** A Rhyme Key as the index spells it, followed by its IPA: `IH R /ɪr/`. */
 export function showKey(key: RhymeKey): string {
   const ipa = key
     .split(" ")
@@ -142,16 +132,10 @@ export function formatWordLookup(lookup: WordLookup): string {
 export interface FamilyLookup {
   rhymeKey: RhymeKey;
   members: { word: string; tier: Tier }[];
-  /** A Schwa Twin whose words this key also matches (`RhymeFamily.mergedKeys`). */
   mergedKeys: RhymeKey[];
 }
 
-/**
- * What the build knew about where readings and wordhood came from, which the
- * serialised index does not keep: the committed supplement and Demotions, and
- * the derived-words report the build writes beside the index, and the upstream
- * word list before any Demotion took a word out of it.
- */
+/** What the serialised index does not keep. `wordList` is the upstream list, before any Demotion took a word out of it. */
 export interface BuildProvenance {
   wordList: ReadonlySet<string>;
   supplemented: ReadonlySet<string>;

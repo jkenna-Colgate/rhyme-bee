@@ -1,13 +1,4 @@
-/**
- * Pull the Appealed words from R2 into `data/supplement-candidates.jsonl`.
- *
- *   npm run appeals:pull
- *
- * Run it as often as you like: a record's object key is derived from the record,
- * so a second run lists the bucket, fetches nothing and appends nothing. Reads
- * with the scoped read-only R2 token (see `appealPull.ts`), and never deletes
- * from the bucket.
- */
+/** Reads with the scoped read-only R2 token, and never deletes from the bucket. */
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -30,7 +21,6 @@ function readIfPresent(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-/** Environment first, then the gitignored `credentials.env`, so the file never overrides a deliberate export. */
 const settings: Record<string, string | undefined> = {
   ...parseEnvFile(readIfPresent(credentialsPath)),
   ...process.env,
@@ -47,7 +37,6 @@ async function main(): Promise<void> {
     return;
   }
 
-  // The append-only queue holds every record ever pulled, so it alone says which objects to skip.
   const held = candidateKeysIn(appeals.text());
   const fresh = keys.filter((key) => !held.has(key));
 

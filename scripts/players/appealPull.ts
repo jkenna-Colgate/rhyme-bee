@@ -1,12 +1,6 @@
 /**
- * The pure half of the Appeal pull: what counts as a credential, and which of
- * the bucket's objects are new to `data/supplement-candidates.jsonl`. Each object
- * body is already `serialiseCandidate` output, so appending bodies yields lines
- * `parseCandidates` reads unchanged.
- *
- * A record's identity is its object key, derived from the record itself
- * (`candidateKey`), so the queue says what has been pulled with no ledger to
- * drift. The queue is append-only, so a second pull appends nothing.
+ * A record's object key is derived from the record itself (`candidateKey`), so the append-only queue says what has
+ * been pulled, with no ledger to drift.
  */
 
 import {
@@ -15,14 +9,8 @@ import {
   type SupplementCandidate,
 } from "../../src/supplementCandidate.ts";
 
-/** The bucket the Appealed words land in. */
 export const APPEAL_BUCKET = "rhyme-bee-flags";
 
-/**
- * A scoped, read-only R2 API token, not the account login: `wrangler login`'s
- * OAuth scopes include no R2 scope, and the Worker's binding exists only inside
- * the Worker.
- */
 export interface R2Credentials {
   accountId: string;
   accessKeyId: string;
@@ -33,18 +21,12 @@ export interface R2Credentials {
 const REQUIRED = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"] as const;
 
 /**
- * The account id and bucket are interpolated into the signed request URL, so a
- * `/`, `@` or `:` would point a credentialed request at another host. Checked so
- * a typo is a named error rather than `SignatureDoesNotMatch`. Not pinned to
- * Cloudflare's current id format.
+ * Interpolated into the signed request URL, where a `/`, `@` or `:` would point a credentialed request at another
+ * host. Not pinned to Cloudflare's current id format.
  */
 const URL_SAFE = /^[A-Za-z0-9-]+$/;
 
-/**
- * `KEY=value` lines; blank lines, `#` comments and lines without `=` are skipped,
- * so a file half prose still reads. `export ` and quotes are tolerated so the
- * file can be `source`d.
- */
+/** `export ` and quotes are tolerated so the file can be `source`d. */
 export function parseEnvFile(text: string): Record<string, string> {
   const settings: Record<string, string> = {};
   for (const raw of text.split(/\r?\n/)) {
@@ -66,10 +48,7 @@ export function parseEnvFile(text: string): Record<string, string> {
   return settings;
 }
 
-/**
- * Refuses loudly, saying where to get each missing piece: a maintainer who cannot
- * tell "no credential" from "no Appeals today" reads an empty pull as good news.
- */
+/** Loud, because a maintainer who cannot tell "no credential" from "no Appeals today" reads an empty pull as good news. */
 export function readCredentials(settings: Record<string, string | undefined>): R2Credentials {
   const value = (name: string): string => (settings[name] ?? "").trim();
   const missing = REQUIRED.filter((name) => value(name) === "");
@@ -116,27 +95,20 @@ export function readCredentials(settings: Record<string, string | undefined>): R
   };
 }
 
-/** One object as it came out of the bucket. */
 export interface AppealObject {
-  /** The key it was listed under. */
   key: string;
-  /** Its body: `serialiseCandidate` output, trailing newline and all. */
   body: string;
 }
 
 export interface PullSelection {
-  /** The candidates new to the queue, in listing order, which is chronological. */
   added: SupplementCandidate[];
-  /** Keys whose body held no readable candidate. */
   unreadable: string[];
-  /** Keys no record in their own body derives: format drift between the two ends. */
   misfiled: string[];
 }
 
 /**
- * Objects already in `held`, and duplicates within one pull, are passed over. A
- * key its own body does not derive is reported but its record kept: if the two
- * ends drift, a pull would otherwise look exactly like a quiet day.
+ * A key its own body does not derive is reported and its record kept: if the two ends drift, a pull would otherwise
+ * look exactly like a quiet day.
  */
 export function selectNewCandidates(
   objects: readonly AppealObject[],
@@ -172,7 +144,6 @@ export function selectNewCandidates(
   };
 }
 
-/** Every record ever pulled is still in the append-only queue, so a key it derives is not fetched again. */
 export function candidateKeysIn(queue: string): Set<string> {
   const keys = new Set<string>();
   for (const candidate of parseCandidates(queue)) keys.add(candidateKey(candidate));

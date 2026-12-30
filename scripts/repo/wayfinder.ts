@@ -1,9 +1,4 @@
-/**
- * The two wayfinder chores, as a `gh` adapter over `wayfinderMap.ts`. `--help`
- * prints the usage; for PowerShell, see `docs/powershell.md`. Decide writes the
- * map's body on GitHub. It calls `gh` with no shell between and passes the body
- * on stdin, so it runs the same from PowerShell and Git Bash with no temp file.
- */
+/** `gh` is called with no shell between and takes the body on stdin, so this runs the same from PowerShell and Git Bash. */
 import { spawnSync } from "node:child_process";
 import {
   parseWayfinderArgs,
@@ -50,7 +45,6 @@ const github: WayfinderGitHub = {
   },
 };
 
-/** The body of an issue as the API returns it, which is null for an empty one. */
 function bodyOf(issueJson: string): string {
   return (JSON.parse(issueJson) as { body: string | null }).body ?? "";
 }

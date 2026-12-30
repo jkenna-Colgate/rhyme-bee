@@ -1,13 +1,4 @@
-/**
- * Pull the Session Records down from the bucket (ADR-0019).
- *
- *   npm run records:pull
- *
- * Writes `data/session-records/<date>/<id>.json`, which is gitignored: Session
- * Records are never committed. Run it as often as you like; a held record is
- * fetched again only while its date may still be in play. Reads with the scoped
- * read-only R2 token (see `appealPull.ts`) and deletes nothing.
- */
+/** Reads with the scoped read-only R2 token, and never deletes from the bucket. */
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";

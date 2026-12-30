@@ -1,17 +1,6 @@
 /**
- * Upload sources to the private mirror and pin their checksums.
- *
- *   npm run sources:upload -- prevalence.csv
- *   npm run sources:upload -- cmudict.dict words.txt names.txt prevalence.csv wiktionary.tsv
- *
- * To change a source: replace it in `data/`, run this, commit `data/sources.sha256`,
- * push. A checksum line is rewritten only after its upload succeeds, so the
- * committed checksum never names bytes the mirror lacks.
- *
- * Writes R2 through `wrangler r2 object put --remote` on the maintainer's login
- * (or a `CLOUDFLARE_API_TOKEN` that can write R2). Kept out of `r2Bucket.ts`,
- * which stays read-only like the token the fetch uses. The bucket resolves as
- * the fetch's does, so the two cannot address different buckets.
+ * Writes R2 through `wrangler`, on the maintainer's login or a `CLOUDFLARE_API_TOKEN` that can write R2. Kept out of
+ * `r2Bucket.ts`, which stays read-only like the token the fetch uses.
  */
 
 import { spawnSync } from "node:child_process";
@@ -76,6 +65,7 @@ for (const file of files as SourceFile[]) {
     process.exit(status ?? 1);
   }
 
+  // Only after the upload succeeds, so the committed checksum never names bytes the mirror lacks.
   const checksums = existsSync(checksumPath) ? readFileSync(checksumPath, "utf8") : "";
   writeFileSync(checksumPath, withChecksum(checksums, file, digest));
   console.log(`Pinned ${file} at ${digest}.`);

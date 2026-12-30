@@ -1,13 +1,3 @@
-/**
- * Generate the committed schedule from the built index.
- *
- *   npm run build:schedule -- 2026-08-03
- *
- * Writes `data/schedule.json` and prints a review summary. A one-time artifact
- * (ADR-0012), corrected by hand after review, so it refuses to overwrite an
- * existing file without `--force`.
- */
-
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds } from "../../src/curation.ts";
@@ -49,12 +39,9 @@ const { days } = deal;
 schedule.deal({
   generated: new Date().toISOString().slice(0, 10),
   startDate,
-  // The lap is the whole weeks counted back from the deal's last day; the days
-  // of week 1 in front of it are spares (ADR-0012, amended 2026-10-11).
   lapStart: lapStartOf(deal),
   band: DEFAULT_PLAYABLE_BAND,
-  // Difficulty means nothing without the scoring that produced it (ADR-0007),
-  // so the config is recorded whole and a reviewer can tell which ramp they approved.
+  // Difficulty means nothing without the scoring that produced it (ADR-0007).
   scoring: DEFAULT_SCORING_CONFIG,
   sources: artifact.sources,
   note: "Reviewed artifact (ADR-0012). Edit by hand; do not regenerate.",
@@ -68,10 +55,6 @@ schedule.deal({
     difficulty: Number(day.entry.difficulty.toFixed(4)),
   })),
 });
-
-// --- Review summary -------------------------------------------------------
-// The schedule only works if someone reads it. The judgement is `reviewSchedule`,
-// which is tested; this only formats it.
 
 const review = reviewSchedule(deal);
 
@@ -93,8 +76,7 @@ for (const { weekday, min, max } of review.ramp) {
   console.log(`  ${weekday}  ${min.toFixed(3)} – ${max.toFixed(3)}`);
 }
 
-// A Seed is shown and spoken to the player (ADR-0002), so an unrecognisable one is
-// the failure the review exists to catch.
+// A Seed Word is shown and spoken to the player (ADR-0002), so an unrecognisable one is what the review exists to catch.
 console.log(`\nReview first — ${review.flagged.length} of ${review.totalDays} days:`);
 for (const day of review.flagged) {
   console.log(

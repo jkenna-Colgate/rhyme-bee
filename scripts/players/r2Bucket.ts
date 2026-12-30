@@ -1,8 +1,4 @@
-/**
- * Just enough of R2's S3-compatible API to list a prefix and read the objects
- * under it. Read-only by construction, matching the scoped read-only token. Not
- * Wrangler, which cannot list a bucket; not an SDK, for two signed GETs.
- */
+/** Read-only by construction, like the scoped token. Not Wrangler, which cannot list a bucket. */
 
 import { createHash, createHmac } from "node:crypto";
 import type { R2Credentials } from "./appealPull.ts";
@@ -23,9 +19,8 @@ function hmac(key: Buffer | string, data: string): Buffer {
 }
 
 /**
- * RFC 3986 percent-encoding, which is stricter than `encodeURIComponent`: `!`,
- * `'`, `(`, `)` and `*` are escaped too. S3 canonicalisation is byte-exact, so a
- * near-miss here is an opaque `SignatureDoesNotMatch` rather than a hint.
+ * RFC 3986 percent-encoding, stricter than `encodeURIComponent`. S3 canonicalisation is byte-exact, so a near-miss
+ * here is an opaque `SignatureDoesNotMatch` rather than a hint.
  */
 export function uriEncode(value: string, encodeSlash: boolean): string {
   let out = "";
@@ -38,7 +33,6 @@ export function uriEncode(value: string, encodeSlash: boolean): string {
   return out;
 }
 
-/** `20260805T190000Z`: the instant, stripped to what SigV4 wants. */
 function amzDate(now: Date): string {
   return now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
@@ -48,10 +42,7 @@ export interface SignedRequest {
   headers: Record<string, string>;
 }
 
-/**
- * Sign a GET against the bucket's S3 endpoint. `path` is the un-encoded object
- * path (`/rhyme-bee-flags/flags/…json`); `query` is signed as given.
- */
+/** `path` is the un-encoded object path. */
 export function signGet(
   credentials: R2Credentials,
   path: string,
@@ -124,17 +115,11 @@ function decodeEntities(text: string): string {
 }
 
 export interface Listing {
-  /** The keys in this page, in the order S3 returned them, which is lexicographic. */
   keys: string[];
-  /** The token for the next page, or null when this was the last one. */
   nextToken: string | null;
 }
 
-/**
- * Read a ListObjectsV2 response. Keys are taken only from inside `<Contents>`,
- * so a `<CommonPrefixes>` block or the echoed request prefix can never be
- * mistaken for an object.
- */
+/** Keys are taken only from inside `<Contents>`, so `<CommonPrefixes>` or the echoed prefix is never read as an object. */
 export function parseListing(xml: string): Listing {
   const keys: string[] = [];
   for (const [, block] of xml.matchAll(/<Contents\b[^>]*>([\s\S]*?)<\/Contents>/g)) {
@@ -151,15 +136,13 @@ export function parseListing(xml: string): Listing {
   };
 }
 
-/** The S3 `<Code>` from an error body, so a failure names its own cause. */
 function errorCode(body: string): string {
   return /<Code>([\s\S]*?)<\/Code>/.exec(body)?.[1] ?? "no error code";
 }
 
 /**
- * `redirect: "manual"`: a SigV4 signature covers the host, and following a
- * redirect would carry a credentialed `Authorization` header to a host the
- * signing never named. A 3xx is a misconfiguration to report.
+ * `redirect: "manual"`: a SigV4 signature covers the host, and following a redirect would carry a credentialed
+ * `Authorization` header to a host the signing never named.
  */
 async function get(request: SignedRequest, what: string): Promise<Response> {
   let response: Response;
@@ -184,7 +167,7 @@ async function get(request: SignedRequest, what: string): Promise<Response> {
   return response;
 }
 
-/** Following continuation tokens to the end. R2 lists lexicographically, and the timestamp leads each key, so this is chronological. */
+/** R2 lists lexicographically, and the timestamp leads each key, so this is chronological. */
 export async function listObjects(
   credentials: R2Credentials,
   prefix: string,
@@ -208,7 +191,6 @@ export async function listObjects(
   return keys;
 }
 
-/** One object's body as text. */
 export async function getObject(credentials: R2Credentials, key: string): Promise<string> {
   const response = await get(
     signGet(credentials, `/${credentials.bucket}/${key}`, {}, new Date()),
@@ -217,10 +199,7 @@ export async function getObject(credentials: R2Credentials, key: string): Promis
   return response.text();
 }
 
-/**
- * One object's body as raw bytes, for a file that is checked against a SHA-256
- * (`sourceMirror.ts`) and must not pass through a text decoding on the way.
- */
+/** Bytes, because a file checked against a SHA-256 must not pass through a text decoding on the way. */
 export async function getObjectBytes(credentials: R2Credentials, key: string): Promise<Uint8Array> {
   const response = await get(
     signGet(credentials, `/${credentials.bucket}/${key}`, {}, new Date()),

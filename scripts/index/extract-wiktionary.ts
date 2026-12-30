@@ -1,13 +1,6 @@
 /**
- * Build the pinned Wiktionary extract from Kaikki's Wiktextract dump.
- *
- *   npx tsx scripts/index/extract-wiktionary.ts <kaikki.org-dictionary-English.jsonl.gz> --dated <YYYY-MM-DD>
- *
- * The dump is https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz.
- * Download it into a directory of its own (`data/kaikki/` is gitignored); `--dated`
- * is the dump's date, from Kaikki's page or the Last-Modified header. Writes
- * `data/wiktionary.tsv`; then pin it with `npm run sources:upload -- wiktionary.tsv`.
- * The dump is read as data and never run.
+ * Download https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz into a directory of its own
+ * (`data/kaikki/` is gitignored). `--dated` is the dump's date, from Kaikki's page or the Last-Modified header.
  */
 
 import { createReadStream, writeFileSync } from "node:fs";

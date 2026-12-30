@@ -1,8 +1,3 @@
-/**
- * Look up words or a Rhyme Key in the built Rhyme Index. `--help` prints its
- * usage; for PowerShell, see `docs/powershell.md`. The logic is `indexLookup.ts`.
- */
-
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseDemotions } from "../../src/demotions.ts";

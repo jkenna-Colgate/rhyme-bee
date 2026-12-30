@@ -70,7 +70,6 @@ describe("what a keep that excepts a reading writes (#323)", () => {
     const decision = { kind: "keep" as const, readings: [p("F AY1 ER0 M AH0 N")] };
     expect(keepWrites(fireman, { ...decision, excepted: [p("F AY1 ER0 M N")] }))
       .toEqual({ rewrite: true, excepted: [p("F AY1 R M AH0 N"), p("F AY1 ER0 M N"), p("F AY1 R M N")], notRemade: [] });
-    // The third reading kept, and the readings it was not made from left out.
     expect(keepWrites(fireman, decision)).toEqual({ rewrite: true, excepted: [p("F AY1 R M AH0 N"), p("F AY1 R M N")], notRemade: [] });
   });
 

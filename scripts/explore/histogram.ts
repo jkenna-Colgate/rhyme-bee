@@ -1,12 +1,3 @@
-/**
- * ADR-0004's question: how many playable Rhyme Keys does English contain? Prints
- * the family-size histogram over every Rhyme Key and the candidate Seed Word count.
- *
- *   npm run histogram
- *
- * `BAND_MIN` / `BAND_MAX` set the size band. Needs `npm run build:index` first.
- */
-
 import { curate, DEFAULT_PLAYABLE_BAND } from "../../src/curation.ts";
 import { loadIndex } from "../shared/loadIndex.ts";
 

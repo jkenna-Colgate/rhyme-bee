@@ -1,14 +1,3 @@
-/**
- * The add half of the Editor's Pass: compose a reading for a missing word from a
- * compound split, hand what it cannot resolve to an agent, hold both to
- * `verifyReading` (ADR-0014), append what passes to the supplement and what
- * fails to the deferred readings. Reads the pinned sources, never the built index.
- *
- * Writes the data folder it is given and spawns `claude -p`. The writes stay in
- * `add` rather than in a caller, so no consumer of an `AddOutcome` can forget to
- * perform them.
- */
-
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -37,15 +26,8 @@ import type { DeferredRecord } from "./editorDeferred.ts";
 import { parseReading } from "./editorReading.ts";
 import type { DataFiles } from "../shared/dataFiles.ts";
 
-/** How an add asks an agent to author a reading: real in `add`, stubbed in tests. */
 export type AgentAuthor = (evidence: WordEvidence) => Promise<Pronunciation | null>;
 
-/**
- * Per word: a name is refused, a word that already reads is left alone as a
- * correction, else a compound split is tried and then an agent. Every word is
- * judged against the same `ctx`, so order carries no meaning and no word can be
- * a part of another's split within one call.
- */
 export async function resolveAddOutcome(
   words: readonly string[],
   aim: AddTarget,
@@ -74,6 +56,7 @@ export async function resolveAddOutcome(
       continue;
     }
 
+    // Held to `verifyReading` already, as an authored reading is below (ADR-0014).
     if (evidence.composed !== null) {
       results.push({ outcome: "written", word, phonemes: evidence.composed.phonemes, composed: evidence.composed });
       continue;
@@ -92,24 +75,15 @@ export async function resolveAddOutcome(
   return { target, provenance, seed, words: results };
 }
 
-/** What `add` takes from a caller instead of reaching for itself. */
 export interface AddDeps {
-  /** Where accepted readings and misses land, and where the pinned sources are read from. */
   data: DataFiles;
-  /** How a word no split resolves gets a reading. `authorWithAgent`, live. */
   author?: AgentAuthor;
-  /**
-   * Words raised from the Candidate Queue rather than typed. The note on each
-   * one's supplement row says a player asked for it. Changes no judgement.
-   */
   appealed?: readonly string[];
-  /** Defaults to `pinnedEvidenceContext`, read afresh because a previous add may have written the supplement. */
+  /** Read afresh by default, because a previous add may have written the supplement. */
   context?: EvidenceContext;
-  /** The editor's calendar date, which each row carries. */
   today?: () => string;
 }
 
-/** Judges the words, writes what reached a reading and what was deferred, and returns the outcome. */
 export async function add(
   words: readonly string[],
   aim: AddTarget,
@@ -122,7 +96,6 @@ export async function add(
   return outcome;
 }
 
-/** Matched by normalised spelling, which is what `gatherEvidence` reports back on the outcome. */
 function addedRows(outcome: AddOutcome, appealed: readonly string[], date: string): SupplementRow[] {
   const asked = new Set(appealed.map(normaliseWord));
   return outcome.words
@@ -151,14 +124,10 @@ function deferredRecords(outcome: AddOutcome, timestamp: string): DeferredRecord
 }
 
 /**
- * The pinned inputs with the supplement merged over them and Normalisation on
- * top, the same stack the index build reads (`src/manufacture.ts`). Any other
- * stack judges under a different phonology from the one that set the target, and
- * reports a disagreement about the accent as one about the rhyme.
+ * The same stack the index build reads (`src/manufacture.ts`). Any other judges under a different phonology from
+ * the one that set the target, and reports a disagreement about the accent as one about the rhyme.
  *
- * A snapshot: a word accepted earlier in this invocation cannot be a part of a
- * later word's compound; that needs a second add. Folding each accepted
- * reading back in would make the order of the words significant.
+ * A snapshot: folding each accepted reading back in would make the order of the words in one add matter.
  */
 export function pinnedEvidenceContext(data: DataFiles): EvidenceContext {
   const read = (name: string) => readFileSync(resolve(data.folder, name), "utf8");
@@ -169,11 +138,7 @@ export function pinnedEvidenceContext(data: DataFiles): EvidenceContext {
   return evidenceContextFrom({ pronunciations, words, names });
 }
 
-/**
- * Asks `claude -p` on the maintainer's subscription for a reading. Never throws
- * and never waits forever: a missing CLI, a failure, bad output and a hang all
- * defer the word.
- */
+/** On the maintainer's subscription. Never throws: a missing CLI, a failure, bad output and a hang all defer the word. */
 export function authorWithAgent(evidence: WordEvidence): Promise<Pronunciation | null> {
   const { word, target } = evidence;
   const prompt = [
@@ -184,8 +149,6 @@ export function authorWithAgent(evidence: WordEvidence): Promise<Pronunciation |
     "Use ARPAbet phonemes with stress digits on vowels (0 unstressed, 1 primary,",
     "2 secondary), separated by single spaces. A compound's final element usually",
     "takes secondary rather than primary stress.",
-    // A word the sources already read is a correction, and the reading being
-    // corrected is usually right except for which vowel is stressed (ADR-0009).
     ...correctionContext(evidence),
     "",
     "Respond with ONLY the phonemes on one line. No word, no quotes, no explanation.",
@@ -216,9 +179,8 @@ export function authorWithAgent(evidence: WordEvidence): Promise<Pronunciation |
 }
 
 /**
- * The readings the engine holds today, shown when the agent is correcting rather
- * than authoring. A list, because the reading being corrected is not always the
- * first, and naming one as "the current reading" invites the agent to reproduce it.
+ * A list, because the reading being corrected is not always the first, and naming one as "the current reading"
+ * invites the agent to reproduce it.
  */
 function correctionContext({ direct, target }: WordEvidence): string[] {
   if (direct.length === 0) return [];
@@ -234,9 +196,7 @@ function correctionContext({ direct, target }: WordEvidence): string[] {
 /** One word answers in seconds; erring long, because too short defers a word the agent would have authored. */
 const AGENT_TIMEOUT_MS = 60_000;
 
-/** The scheduled day's Rhyme Key, or `null` when the date is off the run. */
 export function targetIn(schedule: Schedule, date: string): ScheduledAddTarget | null {
-  // A date past the first lap aims at the day it repeats.
   const day = scheduledDayFor(schedule, date);
   if (day === null) return null;
   return {
