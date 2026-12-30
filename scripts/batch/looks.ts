@@ -1,8 +1,6 @@
 /**
- * A Batch's looks: each one plays every Seed Word still without a result, has the
- * Judge rule on what it finds, lands the rulings, rebuilds the index and counts
- * the Trust failures. The run is saved before a look lands and after each step
- * from there, because a word once landed is an Answer and is not found again.
+ * The run is saved before a look lands and after each step from there, because a word once landed is an Answer
+ * and is not found again.
  */
 
 import {
@@ -57,7 +55,6 @@ interface Look {
   example: string | null;
   play?: Omit<SyntheticPlay, "submissions">;
   trustFailures?: string[];
-  /** Rhymes not counted because the game accepts them as Bonus Words, by a knownness below the Answer line or an editor's Bonus Word verdict. */
   excused?: string[];
 }
 
@@ -67,17 +64,15 @@ export interface Day {
   looks: Look[];
   failuresPerLook: number[];
   result?: TrustResult;
-  /** Why the Batch has no result for the day: it did not pin, or the Batch stopped. */
   notChecked?: string;
 }
 
-/** What the looks have done so far. Plain data, since it is saved as JSON. */
+/** Saved as JSON, so plain data only. */
 export interface Looks {
   days: Day[];
   finished: number;
   /** The look the Judge has ruled on and whose Trust failures are not counted yet. */
   judged?: {
-    /** The ruling on each of its Candidates, from this look or an earlier one. */
     records: JudgeRulingRecord[];
     /** What it writes to `data/`. Gone once all of it is written, so a line taken out by hand after that stays out. */
     unwritten?: HeldLine[];
@@ -85,12 +80,10 @@ export interface Looks {
   calls: JudgeCalls & { player: number; tier: number };
   answeredBy: string[];
   rulings: (ReturnType<typeof reportRuling> & { look: number; landed: string | null })[];
-  /** Every ruling the looks made or met: where the Judge's undecided rhymes are picked from. */
+  /** Every ruling the looks made or met. */
   rulingsMet: JudgeRulingRecord[];
-  /** The rulings the looks made, not met: where the written-in words to Tier are picked from. */
   rulingsMade: JudgeRulingRecord[];
   writes: LandedWrites;
-  /** Why the looks ended before every day had a result. */
   stopped: string | null;
 }
 
@@ -106,7 +99,6 @@ export const newLooks = (block: readonly BatchSeed[]): Looks => ({
   stopped: null,
 });
 
-/** Count a leg's calls and answering models into the run's. */
 export function noteLeg(looks: Looks, leg: Pick<JudgeLeg, "calls" | "answeredBy">): void {
   addCalls(looks.calls, leg.calls);
   noteAnsweredBy(looks, leg.answeredBy);
@@ -116,10 +108,9 @@ function noteAnsweredBy(looks: Looks, models: readonly string[]): void {
   looks.answeredBy = [...new Set([...looks.answeredBy, ...models])].sort();
 }
 
-/** The Rhyme Index as last built. */
 export interface BuiltIndex {
   now: () => RhymeIndex;
-  /** Builds it from `data/`. Throws, and keeps the last, when the build fails. */
+  /** Throws, and keeps the last, when the build fails. */
   rebuild: () => void;
 }
 
@@ -127,13 +118,11 @@ export interface LookDeps {
   data: DataFiles;
   index: BuiltIndex;
   scoring: ScoringConfig;
-  /** The most rhyme calls the Judge may make on one look before the looks stop. */
   maxJudgeCalls: number;
   play: (prompt: string, label: string) => Promise<ModelReply>;
   judge: (items: readonly JudgeItem[], label: string) => Promise<JudgeLeg>;
 }
 
-/** Plays the run's looks to the end, from wherever it was saved. */
 export async function playLooks(run: BatchRun, deps: LookDeps): Promise<void> {
   const { looks, settings } = run.progress;
   if (run.resumed) {
@@ -156,7 +145,6 @@ export async function playLooks(run: BatchRun, deps: LookDeps): Promise<void> {
 
 const unresolved = (looks: Looks): Day[] => looks.days.filter((d) => !d.result && !d.notChecked);
 
-/** Saves the look as judged, with what it will write, and says whether any of that is an input of the index. */
 async function playAndJudge(run: BatchRun, deps: LookDeps): Promise<boolean> {
   const { looks } = run.progress;
   const { data } = deps;
@@ -193,7 +181,6 @@ async function playAndJudge(run: BatchRun, deps: LookDeps): Promise<boolean> {
   return landings.readings.length > 0 || landings.unconfirmedRhymes.length > 0;
 }
 
-/** Plays each unresolved day, and an off-key run once more. */
 async function playEveryDay(run: BatchRun, deps: LookDeps, lookNo: number): Promise<void> {
   const { looks, settings } = run.progress;
   const index = deps.index.now();
@@ -237,7 +224,6 @@ async function playEveryDay(run: BatchRun, deps: LookDeps, lookNo: number): Prom
   }
 }
 
-/** The days whose run was kept in this look, which are those it is counted on. */
 const playedIn = (looks: Looks, lookNo: number) =>
   looks.days.flatMap((day) => {
     const look = day.looks.at(-1);
@@ -252,7 +238,6 @@ function writeJudgedLook(run: BatchRun, { data }: LookDeps): void {
   run.save();
 }
 
-/** Counts each day's Trust failures on what the game now does with the look's Candidates, and gives the gate's verdict. */
 function countJudgedLook(run: BatchRun, { data, index }: LookDeps): void {
   const { looks, settings } = run.progress;
   if (!looks.judged) return;

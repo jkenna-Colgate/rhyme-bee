@@ -1,9 +1,6 @@
 /**
- * The day as the Tier picker sees it: every standing verdict applied and the
- * figures re-measured. The deliberate exception to ADR-0016's rule that the
- * browser computes nothing, because a verdict reaches the index only at the next
- * rebuild and the editor must watch the day move meanwhile. The figures are exact:
- * they use the engine's own `tierFor` and `measureAnswers` on knownness Node computed.
+ * A deliberate exception to ADR-0016's rule that the browser computes nothing: a verdict reaches
+ * the index only at the next rebuild, and the editor must watch the day move meanwhile.
  */
 
 import { measureAnswers } from "../../../src/curation.ts";
@@ -18,96 +15,75 @@ import {
 import { tierFor } from "../../../src/verdict.ts";
 import type { DayWord } from "../../../scripts/editor/editorDay.ts";
 
-/** The two lists of a day, which is all of a readout this module touches. */
 export interface DayLists {
   answers: DayWord[];
   bonusWords: DayWord[];
 }
 
-/** One word's standing verdict in `data/tier-overrides.csv`, last row winning. */
 export interface StandingVerdict {
   word: string;
   verdict: TierVerdict;
-  /** How many rows the word carries. More than one means it was reversed. */
+  /** More than one means the word was judged again. */
   rows: number;
-  /** When the standing row was written (ISO 8601). */
   decided: string;
-  /** What prevalence said when that row was written; null for no row at all. */
+  /** What prevalence said when the row was written; null for no row at all. */
   measured: number | null;
-  /** Present when the editor has locked the verdict over the job's moves. */
+  /** Locked over the moves from Session Records. */
   locked?: true;
 }
 
 /**
- * The ordered candidates `RhymeIndex#tier` walks, surface form first. Computed
- * in Node, since spelling alone gets it wrong (`has` is not an inflection of `ha`).
+ * The candidates `RhymeIndex#tier` walks, surface form first. Computed in Node, since spelling
+ * alone gets it wrong (`has` is not an inflection of `ha`).
  */
 export interface KnownnessLookup {
   word: string;
   candidates: string[];
 }
 
-/** Everything the picker needs that the day readout does not already carry. */
 export interface TierPickerState {
-  /** The day this state was built for, so a stale reply can be discarded. */
   date: string;
   standing: StandingVerdict[];
   /**
-   * Every word `data/tier-moves.csv` moves to Answer, read under a locked verdict as the
-   * build does. Optional, so a state from before the moves file reads as nothing moved.
+   * The words `data/tier-moves.csv` moves to Answer. Optional, so a state without them reads as
+   * nothing moved.
    */
   moved?: string[];
   lookups: KnownnessLookup[];
-  /** Measured prevalence, for every candidate above that has a row of its own. */
   measured: Record<string, number>;
-  /** The Answer/Bonus line the built index carries. */
   knownnessThreshold: number;
 }
 
-/** What the endpoint answers an accepted judgement with. Declared here because the browser cannot import the endpoint. */
 export interface TierWriteResult {
-  /** The file's own state, re-read after the row landed. */
   state: TierPickerState;
-  /** The row as written, the audit trail's record, shown rather than described. */
   appended: TierOverrideRow;
-  /** Every other word this judgement now governs through its lemma family, reported so it is no surprise. */
+  /** Every other word this judgement now governs through its lemma family. */
   reach: string[];
 }
 
-/** A day word with what the picker knows about the judgement standing on it. */
 export interface RetieredWord extends DayWord {
-  /** The verdict standing on this very word, or null if the file never named it. */
+  /** Standing on this very word, not on its lemma. */
   verdict: TierVerdict | null;
-  /** Rows this word carries. More than one is a reversal, and is flagged. */
   rows: number;
-  /** Whether the verdict standing on this word is locked over the job's moves. */
   locked: boolean;
-  /** Whether Session Records moved this word to Answer (`data/tier-moves.csv`). */
+  /** Whether Session Records moved this word to Answer. */
   moved: boolean;
-  /**
-   * The word whose value supplied this one's knownness: itself, or the lemma it
-   * fell back to. `null` when nothing had a value, which tiers to Bonus Word.
-   */
+  /** The word whose value supplied this one's knownness: itself, or the lemma it fell back to. */
   source: string | null;
-  /** The verdict standing on `source`, when `source` is another word. */
   sourceVerdict: TierVerdict | null;
 }
 
 export interface RetieredDay {
   answers: RetieredWord[];
   bonusWords: RetieredWord[];
-  /** Answer count, maximum Score and Difficulty, re-measured off the lists above. */
   facts: PuzzleFacts;
 }
 
-/** The day with every standing verdict applied. A word missing from `lookups` keeps the readout's knownness. */
 export function retierDay(lists: DayLists, state: TierPickerState): RetieredDay {
   const standing = new Map(state.standing.map((row) => [row.word, row]));
   const moved = new Set(state.moved ?? []);
   const candidatesOf = new Map(state.lookups.map((l) => [l.word, l.candidates]));
 
-  // By the precedence `layeredValue` shares with the build: prevalence, the
-  // editor's verdicts, the job's moves, a locked verdict.
   const layersOf = layersFrom(standing, moved);
   const valueOf = (candidate: string): number | undefined =>
     layeredValue(layersOf(candidate), state.measured[candidate]);
@@ -142,7 +118,7 @@ export function retierDay(lists: DayLists, state: TierPickerState): RetieredDay 
   const bonusWords: RetieredWord[] = [];
   for (const entry of [...lists.answers, ...lists.bonusWords]) {
     const word = retier(entry);
-    // A word absent from the prevalence data tiers to Bonus (ADR-0003); `tierFor` takes a number.
+    // A word absent from the prevalence data tiers to Bonus (ADR-0003).
     const tier =
       word.knownness === null ? "bonus" : tierFor(word.knownness, state.knownnessThreshold);
     (tier === "answer" ? answers : bonusWords).push(word);

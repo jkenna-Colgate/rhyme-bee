@@ -1,13 +1,6 @@
 /**
- * Offline pipeline: build the Rhyme Index artifact from pinned raw data.
- *
- *   npm run build:index
- *
- * Reads `data/` (the large uncommitted sources come from `npm run sources:fetch`,
- * see `sourceMirror.ts`) and writes the content-addressed artifact
- * (`indexArtifact.ts`) and its reports to `dist-data/`. Also writes
- * `data/schedule.json`, the one file in `data/` it may touch, when the Continuity
- * check repairs a day. No network.
+ * Writes `dist-data/`, and `data/schedule.json` when the Continuity check repairs a day: the one file in `data/` it
+ * may touch. No network.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,16 +20,10 @@ import { repoRoot } from "../shared/repoRoot.ts";
 const files = openDataFiles(resolve(repoRoot, "data"));
 const outDir = resolve(repoRoot, "dist-data");
 
-// The Answer line the Tier sitting placed (ADR-0003, amended): `docility` (1.03)
-// is an Answer and `servility` (0.84) a Bonus Word. The env var override is held
-// to the sentinels below.
 const KNOWNNESS_THRESHOLD = process.env.KNOWNNESS_THRESHOLD === undefined
   ? ANSWER_LINE
   : Number(process.env.KNOWNNESS_THRESHOLD);
 
-// Before any data is read (ADR-0015): a moved threshold or rare cutoff must fail
-// the build loudly, naming the sentinel, rather than silently re-tier every word
-// the editor ever judged.
 const sentinelFaults = checkTierSentinels({
   knownnessThreshold: KNOWNNESS_THRESHOLD,
   scoring: DEFAULT_SCORING_CONFIG,
@@ -53,8 +40,6 @@ if (sentinelFaults.length > 0) {
   );
 }
 
-// The uncommitted sources must be the bytes `data/sources.sha256` pins, which CI
-// fetches too, or the two builders ship different judges from one commit (ADR-0013).
 const sourceFaults = checkLocalSources(files.folder);
 if (sourceFaults.length > 0) {
   console.error(buildRefusal(sourceFaults));
@@ -71,8 +56,6 @@ if (missing.length > 0) throw new Error(`The index was not built. Missing: ${mis
 
 const sources = JSON.parse(read("sources.json")) as Record<string, string>;
 
-// The whole stage order lives behind this one call (`src/manufacture.ts`), so the
-// script cannot run a stage out of turn, twice, or not at all.
 const { data, demoted, derived, dropped, overridden, moved, excepted, unconfirmed } = manufactureIndexData({
   cmudict: read("cmudict.dict"),
   words: read("words.txt"),
@@ -91,10 +74,8 @@ const artifact = serialise(data, { knownnessThreshold: KNOWNNESS_THRESHOLD }, so
 const manifest = writeIndexArtifact(outDir, JSON.stringify(artifact));
 writeFileSync(resolve(outDir, "dropped-report.json"), JSON.stringify(dropped, null, 2));
 
-// Every word coverage derivation gave a reading to, so over-generation is visible.
 writeFileSync(resolve(outDir, "derived-report.json"), JSON.stringify(derived, null, 2));
 
-// The artifact name first: it identifies the judge a player is running.
 console.log(`Wrote ${manifest.index} (manifest: ${MANIFEST_FILENAME}).`);
 console.log(
   `Built index: ${data.pronunciations.size} pronunciations, ${data.words.size} words, ` +
@@ -102,16 +83,12 @@ console.log(
     `${dropped.length} dropped. Threshold ${KNOWNNESS_THRESHOLD}.`,
 );
 
-// A demotion whose word the upstream list no longer holds is dead weight, and
-// the file is hand-maintained, so say so rather than letting it accumulate.
 const stale = demoted.filter((d) => !d.hadWordhood);
 console.log(
   `Demoted ${demoted.length} words (${demoted.filter((d) => d.reason === "proper-noun").length} ` +
     `proper nouns)${stale.length > 0 ? `; ${stale.length} stale: ${stale.map((d) => d.word).join(", ")}` : ""}.`,
 );
 
-// A hand-written exception line that did nothing is named with its reason, and
-// the index was built as if it were absent.
 const exceptionLine = (e: { word: string; reading: readonly string[] }) => `${e.word} ${e.reading.join(" ")}`;
 console.log(
   `Normalisation Exceptions: ${excepted.applied.length} applied` +
@@ -120,14 +97,12 @@ console.log(
     `${excepted.malformed.length > 0 ? `; ${excepted.malformed.length} unreadable, ignored: ${excepted.malformed.join(" | ")}` : ""}.`,
 );
 
-// A reversed override is the file's record of a word the editor changed their mind about.
 const reversed = overridden.filter((o) => o.rows > 1);
 console.log(
   `Tier-overrode ${overridden.length} words` +
     `${reversed.length > 0 ? ` (${reversed.length} reversed: ${reversed.map((o) => o.word).join(", ")})` : ""}.`,
 );
 
-// The Tier moves from Session Records: what each did over the editor.
 const overrode = moved.filter((m) => m.overrode !== null);
 const lockedOut = moved.filter((m) => m.locked);
 console.log(
@@ -136,7 +111,6 @@ console.log(
     `${lockedOut.length > 0 ? `; held by the editor's lock: ${lockedOut.map((m) => m.word).join(", ")}` : ""}.`,
 );
 
-// The Unconfirmed Rhyme list is written by a job, so a line that stopped mattering is named.
 console.log(
   `Unconfirmed Rhymes: ${unconfirmed.kept.length} standing` +
     `${unconfirmed.stale.length > 0 ? `; ${unconfirmed.stale.length} stale, dropped because they now rhyme by themselves: ${unconfirmed.stale.map((u) => `${u.word} on ${u.rhymeKey}`).join(", ")}` : ""}` +
@@ -144,10 +118,7 @@ console.log(
     `${unconfirmed.malformed.length > 0 ? `; ${unconfirmed.malformed.length} unreadable, ignored: ${unconfirmed.malformed.join(" | ")}` : ""}.`,
 );
 
-// The Continuity check, over every place including past dates, since every place
-// comes round again. Repairs `data/schedule.json` where it can and counts Free Play
-// where it cannot. Never blocks the build: with nobody attending, a blocked build
-// never unblocks.
+// Never blocks the build: with nobody attending, a blocked build never unblocks.
 try {
   const schedule = files.schedule.read();
   const report = checkContinuity(schedule.days, deserialise(artifact), { lapStart: schedule.lapStart });
@@ -156,8 +127,7 @@ try {
   }
   for (const line of continuityLines(report)) console.log(line);
 
-  // A Seed Word that is also an Unconfirmed Rhyme is reported, not repaired: which
-  // side gives way is the editor's ruling (ADR-0012 amended).
+  // Reported, not repaired: which side gives way is the editor's ruling (ADR-0012 amended).
   for (const { date, seed, listedFor } of listedSeedWords(report.days, unconfirmed.kept)) {
     console.log(
       `Unconfirmed Rhymes: ${date}'s Seed Word "${seed}" is listed for ${listedFor.join(", ")}; ` +

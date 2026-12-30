@@ -1,11 +1,8 @@
 /**
- * The Rank badge: a daisy with the Rank name in its centre and the bee landed on
- * it, as the 1200x630 picture on a shared Rank's link card. Made at build time,
- * one per Rank, and judged by opening the pictures.
- *
  * Every badge is the same but for the name. It shows no Score, and nothing
  * shaped like a meter, such as an arc or a partly filled ring, because that
- * would give back the percentage the Rank stands in for.
+ * would give back the percentage the Rank stands in for. Judge a change by
+ * opening the pictures.
  */
 
 import { Resvg } from "@resvg/resvg-js";
@@ -17,10 +14,9 @@ import { INK, PAPER, SKY, YOLK } from "../src/palette.ts";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-/** The flower's yellow centre, which the name is set in. `rule` is the radius of the thin line inside its rim. */
+/** `rule` is the radius of the thin line inside the rim. */
 export const CENTRE = { x: 592, y: 328, radius: 208, rule: 195 };
 
-/** One white shape: round tips at `tip`, the gaps between them reaching in to `valley`. */
 const PETALS = { count: 26, valley: 244, tip: 290 };
 
 /** Landed on the petals at top right, the nib reaching the centre's rim. */
@@ -34,7 +30,6 @@ const LINE_HEIGHT = 1.02;
 /** How far below a line's middle its baseline sits, as a share of the size. */
 const BASELINE_DROP = 0.32;
 
-/** The size a line is measured at, then scaled from. */
 const NOMINAL_SIZE = 100;
 
 /** Only the game's faces, so the badges come out the same on every machine that builds them. */
@@ -122,7 +117,6 @@ function layouts(label: string): string[][] {
   return [[label], [words.slice(0, best).join(" "), words.slice(best).join(" ")]];
 }
 
-/** The ink of one line set alone at the nominal size, measured by the rasteriser. */
 function measure(label: string, line: string) {
   const box = new Resvg(
     renderToStaticMarkup(
@@ -141,7 +135,6 @@ function measure(label: string, line: string) {
   return box;
 }
 
-/** The largest size at which the lines fit the name's circle, up to the cap. */
 function fittedSize(label: string, lines: string[]): number {
   const spread = (index: number) => (index - (lines.length - 1) / 2) * LINE_HEIGHT * NOMINAL_SIZE;
   const boxes = lines.map((line, index) => {
@@ -158,7 +151,6 @@ function fittedSize(label: string, lines: string[]): number {
   return Math.min(NAME.maxSize, Math.floor(NOMINAL_SIZE * scale));
 }
 
-/** One badge, as PNG bytes. */
 export function renderBadge(label: string): Buffer {
   let chosen = [label];
   let size = 0;

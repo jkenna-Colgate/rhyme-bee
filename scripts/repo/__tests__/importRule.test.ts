@@ -9,7 +9,6 @@ import { repoRoot } from "../../shared/repoRoot.ts";
 const OPTIONS: ts.CompilerOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
 const isCode = (path: string) => /\.[cm]?[jt]sx?$/.test(path);
 
-/** What a file names in an import, a re-export, an `import()` or an `import("...")` type, types included. */
 function specifiersIn(path: string, text: string): string[] {
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
@@ -26,7 +25,6 @@ function specifiersIn(path: string, text: string): string[] {
   return found;
 }
 
-/** The repo path a relative import reaches, or a package's or `node:` module's own name. */
 function reached(from: string, specifier: string): string {
   if (!specifier.startsWith(".")) return specifier;
   const found = ts.resolveModuleName(specifier, resolve(repoRoot, from), OPTIONS, ts.sys).resolvedModule;
@@ -46,12 +44,10 @@ function codeIn(folder: string): string[] {
     .filter((path) => isCode(path) && existsSync(resolve(repoRoot, path)));
 }
 
-/** Each import from `folder` that `allowed` refuses, as "file > what it reaches". */
 function refused(folder: string, allowed: (path: string) => boolean): string[] {
   return codeIn(folder).flatMap((file) => importsOf(file).filter((path) => !allowed(path)).map((path) => `${file} > ${path}`));
 }
 
-/** The shortest way from any of `files` to each Node module they reach through the repo's own code. */
 function waysToNode(files: readonly string[]): string[] {
   const ways = new Map(files.map((file) => [file, file]));
   const found: string[] = [];

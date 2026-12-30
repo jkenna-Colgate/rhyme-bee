@@ -1,9 +1,6 @@
 /**
- * The Tier sitting (ADR-0003, amended): the maintainer marks a sample of Answers
- * by Retrieval with knownness hidden, and both lines are placed from the marks.
- * **E**: most players would think of it. **H**: some would, with effort. **B**: a
- * real word nobody hunting rhymes would produce. The Answer line goes where B stops
- * being the majority, the rare line where E becomes it. Nothing here writes.
+ * The Tier sitting (ADR-0003, amended 2026-11-10). E, H and B below are the marks `easy`, `hard-find`
+ * and `bonus`.
  */
 
 import { DEFAULT_PLAYABLE_BAND, measureAnswers } from "./curation.ts";
@@ -14,15 +11,13 @@ import { DEFAULT_SCORING_CONFIG, type ScoringConfig } from "./scoring.ts";
 import { verdictForValue } from "./tierOverride.ts";
 import { tierFor, type Tier } from "./verdict.ts";
 
-/** One Answer on a scheduled day, as the built index holds it. */
 export interface SittingAnswer {
   word: string;
   length: number;
-  /** Knownness as built; a sentinel from a Tier verdict or a move is read back as the verdict. */
+  /** As built, so a word with a Tier verdict or a move holds its sentinel. */
   knownness: number | null;
 }
 
-/** A scheduled day, with the Answers its Puzzle holds today. */
 export interface SittingDay {
   date: string;
   week: number;
@@ -32,7 +27,6 @@ export interface SittingDay {
   answers: SittingAnswer[];
 }
 
-/** One word to mark, and the Seed Word it is shown with. */
 export interface SittingItem {
   word: string;
   seedWord: string;
@@ -40,9 +34,8 @@ export interface SittingItem {
 }
 
 export interface BandOptions {
-  /** The lower edge of the lowest band. */
   from: number;
-  /** The upper edge of the highest band, exclusive. */
+  /** Exclusive. */
   to: number;
   width: number;
 }
@@ -52,13 +45,13 @@ export const SITTING_BANDS: BandOptions = { from: 0, to: 2.5, width: 0.25 };
 export interface DrawOptions {
   bands: BandOptions;
   perBand: number;
-  /** The fixed seed, so the same build draws the same sample. */
+  /** Fixed, so the same build draws the same sample. */
   seed: number;
 }
 
 export const DEFAULT_DRAW: DrawOptions = { bands: SITTING_BANDS, perBand: 15, seed: 309 };
 
-/** A small seeded generator (mulberry32): the draw must repeat exactly, so `Math.random` will not do. */
+/** mulberry32: the draw must repeat exactly, so `Math.random` will not do. */
 function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -79,31 +72,27 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return out;
 }
 
-/** The number of bands the options cut. */
 export function bandCount(bands: BandOptions): number {
   return Math.round((bands.to - bands.from) / bands.width);
 }
 
-/** The band a knownness falls in, or null outside the banded range. */
 export function bandOf(knownness: number, bands: BandOptions): number | null {
   if (knownness < bands.from || knownness >= bands.to) return null;
   return Math.min(bandCount(bands) - 1, Math.floor((knownness - bands.from) / bands.width + 1e-9));
 }
 
-/** The lower edge of a band. */
 export function bandEdge(band: number, bands: BandOptions): number {
   return Number((bands.from + band * bands.width).toFixed(6));
 }
 
-/** A knownness that was measured, rather than compiled from a verdict. */
+/** False for a value compiled from a verdict. */
 export function measured(knownness: number | null): knownness is number {
   return knownness !== null && verdictForValue(knownness) === null;
 }
 
 /**
- * Up to `perBand` Answers from each band, shuffled across bands so the order says
- * nothing about knownness, each word once. Words carrying a verdict are left out:
- * their value says what the editor decided, not how well the word is known.
+ * Shuffled across bands so the order says nothing about knownness. Words carrying a verdict are left
+ * out: their value says what the editor decided, not how well the word is known.
  */
 export function drawSample(days: readonly SittingDay[], opts: DrawOptions = DEFAULT_DRAW): SittingItem[] {
   const random = seeded(opts.seed);
@@ -131,25 +120,18 @@ export function drawSample(days: readonly SittingDay[], opts: DrawOptions = DEFA
   return shuffle(chosen, random);
 }
 
-// ---- placement ----------------------------------------------------------------
-
-/** The three marks, as the marks file spells them. */
 export type Mark = (typeof TIER_MARKS)[number];
 
-/** One marked word, with what the index measures of it at placement time. */
 export interface MarkedWord {
   word: string;
-  /** Knownness read from the built index when the lines are placed, never shown at the sitting. */
   knownness: number;
-  /** Word frequency (Zipf, US) from the same prevalence data, read through the same stem; null without a row. */
+  /** Word frequency (Zipf, US) from the prevalence data, read through the same stem; null without a row. */
   frequency: number | null;
   mark: Mark;
 }
 
-/** One band's marks. */
 export interface BandTally {
   band: number;
-  /** Its lower edge. */
   from: number;
   easy: number;
   hardFind: number;
@@ -158,55 +140,37 @@ export interface BandTally {
 
 export interface PlacedLines {
   bands: BandTally[];
-  /**
-   * The lower edge of the lowest band in which fewer than half the words are B,
-   * with every band above it agreeing. Null when the highest marked band is
-   * itself half or more B, so no band can carry the line.
-   */
+  /** Null when the highest marked band is itself half or more B, so no band can carry the line. */
   answerLine: number | null;
   /**
-   * The lower edge of the lowest band, at or above the Answer line, in which
-   * more than half the words are E. A band below the Answer line holds no
-   * Answers to be rare. Null when no band has an E majority: the H marks are
-   * too noisy to place it, and the rare share line stands in.
+   * Null when no band from the Answer line up has an E majority: the H marks are too noisy to place
+   * it, and `rareShareLine` stands in.
    */
   rareLine: number | null;
-  /** The rare line that keeps today's share of Answers rare, given the placed Answer line. */
+  /** The rare line that keeps today's share of Answers rare above the placed Answer line. */
   rareShareLine: number;
-  /** Today's share of scheduled Answers that are rare, which `rareShareLine` keeps. */
   rareShare: number;
   /**
-   * The lines the consequences are measured at: the placed ones, with the rare
-   * share line where no rare line could be placed, and the top of the sitting
-   * where no Answer line could be.
+   * The placed lines, with `rareShareLine` where no rare line could be placed and the top of the
+   * sitting where no Answer line could be.
    */
   inForce: Lines;
 }
 
-/** An Answer line and a rare line. */
 export interface Lines {
-  /** A knownness at or above it makes an Answer. */
   answerLine: number;
-  /** An Answer whose knownness sits below it is rare. */
   rareLine: number;
 }
 
-/** What placement measures the marks against: the scheduled days, and the lines they are tiered at today. */
 export interface PlacementContext {
   days: readonly SittingDay[];
   today: Lines;
 }
 
-/** Knownness of every Answer slot on the scheduled days, less words whose verdict sets their Tier. */
 function measuredAnswers(days: readonly SittingDay[]): number[] {
   return days.flatMap((d) => d.answers.map((a) => a.knownness).filter(measured));
 }
 
-/**
- * The share of today's Answers that are rare, and the rare line that keeps
- * that share above a new Answer line: midway between the last word that stays
- * rare and the first that does not.
- */
 export function rareShareLine(days: readonly SittingDay[], today: Lines, answerLine: number): { share: number; line: number } {
   const all = measuredAnswers(days);
   const answersToday = all.filter((k) => k >= today.answerLine);
@@ -234,10 +198,6 @@ function tallyBands(marks: readonly MarkedWord[], bands: BandOptions): BandTally
 
 const total = (t: BandTally) => t.easy + t.hardFind + t.bonus;
 
-/**
- * The marks file is a label set in `data/judge-labels/`, read by the Judge's
- * parser, so every mark names its labeller. One labeller's standing mark per word.
- */
 export function marksOf(set: LabelSet, labeller: string): { word: string; seedWord: string; mark: Mark }[] {
   if (set.question !== "tier") throw new Error(`${set.set} asks the ${set.question} question, not the tier question`);
   return set.pairs.flatMap((p) => {
@@ -246,7 +206,6 @@ export function marksOf(set: LabelSet, labeller: string): { word: string; seedWo
   });
 }
 
-/** Place both lines from the marks. A band nobody marked says nothing either way, and is passed over. */
 export function placeLines(
   context: PlacementContext,
   marks: readonly MarkedWord[],
@@ -274,19 +233,15 @@ export function placeLines(
   };
 }
 
-// ---- which signal separates the marks -------------------------------------------
-
 /**
- * `agreement` fits the cut to every mark and scores it on the same marks, so a
- * signal with more cuts scores higher regardless; `heldOut` is leave-one-out, the
- * figure that says how it would do on marks not yet given.
+ * `agreement` is scored on the marks the cut was fitted to, so a signal with more cuts scores higher
+ * regardless. `heldOut` is leave-one-out, which says how it would do on marks not yet given.
  */
 export interface SignalScore {
   agreement: number;
   heldOut: number;
 }
 
-/** A single cut on one signal, fitted to every mark: a word below it is called B. */
 export interface SignalCut extends SignalScore {
   cut: number;
 }
@@ -294,20 +249,16 @@ export interface SignalCut extends SignalScore {
 export interface SignalComparison {
   knownness: SignalCut;
   frequency: SignalCut;
-  /** Knownness as a minimum, with frequency deciding above it: B when below either. */
+  /** B when below either. */
   combined: SignalScore & { knownnessMinimum: number; frequencyCut: number };
   /** Only the held-out margin counts: the combined signal contains every knownness cut, so in sample it never loses. */
   combinedOverKnownness: SignalScore;
 }
 
-/** Ascending, with -Infinity (no frequency) safe to compare. */
+/** Subtracting would give NaN for two words with no frequency (-Infinity). */
 const ascending = (a: number, b: number) => (a < b ? -1 : a > b ? 1 : 0);
 
-/**
- * Every cut worth trying, as the fitted values fall: -Infinity, one midway
- * between each pair of neighbours (a cut calls B everything strictly below it),
- * and Infinity. Midway, so a held-out word is called by the nearer fitted value.
- */
+/** Midway between neighbours, so a held-out word is called by the nearer fitted value. */
 function cutsOf(values: readonly number[]): number[] {
   const distinct = [...new Set(values)].sort(ascending);
   const cuts = [-Infinity];
@@ -319,7 +270,6 @@ function cutsOf(values: readonly number[]): number[] {
   return cuts;
 }
 
-/** The best cut on one signal over the `fit` marks, by how many it agrees with; of equally good cuts, the lowest. */
 function fitCut(values: readonly number[], isB: readonly boolean[], fit: readonly number[]): { cut: number; agreed: number } {
   let best = { cut: -Infinity, agreed: -1 };
   for (const cut of cutsOf(fit.map((i) => values[i]!))) {
@@ -330,11 +280,7 @@ function fitCut(values: readonly number[], isB: readonly boolean[], fit: readonl
   return best;
 }
 
-/**
- * The best knownness minimum and frequency cut over the `fit` marks: the
- * lowest minimum, then the lowest cut, of equally good pairs. For each minimum,
- * the words at or above it are swept once in frequency order.
- */
+/** For each minimum, the words at or above it are swept once in frequency order. */
 function fitCombined(
   k: readonly number[],
   f: readonly number[],
@@ -345,7 +291,6 @@ function fitCombined(
   const frequencyCuts = cutsOf(fit.map((i) => f[i]!));
   let best = { knownnessMinimum: -Infinity, frequencyCut: -Infinity, agreed: -1 };
   for (const knownnessMinimum of cutsOf(fit.map((i) => k[i]!))) {
-    // Below the minimum a word is called B whatever its frequency; above it, frequency decides.
     let belowAgreed = 0;
     let aboveNotB = 0;
     for (const i of fit) {
@@ -369,7 +314,6 @@ function fitCombined(
   return best;
 }
 
-/** Leave-one-out: the share of marks a rule fitted to all the other marks calls right. */
 function heldOut(isB: readonly boolean[], calledBWithout: (held: number, fit: number[]) => boolean): number {
   const all = isB.map((_, i) => i);
   let agreed = 0;
@@ -377,11 +321,6 @@ function heldOut(isB: readonly boolean[], calledBWithout: (held: number, fit: nu
   return all.length === 0 ? 0 : agreed / all.length;
 }
 
-/**
- * How well each signal, alone and combined, separates B marks from E and H, in
- * sample and held out; the lowest of equally good cuts is reported. A word with no
- * frequency reads as less frequent than any that has one.
- */
 export function compareSignals(marks: readonly MarkedWord[]): SignalComparison {
   const isB = marks.map((m) => m.mark === "bonus");
   const k = marks.map((m) => m.knownness);
@@ -416,9 +355,6 @@ export function compareSignals(marks: readonly MarkedWord[]): SignalComparison {
   };
 }
 
-// ---- what the placed lines would do ---------------------------------------------
-
-/** An unscheduled family from the Seed pool, with its Answers as built. */
 export interface PoolFamily {
   seedWord: string;
   rhymeKey: string;
@@ -426,15 +362,12 @@ export interface PoolFamily {
   answers: SittingAnswer[];
 }
 
-/** A Puzzle as the words it holds: its Seed Word and its Answers, in one order. */
 const puzzleWords = (seedWord: string, answers: readonly SittingAnswer[]): string =>
   [seedWord, ...answers.map((a) => a.word)].sort().join(" ");
 
 /**
- * Seed pool families holding no place among the scheduled days, by Continuity's
- * one-place rule: not on a scheduled Rhyme Key, not led by a scheduled Seed Word,
- * and not a scheduled Puzzle under another spelling of its key (`expire` on AY R
- * holds what `hire` holds on AY ER). Nor a family that would be an Echo.
+ * Not a scheduled Puzzle under another spelling of its key either: `expire` on AY R holds what `hire`
+ * holds on AY ER.
  */
 export function unscheduledPool(
   families: readonly PoolFamily[],
@@ -463,7 +396,6 @@ const asEchoPuzzle = (date: string, p: { seedWord: string; rhymeKey: string; ans
 
 export interface ConsequenceContext {
   days: readonly SittingDay[];
-  /** The unscheduled Seed pool, where a day to replace looks for a replacement. */
   pool: readonly PoolFamily[];
 }
 
@@ -477,38 +409,29 @@ export interface DayAtLines {
   difficulty: number;
 }
 
-/**
- * A scheduled Answer the lines make a Bonus Word. Only today's Answers are
- * measured, so a Tier can change in this direction alone.
- */
+/** Only today's Answers are measured, so a Tier can change in this direction alone. */
 export interface AnswerToBonus {
   word: string;
   knownness: number;
 }
 
-/** Fewer Answers than this and a day is replaced; a day merely under the band's floor grows back as play promotes Bonus Words. */
+/** A day merely under the band's floor is kept, since it grows back as play promotes Bonus Words (#280). */
 export const REPLACE_DAY_UNDER = 10;
 
 export interface Consequences {
-  /** Every scheduled Answer the lines make a Bonus Word, once per word. */
   answersToBonus: AnswerToBonus[];
   days: DayAtLines[];
-  /** Days under the size band's floor (`DEFAULT_PLAYABLE_BAND.min`). */
   daysUnderBand: DayAtLines[];
-  /** Days under `REPLACE_DAY_UNDER`, which are replaced. */
   daysToReplace: DayAtLines[];
   seedWordsBelowLine: DayAtLines[];
   difficultyZero: DayAtLines[];
-  /** The weeks, of more than one day, whose Difficulty no longer rises Monday to Sunday. */
   weeksOutOfRamp: number[];
   replacements: { date: string; seedWord: string; candidates: string[] }[];
 }
 
 export interface ConsequenceOptions {
   scoring: ScoringConfig;
-  /** How many replacement Seed Words to offer for each day to replace. */
   replacementsPerDay: number;
-  /** A replacement must hold at least this many Answers at the lines: the size band's floor. */
   replacementMinAnswers: number;
 }
 
@@ -518,31 +441,20 @@ export const DEFAULT_CONSEQUENCE_OPTIONS: ConsequenceOptions = {
   replacementMinAnswers: DEFAULT_PLAYABLE_BAND.min,
 };
 
-/** The scoring config with its rare line moved to the candidate one. */
 const scoringAt = (lines: Lines, scoring: ScoringConfig): ScoringConfig => ({ ...scoring, rareKnownnessCutoff: lines.rareLine });
 
 /**
- * A built value as it would read at the candidate lines. `bonus` and
- * `answer-common` lie outside any line the sitting places; `answer-rare` moves to
- * sit between the lines, so it reads as the Answer line itself.
+ * `answer-rare` moves to sit between the lines, so it reads as the Answer line itself. The other
+ * sentinels lie outside any line the sitting places.
  */
 function valueAt(knownness: number, lines: Lines): number {
   return verdictForValue(knownness) === "answer-rare" ? lines.answerLine : knownness;
 }
 
-/**
- * A word's Tier at a pair of lines, by the index's own comparison (`tierFor`).
- * A word with no knownness is a Bonus Word at any lines (ADR-0003).
- */
 function tierAt(knownness: number | null, lines: Lines): Tier {
   return knownness === null ? "bonus" : tierFor(valueAt(knownness, lines), lines.answerLine);
 }
 
-/**
- * A family's Answers at the lines, measured by the one Difficulty definition
- * curation uses, whose rarity test is the scorer's own (`isRare`) at the
- * candidate rare line.
- */
 function measureAt(answers: readonly SittingAnswer[], lines: Lines, scoring: ScoringConfig): PuzzleFacts {
   const kept = answers
     .filter((a) => tierAt(a.knownness, lines) === "answer")
@@ -557,7 +469,6 @@ const median = (xs: readonly number[]): number => {
   return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
 };
 
-/** The Schedule re-tiered at `lines`, without moving them, with the faults the repair must handle. */
 export function consequencesAt(
   lines: Lines,
   context: ConsequenceContext,

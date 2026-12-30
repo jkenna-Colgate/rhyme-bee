@@ -1,10 +1,3 @@
-/**
- * Parses a correction request without the transport. One route answers both
- * asks: a word and a Rhyme Key asks for a proposal and writes nothing; the same
- * plus a reading and a mode approves it. "Nothing is written until you approve"
- * is therefore a fact about a body with no `phonemes`, which this module can test.
- */
-
 import { normaliseWord } from "../../src/cmudict.ts";
 import { isRhymeKeyShape } from "../../src/declines.ts";
 import { isPhoneme, type Pronunciation, type RhymeKey } from "../../src/phonology.ts";
@@ -31,10 +24,7 @@ export type CorrectionRequest =
     }
   | { ok: false; error: string };
 
-/**
- * `mode` is required rather than defaulted on an approval: choosing between
- * replacing a reading and joining it is the editor's choice (ADR-0017).
- */
+/** `mode` has no default: replacing a reading or joining it is the editor's choice (ADR-0017). */
 export function correctionRequest(body: string): CorrectionRequest {
   let parsed: unknown;
   try {
@@ -96,7 +86,6 @@ export function correctionRequest(body: string): CorrectionRequest {
         "symbols, with stress digits on the vowels.",
     };
   }
-  // Imported rather than re-listed, so the browser cannot send a mode this route refuses.
   if (typeof mode !== "string" || !CORRECTION_MODES.some((m) => m === mode)) {
     return {
       ok: false,

@@ -1,25 +1,18 @@
 /**
- * The pinned Wiktionary extract: General American transcriptions independent of
- * CMUdict, read offline by a Batch to choose Answers to put to the Judge. Never
- * shipped and never deciding a verdict. Licence CC BY-SA 4.0 and GFDL
- * (`THIRD-PARTY-NOTICES.md`).
+ * The pinned Wiktionary extract, read offline by a Batch to choose Answers to put
+ * to the Judge. Never shipped and never deciding a verdict. Licence CC BY-SA 4.0
+ * and GFDL (`THIRD-PARTY-NOTICES.md`).
  *
  * A transcription is read into ARPABET with CMUdict's habits, so notation is not
- * taken for sound (`sphere` /sfɪɚ/ is `S F IH1 R`, a tap is `T`), then normalised.
- * The reading is approximate; a word it misreads is only sent to the Judge, who
- * sees none of it. An unmarked transcription stresses its first vowel, right for
- * the monosyllables Wiktionary leaves unmarked and most of the rest.
+ * taken for sound (`sphere` /sfɪɚ/ is `S F IH1 R`, a tap is `T`). The reading is
+ * approximate; a word it misreads is only sent to the Judge, who sees none of it.
  */
 
 import { applyNormalisation } from "./normalise.ts";
 import type { Pronunciation } from "./phonology.ts";
 
-// ---- the extract -------------------------------------------------------------
-
-/** The accents a transcription is kept for: merged General American's own tags. */
 const AMERICAN_TAGS = new Set(["General-American", "US"]);
 
-/** A headword the extract keeps: one lower-case word, as the word list spells words. */
 const HEADWORD = /^[a-z']+$/;
 
 /** A capitalised headword is left out, since `Polish` is not said as `polish`; the names data finds names. */
@@ -34,13 +27,11 @@ export function extractLines(entry: unknown): [string, string][] {
   return out;
 }
 
-/** The extract as the pinned file: a commented header, then the lines sorted and without repeats. */
 export function serialiseWiktionaryExtract(lines: Iterable<readonly [string, string]>, ...header: string[]): string {
   const unique = [...new Set([...lines].map(([w, ipa]) => `${w}\t${ipa}`))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return [...header.map((h) => `# ${h}`), ...unique].map((l) => `${l}\n`).join("");
 }
 
-/** Word -> its transcriptions, in file order. */
 export type WiktionaryExtract = ReadonlyMap<string, readonly string[]>;
 
 export function parseWiktionaryExtract(text: string): WiktionaryExtract {
@@ -55,7 +46,6 @@ export function parseWiktionaryExtract(text: string): WiktionaryExtract {
   return out;
 }
 
-/** A word's transcriptions read as ARPAbet and normalised as the build normalises CMUdict's. Empty when it has none. */
 export function wiktionaryReadings(extract: WiktionaryExtract, word: string): Pronunciation[] {
   const seen = new Set<string>();
   const readings: Pronunciation[] = [];
@@ -70,8 +60,6 @@ export function wiktionaryReadings(extract: WiktionaryExtract, word: string): Pr
   applyNormalisation({ pronunciations });
   return pronunciations.get(word)!;
 }
-
-// ---- IPA to ARPAbet --------------------------------------------------------------
 
 /** Vowels, with any `R` an r-coloured one carries. The longest spelling is tried first. */
 const VOWELS: Record<string, [string, ...string[]]> = {
@@ -106,7 +94,6 @@ const IGNORED = /[ːˑ̯̥̬͜͡ʰ̪̚ʷʲ̞̝̠̟̈̆ˀ̊‿̃]/gu;
 
 type Token = { stress: 1 | 2 } | { boundary: true } | { vowel: string[]; syllabic?: true } | { consonant: string };
 
-/** The readings an IPA transcription spells, one per way of taking its bracketed sounds. Empty when it cannot be read. */
 export function ipaReadings(ipa: string): Pronunciation[] {
   const out: Pronunciation[] = [];
   // `[ˈbæŋkɚ] ~ [ˈbæŋkɹ̩]` gives two ways of saying the word.
@@ -122,7 +109,7 @@ export function ipaReadings(ipa: string): Pronunciation[] {
   return out;
 }
 
-/** Each way of taking or leaving the sounds in brackets, taking first. More than three brackets reads nothing. */
+/** Brackets mark sounds that may be left out. */
 function optionalVariants(body: string): string[] {
   const m = /\(([^()]*)\)/.exec(body);
   if (!m) return [body];

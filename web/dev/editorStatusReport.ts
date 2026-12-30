@@ -1,5 +1,3 @@
-/** What the status endpoint answers, decided apart from git and the disk so its translations can be tested. */
-
 import { relative } from "node:path";
 import type { IndexStaleness } from "../../scripts/shared/indexArtifact.ts";
 import {
@@ -10,9 +8,8 @@ import {
 } from "../src/editor/status.ts";
 
 /**
- * The repo root is stripped because the raw Windows path carries the
- * developer's username, and has no business in a response body. A path outside
- * the root is dropped rather than relayed as a run of `../`.
+ * The raw path carries the developer's username, which has no business in a response body. A path
+ * outside the root is dropped rather than relayed as a run of `../`.
  */
 export function indexStatus(staleness: IndexStaleness, root: string): IndexStatus {
   return {
@@ -28,10 +25,8 @@ function withinRoot(path: string, root: string): string | null {
 }
 
 /**
- * Keeps the raw two-letter code, since `!!` (ignored) is the distinction that
- * matters. A rename yields its new path. There is no unquoting: the pathspec is
- * four fixed ASCII paths git never C-quotes, so pointing this at other paths
- * needs a real unescaper.
+ * There is no unquoting: the pathspec is fixed ASCII paths, which git never C-quotes, so pointing
+ * this at other paths needs a real unescaper.
  */
 export function porcelainCodes(output: string): Map<string, string> {
   const codes = new Map<string, string>();
@@ -45,12 +40,6 @@ export function porcelainCodes(output: string): Map<string, string> {
   return codes;
 }
 
-/**
- * `codes` is `null` when git could not be asked, and every file is then
- * `unknown`: reading silence as clean would report unsaved verdicts as
- * committed. A file with no line and no file on disk is `absent`, a legitimate
- * resting state (ADR-0015).
- */
 export function writtenStatus(
   codes: Map<string, string> | null,
   present: ReadonlySet<string>,

@@ -71,7 +71,6 @@ function appeal(word: string): SupplementCandidate {
 
 const parsedOverrides = () => parseTierOverrides(data.tierOverrides.text());
 
-/** Each file, how one word is added to it, and the words its own parser then reads. */
 const FILES: [name: string, file: () => { path: string; text: () => string }, add: (word: string) => void, words: () => string[]][] = [
   ["supplement.csv", () => data.supplement, (w) => data.supplement.append([supplementRow(w, "G L EY1 T")]), () => parseSupplement(data.supplement.text()).map((r) => r.word)],
   ["declines.txt", () => data.declines, (w) => data.declines.append([{ word: w, rhymeKey: "EY T" }]), () => parseDeclines(data.declines.text()).map((d) => d.word)],

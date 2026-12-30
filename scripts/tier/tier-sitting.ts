@@ -1,14 +1,9 @@
 /**
- * The Tier sitting: two commands over `src/tierSitting.ts`. Neither changes the
- * built index or the Schedule.
- *
  *   npm run tier:draw -- [--set tier-1] [--labeller jkenna] [--out dist/tier-sitting.html]
- *     Draws the sample from the scheduled days' Puzzles and writes the marking
- *     page. The same build draws the same sample.
- *
  *   npm run tier:place -- [--set tier-1] [--labeller jkenna] [--file <marks.json>]
- *     Reads `data/judge-labels/<set>.json` (or `--file`), places both lines,
- *     compares the signals and reports what the lines would do to the Schedule.
+ *
+ * `draw` writes the page the maintainer marks a sample of Answers on. `place` reads the marks back, places the Answer
+ * and rare lines by them, and reports what those lines would do. Neither changes the built index or the Schedule.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -55,16 +50,10 @@ function loadIndexWithHash(): { index: RhymeIndex; hash: string } {
   return { index: loadIndex(), hash: readIndexManifest(distData)!.hash };
 }
 
-/** Every scheduled day with the Answers its Puzzle holds in the built index. */
 function scheduledDays(index: RhymeIndex): SittingDay[] {
   return sittingDays(index, openDataFiles(resolve(repoRoot, "data")).schedule.read().days);
 }
 
-/**
- * The Seed pool's families whose Seed Word passes the Seed Word test, each with
- * its Answers read off the built index for measuring. Scheduled or not:
- * `unscheduledPool` is the filter that keeps only those holding no place.
- */
 function passingPoolFamilies(index: RhymeIndex): PoolFamily[] {
   const families = index.families();
   return playableSeeds(index)

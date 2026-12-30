@@ -1,9 +1,3 @@
-/**
- * A day of the Editor's Pass on screen. No figure is this page's own: each is
- * read off the readout or re-measured by `correctedDay`, and a day the editor
- * has moved has its band verdicts withdrawn rather than recomputed.
- */
-
 import { useState } from "react";
 import type {
   DayReadout,
@@ -41,11 +35,8 @@ export function DayReadoutView({
   demoter: Demoter;
   adder: Adder;
   disagreer: Disagreer;
-  /** The add and the Decline the day's Candidate cards offer, built in `EditorApp` beside the hooks they reach. */
   candidateActs: CandidateActs;
-  /** The whole queue, narrowed by the readout's own Rhyme Key, never the typed date, so no day shows another's Candidates. */
   candidates: CandidateQueueReadout | null;
-  /** Forwarded to `AddQueueView`, whose Submit rule reads the index's state. */
   status: EditorStatus | null;
 }) {
   switch (readout.outcome) {
@@ -69,11 +60,6 @@ export function DayReadoutView({
   }
 }
 
-/**
- * The schedule/index disagreement takes the whole screen: in production it is
- * silent, the player getting Free Play instead, so meeting it here is the
- * point. It names both keys, since the repair is a choice between them.
- */
 function Disagreement({ readout }: { readout: UnpinnableDayReadout }) {
   return (
     <section className="editor-alarm">
@@ -110,10 +96,6 @@ function Disagreement({ readout }: { readout: UnpinnableDayReadout }) {
   );
 }
 
-/**
- * A date the Schedule does not cover. It names where the Schedule begins rather
- * than showing nothing, so a typo reads as a typo instead of as an empty screen.
- */
 function UnscheduledDate({ readout }: { readout: UnscheduledDateReadout }) {
   return (
     <section className="editor-empty">
@@ -141,17 +123,12 @@ function ScheduledDay({
   adder: Adder;
   disagreer: Disagreer;
   status: EditorStatus | null;
-  /** The whole queue, narrowed to this day's Rhyme Key by `DayCandidatesView`. */
   candidates: CandidateQueueReadout | null;
   candidateActs: CandidateActs;
 }) {
   const { drift } = readout;
-  // Which word's menu is showing. One at a time: the menu is a choice about one
-  // word, and two open at once would invite a click meant for the other.
   const [picking, setPicking] = useState<string | null>(null);
 
-  // Every standing correction applied. `moved` withdraws the band verdicts and
-  // stands the drift report down.
   const { answers, bonusWords, facts, moved } = correctedDay(readout, picker.state, demoter.state);
 
   const judge = (word: string, verdict: TierVerdict, locked?: boolean) => {
@@ -164,7 +141,8 @@ function ScheduledDay({
     void demoter.demote(word, reason);
   };
 
-  // At most one is non-null, only because the word buttons are disabled while either write runs.
+  // At most one runs from this list, because the word buttons are disabled while either does. A
+  // demotion from another tab can still overlap (#354).
   const writing = picker.writing ?? demoter.writing;
 
   return (
@@ -175,7 +153,7 @@ function ScheduledDay({
         </h2>
       </header>
 
-      {/* The Seed Word's pronunciation first: it decides every judgement below. */}
+      {/* First, because the pronunciation decides every judgement below. */}
       <section className="editor-seed">
         <div className="editor-seed-word">{readout.seed}</div>
         <div className="editor-seed-said">spoken “{readout.seedRespelling}”</div>
@@ -184,8 +162,6 @@ function ScheduledDay({
         </div>
       </section>
 
-      {/* Count and Difficulty against their own bands, since a long day and a
-          hard one differ. Bands are advisory after review (ADR-0012). */}
       <section className="editor-figures">
         <Figure
           label="Answers"
@@ -240,8 +216,6 @@ function ScheduledDay({
 
       {picker.recorded !== null && <Recorded recorded={picker.recorded} />}
 
-      {/* Above the lists: a day can hold hundreds of words, and the queue is
-          wanted the moment a gap is spotted. */}
       <AddQueueView
         date={readout.date}
         rhymeKey={readout.rhymeKey}
@@ -251,7 +225,6 @@ function ScheduledDay({
         status={status}
       />
 
-      {/* The words players said were missing, beside the ones the editor noticed. */}
       <DayCandidatesView queue={candidates} rhymeKey={readout.rhymeKey} acts={candidateActs} />
       <DayUnconfirmedRhymesView queue={candidates} rhymeKey={readout.rhymeKey} acts={candidateActs} />
 
@@ -319,7 +292,7 @@ const DRIFT_MESSAGE: Record<DriftReason, string> = {
   "difficulty-out-of-band": "Difficulty is outside its weekday’s band",
 };
 
-/** Drift, as a warning and never a gate (ADR-0012). */
+/** A warning and never a gate (ADR-0012). */
 function Drift({ reasons }: { reasons: readonly DriftReason[] }) {
   if (reasons.length === 0) return null;
   return (
@@ -341,12 +314,6 @@ const VERDICT_LABEL: Record<TierVerdict, string> = {
   none: "None — prevalence governs",
 };
 
-/**
- * The last judgement written, and what else it reached. An override on a lemma
- * also re-tiers derived forms with no prevalence row of their own, which is
- * accepted and shown here. The reach is over the whole index, because a lemma
- * and its inflections rarely share a Rhyme Key, so they move on other days.
- */
 function Recorded({ recorded }: { recorded: NonNullable<TierPicker["recorded"]> }) {
   const { appended, reach } = recorded;
   return (
@@ -371,11 +338,7 @@ function Recorded({ recorded }: { recorded: NonNullable<TierPicker["recorded"]> 
   );
 }
 
-/**
- * One Tier's words, never interleaved with the other's, since the split is
- * what the editor checks. Alphabetical in columns, to run against a
- * third-party list by eye.
- */
+/** Alphabetical, to run against a third-party list by eye. */
 function WordList({
   title,
   words,
@@ -427,11 +390,7 @@ function WordList({
   );
 }
 
-/**
- * What is already true of a word: its standing verdict, how many rows it
- * carries, so a reversal is never invisible (ADR-0015), and the word its
- * knownness is inherited from.
- */
+/** The row count is shown so a reversal is never invisible (ADR-0015). */
 function Marks({ entry }: { entry: RetieredWord }) {
   return (
     <>
@@ -476,11 +435,7 @@ function Marks({ entry }: { entry: RetieredWord }) {
   );
 }
 
-/**
- * The four verdicts, in `VERDICTS` order. `none` is a peer, never an "undo":
- * withdrawing and reversing are different acts (ADR-0015). There is no
- * confirmation step: the file is append-only, and a reversal is another click.
- */
+/** `none` is a peer, never an "undo": withdrawing and reversing are different acts (ADR-0015). */
 function VerdictMenu({
   entry,
   onJudge,
@@ -514,11 +469,7 @@ function VerdictMenu({
   );
 }
 
-/**
- * The lock on the verdict standing on this word, offered only where one
- * stands. Toggling writes that verdict again, with or without the lock; a menu
- * pick keeps it. Session Records cannot move a locked Bonus Word (ADR-0015).
- */
+/** Toggling writes the standing verdict again, with or without the lock. */
 function LockToggle({
   word,
   verdict,
@@ -547,12 +498,8 @@ function LockToggle({
 }
 
 /**
- * The demote gesture's second click: the word opened this menu and the reason
- * is chosen here, so no misclick takes a word's wordhood and none takes it
- * without saying why. The reason is never defaulted, since it is the rejection
- * the player receives. There is deliberately no un-demote: undoing one is a hand
- * edit of `data/demotions.txt`, since a button putting wordhood back is a click
- * from serving a name again.
+ * The gesture's second click, so no misclick takes a word's wordhood. There is deliberately no
+ * un-demote; `web/dev/editorDemotionPlugin.ts` says why.
  */
 function DemoteMenu({
   entry,
@@ -579,15 +526,9 @@ function DemoteMenu({
   );
 }
 
-/**
- * What a demotion said, drawn above the tabs: it is raised from the day or the
- * Candidate Queue, and withdraws wordhood from every Puzzle.
- */
 export function DemoteBanner({ demoter }: { demoter: Demoter }) {
   return (
     <>
-      {/* A refused demotion is loud, since the word is still served. A 409
-          already says the word has no wordhood, so it gets no "still a word". */}
       {demoter.error !== null && (
         <p className="editor-write-failed">
           {demoter.error}
@@ -605,10 +546,6 @@ export function DemoteBanner({ demoter }: { demoter: Demoter }) {
   );
 }
 
-/**
- * The last demotion written. It says the word is gone from every Puzzle, the
- * fact most easily missed, and names the hand edit that undoes it.
- */
 function Demoted({ demotion }: { demotion: Demotion }) {
   return (
     <section className="editor-written">

@@ -1,9 +1,7 @@
 /**
- * The dev-only feedback endpoint (`apply: "serve"`): files a note as a GitHub
- * issue through the `gh` CLI, titled by the `claude` CLI on the maintainer's
- * subscription. All user text goes through stdin and the args are static tokens,
- * which is what keeps `shell: true` (needed on Windows) safe. Deployed, the path
- * is `worker/feedbackRoute.ts`, which has no titler.
+ * All user text goes through stdin and the args are static tokens, which is what keeps `shell:
+ * true` (needed on Windows) safe. Deployed, this path is `worker/feedbackRoute.ts`, which has no
+ * titler.
  */
 
 import { spawn } from "node:child_process";
@@ -19,7 +17,6 @@ import { FEEDBACK_PATH } from "../src/endpoints.ts";
 
 const LABEL = "feedback";
 
-/** Rejects on a non-zero exit with stderr, so the caller decides what to do. */
 function run(command: string, args: string[], input: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { shell: true });
@@ -36,7 +33,6 @@ function run(command: string, args: string[], input: string): Promise<string> {
   });
 }
 
-/** Titles the note with Haiku through the Claude Code CLI, the prompt on stdin. */
 async function generateTitle(text: string): Promise<string> {
   const prompt = [
     "Write a concise GitHub issue title (max ~70 characters) summarising this",
@@ -49,8 +45,6 @@ async function generateTitle(text: string): Promise<string> {
   return cleanGeneratedTitle(await run("claude", ["-p", "--model", "haiku"], prompt));
 }
 
-/** Ensure the `feedback` label exists so issue creation can apply it. Best
- *  effort: a 422 when it already exists (or being offline) is swallowed. */
 async function ensureLabel(): Promise<void> {
   const body = JSON.stringify({
     name: LABEL,
@@ -60,12 +54,10 @@ async function ensureLabel(): Promise<void> {
   try {
     await run("gh", ["api", "repos/{owner}/{repo}/labels", "--method", "POST", "--input", "-"], body);
   } catch {
-    // Already exists, or gh is unavailable: creation of the issue will report
-    // any real problem when it runs.
+    // Already exists (a 422), or gh is unavailable, which creating the issue will report.
   }
 }
 
-/** Create the issue via the GitHub API, everything on stdin as JSON. */
 async function createIssue(title: string, body: string): Promise<{ number: number; url: string }> {
   const payload = JSON.stringify({ title, body, labels: [LABEL] });
   const out = await run(
@@ -103,14 +95,12 @@ export function feedbackPlugin(): Plugin {
     name: "rhyme-bee-feedback",
     apply: "serve",
     configureServer(server) {
-      // Started once at startup and awaited by the first submit, which would
-      // otherwise race the label into existence.
+      // Awaited by the first submit, which would otherwise race the label into existence.
       const labelReady = ensureLabel();
       server.middlewares.use(FEEDBACK_PATH, (req, res, next) => {
         if (req.method !== "POST") return next();
         void (async () => {
           try {
-            // The deployed Worker's validation, so dev is no more forgiving than production.
             const report = noteFromReport(await readJson(req));
             if (!report.ok) {
               console.error(`[rhyme-bee] feedback refused: ${report.error}`);
@@ -123,8 +113,8 @@ export function feedbackPlugin(): Plugin {
             const issue = await createIssue(title, buildIssueBody(text, context));
             sendJson(res, 201, issue);
           } catch (error) {
-            // The panel shows its own copy rather than this reply, so the
-            // terminal running `npm run dev` is the only place the reason shows.
+            // The panel shows its own copy rather than this reply, so the terminal running `npm run
+            // dev` is the only place the reason shows.
             console.error("[rhyme-bee] feedback not filed:", error);
             sendJson(res, 500, {
               error: error instanceof Error ? error.message : "Failed to file feedback.",

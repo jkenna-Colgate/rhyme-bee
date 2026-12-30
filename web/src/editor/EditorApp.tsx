@@ -1,11 +1,6 @@
 /**
- * The editor's screen (ADR-0016). Every hook is held here whichever tab is
- * showing, because `TabPanel` unmounts what is hidden: a paste or a half-typed
- * add kept inside its panel would be lost on a switch. The picker is keyed to
- * the readout's date, not the typed one, since the opening request names no
- * date and the browser learns the day from the reply. The add queue is not
- * reset on a day change and remembers its own aim, so it never writes one
- * day's words against another day's family.
+ * Every hook is held here whichever tab is showing, because `TabPanel` unmounts what is hidden: a
+ * paste or a half-typed add kept inside its panel would be lost on a switch.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -38,19 +33,15 @@ export function EditorApp() {
   const adder = useAdder(show, day);
   const disagreer = useDisagreement();
   const { status, error: statusError, refresh } = useEditorStatus();
-  // Not day-scoped: most of the queue belongs to no scheduled day.
   const candidates = useCandidateQueue();
-  // Not day-scoped: a correction changes the word on every day.
   const corrector = useCorrector();
-  // The panel gets the whole adder so both Submit buttons read one `inFlight`:
-  // two batches at once would race over `data/supplement.csv`. The demotion
-  // list goes in because the evidence route applies no demotions.
+  // The demotion list goes in because the evidence route applies no demotions.
   const demoted = useMemo(() => demotedWords(demoter.state?.standing ?? []), [demoter.state]);
   const paste = usePastedList(readout, adder.result, demoted);
 
-  // The status and the queue refresh on these write results, each a fresh object only
-  // on an accepted write. A new write route adds its result here unless, like the
-  // disagreement recorder, it writes a gitignored file that nothing on screen reports.
+  // Each result is a fresh object only on an accepted write. A new write route adds its result
+  // here. The disagreement recorder is missing, so its Candidate shows on the queue only after the
+  // next write or a reload.
   const refreshQueue = candidates.refresh;
   useEffect(() => {
     if (
@@ -76,7 +67,7 @@ export function EditorApp() {
 
   const declinePair = (word: string, rhymeKey: RhymeKey, choice: DeclineChoice) => {
     if (isDemotionDecline(choice)) {
-      // Nothing goes to the Declines file: one demotion path in the tool.
+      // One demotion path in the tool, so nothing goes to the Declines file.
       void demoter.demote(word, choice);
       return;
     }
@@ -85,7 +76,7 @@ export function EditorApp() {
   const declineCandidate = (candidate: ReadCandidate, choice: DeclineChoice) =>
     declinePair(candidate.word, candidate.candidate.seedRhymeKey, choice);
 
-  /** The whole-queue list: an add here aims at the Candidate's own Rhyme Key, since most belong to no scheduled day. */
+  /** An add here aims at the Candidate's own Rhyme Key, since most belong to no scheduled day. */
   const queueActs: CandidateActs = {
     onAdd: (candidate) =>
       adder.queueWord(candidate.word, { kind: "key", rhymeKey: candidate.candidate.seedRhymeKey }, true),
@@ -96,13 +87,13 @@ export function EditorApp() {
       adder.queueWord(listed.line.word, { kind: "key", rhymeKey: listed.line.rhymeKey }, appealed),
     writing: decliner.writing ?? demoter.writing,
     corrector,
-    // Not flagged as from a Candidate: nobody Appealed a deferred reading,
-    // and the flag writes into the dict that a player did.
+    // Not flagged as from a Candidate: nobody Appealed a deferred reading, and the flag writes into
+    // the supplement that a player did.
     onRetry: (deferral) =>
       adder.queueWord(deferral.word, { kind: "key", rhymeKey: deferral.rhymeKey }),
   };
 
-  /** The day panel, whose add keeps its day-derived aim so it joins the typed queue rather than clashing. */
+  /** An add here keeps the day's aim, so it joins the typed queue rather than clashing. */
   const dayActs: CandidateActs = {
     ...queueActs,
     onAdd: (candidate) => {
@@ -112,9 +103,9 @@ export function EditorApp() {
       if (day !== null) adder.queueWord(listed.line.word, { kind: "day", date: day }, appealed);
     },
   };
-  // A whole typed date must win over the readout's: a date field fires a change
-  // per complete segment, so a readout-driven value snaps the other segments
-  // back (typing 2027-06-01 over 2026-08-09 landed on 2026-07-09).
+  // The typed date must win over the readout's: a date field fires a change per complete segment,
+  // so a readout-driven value snaps the other segments back (typing 2027-06-01 over 2026-08-09
+  // landed on 2026-07-09).
   const [typed, setTyped] = useState("");
 
   const [tab, setTab] = useState<EditorTab>("day");
@@ -145,7 +136,6 @@ export function EditorApp() {
       <EditorTabs selected={tab} onSelect={setTab} />
 
       <TabPanel tab="day" selected={tab}>
-      {/* Dimmed, not replaced, so a jump does not flash blank. */}
         {readout !== null && (
           <div className={loading ? "editor-body editor-loading" : "editor-body"}>
             <DayReadoutView
@@ -164,7 +154,6 @@ export function EditorApp() {
         {readout === null && loading && <p className="editor-muted">Reading the day…</p>}
       </TabPanel>
 
-      {/* Dimmed because the counts below the paste are the previous day's while the next is fetched. */}
       <TabPanel tab="paste" selected={tab}>
         <div className={loading ? "editor-body editor-loading" : "editor-body"}>
           <PastedListView readout={readout} paste={paste} adder={adder} demoter={demoter} />

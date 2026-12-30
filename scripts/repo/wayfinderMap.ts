@@ -1,10 +1,3 @@
-/**
- * Pure logic for the wayfinder chores: reading a map's frontier off the GitHub
- * API's JSON, and adding one line to a section of a map's body. `wayfinder.ts`
- * is the shell that fetches and writes, through the `WayfinderGitHub` port.
- */
-
-/** A sub-issue as `GET /issues/{map}/sub_issues` returns it, trimmed to what is read. */
 export interface MapChild {
   number: number;
   title: string;
@@ -14,7 +7,6 @@ export interface MapChild {
   issue_dependencies_summary?: { blocked_by: number };
 }
 
-/** An issue as `GET /issues/{n}/dependencies/blocked_by` returns it, trimmed. */
 export interface BlockerIssue {
   number: number;
   title: string;
@@ -23,7 +15,6 @@ export interface BlockerIssue {
 
 const TICKET_TYPES = ["research", "prototype", "grilling", "task"] as const;
 
-/** A wayfinder ticket's kind, read off its label; `unknown` when no label names one. */
 export type TicketType = (typeof TICKET_TYPES)[number] | "unknown";
 
 export interface TakeableTicket extends Pick<MapChild, "number" | "title"> {
@@ -31,7 +22,6 @@ export interface TakeableTicket extends Pick<MapChild, "number" | "title"> {
 }
 
 export interface BlockedTicket extends TakeableTicket {
-  /** The blockers still open: the reason the ticket is not takeable. */
   blockers: Pick<BlockerIssue, "number" | "title">[];
   assignees: string[];
 }
@@ -56,13 +46,7 @@ function ticketType(child: MapChild): TicketType {
   return "unknown";
 }
 
-/**
- * Split a map's open children into takeable, blocked and claimed, each in map
- * order. `blockersOf` holds the blocked_by list for any child whose summary
- * reports an open blocker; a blocker the list shows closed does not count. A
- * child both blocked and claimed is listed as blocked, since the blocker is the
- * reason that outlasts the claim.
- */
+/** A child both blocked and claimed is listed as blocked, since the blocker is the reason that outlasts the claim. */
 export function classifyFrontier(
   children: MapChild[],
   blockersOf: Record<number, BlockerIssue[]>,
@@ -87,11 +71,8 @@ export function classifyFrontier(
 }
 
 export interface Insertion {
-  /** The new body, LF throughout. */
   body: string;
-  /** The fetched body, LF throughout: what the diff is taken against. */
   before: string;
-  /** How many CRLF endings the fetched body had, all now LF. */
   crlfNormalised: number;
 }
 
@@ -104,7 +85,6 @@ interface Heading {
   text: string;
 }
 
-/** Markdown headings in `lines`, skipping heading-shaped lines inside code fences. */
 function headings(lines: string[]): Heading[] {
   const found: Heading[] = [];
   let fenced = false;
@@ -120,13 +100,6 @@ function headings(lines: string[]): Heading[] {
   return found;
 }
 
-/**
- * Add `line` at the end of the section under `heading`, after the section's
- * last non-blank line, and return the body with every line ending LF. The
- * heading may be given bare (`Decisions so far`) or with its hashes. Throws,
- * so nothing is written, when the heading is missing or appears more than once,
- * or when `line` is not a single line.
- */
 export function insertLine(fetched: string, heading: string, line: string): Insertion {
   if (/[\r\n]/.test(line)) throw new Error("Decide adds one line; the line given spans several.");
   const crlfNormalised = fetched.split("\r\n").length - 1;
@@ -145,7 +118,6 @@ export function insertLine(fetched: string, heading: string, line: string): Inse
   const end = next ? next.index : lines.length;
 
   // After the last non-blank line, so the blank before the next heading stays.
-  // An empty section gets a blank under its heading first.
   let last = end - 1;
   while (last > target.index && lines[last]!.trim() === "") last--;
   lines.splice(last + 1, 0, ...(last === target.index ? ["", line] : [line]));
@@ -154,11 +126,7 @@ export function insertLine(fetched: string, heading: string, line: string): Inse
 
 const CONTEXT = 2;
 
-/**
- * The changed run of lines between two LF bodies, as one hunk with two lines
- * of context: everything between the common prefix and the common suffix. A
- * Decide changes one run, so one hunk is the whole diff.
- */
+/** A Decide changes one run of lines, so one hunk is the whole diff. */
 export function lineDiff(before: string, after: string): string {
   const a = before.split("\n");
   const b = after.split("\n");
@@ -186,10 +154,6 @@ export function lineDiff(before: string, after: string): string {
   ].join("\n");
 }
 
-/**
- * The GitHub calls the wayfinder chores make, so the shell can be swapped for a
- * fake. `writeBody` returns the body as GitHub stored it.
- */
 export interface WayfinderGitHub {
   subIssues(map: number): MapChild[];
   blockedBy(issue: number): BlockerIssue[];
@@ -201,7 +165,6 @@ function describeTicket(t: TakeableTicket): string {
   return `  #${t.number} ${t.type}  ${t.title}`;
 }
 
-/** Fetch a map's children and print its frontier, then why the rest wait. */
 export function runFrontier(gh: WayfinderGitHub, map: number): string {
   const children = gh.subIssues(map);
   const blockersOf: Record<number, BlockerIssue[]> = {};
@@ -252,7 +215,6 @@ function parseIssue(token: string | undefined): number {
   return n;
 }
 
-/** Parse the command line; flags take a space-separated or `=` value. Throws on bad input. */
 export function parseWayfinderArgs(argv: string[]): WayfinderArgs {
   const [command, mapToken, ...rest] = argv;
   if (command !== "frontier" && command !== "decide") throw new Error(USAGE);
@@ -279,13 +241,6 @@ export function parseWayfinderArgs(argv: string[]): WayfinderArgs {
   return { command, map, section, line, ...(dryRun ? { dryRun } : {}) };
 }
 
-/**
- * Fetch the map's body, add the line to the section, print the diff, and write
- * the body back unless this is a dry run. Throws before writing when the
- * section cannot be found once. After writing, the stored body is compared
- * with the sent one ignoring line endings, so GitHub's own CRLF does not read
- * as a failed write.
- */
 export function runDecide(gh: WayfinderGitHub, args: DecideArgs): string {
   const { body, before, crlfNormalised } = insertLine(gh.issueBody(args.map), args.section, args.line);
   const out = [lineDiff(before, body)];
@@ -294,6 +249,7 @@ export function runDecide(gh: WayfinderGitHub, args: DecideArgs): string {
     out.push(`Dry run: #${args.map} not written.`);
     return out.join("\n");
   }
+  // Compared ignoring line endings, so GitHub's own CRLF does not read as a failed write.
   const stored = gh.writeBody(args.map, body).replace(/\r\n/g, "\n");
   if (stored !== body) {
     throw new Error(`#${args.map} was written, but the body GitHub returned does not match the one sent.`);

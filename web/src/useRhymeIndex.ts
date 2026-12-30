@@ -1,5 +1,3 @@
-/** Load the built Rhyme Index once, as `loading`, `error` (never a dead page) or `ready`. */
-
 import { useEffect, useState } from "react";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import { loadRhymeIndex } from "./loadIndex.ts";
@@ -9,16 +7,11 @@ export type IndexLoad =
   | { status: "error"; message: string }
   | { status: "ready"; index: RhymeIndex };
 
-/**
- * The filename is content-addressed and baked in at build time, so the index
- * caches immutably and a redeploy still reaches the browser, with no manifest
- * fetch blocking this request (ADR-0013).
- */
+/** Content-addressed and baked in at build time, so there is no manifest fetch before this one (ADR-0013). */
 const INDEX_URL = `${import.meta.env.BASE_URL}${__INDEX_ARTIFACT__}`;
 
 let settleIndexLoad!: () => void;
 
-/** Settles once the index load has finished either way, so the Session Records' load sends can wait for it. */
 export const indexLoadSettled = new Promise<void>((resolve) => (settleIndexLoad = resolve));
 
 export function useRhymeIndex(): IndexLoad {

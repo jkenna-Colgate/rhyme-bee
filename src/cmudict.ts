@@ -8,12 +8,10 @@ import type { Pronunciation } from "./phonology.ts";
 
 const VARIANT_SUFFIX = /\(\d+\)$/;
 
-/** Normalise a surface form for lookup: lower-cased, whitespace-trimmed. */
 export function normaliseWord(word: string): string {
   return word.trim().toLowerCase();
 }
 
-/** Surface forms lower-cased, with a word's alternate entries merged into one set. */
 export function parseCmudict(text: string): Map<string, Pronunciation[]> {
   const dict = new Map<string, Pronunciation[]>();
   for (const rawLine of text.split(/\r?\n/)) {

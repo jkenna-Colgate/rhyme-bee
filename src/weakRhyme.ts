@@ -1,9 +1,8 @@
 /**
  * The Weak Rhyme test (ADR-0020), asked only of a word already no Rhyme. The line
  * is provisional: none tried matched the maintainer's ear, and nothing else reads
- * where it falls, so moving it is a change to this file alone. It reads weak
- * vowels as the dictionary wrote them, not through the weak-vowel merge, which
- * keeps an accepted fault: `aspirin` for `win` is a Weak Rhyme, `muffin` is not.
+ * where it falls. It reads weak vowels as the dictionary wrote them, which keeps an
+ * accepted fault: `aspirin` for `win` is a Weak Rhyme, `muffin` is not.
  */
 
 import { bareSound, isStressed, isVowel, stressOf, type Pronunciation } from "./phonology.ts";
@@ -12,7 +11,6 @@ import { bareSound, isStressed, isVowel, stressOf, type Pronunciation } from "./
 const MURMURED_VOWEL = "AH";
 const MURMURING_CONSONANTS = new Set(["L", "M", "N"]);
 
-/** A reading's last syllable: its rime, as bare sounds, and whether it is stressed. */
 interface LastSyllable {
   rime: string;
   stressed: boolean;

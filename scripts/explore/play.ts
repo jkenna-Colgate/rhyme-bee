@@ -1,16 +1,3 @@
-/**
- * A playable terminal REPL over one real Puzzle.
- *
- *   npm run play                         # a random in-band Puzzle
- *   npx tsx scripts/explore/play.ts --day 3      # a Puzzle of weekday-3 Difficulty
- *   npx tsx scripts/explore/play.ts --seed book  # a specific Seed Word
- *
- * On PowerShell, pass flags through tsx, not `npm run` (`docs/powershell.md`).
- * `BAND_MIN` / `BAND_MAX` set the size band the Seed is drawn from. `--day 1..7`
- * draws from seven quantile buckets of Difficulty (ADR-0007), to feel whether
- * the metric tracks how hard a Puzzle plays. `:quit` or Ctrl-D takes the Reveal.
- */
-
 import { createInterface } from "node:readline";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds, type FamilyEntry } from "../../src/curation.ts";
 import type { SeedWord } from "../../src/rhymeIndex.ts";
@@ -60,22 +47,17 @@ rl.on("line", (line) => {
 
   const applied = session.submit(submission);
   session = applied.session;
-  // `null` means an ended Session declined the word, which cannot happen before the way out.
   if (applied.result !== null) printSubmission(session, applied.result);
   rl.prompt();
 });
 
 rl.on("close", () => {
-  // `:quit` is the Reveal; the process exits, which is all "the Session ends" means here.
   printFinish(session);
   process.exit(0);
 });
 
-// --- selection (thin wiring over the tested Difficulty metric and session) -----
-
 interface Selection {
   seed: string | SeedWord;
-  /** The in-band candidate being played, if the Seed is one, for the tier line. */
   family?: FamilyEntry;
 }
 
@@ -84,7 +66,6 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-/** Precedence: explicit `--seed` > `--day` bucket draw > random in-band candidate. */
 function selectSeed(args: PlayArgs): Selection {
   if (args.seed !== undefined) {
     let pinned: SeedWord;
@@ -93,8 +74,6 @@ function selectSeed(args: PlayArgs): Selection {
     } catch (error) {
       fail(error instanceof Error ? error.message : String(error));
     }
-    // Match the candidate sharing this Rhyme Key, if any, so the banner can name
-    // its tier; an off-schedule Seed still plays, just without one.
     const family = candidates.find((c) => c.rhymeKey === pinned.rhymeKey);
     return { seed: pinned, family };
   }
@@ -108,7 +87,6 @@ function selectSeed(args: PlayArgs): Selection {
   return { seed: family.representative, family };
 }
 
-/** Each boundary is `floor(d · n / days)`, so with n ≥ days every bucket is populated, whatever the distribution. */
 function bucketByQuantile(
   sorted: FamilyEntry[],
   days: number,
@@ -123,8 +101,6 @@ function bucketByQuantile(
   }
   return { buckets, dayByKey };
 }
-
-// --- presentation (no game logic; every value comes from the session core) -----
 
 function pickRandom<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)]!;
@@ -142,7 +118,6 @@ function printBanner(session: Session, family: FamilyEntry | undefined): void {
   console.log("");
 }
 
-/** The Difficulty / weekday tier of the Puzzle being played, for the banner. */
 function tierLine(family: FamilyEntry | undefined): string {
   if (family === undefined) return `Difficulty: off-schedule (not an in-band candidate)`;
   const day = dayByKey.get(family.rhymeKey);
@@ -154,7 +129,6 @@ function tierLine(family: FamilyEntry | undefined): string {
 function printSubmission(session: Session, result: SubmissionResult): void {
   const { verdict, word, scoreDelta } = result;
   if (!isAccepted(verdict)) {
-    // The player-facing line from the shared table, not the machine reason.
     console.log(`  ✗ ${word} — ${REJECTION_MESSAGE[verdict.reason]}`);
     return;
   }
@@ -192,7 +166,6 @@ function printFinish(session: Session): void {
     }
   }
 
-  // A Puzzle may have no Bonus Words, or the player may have found every one.
   const missedBonus = session.missedBonusWords();
   if (missedBonus.length > 0) {
     console.log(`  Bonus Words you missed (${missedBonus.length}):`);

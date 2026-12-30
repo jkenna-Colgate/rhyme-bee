@@ -1,11 +1,3 @@
-/**
- * The Candidate Queue, rendered: the whole queue grouped by Rhyme Key, the
- * panel for the day on screen, and the deferred readings under the whole queue.
- * This file decides nothing. Every state arrives resolved from
- * `scripts/editor/editorCandidates.ts`, which card a state draws is `cardFor`'s, and
- * the acts are handed in, so a resolved check here means the shape has gone wrong.
- */
-
 import { useState } from "react";
 import { isOutstanding, type ReadCandidate, type ReadUnconfirmedRhyme } from "../../../scripts/editor/editorCandidates.ts";
 import type { CandidateQueueReadout, CandidateGroup } from "../../../scripts/editor/editorCandidates.ts";
@@ -26,28 +18,20 @@ import { deferredReadings, proposalFor } from "./deferredReadings.ts";
 import { CorrectionPanel } from "./CorrectionView.tsx";
 import type { Corrector } from "./useCorrector.ts";
 
-/** The acts a card can offer. Every field is optional, so a surface that cannot offer one does not pass it. */
 export interface CandidateActs {
-  /** Queue the word as an add. The whole Candidate, because only the screen knows which Rhyme Key the add aims at. */
   onAdd?: (candidate: ReadCandidate) => void;
-  /** Rule on the Candidate. The choice decides which of the two files is written. */
   onDecline?: (candidate: ReadCandidate, choice: DeclineChoice) => void;
-  /** Rule on an Unconfirmed Rhyme, on the line's word and Rhyme Key. The route also takes the line off the list. */
   onDeclineUnconfirmed?: (line: UnconfirmedRhyme, choice: DeclineChoice) => void;
   /**
-   * Confirm an Unconfirmed Rhyme with no reading and nothing proposed, as an
-   * add aimed at the line's Rhyme Key. `appealed`: a Candidate stands behind it.
+   * For an Unconfirmed Rhyme with no reading and nothing proposed. `appealed`: a Candidate stands
+   * behind it.
    */
   onConfirmByAdd?: (listed: ReadUnconfirmedRhyme, appealed: boolean) => void;
-  /** The word a write is in flight for, so its card can say so. */
   writing?: string | null;
-  /** The whole hook, because the proposal between ask and approval is state the card renders and nothing else holds. */
   corrector?: Corrector;
-  /** Retry an add the agent could not be reached for, aimed at the Rhyme Key the first attempt was. */
   onRetry?: (deferral: ReadDeferral) => void;
 }
 
-/** The whole queue, drawn even when empty: an empty queue and an unpulled one look alike, hence `newest`. */
 export function CandidateQueueView({
   queue,
   error,
@@ -57,7 +41,6 @@ export function CandidateQueueView({
   queue: CandidateQueueReadout | null;
   error: string | null;
   loading: boolean;
-  /** The full set: an add up here is aimed at the Candidate's own Rhyme Key. */
   acts: CandidateActs;
 }) {
   return (
@@ -88,10 +71,6 @@ export function CandidateQueueView({
   );
 }
 
-/**
- * The readings the add path asked an agent for and did not get. Drawn even when
- * empty, so an empty section is told apart from one never read back.
- */
 function DeferredReadingsView({
   section,
   acts,
@@ -129,11 +108,9 @@ function DeferredReadingsView({
 }
 
 /**
- * One deferred word. The retry is offered on `unreached` and nowhere else: an
- * agent that has answered must not be asked again, since a second answer would
- * be a different reading from the one the editor is judging. For the same reason
- * the approve card gets no `ask`. `current` is empty because the engine reads
- * this word not at all, which is why `correctionModes` offers only `replace`.
+ * The retry is offered on `unreached` and nowhere else: an agent that has answered must not be
+ * asked again, since a second answer would be a different reading from the one the editor is
+ * judging. For the same reason the approve card gets no `ask`.
  */
 function DeferralCardView({
   deferral,
@@ -185,7 +162,6 @@ function DeferralCardView({
   );
 }
 
-/** A `Record` over the closed set, so a new state cannot compile without its sentence. */
 const DEFERRAL_SENTENCE: Record<ReadDeferral["state"], string> = {
   answered: "the engine reads this word now — nothing to do",
   unreached: "the agent could not be reached — nothing was proposed",
@@ -209,7 +185,6 @@ function Newest({ newest }: { newest: string | null }) {
   );
 }
 
-/** One Rhyme Key's Candidates, and the day the schedule holds for that key. */
 function QueueGroup({ group, acts }: { group: CandidateGroup; acts: CandidateActs }) {
   return (
     <article className="editor-queue-group">
@@ -247,10 +222,6 @@ function QueueGroup({ group, acts }: { group: CandidateGroup; acts: CandidateAct
   );
 }
 
-/**
- * The day's own Candidates, in the scheduled-day case only. Draws nothing when
- * the day's key holds none, so it is not a heading the editor learns to skip.
- */
 export function DayCandidatesView({
   queue,
   rhymeKey,
@@ -292,7 +263,6 @@ export function DayCandidatesView({
   );
 }
 
-/** One Candidate's state and evidence, with the acts below the evidence the ruling is made from. */
 function CandidateCardView({
   candidate,
   acts,
@@ -328,11 +298,9 @@ function CandidateCardView({
 }
 
 /**
- * The add is one click and queues, so it can be taken back before Submit. The
- * Decline takes a second click to show each ruling's consequence before it is
- * taken, since two of them withdraw wordhood on every day. All three rulings are
- * offered on every outstanding state: a name the names data lacks reads
- * `addable`. A settled Candidate is offered nothing, since there is no un-decline.
+ * The Decline takes a second click to show each ruling's consequence before it is taken, since two
+ * of them withdraw wordhood on every day. All three are offered on every outstanding state: a name
+ * the names data lacks reads `addable`.
  */
 function CandidateActsView({
   candidate,
@@ -375,10 +343,6 @@ function CandidateActsView({
   );
 }
 
-/**
- * The Decline's three rulings, shared by a Candidate's card and an Unconfirmed
- * Rhyme's. `suggested` marks the Demotion the Judge's wordhood answer points at.
- */
 function DeclineMenu({
   word,
   rhymeKey,
@@ -435,7 +399,6 @@ function DeclineMenu({
   );
 }
 
-/** The Judge's ruling beside a card, and its own reason as it wrote it. */
 function JudgedLine({ judged }: { judged: JudgeRulingRecord }) {
   return (
     <p className="editor-candidate-judged">
@@ -450,7 +413,6 @@ function JudgedLine({ judged }: { judged: JudgeRulingRecord }) {
   );
 }
 
-/** The day's Unconfirmed Rhymes, to confirm or Decline. Left alone, a line stays accepted. */
 export function DayUnconfirmedRhymesView({
   queue,
   rhymeKey,
@@ -485,11 +447,6 @@ export function DayUnconfirmedRhymesView({
   );
 }
 
-/**
- * One Unconfirmed Rhyme with no Candidate on its pair. Its confirm is
- * `ConfirmUnconfirmed`, shared with a Candidate's card, and its Decline is the
- * shared menu on the line's word and key.
- */
 function UnconfirmedRhymeCard({ listed, acts }: { listed: ReadUnconfirmedRhyme; acts: CandidateActs }) {
   const { line } = listed;
   const decline = acts.onDeclineUnconfirmed;
@@ -513,7 +470,6 @@ function UnconfirmedRhymeCard({ listed, acts }: { listed: ReadUnconfirmedRhyme; 
   );
 }
 
-/** Who listed a line: the ruling that wrote it, or the line's own fields when the record does not hold one. */
 function ListedLine({ listed }: { listed: ReadUnconfirmedRhyme }) {
   const { line, judged } = listed;
   if (judged !== null) return <JudgedLine judged={judged} />;
@@ -525,9 +481,8 @@ function ListedLine({ listed }: { listed: ReadUnconfirmedRhyme }) {
 }
 
 /**
- * The confirm on an Unconfirmed Rhyme, on its own card or a Candidate's on the
- * same pair. The gesture is `confirmGesture`'s; a proposed reading stays a
- * proposal so joining or replacing stays the editor's choice (ADR-0017).
+ * A proposed reading stays a proposal, so joining or replacing stays the editor's choice
+ * (ADR-0017).
  */
 function ConfirmUnconfirmed({
   listed,
@@ -571,7 +526,6 @@ function ConfirmUnconfirmed({
   );
 }
 
-/** A `Record` over the closed set, so a new state cannot compile without its sentence. */
 const STATE_SENTENCE: Record<ReadCandidate["state"], string> = {
   resolved: "rhymes now — nothing to do",
   declined: "declined for this Rhyme Key",
@@ -583,12 +537,12 @@ const STATE_SENTENCE: Record<ReadCandidate["state"], string> = {
   addable: "no reading the engine will take — an add",
 };
 
-/** Each card shows only the evidence its case turns on; which is `evidenceFor`'s, where a test holds it. */
 function CandidateEvidence({ candidate }: { candidate: ReadCandidate }) {
   const { readings, relatives, composed } = evidenceFor(candidate);
   if (readings.length === 0 && relatives.length === 0 && composed === null) return null;
 
-  // Only an `addable` word can have a reading with no wordhood, which only the supplement grants (ADR-0009).
+  // Only an `addable` word can have a reading with no wordhood, which only the supplement grants
+  // (ADR-0009).
   const unknown = candidate.state === "addable";
 
   return (

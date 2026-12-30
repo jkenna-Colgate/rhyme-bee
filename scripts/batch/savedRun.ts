@@ -1,9 +1,4 @@
-/**
- * A Batch run's progress, kept in a file beside the cached model calls until its
- * report is written, so a run stopped anywhere goes on from where it was. A
- * finished look is never replayed: the index holds the words it found by then,
- * and would hand them back as Answers. Not committed.
- */
+/** A finished look is never replayed: the index holds the words it found by then, and would hand them back as Answers. */
 
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -16,10 +11,9 @@ import { describeModel, runReportPath, type PinnedModel } from "../judge/modelCa
 import { replaceFile } from "../shared/replaceFile.ts";
 import { newLooks, type Looks } from "./looks.ts";
 
-/** What the command line named: the dates, or the Seed Words as typed. */
 export type BatchAsked = { from: string; to: string } | { seeds: readonly string[] };
 
-/** The settings a run keeps to its end: its looks were counted under them. */
+/** Kept to the run's end, because its looks were counted under them. */
 export interface BatchSettings {
   gate: TrustGate;
   offKeyRatio: number;
@@ -30,19 +24,17 @@ export interface BatchSettings {
 export interface BatchProgress {
   /** Drawn at the start and kept by a resume. A run started fresh can share all else here with the one given up. */
   id: string;
-  /** The day the run started. It dates all the run writes, on whatever day it is resumed. */
+  /** The day the run started, which dates all it writes on whatever day it is resumed. */
   date: string;
   run: number;
   settings: BatchSettings;
   /** As it was when the run started: a day may since have been played, or a failed Seed Word replaced by the build. */
   block: BatchSeed[];
   looks: Looks;
-  /** From the last model call on. */
   sitting?: BatchSitting;
 }
 
 export interface BatchSitting {
-  /** Null when the looks stopped at the call cap. */
   hunt: { days: HuntDay[]; leg: HuntLeg } | null;
   items: RulingItem[];
   /** In the order of the words put, so the next word put is the one after the last here. */
@@ -78,7 +70,6 @@ export function savedRunAt(folder: string, asked: BatchAsked) {
   });
   return {
     path,
-    /** The run this Batch stopped in, or null. Throws when it does not read, or was started with other settings. */
     resume(settings: BatchSettings): BatchRun | null {
       if (!existsSync(path)) return null;
       const progress = readProgress(path);
@@ -96,13 +87,11 @@ export function savedRunAt(folder: string, asked: BatchAsked) {
   };
 }
 
-/** What names a Batch's run reports and numbers its runs. */
 export function reportStem(asked: BatchAsked, block: readonly BatchSeed[], player: PinnedModel): string {
   const what = "from" in asked ? `${asked.from}..${asked.to}` : `seeds.${block.map((s) => s.seedWord).join("-").slice(0, 60)}`;
   return `batch.${what}.${player.id}`;
 }
 
-/** How to give up a saved run, and what that costs. */
 export const startFresh = (path: string): string =>
   `To start fresh, delete ${path}. Its model calls are then made again, and what this run landed stays in data/, ` +
   "where the new looks do not count it and you are never asked about it.";

@@ -1,5 +1,3 @@
-/** Every scheduled day with its Puzzle's Answers in the built index, for the Tier sitting and the week re-sort. */
-
 import type { RhymeKey } from "../../src/phonology.ts";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { ScheduleDay } from "../../src/schedule.ts";

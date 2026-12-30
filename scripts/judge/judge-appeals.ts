@@ -1,15 +1,6 @@
 /**
- * The Appeals step of the monthly workflow (ADR-0021 amended): give each new
- * Candidate in the Appeal queue to the Judge, and land what each ruling earns.
- *
- *   npm run appeals:pull
- *   npm run appeals:judge -- --limit 40
- *
- * Oldest Appeal first, at most `--limit`: anyone can send an Appeal, and each one
- * judged spends the maintainer's plan. Writes `data/` as `judge.ts` does, and
- * `data/monthly-run/appeals.json` for `npm run monthly:report`. Does not rebuild.
- * A failed call fails the command, so the workflow run fails and GitHub emails
- * its owner.
+ * Writes `data/` as `judge.ts` does, and does not rebuild. A failed call must fail the command: the monthly
+ * workflow has no other alarm.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";

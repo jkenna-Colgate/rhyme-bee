@@ -1,11 +1,3 @@
-/**
- * Sets a word's Tier from the Editor's Pass: `GET` returns the standing verdicts
- * and the lemma walk behind each day word, `POST` appends one judgement and
- * returns the file's refreshed state. The file is append-only (ADR-0015), so a
- * verdict is on disk before it is on screen, and the screen's model is always
- * the file's.
- */
-
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -28,23 +20,16 @@ import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 
 export interface EditorTierDeps {
   schedule: () => Schedule;
-  /** Passed on unopened: a date outside the run costs no index read. */
   openIndex: () => RhymeIndex;
-  /** The editor's own calendar date, from which "tomorrow" is taken. */
   today: () => string;
-  /** The pinned prevalence norms, parsed and unpatched by any override. */
   measured: () => ReadonlyMap<string, number>;
-  /** `data/tier-overrides.csv` as text; empty when no pass has ever written it. */
   overrides: () => string;
-  /** `data/tier-moves.csv` as text, never written here; absent reads as nothing moved. */
   moves?: () => string;
   append: (row: TierOverrideRow) => void;
-  /** When the judgement was made, as the file records it. */
   now: () => string;
   knownnessThreshold: () => number;
 }
 
-/** A date outside the run still gets the standing verdicts, with an empty lemma walk. */
 function stateFor(deps: EditorTierDeps, date: string): TierPickerState {
   let opened: RhymeIndex | undefined;
   const open = () => (opened ??= deps.openIndex());
@@ -65,7 +50,6 @@ function stateFor(deps: EditorTierDeps, date: string): TierPickerState {
   });
 }
 
-/** Nothing touches the file until the verb, size, day and judgement checks have all passed. */
 export function editorTierHandler(deps: EditorTierDeps) {
   return (req: IncomingMessage, res: ServerResponse, body: string): void => {
     const asked = editorDayRequest(req.url ?? "/", deps.today());
@@ -98,9 +82,8 @@ export function editorTierSpec(deps: EditorTierDeps): EditorRouteSpec {
 }
 
 /**
- * `measured` is the word's own prevalence row, never its lemma's: ADR-0015 reads
- * an empty `measured` as "no row at all", a population the file keeps apart from
- * a genuine disagreement with the data.
+ * `measured` is the word's own prevalence row, never its lemma's: the file reads an empty one as
+ * "no row at all", which is not a disagreement with the data (ADR-0015).
  */
 function record(
   deps: EditorTierDeps,
@@ -131,7 +114,6 @@ function record(
   return { state, appended, reach: reachOf(word, deps.openIndex(), valueOf) };
 }
 
-/** Parsed once: a pinned third-party source nothing here writes. */
 let norms: Map<string, number> | undefined;
 export function measuredPrevalence(): ReadonlyMap<string, number> {
   norms ??= parsePrevalenceCsv(readFileSync(resolve(repoRoot, "data/prevalence.csv"), "utf8"));

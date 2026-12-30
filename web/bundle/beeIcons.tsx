@@ -1,5 +1,3 @@
-/** The bee as the browser tab's icon and the phone's home screen icon, made at build time. */
-
 import type { ReactNode } from "react";
 import { Resvg } from "@resvg/resvg-js";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,11 +5,9 @@ import { BEE_FRAME, BeeDrawing, PLAIN_BEE_FRAME } from "../src/bee/Bee.tsx";
 import { SKY } from "../src/palette.ts";
 
 /**
- * The sizes a tab, a bookmark and a sharper screen's tab ask for.
- *
- * At 16 pixels each band is little more than a pixel wide, and where the edges
- * of the picture fall decides whether the three come out as bands or as a brown
- * smudge. This frame puts them on whole pixels. The sting is outside it.
+ * At 16 pixels each band is little more than a pixel wide, and comes out as a
+ * brown smudge unless its edges fall on whole pixels, as this frame puts them.
+ * The sting is outside it.
  */
 const TAB_ICONS = [
   { size: 16, frame: { x: -50, y: -105.5, width: 110, height: 110 } },
@@ -23,7 +19,6 @@ const TAB_ICONS = [
 const HOME_SCREEN_SIZE = 180;
 const HOME_SCREEN_FILL = 0.84;
 
-/** The plain bee on nothing, as an ICO that holds one PNG for each size. */
 export function renderTabIcon(): Buffer {
   return ico(
     TAB_ICONS.map(({ size, frame }) => ({
@@ -33,10 +28,7 @@ export function renderTabIcon(): Buffer {
   );
 }
 
-/**
- * The whole bee on the panel's blue. The ground has to be solid, because iOS
- * fills anything see-through with black. It rounds the corners itself.
- */
+/** The ground has to be solid: iOS fills anything see-through with black. It rounds the corners itself. */
 export function renderHomeScreenIcon(): Buffer {
   return squarePng(HOME_SCREEN_SIZE, BEE_FRAME, HOME_SCREEN_FILL, <BeeDrawing />, SKY);
 }

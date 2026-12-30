@@ -1,17 +1,6 @@
 /**
- * Download the index sources from the private mirror into `data/`.
- *
- *   npm run sources:fetch                          # the sources the build reads
- *   npm run sources:fetch -- wiktionary.tsv        # only the files named
- *   npm run sources:fetch -- --with-wiktionary     # the build's sources and the Batch's extract
- *
- * Run by a fresh clone, and bare by CI, before `npm run build:index`. Refuses and
- * writes nothing if any file fails its checksum. Reads with the scoped read-only
- * R2 token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) from the
- * environment or the gitignored `credentials.env`, and never prompts.
- *
- * Prints file names and nothing else about the files: the prevalence norms are
- * licensed for academic use, and a CI log is public.
+ * Prints file names and nothing else about the files: the prevalence norms are licensed for academic use, and a CI
+ * log is public.
  */
 
 import { existsSync, readFileSync } from "node:fs";

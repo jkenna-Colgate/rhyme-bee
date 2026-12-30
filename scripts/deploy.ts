@@ -1,12 +1,4 @@
-/**
- * The deploy: rebuild the Rhyme Index if it is stale, build the web bundle, upload.
- *
- *   npm run deploy
- *
- * One command and no fast-path flag: the editor should not have to judge, at
- * night, which kind of change they made. `indexStaleness` decides and errs toward
- * rebuilding, so the worst case is a wasted half-minute, not a stale judge.
- */
+/** An index rebuild takes about half a minute, the figure ADR-0016 points here for. No flag skips it: see `docs/deploy.md`. */
 
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
@@ -24,7 +16,6 @@ if (staleness.stale) {
 run("npm run --prefix web build");
 run("npm run --prefix web deploy");
 
-/** Why the rebuild is happening, so a half-minute wait is never a mystery. */
 function explain(reason: string | null, input: string | undefined): string {
   const name = input === undefined ? "" : ` (${resolve(input).slice(repoRoot.length + 1)})`;
   switch (reason) {

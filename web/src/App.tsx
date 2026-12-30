@@ -1,10 +1,3 @@
-/**
- * The web shell's root. It loads the built Rhyme Index, shows a loading state
- * while it fetches and a distinct error state if it fails, and once ready hands
- * the index to the Puzzle view. The shell adds no game logic; every value it
- * shows is derived from the tested engine core in ../src.
- */
-
 import type { ReactNode } from "react";
 import { localCalendarDate } from "../../src/schedule.ts";
 import { dateline } from "./dateline.ts";
@@ -33,10 +26,7 @@ export function App() {
   );
 }
 
-/**
- * The page with no Puzzle to name yet, under a masthead dated today. `PuzzleView`
- * sets its own, because the Puzzle it opens decides what the masthead says.
- */
+/** `PuzzleView` sets a masthead of its own, because the Puzzle it opens decides what it says. */
 function BeforePuzzle({ children }: { children: ReactNode }) {
   return (
     <>

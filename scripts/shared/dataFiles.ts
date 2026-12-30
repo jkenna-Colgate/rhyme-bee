@@ -1,10 +1,4 @@
-/**
- * The data files the code writes, read and written in one named folder. The
- * formats are `src/`'s, and one is `scripts/editor/editorDeferred.ts`'s. Rulings
- * are added to all but two: most of those are edited by hand, so adding to one
- * never rewrites what is there. The Schedule and the Batch record are rewritten
- * whole. Only the Appeal queue is uncommitted.
- */
+/** Most of these files are edited by hand too, so adding to one never rewrites what is there. */
 
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -26,14 +20,13 @@ import { replaceFile } from "./replaceFile.ts";
 
 export type DataFiles = ReturnType<typeof openDataFiles>;
 
-/** A line that will be added to a file. `had` is how often the file held it before, which tells it written from an older one like it. */
+/** `had` is how often the file held the line before, which tells it written from an older one like it. */
 export interface HeldLine {
   file: string;
   line: string;
   had: number;
 }
 
-/** The files in `folder`, with every line added to one held back for `writeHeld` rather than written. */
 export function holdingDataFiles(folder: string): { data: DataFiles; lines: HeldLine[] } {
   const lines: HeldLine[] = [];
   return { data: openDataFiles(folder, lines), lines };
@@ -71,7 +64,6 @@ export function openDataFiles(folder: string, held?: HeldLine[]) {
     normalisationExceptions: file("normalisation-exceptions.txt", serialiseNormalisationException),
     unconfirmedRhymes: {
       ...unconfirmedRhymes,
-      /** Takes a word's lines on one key off the list, and says whether there were any. */
       remove(word: string, rhymeKey: RhymeKey): boolean {
         const listed = withoutUnconfirmed(unconfirmedRhymes.text(), word, rhymeKey);
         if (listed.removed > 0) replaceFile(unconfirmedRhymes.path, listed.text);
@@ -83,7 +75,7 @@ export function openDataFiles(folder: string, held?: HeldLine[]) {
     appeals: file("supplement-candidates.jsonl", serialiseCandidate),
     schedule: scheduleAt(resolve(folder, "schedule.json")),
     batches: batchRecordAt(resolve(folder, "batches.json")),
-    /** Writes each held line that its file has not gained since, so repeating it after a stop adds nothing twice. */
+    /** Skips a line its file has gained since, so repeating it after a stop adds nothing twice. */
     writeHeld(lines: readonly HeldLine[]): void {
       for (const name of new Set(lines.map((h) => h.file))) {
         const { text, addLines } = lineFiles.get(name)!;
@@ -106,12 +98,10 @@ function keepingJudgeRow(line: string, text: string): string {
   return serialiseSupplementRow({ ...row, readings: distinct(readings, (reading) => reading.join(" ")) });
 }
 
-/** A Tier move and when the run that made it happened. */
 export type DatedTierMove = TierMove & { moved: string };
 
 interface AddedToFile<Entry> {
   path: string;
-  /** Empty when there is no file: none yet, not an error. */
   text: () => string;
   append: (entries: readonly Entry[]) => void;
 }
@@ -120,7 +110,6 @@ interface LineFile extends Pick<AddedToFile<never>, "path" | "text"> {
   addLines: (lines: readonly string[]) => void;
 }
 
-/** An empty or absent file is started with `head`. */
 function lineFileAt(path: string, head: string): LineFile {
   const text = () => (existsSync(path) ? readFileSync(path, "utf8") : "");
   return {
@@ -145,10 +134,7 @@ function supplementIn(file: AddedToFile<SupplementRow>) {
     path: file.path,
     text,
     append,
-    /**
-     * The Judge adds a reading for one Rhyme Key and never takes one away, so a row
-     * written since the index it ruled on was built keeps its readings.
-     */
+    /** The Judge never takes a reading away, so a row written since the index it ruled on was built keeps its readings. */
     appendJudgeReadings(readings: readonly WrittenReading[], date: string): void {
       const standing = supplementReadings(text());
       append(readings.map(({ word, phonemes, seedWord }) => ({
@@ -162,7 +148,6 @@ function supplementIn(file: AddedToFile<SupplementRow>) {
   };
 }
 
-/** `schedule.json` as a deal writes it: the Schedule, and fields no reader but a person needs. */
 type DealtSchedule = Schedule & { scoring: ScoringConfig } & Record<string, unknown>;
 
 function scheduleAt(path: string) {
@@ -171,13 +156,11 @@ function scheduleAt(path: string) {
   return {
     path,
     exists: () => existsSync(path),
-    /** Throws when there is no file, or it does not read as a Schedule. */
     read(): Schedule {
       const schedule = parseSchedule(fields());
       if (schedule === null) throw new Error(`${path} is not a readable schedule artifact.`);
       return schedule;
     },
-    /** The scoring the Schedule was dealt under. */
     scoring: (): ScoringConfig => fields().scoring,
     /** Every field not named in `changes` stays as the file has it now, known here or not. */
     rewrite: (changes: Partial<Schedule>) => write({ ...fields(), ...changes }),
@@ -187,7 +170,6 @@ function scheduleAt(path: string) {
 }
 
 function batchRecordAt(path: string) {
-  /** A missing file is a record of no Batches. */
   const read = (): BatchRecord => parseBatchRecord(existsSync(path) ? readFileSync(path, "utf8") : null);
   return {
     path,
@@ -210,7 +192,6 @@ function distinct<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
   return [...new Map(items.map((item) => [keyOf(item), item])).values()];
 }
 
-/** What a new moves file opens with, so the file says what it is. */
 const TIER_MOVES_HEAD =
   "# Tier moves from Session Records (#270, ADR-0015 amended). Machine-written by\n" +
   "# `npm run tier:moves`; never hand-edited, and never by the Editor's Pass. Each\n" +

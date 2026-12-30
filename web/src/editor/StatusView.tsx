@@ -1,7 +1,6 @@
 /**
- * The status panel, drawn above the day because both facts are about the
- * repository and worth meeting on arrival. No button: Submit already rebuilds,
- * and the editor commits after reading the diff in their own terminal.
+ * No button: Submit already rebuilds, and the editor commits after reading the diff in their own
+ * terminal.
  */
 
 import {
@@ -36,11 +35,6 @@ export function StatusView({ status, error }: { status: EditorStatus | null; err
   );
 }
 
-/**
- * Each stale reason is said differently because each has a different remedy:
- * `input-newer` names the file that settled it, and Submit's rebuild cannot fix
- * `no-artifact` or `missing-input`.
- */
 function IndexLine({ status }: { status: EditorStatus }) {
   const { stale, reason, input } = status.index;
 
@@ -75,7 +69,6 @@ function IndexLine({ status }: { status: EditorStatus }) {
   );
 }
 
-/** One group of written files: the heading is the act, the paths what it writes. */
 function WrittenFiles({ group, files }: { group: WrittenGroup; files: WrittenFileStatus[] }) {
   return (
     <div className="editor-status-group">
@@ -92,7 +85,6 @@ function WrittenFiles({ group, files }: { group: WrittenGroup; files: WrittenFil
   );
 }
 
-/** One file's state. `unknown` says what it does not know, never "nothing to commit". */
 function FileState({ state }: { state: WrittenFileStatus["state"] }) {
   switch (state) {
     case "clean":

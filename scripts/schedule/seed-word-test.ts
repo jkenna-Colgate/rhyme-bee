@@ -1,15 +1,8 @@
 /**
- * Run the Seed Word test over every place in the Schedule, and repair the days
- * whose Seed Word fails it.
+ *   npm run seeds:test -- [--re-rank] [--write]
  *
- *   npm run seeds:test                         # say what would change
- *   npm run seeds:test -- --write              # and write the repairs to data/schedule.json
- *   npm run seeds:test -- --re-rank [--write]  # also re-rank passing days
- *
- * Run after `npm run build:index`, and after a reading lands on a scheduled Seed
- * Word (ADR-0012, amended 2026-10-14). A failing day is repaired; a passing one
- * never moves. `--re-rank` re-ranks passing days too, undoing the hand corrections
- * made to the one past ranking, so it must be named. The Echo check at the end reports and never fails the run.
+ * Run after `npm run build:index`, and after a reading lands on a scheduled Seed Word (ADR-0012 amended).
+ * `--re-rank` re-ranks passing days too, which undoes the hand corrections made to the one past ranking.
  */
 
 import { resolve } from "node:path";
@@ -40,7 +33,6 @@ for (const { date, seed, rhymeKey, detail } of run.freePlay) {
   console.log(`  Free Play ${date}: ${seed} on ${rhymeKey}. ${detail}`);
 }
 
-// The Echo check over the Schedule as the run leaves it. It reports and changes nothing.
 const joining = run.changes.map((c) => c.date);
 const before = joining.length > 0 ? scheduleEchoes(schedule.days, index, schedule.lapStart) : [];
 for (const line of echoLines(scheduleEchoes(run.days, index, schedule.lapStart), { joining, before })) {

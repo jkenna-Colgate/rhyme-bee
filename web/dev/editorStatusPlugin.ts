@@ -1,10 +1,3 @@
-/**
- * Reports the Editor's Pass's own state: whether the built Rhyme Index is stale,
- * and whether each file the tool writes has uncommitted changes. It reads git
- * and never runs it (`web/dev/workingTree.ts`), and staleness is the build's own
- * `indexStaleness`, so the screen and the build cannot disagree.
- */
-
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -18,21 +11,15 @@ import { WRITTEN_FILES, type EditorStatus } from "../src/editor/status.ts";
 import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import { uncommittedPorcelain } from "./workingTree.ts";
 
-/** A status read carries no body; this only bounds one that arrives anyway. */
 const MAX_STATUS_BODY_BYTES = 512;
 
-/** `porcelain` resolving to `null` is git declining to answer, a case the screen renders. */
 export interface EditorStatusDeps {
   staleness: () => IndexStaleness;
   porcelain: () => Promise<string | null>;
   present: () => ReadonlySet<string>;
 }
 
-/**
- * The `try` covers the staleness read only, so a `null` from git stays a
- * rendered case. No cause reaches the response, as on the add route's staleness
- * read: git's failures and `indexStaleness` both quote absolute paths.
- */
+/** No cause reaches the response: `indexStaleness` quotes absolute paths. */
 export function editorStatusHandler(deps: EditorStatusDeps) {
   return async (_req: IncomingMessage, res: ServerResponse): Promise<void> => {
     let index: EditorStatus["index"];

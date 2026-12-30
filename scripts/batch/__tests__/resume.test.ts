@@ -28,18 +28,15 @@ const SETTINGS: BatchSettings = {
 const DATE = "2026-12-29";
 const SCHEDULED: ScheduleDay = { date: "2026-08-03", weekday: "Mon", week: 1, seed: "ate", rhymeKey: "EY T", answerCount: 30, difficulty: 0.1 };
 
-/** Words the game knows and has no reading for, with a knownness where the norms have one. */
 const UNREAD: Record<string, number | null> = {
   skate: 2.5, plate: 2.5, hate: 2.5, crate: 2.4, grate: 2.2, berate: 1.5, fete: 1.2, freight: null, cat: 2.5,
 };
 
-/** What the Synthetic Player types for each Seed Word, a look at a time. */
 const TYPED: Record<string, string[][]> = {
   ate: [["late", "skate", "freight", "plate", "hate"], ["skate", "crate", "berate", "grate"], ["skate", "crate", "fete"]],
   hat: [["cat"], ["cat"]],
 };
 
-/** What the Judge hears, each a Rhyme: at medium confidence an Unconfirmed Rhyme, at low nothing lands. */
 const HEARD: Record<string, [reading: string, confidence: Confidence]> = {
   skate: ["S K EY1 T", "high"], freight: ["F R EY1 T", "high"], plate: ["P L EY1 T", "medium"], hate: ["HH EY1 T", "low"],
   crate: ["K R EY1 T", "high"], berate: ["B ER0 EY1 T", "high"], grate: ["G R EY1 T", "high"], fete: ["F EY1 T", "high"],
@@ -48,11 +45,7 @@ const HEARD: Record<string, [reading: string, confidence: Confidence]> = {
 
 class Stop extends Error {}
 
-/**
- * A machine a Batch runs on: its data/ and cache folders, the index last built,
- * and the calls the model has answered. Each `session` is one run of the command,
- * which a stop ends at a chosen moment, and the next sees only what is here.
- */
+/** Each `session` is one run of the command, and the next sees only what is kept here. */
 function machine(dir: string) {
   const data = openDataFiles(dir);
   const prevalence = Object.entries(UNREAD).filter((e): e is [string, number] => e[1] !== null);
@@ -83,7 +76,6 @@ function machine(dir: string) {
         }
       },
     };
-    /** As `callModel` does: a call is answered once and read back from then on, and a stop lands before or after it. */
     const callOnce = (call: string) => {
       const cached = answered.has(call);
       const named = call.replace(`.${run.progress.id}`, "");
@@ -115,7 +107,6 @@ function machine(dir: string) {
     return {
       run,
       looks: (maxJudgeCalls = 6) => playLooks(run, { ...deps, maxJudgeCalls }),
-      /** With no `answers` there is no terminal to ask on. */
       settle: (items: RulingItem[], answers: readonly string[] | null) => settleRulingList(items, {
         index, extract: new Map(), today: DATE, data: files, save: run.save,
         rulings: (run.progress.sitting ??= { hunt: null, items, rulings: [] }).rulings,
@@ -170,7 +161,6 @@ function judgeLeg(items: readonly JudgeItem[]): JudgeLeg {
   };
 }
 
-/** The place on the list of the word on the maintainer's screen. */
 const lastPlaceShown = (): number =>
   Number(vi.mocked(console.error).mock.calls.flatMap(([line]) => /^\n\[(\d+)\/\d+\]/.exec(String(line))?.[1] ?? []).at(-1));
 
@@ -197,7 +187,6 @@ afterEach(() => {
 type Machine = ReturnType<typeof newMachine>;
 type Session = ReturnType<Machine["session"]>;
 
-/** Runs `work` in one session that stops at the `nth` moment, or to its end when there is no such moment. */
 async function stopAt<T>(on: Machine, nth: number, work: (session: Session) => Promise<T>): Promise<{ stoppedAt: string } | { done: T; moments: number }> {
   let moments = 0;
   let stoppedAt = "";
@@ -301,7 +290,6 @@ describe("the looks of a Batch that stops and is resumed", () => {
   it("build on what the maintainer wrote in data/ before the resume, and do not write over it", async () => {
     const on = newMachine();
     await stopWhen(on, "the rebuild failed")();
-    // `skate` as landed is corrected, and the row that wrote `cat` in is taken out.
     const supplement = on.data.supplement.text().split("\n").filter((line) => !line.startsWith("cat,")).join("\n");
     writeFileSync(on.data.supplement.path, `${supplement}skate,S K AE1 T,2026-12-30,maintainer,by hand\n`);
 
@@ -375,7 +363,6 @@ const hunted = (word: string): RulingItem => ({
   },
 });
 
-/** A list with a ruling for each file one is written to, two for one word, and two that write nothing. */
 const RULED: [item: RulingItem, typed: string, wrote: string | null][] = [
   [hunted("gruel"), "k 1", "data/normalisation-exceptions.txt: gruel G R UW1 L"],
   [hunted("late"), "d", "data/demotions.txt: late proper-noun"],

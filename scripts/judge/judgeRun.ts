@@ -1,10 +1,3 @@
-/**
- * The Judge's leg of a run, shared by `judge`, `synthetic-player` and the No False
- * Accepts hunt, so every call to the Judge is made and counted here. Calls the
- * model; `landJudgeLeg` writes to the data folder it is given, and the caller
- * writes the run report.
- */
-
 import {
   classifyRuling,
   judgeQuestion,
@@ -56,10 +49,8 @@ export function rulesLexicon(index: RhymeIndex): RulesLexicon {
 }
 
 /**
- * A Seed Word's Rhyme Key as the index reads it now: the key its pinned reading
- * has after today's Normalisation, which may differ from the key it had when a
- * pair was cut (`utility` was `IH L AH T IY` and is `IH L AH D IY`). Null when that
- * reading is gone and the word's other readings do not agree on one key.
+ * A pinned reading's key after today's Normalisation may not be the one it had when a pair was cut: `utility` was
+ * `IH L AH T IY` and is `IH L AH D IY`. Null when that reading is gone and the word's others do not agree on one key.
  */
 export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: string | null, keyWhenCut?: RhymeKey): RhymeKey | null {
   const keys = index.rhymeKeysOf(seedWord);
@@ -74,23 +65,17 @@ export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: str
   return keys.length === 1 ? keys[0]! : null;
 }
 
-/** The Seed Word's key on the Schedule, where it has a day. */
 export function scheduledKey(seedWord: string, data: DataFiles): RhymeKey | undefined {
   return data.schedule.read().days.find((d) => d.seed === seedWord)?.rhymeKey;
 }
 
-/** Every Candidate the Judge has ruled on. A line that does not read is named and dropped. */
 export function readRulings(data: DataFiles): JudgeRulingRecord[] {
   const { records, malformed } = parseRulingRecords(data.judgeRulings.text());
   for (const line of malformed) console.error(`judge-rulings.jsonl: dropped a line that does not read: ${line}`);
   return records;
 }
 
-/**
- * Writes what each ruling earns to the game's data, then records every ruling so
- * it is never sent again. The record is written last, so a run that stops part
- * way resends what it had not recorded. Does not rebuild.
- */
+/** The record is written last, so a run that stops part way resends what it had not recorded. */
 export function landJudgeLeg(leg: JudgeLeg, { data, ...ruled }: { model: string; date: string; data: DataFiles }): Landings {
   const landings = land(leg.items, { ...ruled, scheduledSeeds: new Set(data.schedule.read().days.map((d) => d.seed)) });
   data.supplement.appendJudgeReadings(landings.readings, ruled.date);
@@ -99,7 +84,6 @@ export function landJudgeLeg(leg: JudgeLeg, { data, ...ruled }: { model: string;
   return landings;
 }
 
-/** What a leg's landings wrote, as every run report lists it under `writes`. */
 export interface LandedWrites {
   readings: { word: string; reading: string }[];
   unconfirmedRhymes: Landings["unconfirmedRhymes"];
@@ -108,7 +92,6 @@ export interface LandedWrites {
 
 export const noWrites = (): LandedWrites => ({ readings: [], unconfirmedRhymes: [], suggestedDemotions: [] });
 
-/** Add what one leg's landings wrote to a run's `writes`. */
 export function addWrites(into: LandedWrites, landings: Landings): LandedWrites {
   into.readings.push(...landings.readings.map((r) => ({ word: r.word, reading: r.phonemes.join(" ") })));
   into.unconfirmedRhymes.push(...landings.unconfirmedRhymes);
@@ -120,7 +103,6 @@ export function addWrites(into: LandedWrites, landings: Landings): LandedWrites 
   return into;
 }
 
-/** A Candidate's word, the Seed Word it was entered for and that word's Rhyme Key: what names one in a report. */
 export interface CandidatePair {
   word: string;
   seedWord: string;
@@ -129,7 +111,6 @@ export interface CandidatePair {
 
 export const candidatePair = ({ word, seedWord, rhymeKey }: CandidatePair): CandidatePair => ({ word, seedWord, rhymeKey });
 
-/** A Candidate as one line names it: `snored for bored /AO R D/`. */
 export const pairLine = (p: CandidatePair): string => `${p.word} for ${p.seedWord} /${p.rhymeKey}/`;
 
 export interface JudgeItem extends CandidatePair {
@@ -139,11 +120,9 @@ export interface JudgeItem extends CandidatePair {
 export interface JudgedItem extends JudgeItem {
   ruling: RhymeRuling;
   wordhood?: WordhoodRuling;
-  /** Absent for an item the Judge was not asked about. */
   classification?: Classification;
 }
 
-/** The calls a run made to the model, by question, and how many the cache answered. */
 export interface JudgeCalls {
   rhyme: number;
   wordhood: number;
@@ -154,7 +133,6 @@ export interface JudgeCalls {
 
 export const noCalls = (): JudgeCalls => ({ rhyme: 0, wordhood: 0, fromCache: 0 });
 
-/** Add one leg's calls into a run's total. */
 export function addCalls(into: JudgeCalls, more: JudgeCalls): void {
   into.rhyme += more.rhyme;
   into.wordhood += more.wordhood;
@@ -168,7 +146,6 @@ export interface JudgeLeg {
   answeredBy: string[];
 }
 
-/** What a leg's calls are counted into as they are made. */
 interface Tally {
   calls: JudgeCalls;
   answeredBy: Set<string>;
@@ -188,7 +165,6 @@ async function ask(prompt: string, kind: "rhyme" | "wordhood" | "tier", opts: Ca
   return reply.text;
 }
 
-/** The rhyme prompt, as it was measured, over `pairs` in batches. A pair whose reply did not read is absent. */
 async function askRhyme<T extends JudgedPair & { rhymeKey: RhymeKey }>(
   pairs: readonly T[],
   opts: CallOptions,
@@ -202,11 +178,6 @@ async function askRhyme<T extends JudgedPair & { rhymeKey: RhymeKey }>(
   return rulings;
 }
 
-/**
- * A question asked of each word on a list, `size` items a call, each reply read
- * into one ruling per word: the wordhood question and the Tier question. A word
- * whose reply did not read has a `no-ruling`.
- */
 async function askOfEachWord<I, R extends { word: string }>(
   items: readonly I[],
   question: { kind: "wordhood" | "tier"; size: number; prompt: (chunk: readonly I[]) => string; parse: (text: string, chunk: readonly I[]) => R[] },
@@ -222,17 +193,11 @@ async function askOfEachWord<I, R extends { word: string }>(
   return rulings;
 }
 
-/** The wordhood question, apart from the rhyme one, of each word once, `WORDHOOD_BATCH` words a call. */
 function askWordhood(words: readonly string[], opts: CallOptions, tally: Tally): Promise<Map<string, WordhoodRuling>> {
   const question = { kind: "wordhood", size: WORDHOOD_BATCH, prompt: wordhoodPrompt, parse: parseWordhoodReply } as const;
   return askOfEachWord([...new Set(words)].sort(), question, opts, tally);
 }
 
-/**
- * The Tier question, of each word against the Seed Word it was written in for.
- * Asked only of words a Batch wrote in with no knownness; it lands nothing, being
- * the maintainer's default on the ruling list.
- */
 export async function askTier(
   pairs: readonly JudgedPair[],
   opts: CallOptions,
@@ -244,7 +209,6 @@ export async function askTier(
   return { rulings, calls: tally.calls, answeredBy: [...tally.answeredBy].sort() };
 }
 
-/** Both questions with nothing classified, for the No False Accepts hunt, where nothing the Judge rules lands by itself. */
 export async function askBoth<T extends JudgedPair & { rhymeKey: RhymeKey }>(
   pairs: readonly T[],
   opts: CallOptions,
@@ -258,17 +222,11 @@ export async function askBoth<T extends JudgedPair & { rhymeKey: RhymeKey }>(
 
 const NOT_ASKED: RhymeRuling = { verdict: "no-ruling", reading: null, confidence: "low", why: "not sent to the Judge" };
 
-/** How many calls the Judge's rhyme leg takes for these items, before any is made. */
 export function rhymeCalls(items: readonly JudgeItem[]): number {
   return rhymeBatches(items.filter((i) => "ask" in i.question)).length;
 }
 
-/**
- * Rule on every item the Judge is asked about. With `askEvery`, an item the
- * Judge would not be sent is ruled on too, as `--score` needs: a label set
- * scores the Judge on every pair, whatever the game knows about it now. The
- * wordhood question is asked only of rulings that would act.
- */
+/** `askEvery` is for `--score`: a label set scores the Judge on every pair, whatever the game knows about it now. */
 export async function runJudge(
   items: readonly JudgeItem[],
   opts: CallOptions & { askEvery?: boolean; askWordhood: boolean },
@@ -297,7 +255,6 @@ export async function runJudge(
   return { items: judged, calls: tally.calls, answeredBy: [...tally.answeredBy].sort() };
 }
 
-/** One ruling as a run report lists it. */
 export function reportRuling(j: JudgedItem) {
   return {
     word: j.word,
@@ -314,7 +271,6 @@ export function reportRuling(j: JudgedItem) {
   };
 }
 
-/** How many rulings would land where. */
 export function landingCounts(items: readonly JudgedItem[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const j of items) if (j.classification) out[j.classification.lands] = (out[j.classification.lands] ?? 0) + 1;

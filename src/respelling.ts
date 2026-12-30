@@ -1,16 +1,11 @@
-/**
- * ARPABET to a plain-English respelling a player can read cold, the primary
- * stressed syllable upper-cased. Approximate by intent, and never phonetic symbols.
- */
+/** Approximate by intent, for a player to read cold: never phonetic symbols. */
 
 import { bareSound, isVowel, stressOf, type Pronunciation } from "./phonology.ts";
 
 const SOUND: Record<string, string> = {
-  // vowels
   AA: "ah", AE: "a", AH: "uh", AO: "aw", AW: "ow", AY: "eye",
   EH: "eh", ER: "ur", EY: "ay", IH: "ih", IY: "ee",
   OW: "oh", OY: "oy", UH: "uu", UW: "oo",
-  // consonants
   B: "b", CH: "ch", D: "d", DH: "th", F: "f", G: "g", HH: "h",
   JH: "j", K: "k", L: "l", M: "m", N: "n", NG: "ng", P: "p",
   R: "r", S: "s", SH: "sh", T: "t", TH: "th", V: "v", W: "w",
@@ -42,10 +37,6 @@ function joinsItsR(pronunciation: Pronunciation, index: number): boolean {
   return (stressOf(vowel) ?? 0) > 0 && sound !== "IH" && sound in BEFORE_R;
 }
 
-/**
- * Respell a pronunciation, grouping sounds into rough syllables (one per vowel)
- * and upper-casing the syllable that carries primary stress.
- */
 export function respell(pronunciation: Pronunciation): string {
   const syllables: { text: string; stress: number }[] = [];
   let current = "";
@@ -76,7 +67,6 @@ export function respell(pronunciation: Pronunciation): string {
 
   if (syllables.length === 0) return "";
 
-  // Prefer the primary-stressed syllable; fall back to the last stressed one.
   let stressedIndex = syllables.findIndex((s) => s.stress === 1);
   if (stressedIndex === -1) {
     for (let i = syllables.length - 1; i >= 0; i--) {

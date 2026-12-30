@@ -1,8 +1,5 @@
-/** Parsers for the pinned raw inputs, apart from file IO so they test without the large uncommitted data files. */
-
 import { normaliseWord } from "./cmudict.ts";
 
-/** One token per line, `#` comments and blanks ignored, lower-cased. */
 export function parseWordList(text: string): Set<string> {
   const out = new Set<string>();
   for (const raw of text.split(/\r?\n/)) {
@@ -13,14 +10,12 @@ export function parseWordList(text: string): Set<string> {
   return out;
 }
 
-/** Column headers in the Brysbaert prevalence CSV. */
 const WORD_COLUMN = "Word";
 const PREVALENCE_COLUMN = "Prevalence";
 
 /**
- * Lemma to score. A row with an unparseable score is skipped, never defaulted, so
- * a bad row cannot pass as data. `column` reads another numeric column instead,
- * as the Tier sitting reads `FreqZipfUS`.
+ * A row whose score does not parse is skipped, so a bad row cannot pass as data; an
+ * empty score would still read as 0. `column` is for the Tier sitting, which reads `FreqZipfUS`.
  */
 export function parsePrevalenceCsv(text: string, column: string = PREVALENCE_COLUMN): Map<string, number> {
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
@@ -46,7 +41,6 @@ export function parsePrevalenceCsv(text: string, column: string = PREVALENCE_COL
   return out;
 }
 
-/** Handles double-quoted fields with commas. The supplement and the Tier overrides are read by this and written by `csvField`. */
 export function splitCsvRow(line: string): string[] {
   const fields: string[] = [];
   let field = "";

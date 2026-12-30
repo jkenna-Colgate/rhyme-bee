@@ -1,25 +1,18 @@
-/**
- * A Session Record (ADR-0019): the stored snapshot as `sessionSnapshot.ts` writes
- * it, plus `id`, random per Session so a resend replaces its earlier copy, and
- * `indexHash`, sent only for the sender's own today, since nothing recorded which
- * index judged a past date. Nothing in it says who played. The Worker bundles
- * this module, so it imports nothing heavy.
- */
-
+// The Worker bundles this module, so it imports nothing heavy.
 import { hasOnlyFields, refuse, type Validated } from "./report.ts";
 import { isCalendarDate } from "./schedule.ts";
 
 export interface SessionRecord {
-  /** 32 lower-case hex digits, random per Session. */
+  /** Random per Session, so a resend replaces its earlier copy. */
   id: string;
-  /** The Daily Puzzle's date, `YYYY-MM-DD`, in the player's own calendar. */
+  /** In the player's own calendar. */
   date: string;
   seed: { word: string; rhymeKey: string };
-  /** Every Submission as typed, in order, accepted or rejected. */
+  /** As typed, in order, accepted or rejected. */
   submissions: string[];
   /** Whether the Reveal was taken. */
   ended: boolean;
-  /** The sending build's Rhyme Index hash, present only on a record for that day. */
+  /** Sent only for the sender's own today, since nothing recorded which index judged a past date. */
   indexHash?: string;
 }
 
@@ -32,17 +25,14 @@ export const MAX_RECORD_BYTES = 32 * 1024;
 const MAX_WORD_LENGTH = 45;
 const MAX_RHYME_KEY_LENGTH = 60;
 
-/** A Session's random id: 32 lower-case hex digits. */
 export const SESSION_ID_SHAPE = /^[0-9a-f]{32}$/;
 const INDEX_HASH_SHAPE = /^[0-9a-f]{8,64}$/;
-/** The Seed Word as the engine pins one: letters only. */
 const SEED_SHAPE = /^[a-z]+$/;
 /** Space-separated ARPABET with the stress digits stripped, as `rhymeKeyOf` emits. */
 const RHYME_KEY_SHAPE = /^[A-Z]+( [A-Z]+)*$/;
 /**
- * Looser than the engine's `[a-z]+`: a Submission is kept as typed, malformed ones
- * included (`Don't`). It shuts out the stray paste ADR-0019 names: a digit, a
- * slash, a line break, a sentence's punctuation, or great length.
+ * Looser than the engine's `[a-z]+`: a Submission is kept as typed, malformed ones included (`Don't`).
+ * It shuts out the stray paste ADR-0019 names.
  */
 const SUBMISSION_SHAPE = /^[\p{L}'’-]+( [\p{L}'’-]+)*$/u;
 
@@ -52,9 +42,8 @@ const SEED_FIELDS = new Set(["word", "rhymeKey"]);
 export type SessionRecordReport = Validated<"record", SessionRecord>;
 
 /**
- * Every field is checked, the date and id strictly because both go into the
- * object key. An unrecognised field refuses the whole record, which also keeps an
- * identifier from riding in.
+ * The date and id are checked strictly because both go into the object key. An unrecognised field
+ * refuses the whole record, which also keeps an identifier from riding in.
  */
 export function recordFromBody(body: unknown): SessionRecordReport {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -120,12 +109,10 @@ export function recordFromBody(body: unknown): SessionRecordReport {
   return { ok: true, record };
 }
 
-/** The stored form of a record: its JSON, one object per bucket entry. */
 export function serialiseSessionRecord(record: SessionRecord): string {
   return JSON.stringify(record);
 }
 
-/** The route's own validation, so a record the pull reads is one the route would have kept. */
 export function parseSessionRecord(text: string): SessionRecord | null {
   let value: unknown;
   try {
@@ -140,7 +127,7 @@ export function parseSessionRecord(text: string): SessionRecord | null {
 /** Its own prefix in the Appeals' bucket, so neither pull meets the other's objects. */
 export const SESSION_RECORD_KEY_PREFIX = "sessions/";
 
-/** `sessions/<date>/<id>.json`: a resend overwrites its copy, and a listing reads in date order. */
+/** A resend overwrites its copy, and a listing reads in date order. */
 export function sessionRecordKey(record: Pick<SessionRecord, "date" | "id">): string {
   return `${SESSION_RECORD_KEY_PREFIX}${record.date}/${record.id}.json`;
 }

@@ -1,12 +1,8 @@
 /**
- * Re-sort each week of the Schedule by the built index's Difficulty.
+ *   npm run schedule:resort -- [--today YYYY-MM-DD] [--write]
  *
- *   npm run schedule:resort                         # say what would move
- *   npm run schedule:resort -- --write              # and write data/schedule.json
- *   npm run schedule:resort -- --today 2026-11-10   # the week held still, by default today's
- *
- * Run after `npm run build:index`. ADR-0012 (amended 2026-11-10) records the run
- * made when the lines moved as a one-off exception to "a place keeps its weekday".
+ * Run after `npm run build:index`. The week holding `--today` keeps its order. This is no routine job: ADR-0012
+ * (amended) records one run, made when the lines moved, as an exception to "a place keeps its weekday".
  */
 
 import { resolve } from "node:path";
@@ -36,7 +32,6 @@ const after = resortWeeks(schedule, measured, today);
 const before = new Map(schedule.days.map((d) => [d.date, d]));
 const moved = after.days.filter((d) => before.get(d.date)!.seed !== d.seed);
 const weeksChanged = new Set(moved.map((d) => playedWeekOf(schedule, d.date)));
-// Days whose recorded figures change, moved or not: the week holding today keeps its order and is re-recorded.
 const refigured = after.days.filter((d) => {
   const was = before.get(d.date)!;
   return was.answerCount !== d.answerCount || was.difficulty !== d.difficulty;
@@ -53,9 +48,8 @@ for (const d of moved) {
   console.log(`  ${d.date} ${d.weekday}  ${was.seed} -> ${d.seed} (from ${from.date} ${from.weekday}, Difficulty ${d.difficulty})`);
 }
 
-// Each played week of the lap, Monday first, measured afresh. Not `weeksOutOfRamp`,
-// which groups by listed `week`: the week opening each lap is the last listed
-// Monday then the lap's first six days, which no listed week holds.
+// Not `weeksOutOfRamp`, which groups by listed `week`: the week opening each lap is the last listed Monday then the
+// lap's first six days, which no listed week holds.
 const remeasured = consequencesAt(lines, { days: sittingDays(index, after.days), pool: [] }).days;
 const played = new Map<number, { weekday: string; difficulty: number }[]>();
 for (const d of remeasured.filter((d) => d.date >= after.lapStart!)) {

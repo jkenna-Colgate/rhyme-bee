@@ -1,12 +1,3 @@
-/**
- * A Batch's rules (ADR-0021). This module calls no model and touches no file;
- * `scripts/batch/batch.ts` does both, and everything it decides is decided here.
- *
- * A run whose words fall mostly on another Rhyme Key misheard the Seed Word and
- * says nothing about the day; the off-key line sits in a measured gap. The
- * Trust gate is checked only after a look's corrections land, never on the first.
- */
-
 import { normaliseWord } from "./cmudict.ts";
 import { declineKey, declinedPairs, type Decline } from "./declines.ts";
 import {
@@ -26,23 +17,15 @@ import { addDays, isCalendarDate, scheduledDayFor, type Schedule } from "./sched
 import type { TierVerdict } from "./tierOverride.ts";
 import type { Verdict } from "./verdict.ts";
 
-// ---- the block -----------------------------------------------------------------
-
-/** One Seed Word of a Batch. */
 export interface BatchSeed {
-  /** The first date in the range that plays it. Null for a word named rather than scheduled. */
+  /** Null for a Seed Word named rather than scheduled. */
   date: string | null;
   seedWord: string;
   rhymeKey: RhymeKey;
-  /** Whether players have had it already: its listed date is before today. */
   played: boolean;
 }
 
-/**
- * The Seed Words a Batch over a date range checks, in date order with those
- * already played last, since a day still to come ships unchecked. A date the
- * Schedule does not reach is refused, so a Batch never leaves a gap unmentioned.
- */
+/** Unplayed days come first, since a day still to come ships unchecked. */
 export function batchBlock(schedule: Schedule, from: string, to: string, today: string): BatchSeed[] {
   for (const d of [from, to]) if (!isCalendarDate(d)) throw new Error(`"${d}" is not a calendar date`);
   if (to < from) throw new Error(`the range runs backwards: ${from} to ${to}`);
@@ -58,12 +41,7 @@ export function batchBlock(schedule: Schedule, from: string, to: string, today: 
   return [...block.filter((s) => !s.played), ...block.filter((s) => s.played)];
 }
 
-/**
- * Seed Words named by the maintainer, for a word that holds no place yet, as
- * growing the Schedule needs. Each is `word` or `word=RHYME KEY`; with several
- * keys and none stated, the one whose family holds most Answers, as the
- * Continuity repair ranks them. A word that does not pin is refused before any call.
- */
+/** Each entry is `word` or `word=RHYME KEY`; with no key stated, the one whose family holds most Answers. */
 export function namedBlock(asked: readonly string[], index: RhymeIndex): BatchSeed[] {
   const block: BatchSeed[] = [];
   for (const entry of asked) {
@@ -80,27 +58,21 @@ export function namedBlock(asked: readonly string[], index: RhymeIndex): BatchSe
   return block;
 }
 
-// ---- off key -------------------------------------------------------------------
-
-/** The off-key line: more than this many words on another key per word on the Seed Word's own. */
+/**
+ * The most words on another key, per word on the Seed Word's own, before a run counts as misheard.
+ * Over 275 runs, misheard ones ran at 8 or more, healthy ones at 1.3 or less, and partial drifts
+ * reached 3.1 (#252).
+ */
 export const DEFAULT_OFF_KEY_RATIO = 5;
 
 export interface KeyCount {
-  /** The words typed that have a reading, which are the only ones counted. */
   withReading: number;
-  /** Those with the Seed Word's Rhyme Key among their keys. */
   onKey: number;
-  /** The most common other Rhyme Key among the rest, and how many words have it. */
   topOther: { rhymeKey: RhymeKey; words: number } | null;
-  /** Whether the run misheard: `topOther` outnumbers `onKey` by more than the ratio. */
   offKey: boolean;
 }
 
-/**
- * Which Rhyme Keys a run's words fell on. A word with the Seed Word's key counts
- * as on key only, since it rhymes whatever else it is (`read` for `bed`); a word
- * with no reading is not counted. No word read at all is not off key.
- */
+/** A word with the Seed Word's key counts as on key only, since it rhymes whatever else it is (`read` for `bed`). */
 export function keyCount(
   words: readonly string[],
   seedKey: RhymeKey,
@@ -122,34 +94,25 @@ export function keyCount(
   return { withReading, onKey, topOther, offKey: topOther !== null && topOther.words > ratio * onKey };
 }
 
-/** What a look does after a run: keep it, play it again, or give the day up as untested. */
 export type LookAttempt = "keep" | "re-run" | "untested";
 
-/** Re-run once: an off-key first run is played again, an off-key re-run makes the day untested. */
 export function lookAttempt(offKey: readonly boolean[]): LookAttempt {
   if (offKey.length === 0) throw new Error("a look has no run to decide on yet");
   if (!offKey[offKey.length - 1]) return "keep";
   return offKey.length === 1 ? "re-run" : "untested";
 }
 
-// ---- the Trust gate ------------------------------------------------------------
-
-/**
- * What the game does with a Candidate's word once the look's corrections are in.
- * A Bonus Word's knownness is null when the prevalence data has none.
- */
+/** A Bonus Word's knownness is null when the prevalence data has none. */
 export type CandidateGame =
   | { outcome: "bonus"; knownness: number | null; byVerdict: boolean }
   | { outcome: Exclude<Verdict["outcome"], "bonus"> };
 
-/** A Candidate's game, from the index's verdict and the editor's standing Tier verdict, if any. */
 export function candidateGame(verdict: Verdict, tierVerdict?: TierVerdict): CandidateGame {
   return verdict.outcome === "bonus"
     ? { outcome: "bonus", knownness: verdict.knownness, byVerdict: tierVerdict === "bonus" }
     : { outcome: verdict.outcome };
 }
 
-/** One Candidate of a look, with the Judge's ruling on it: made in this look, or read back from its record. */
 export interface LookCandidate {
   word: string;
   /** Absent for a Candidate the Judge was not asked about. */
@@ -158,19 +121,14 @@ export interface LookCandidate {
   game?: CandidateGame;
 }
 
-/** A look's Trust failures, and the Rhymes it excused as Bonus Words players would not come up with. */
 export interface LookTrust {
   failures: string[];
   excused: string[];
 }
 
 /**
- * Candidates the Judge rules a Rhyme with a reading that reaches the key. Not
- * counted: an Unconfirmed Rhyme, and a name or non-word. Excused and listed apart
- * (ADR-0021, amended 2026-11-02): a Bonus Word below the Answer line or under an
- * editor's Bonus verdict. A Bonus Word with neither still counts, since that is how
- * a common word (`fool` for `cool`) becomes one by accident. A ruling from an
- * earlier Batch counts the same, so a failure left alone is found again.
+ * A Bonus Word with no knownness and no editor's verdict still counts as a failure, since that is
+ * how a common word (`fool` for `cool`) becomes one by accident (ADR-0021).
  */
 export function trustFailures(candidates: readonly LookCandidate[], answerLine: number): LookTrust {
   const trust: LookTrust = { failures: [], excused: [] };
@@ -183,13 +141,7 @@ export function trustFailures(candidates: readonly LookCandidate[], answerLine: 
   return trust;
 }
 
-// ---- the Judge's undecided rhymes ----------------------------------------------
-
-/**
- * A Rhyme ruling that landed nothing, put to the maintainer in the sitting
- * (ADR-0021, amended 2026-11-02): a medium-confidence Overrule, any low-confidence
- * ruling, or one held back because the word is a scheduled Seed Word.
- */
+/** A Rhyme ruling that landed nothing, put to the maintainer in the sitting (ADR-0021). */
 export interface UndecidedRhyme {
   word: string;
   seedWord: string;
@@ -197,16 +149,11 @@ export interface UndecidedRhyme {
   knew: WhatTheGameKnew;
   confidence: Confidence;
   why: string;
-  /** The reading the Judge heard, as it wrote it. */
   heard: string | null;
-  /** As ARPABET, which confirming writes; null when it does not parse or misses the key, so one must be typed. */
+  /** `heard` as ARPABET; null when it does not parse or misses the key, so one must be typed. */
   reading: Pronunciation | null;
 }
 
-/**
- * Each undecided pair once, in order. One met from an earlier Batch comes back
- * when a look types it again; a pair the editor has Declined does not.
- */
 export function undecidedRhymes(rulings: readonly JudgeRulingRecord[], declines: readonly Decline[] = []): UndecidedRhyme[] {
   const declined = declinedPairs(declines);
   const seen = new Set<string>();
@@ -224,19 +171,14 @@ export function undecidedRhymes(rulings: readonly JudgeRulingRecord[], declines:
   return out;
 }
 
-// ---- the written-in words with no knownness ------------------------------------
-
-/** A word the Batch wrote a reading for with no knownness, so a Bonus Word whatever it is: put to the maintainer to Tier. */
+/** A word with no knownness is a Bonus Word whatever it is, so the maintainer Tiers it. */
 export interface UntieredWord {
   word: string;
   seedWord: string;
   rhymeKey: RhymeKey;
 }
 
-/**
- * Each such word once, with the first Rhyme Key it was found on. Only this Batch's
- * rulings: a word written in by an earlier Batch was listed then.
- */
+/** Only this Batch's rulings: a word written in by an earlier Batch was listed then. */
 export function untieredWrittenIn(
   rulings: readonly JudgeRulingRecord[],
   knownness: (word: string) => number | null,
@@ -251,13 +193,7 @@ export function untieredWrittenIn(
   return out;
 }
 
-// ---- the written-in words that score -------------------------------------------
-
-/**
- * A word the Batch wrote in that scores as an Answer with nobody having looked:
- * knownness measures recognition, and whether a player produces it is Retrieval
- * (ADR-0015), so the maintainer keeps it or makes it a Bonus Word.
- */
+/** The word scores with nobody having looked, and knownness measures recognition, not Retrieval (ADR-0015). */
 export interface WrittenInAnswer {
   word: string;
   seedWord: string;
@@ -265,10 +201,6 @@ export interface WrittenInAnswer {
   knownness: number;
 }
 
-/**
- * Each such word once, grouped by Seed Word in first-found order. A word below the
- * line does not score, and Session Records move it up if players find it.
- */
 export function writtenInAnswers(
   rulings: readonly JudgeRulingRecord[],
   knownness: (word: string) => number | null,
@@ -288,7 +220,6 @@ export function writtenInAnswers(
   return [...bySeed.values()].flat();
 }
 
-/** The gate's settings, tuned over Batches: no value is claimed for either. */
 export interface TrustGate {
   /** The most Trust failures a passing look may find. */
   k: number;
@@ -296,13 +227,11 @@ export interface TrustGate {
   n: number;
 }
 
-/** Three looks and one failure, to start. */
+/** Starting values, to be tuned over Batches: neither is claimed to be right. */
 export const DEFAULT_TRUST_GATE: TrustGate = { k: 1, n: 3 };
 
-/** A day's Trust: passed, failed, or untested because every look at it misheard the Seed Word. */
 export type TrustResult = "pass" | "fail" | "untested";
 
-/** The first look comes before any fix, so it never passes the day; a later one finds at most `k` or, as the `n`th, fails it. */
 export function trustVerdict(failuresPerLook: readonly number[], gate: TrustGate): "pass" | "fail" | "look-again" {
   if (gate.n < 2) throw new Error(`n is ${gate.n}: the gate needs a look after the first, which comes before any fix`);
   if (failuresPerLook.length === 0) throw new Error("no look has been played");
@@ -312,19 +241,14 @@ export function trustVerdict(failuresPerLook: readonly number[], gate: TrustGate
   return failuresPerLook.length === gate.n ? "fail" : "look-again";
 }
 
-// ---- the cost ------------------------------------------------------------------
-
-/** What a Batch's calls depend on, known before any is made. */
 export interface BatchCallPlan {
   seeds: number;
   gate: TrustGate;
-  /** The most rhyme calls the Judge may make on one look before the Batch stops; absent for the default (`judgeCallCap`). */
+  /** The most rhyme calls the Judge may make on one look before the Batch stops. */
   maxJudgeCalls?: number;
-  /** The No False Accepts hunt's calls, as counted on the index before the looks. */
   hunt: { rhyme: number; wordhood: number };
 }
 
-/** The calls a Batch makes on one model, at fewest and at most. */
 export interface ModelCost {
   model: string;
   fewest: number;
@@ -335,22 +259,14 @@ export interface ModelCost {
 
 export const isOpus = (model: string): boolean => /opus/.test(model);
 
-/** The Judge's rhyme calls a look may take, by default, for each Seed Word in the Batch. */
+/** Rhyme calls a look may take, scaled by the Batch: a fixed cap stops a large Batch before it judges anything. */
 export const JUDGE_CALLS_PER_SEED = 2;
 
-/** `--max-judge-calls`, or two per Seed Word: a fixed cap stops a large Batch before it judges anything. */
 export function judgeCallCap(plan: Pick<BatchCallPlan, "seeds" | "maxJudgeCalls">): number {
   return plan.maxJudgeCalls ?? JUDGE_CALLS_PER_SEED * plan.seeds;
 }
 
-/**
- * The calls a Batch will make, per model, all on the maintainer's subscription.
- * The Synthetic Player plays each Seed Word at least twice (the gate needs a look
- * after the first) and at most `n` looks of two runs. The Judge takes up to
- * `judgeCallCap` rhyme calls a look plus a wordhood call per 20 Candidates; on top
- * come the hunt's calls and the Tier question, at most one per `TIER_BATCH` of
- * every Candidate the rhyme calls could hold.
- */
+/** At fewest two looks, since the first comes before any fix; at most `n` looks of two runs, the second after an off-key one. */
 export function batchCost(plan: BatchCallPlan, models: { player: string; judge: string }): ModelCost[] {
   const hunt = plan.hunt.rhyme + plan.hunt.wordhood;
   const cap = judgeCallCap(plan);
@@ -373,16 +289,12 @@ export function batchCost(plan: BatchCallPlan, models: { player: string; judge: 
   return costs;
 }
 
-// ---- the record ----------------------------------------------------------------
-
-/** One Batch a Seed Word went through: a Seed Word with no entry has not been checked. */
 export interface BatchEntry {
   /** The day the Batch was run. */
   date: string;
-  /** The Rhyme Key it was played on. */
   rhymeKey: RhymeKey;
   trust: TrustResult;
-  /** The Trust failures each look found, the first look first. Empty for a day untested on its first look. */
+  /** The first look first. Empty for a day untested on its first look. */
   failuresPerLook: number[];
   gate: TrustGate;
   playerModel: string;
@@ -390,22 +302,17 @@ export interface BatchEntry {
   playerEffort?: string;
   judgeModel: string;
   judgeEffort?: string;
-  /** The run report, from the repository root. */
+  /** The run report's path, from the repository root. */
   report: string;
-  /** The No False Accepts hunt's result on the day. Absent when the hunt did not run. */
+  /** Absent when the hunt did not run. */
   noFalseAccepts?: NoFalseAcceptsEntry;
 }
 
-/** The No False Accepts gate on one Seed Word, as the record keeps it (`src/noFalseAccepts.ts`). */
 export interface NoFalseAcceptsEntry {
   result: "pass" | "fail";
-  /** Scored Answers the hunt put to the Judge. */
   hunted: number;
-  /** Of those, how many went on the ruling list. */
   listed: number;
-  /** Listed Answers the maintainer did not rule on. */
   unruled: string[];
-  /** Answers corrected or demoted that the rebuilt index still scored. */
   stillScored: string[];
 }
 
@@ -416,7 +323,6 @@ function isNoFalseAccepts(e: unknown): e is NoFalseAcceptsEntry {
   return !!x && (x.result === "pass" || x.result === "fail") && typeof x.hunted === "number" && typeof x.listed === "number" && strings(x.unruled) && strings(x.stillScored);
 }
 
-/** `data/batches.json`: every Seed Word that has been through a Batch, and each Batch's result. */
 export interface BatchRecord {
   seeds: Record<string, BatchEntry[]>;
 }
@@ -445,7 +351,7 @@ function isEntry(e: unknown): e is BatchEntry {
   );
 }
 
-/** Read the record, or start one (`null`). A changed shape is refused, lest a checked Seed Word read as unchecked. */
+/** A changed shape is refused, lest a checked Seed Word read as unchecked. */
 export function parseBatchRecord(text: string | null): BatchRecord {
   if (text === null) return { seeds: {} };
   const raw = JSON.parse(text) as { seeds?: unknown };
@@ -456,12 +362,10 @@ export function parseBatchRecord(text: string | null): BatchRecord {
   return { seeds: raw.seeds as Record<string, BatchEntry[]> };
 }
 
-/** Every Batch a Seed Word has been through, oldest first. Empty for one never checked. */
 export function batchesOf(record: BatchRecord, seedWord: string): BatchEntry[] {
   return record.seeds[seedWord] ?? [];
 }
 
-/** The record with these Batches added after any a Seed Word already has. The same Batch again replaces its own result. */
 export function recordBatches(record: BatchRecord, results: readonly { seedWord: string; entry: BatchEntry }[]): BatchRecord {
   const seeds: Record<string, BatchEntry[]> = {};
   for (const [seed, entries] of Object.entries(record.seeds)) seeds[seed] = [...entries];
@@ -469,7 +373,6 @@ export function recordBatches(record: BatchRecord, results: readonly { seedWord:
   return { seeds };
 }
 
-/** The record as the committed file: its Seed Words in alphabetical order, one line per Batch. */
 export function serialiseBatchRecord(record: BatchRecord): string {
   const seeds = Object.keys(record.seeds).sort().map((s) =>
     `    ${JSON.stringify(s)}: [\n${record.seeds[s]!.map((e) => `      ${JSON.stringify(e)}`).join(",\n")}\n    ]`);
