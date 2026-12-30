@@ -1,10 +1,11 @@
 /**
  * The Judge's leg of a run, shared by `judge`, `synthetic-player` and the No False
  * Accepts hunt, so every call to the Judge is made and counted here. Calls the
- * model; `landJudgeLeg` writes to `data/`, and the caller writes the run report.
+ * model; `landJudgeLeg` writes to the data folder it is given, and the caller
+ * writes the run report.
  */
 
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadRhymeIndex } from "../src/loader.ts";
 import {
@@ -27,18 +28,17 @@ import {
   type WordFacts,
   type WordhoodRuling,
 } from "../src/judge.ts";
-import { land, parseRulingRecords, serialiseRulingRecord, type JudgeRulingRecord, type Landings } from "../src/judgeLanding.ts";
+import { land, parseRulingRecords, type JudgeRulingRecord, type Landings } from "../src/judgeLanding.ts";
 import type { RulesLexicon } from "../src/judgeRules.ts";
 import { applyNormalisation } from "../src/normalise.ts";
 import { rhymeKeyOf, type RhymeKey } from "../src/phonology.ts";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { parseSchedule, type Schedule } from "../src/schedule.ts";
 import type { ScoringConfig } from "../src/session.ts";
-import { serialiseUnconfirmedRhyme } from "../src/unconfirmedRhymes.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { callModel, inParallel, type PinnedModel } from "./modelCall.ts";
+import type { DataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
-import { appendJudgeReadings, SUPPLEMENT_PATH } from "./supplementFile.ts";
 
 /** The model and effort the Judge was measured at. Neither moves without a `judge --score` run at the new setting (ADR-0021). */
 export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
@@ -116,13 +116,9 @@ export function scheduledKey(seedWord: string): RhymeKey | undefined {
   return scheduledDays().find((d) => d.seed === seedWord)?.rhymeKey;
 }
 
-const RULINGS = resolve(repoRoot, "data/judge-rulings.jsonl");
-const UNCONFIRMED = resolve(repoRoot, "data/unconfirmed-rhymes.txt");
-
-/** Every Candidate the Judge has ruled on, from `data/judge-rulings.jsonl`. A line that does not read is named and dropped. */
-export function readRulings(): JudgeRulingRecord[] {
-  if (!existsSync(RULINGS)) return [];
-  const { records, malformed } = parseRulingRecords(readFileSync(RULINGS, "utf8"));
+/** Every Candidate the Judge has ruled on. A line that does not read is named and dropped. */
+export function readRulings(data: DataFiles): JudgeRulingRecord[] {
+  const { records, malformed } = parseRulingRecords(data.judgeRulings.text());
   for (const line of malformed) console.error(`judge-rulings.jsonl: dropped a line that does not read: ${line}`);
   return records;
 }
@@ -132,11 +128,11 @@ export function readRulings(): JudgeRulingRecord[] {
  * it is never sent again. The record is written last, so a run that stops part
  * way resends what it had not recorded. Does not rebuild.
  */
-export function landJudgeLeg(leg: JudgeLeg, opts: { model: string; date: string }): Landings {
-  const landings = land(leg.items, { ...opts, scheduledSeeds: new Set(scheduledDays().map((d) => d.seed)) });
-  appendJudgeReadings(SUPPLEMENT_PATH, landings.readings, opts.date);
-  appendLines(UNCONFIRMED, landings.unconfirmedRhymes.map(serialiseUnconfirmedRhyme));
-  appendLines(RULINGS, landings.records.map(serialiseRulingRecord));
+export function landJudgeLeg(leg: JudgeLeg, { data, ...ruled }: { model: string; date: string; data: DataFiles }): Landings {
+  const landings = land(leg.items, { ...ruled, scheduledSeeds: new Set(scheduledDays().map((d) => d.seed)) });
+  data.supplement.appendJudgeReadings(landings.readings, ruled.date);
+  data.unconfirmedRhymes.append(landings.unconfirmedRhymes);
+  data.judgeRulings.append(landings.records);
   return landings;
 }
 
@@ -172,13 +168,6 @@ export const candidatePair = ({ word, seedWord, rhymeKey }: CandidatePair): Cand
 
 /** A Candidate as one line names it: `snored for bored /AO R D/`. */
 export const pairLine = (p: CandidatePair): string => `${p.word} for ${p.seedWord} /${p.rhymeKey}/`;
-
-/** Append whole lines, starting a fresh line if the file's last one was left open. */
-function appendLines(path: string, lines: readonly string[]): void {
-  if (lines.length === 0) return;
-  const open = existsSync(path) && !/(^|\n)$/.test(readFileSync(path, "utf8"));
-  appendFileSync(path, `${open ? "\n" : ""}${lines.join("")}`);
-}
 
 export interface JudgeItem extends CandidatePair {
   question: JudgeQuestion;

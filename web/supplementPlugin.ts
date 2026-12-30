@@ -5,19 +5,14 @@
  * validate with `src/supplementCandidate.ts`. The Editor's Pass posts its
  * disagreements here too, in the same shape.
  *
- * The append is injected so a test never writes the maintainer's queue. The
- * timestamp is the endpoint's to set, so the clock is not.
+ * The timestamp is the endpoint's to set, so the clock is not injected.
  */
 
-import { appendFile, mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
-import { candidateFromReport, serialiseCandidate } from "../src/supplementCandidate.ts";
-import { repoRoot } from "../scripts/shared/repoRoot.ts";
+import { candidateFromReport, type SupplementCandidate } from "../src/supplementCandidate.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { APPEAL_PATH } from "./src/endpoints.ts";
-
-const QUEUE_PATH = resolve(repoRoot, "data/supplement-candidates.jsonl");
 
 function readJson(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -42,7 +37,7 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
 
 /** One append and no read: the queue is judged offline and never shown back. */
 export interface SupplementDeps {
-  append: (line: string) => Promise<void>;
+  append: (candidate: SupplementCandidate) => void;
 }
 
 /**
@@ -59,7 +54,7 @@ export function supplementHandler(deps: SupplementDeps) {
         if (!report.ok) {
           return sendJson(res, 400, { error: report.error });
         }
-        await deps.append(serialiseCandidate(report.candidate));
+        deps.append(report.candidate);
         sendJson(res, 201, { word: report.candidate.word });
       } catch (error) {
         sendJson(res, 500, {
@@ -70,19 +65,14 @@ export function supplementHandler(deps: SupplementDeps) {
   };
 }
 
-export function supplementPlugin(): Plugin {
+export function supplementPlugin(data: DataFiles): Plugin {
   return {
     name: "rhyme-bee-supplement-candidate",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use(
         APPEAL_PATH,
-        supplementHandler({
-          append: async (line) => {
-            await mkdir(dirname(QUEUE_PATH), { recursive: true });
-            await appendFile(QUEUE_PATH, line, "utf8");
-          },
-        }),
+        supplementHandler({ append: (candidate) => data.appeals.append([candidate]) }),
       );
     },
   };

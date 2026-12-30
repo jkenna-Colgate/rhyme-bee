@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { indexInputs, indexStaleness, writeIndexArtifact } from "../indexArtifact.ts";
+import { indexInputs, indexStaleness, missingInputs, writeIndexArtifact } from "../indexArtifact.ts";
+import { openDataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 function inputsOf(root: string): string[] {
@@ -65,9 +66,15 @@ describe("the Rhyme Index input list", () => {
 
   it("holds every data file build-index.ts names, read from the script itself", () => {
     const script = readFileSync(resolve(repoRoot, "scripts/build-index.ts"), "utf8");
-    const read = [...script.matchAll(/\bread(?:Optional)?\("([^"]+)"\)/g)].map((m) => `/data/${m[1]}`);
-    expect(read).toContain("/data/unconfirmed-rhymes.txt");
-    expect(inputs).toEqual(expect.arrayContaining(read));
+    const sources = [...script.matchAll(/\bread\("([^"]+)"\)/g)].map((m) => `/data/${m[1]}`);
+    const files = openDataFiles(resolve(repoRoot, "data"));
+    const rulings = [...script.matchAll(/\bfiles\.(\w+)\.text\(\)/g)].map((m) => {
+      const { path } = files[m[1] as Exclude<keyof typeof files, "folder">];
+      return path.replace(repoRoot, "").replaceAll("\\", "/");
+    });
+    expect(sources).toContain("/data/words.txt");
+    expect(rulings).toContain("/data/unconfirmed-rhymes.txt");
+    expect(inputs).toEqual(expect.arrayContaining([...sources, ...rulings]));
   });
 
   it("can commit the supplement and the two Tier layers despite the blanket csv ignore", () => {
@@ -96,6 +103,18 @@ describe("the Rhyme Index input list", () => {
   it("leaves out the tests and fixtures beside that source", () => {
     expect(inputs.filter((path) => path.includes("__tests__"))).toEqual([]);
     expect(inputs.filter((path) => path.includes("__fixtures__"))).toEqual([]);
+  });
+});
+
+describe("what the build cannot do without", () => {
+  it("is nothing in a full folder, or in one with no Tier overrides or moves yet", () => {
+    expect(missingInputs(repo().root)).toEqual([]);
+    expect(missingInputs(repo(["tier-overrides.csv", "tier-moves.csv"]).root)).toEqual([]);
+  });
+
+  it("names a missing Demotion list, which reads as no Demotions", () => {
+    const { root } = repo(["demotions.txt"]);
+    expect(missingInputs(root)).toEqual([resolve(root, "data/demotions.txt")]);
   });
 });
 

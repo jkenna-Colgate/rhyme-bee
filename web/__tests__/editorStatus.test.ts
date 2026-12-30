@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
 import { indexStatus, porcelainCodes, writtenStatus } from "../editorStatusReport.ts";
 import {
   WRITTEN_FILES,
@@ -21,6 +22,12 @@ describe("the files the pass is accountable for", () => {
       "data/supplement.csv",
       "data/deferred-readings.jsonl",
     ]);
+  });
+
+  it("spells each path as the module that writes it does", () => {
+    const data = openDataFiles(resolve(ROOT, "data"));
+    const written = [data.tierOverrides, data.demotions, data.declines, data.supplement, data.deferredReadings];
+    expect(WRITTEN_FILES.map((path) => resolve(ROOT, path))).toEqual(written.map((file) => file.path));
   });
 
   it("names the standing Declines, which nothing can regenerate", () => {

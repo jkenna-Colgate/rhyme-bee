@@ -38,10 +38,12 @@ import {
   type JudgeItem,
 } from "./judgeRun.ts";
 import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);
 const index = loadIndex();
+const data = openDataFiles(resolve(repoRoot, "data"));
 const flag = (name: string) => {
   const i = argv.indexOf(`--${name}`);
   return i < 0 ? undefined : argv.splice(i, 2)[1];
@@ -66,13 +68,13 @@ async function rule(file: string) {
     const rhymeKey = index.pinSeed(c.seedWord, c.rhymeKey ?? scheduledKey(c.seedWord)).rhymeKey;
     return { word: c.word.toLowerCase(), seedWord: c.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, c.word), rhymeKey) };
   });
-  const { send, ruledBefore, declined } = planJudging(candidates, readRulings(), parseDeclines(readFileSync(resolve(repoRoot, "data/declines.txt"), "utf8")));
+  const { send, ruledBefore, declined } = planJudging(candidates, readRulings(data), parseDeclines(data.declines.text()));
   const stem = `judge.${file.replace(/^.*[\\/]/, "").replace(/\.json$/, "")}.${model}`;
   const run = nextRun(stem);
   const date = today();
   console.error(`judging ${send.length} Candidates (${ruledBefore.length} ruled on before and ${declined.length} Declined, neither sent), run ${run}: ${rhymeCalls(send)} rhyme calls, then the wordhood question for any that would act`);
   const leg = await runJudge(send, { model, run, askWordhood: true });
-  const landings = landJudgeLeg(leg, { model: model.id, date });
+  const landings = landJudgeLeg(leg, { model: model.id, date, data });
   const recorded = new Map(landings.records.map((r) => [`${r.word} ${r.rhymeKey}`, r]));
 
   const landed: Record<string, number> = {};

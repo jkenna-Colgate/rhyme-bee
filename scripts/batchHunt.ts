@@ -3,10 +3,9 @@
  * Judge's two questions, and the ruling list the maintainer settles in the
  * sitting. The rules are `src/noFalseAccepts.ts`.
  *
- * Calls the model, and writes `data/supplement.csv`, `demotions.txt`,
- * `declines.txt`, `tier-overrides.csv` and `normalisation-exceptions.txt`
- * through the Editor's Pass writers. Each ruling is written as it is made, and
- * the index is rebuilt once at the end of the sitting, since a rebuild takes
+ * Calls the model, and writes the supplement, Demotions, Declines, Tier
+ * overrides and Normalisation Exceptions. Each ruling is written as it is made,
+ * and the index is rebuilt once at the end of the sitting, since a rebuild takes
  * most of half a minute.
  */
 
@@ -39,7 +38,6 @@ import {
 } from "../src/rulingList.ts";
 import { applyNormalisation } from "../src/normalise.ts";
 import type { Pronunciation, RhymeKey } from "../src/phonology.ts";
-import { appendNormalisationException } from "./normalisationExceptionFile.ts";
 import { parsePrevalenceCsv } from "../src/pipeline.ts";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import type { Schedule } from "../src/schedule.ts";
@@ -48,14 +46,12 @@ import type { TierVerdict } from "../src/tierOverride.ts";
 import type { RebuildResult } from "../web/src/editor/add.ts";
 import { startSession, type PuzzleContext, type ScoringConfig } from "../src/session.ts";
 import { ipaReadings, parseWiktionaryExtract, wiktionaryReadings, type WiktionaryExtract } from "../src/wiktionary.ts";
-import { appendDecline, DECLINES_PATH } from "../web/declinesFile.ts";
-import { appendDemotion } from "../web/demotionFile.ts";
-import { appendTierOverride } from "../web/tierOverrideFile.ts";
 import { pinnedEvidenceContext } from "./editorAdd.ts";
 import { writeCorrection, type CorrectionAsk } from "./editorCorrection.ts";
 import { askBoth, type JudgeCalls } from "./judgeRun.ts";
 import type { PinnedModel } from "./modelCall.ts";
 import { checkLocalSources, WIKTIONARY_SOURCE } from "./sourceMirror.ts";
+import type { DataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const dataDir = resolve(repoRoot, "data");
@@ -263,13 +259,9 @@ export function keepWrites(
   return { rewrite: true, excepted: excepted.filter((e) => made.has(spelt(e))), notRemade: excepted.filter((e) => !made.has(spelt(e))) };
 }
 
-const TIER_OVERRIDES_PATH = resolve(dataDir, "tier-overrides.csv");
-const NORMALISATION_EXCEPTIONS_PATH = resolve(dataDir, "normalisation-exceptions.txt");
-
-/** The pinned prevalence norms, unpatched, read once: a Tier verdict's measured value is the word's own row. */
-let norms: Map<string, number> | undefined;
-const measuredPrevalence = (): ReadonlyMap<string, number> =>
-  (norms ??= parsePrevalenceCsv(readFileSync(resolve(dataDir, "prevalence.csv"), "utf8")));
+/** From the pinned norms, unpatched: a Tier verdict's measured value is the word's own row. */
+const measuredPrevalence = (data: DataFiles, word: string): number | null =>
+  parsePrevalenceCsv(readFileSync(resolve(data.folder, "prevalence.csv"), "utf8")).get(word) ?? null;
 
 /**
  * Only a word with no knownness is ever Tiered an Answer here, as `answer-common`:
@@ -277,7 +269,7 @@ const measuredPrevalence = (): ReadonlyMap<string, number> =>
  */
 const BATCH_TIER_VERDICT = { answer: "answer-common", bonus: "bonus" } as const satisfies Record<TierAnswer, TierVerdict>;
 
-type SittingContext = { index: () => RhymeIndex; extract: WiktionaryExtract; loadIndex: () => RhymeIndex; today: string };
+type SittingContext = { index: () => RhymeIndex; extract: WiktionaryExtract; loadIndex: () => RhymeIndex; today: string; data: DataFiles };
 
 /** The item's word and the Rhyme Key it is ruled on. */
 const itemPair = (item: RuledItem): { word: string; rhymeKey: RhymeKey } =>
@@ -360,6 +352,55 @@ function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtr
 }
 
 /**
+ * Writes one ruling. A correction or keep replaces every reading the word had; a
+ * confirm joins one. A keep that drops a reading Normalisation appended to a kept
+ * one writes a Normalisation Exception too.
+ */
+export function writeRuling(
+  item: RuledItem,
+  decision: Decision,
+  held: Parameters<typeof keepWrites>[0],
+  { data, today }: { data: DataFiles; today: string },
+): { wrote: string | null; changedReadings: boolean; notRemade: Pronunciation[] } {
+  const { word, rhymeKey } = itemPair(item);
+  const wrote: string[] = [];
+  const keep = decision.kind === "keep" ? keepWrites(held, decision) : null;
+  const excepted = keep?.excepted ?? [];
+  const replacing = decision.kind === "correction" ? [decision.reading] : decision.kind === "keep" && keep!.rewrite ? decision.readings : [];
+  const correction: CorrectionAsk | null = replacing.length
+    ? { word, phonemes: replacing.at(-1)!, kept: replacing.slice(0, -1), mode: "replace" }
+    : decision.kind === "confirm" ? { word, phonemes: decision.reading, mode: "join" } : null;
+  if (correction) {
+    const { written } = writeCorrection(correction, {
+      data, context: () => pinnedEvidenceContext(data), today: () => today, source: item.kind === "hunted" ? "batch" : "batch-undecided",
+    });
+    wrote.push(`data/supplement.csv: ${written.map((r) => `${word} ${r.join(" ")}`).join("; ")}`);
+  }
+  if (excepted.length) {
+    data.normalisationExceptions.append(excepted.map((reading) => ({ word, reading })));
+    wrote.push(`data/normalisation-exceptions.txt: ${excepted.map((r) => `${word} ${r.join(" ")}`).join("; ")}`);
+  }
+  if (decision.kind === "demotion") {
+    data.demotions.append([{ word, reason: decision.reason }]);
+    wrote.push(`data/demotions.txt: ${word} ${decision.reason}`);
+  } else if (decision.kind === "decline") {
+    data.declines.append([{ word, rhymeKey }]);
+    wrote.push(`data/declines.txt: ${word} ${rhymeKey}`);
+  } else if (decision.kind === "tier" && (item.kind === "tier" || item.kind === "written-in-answer")) {
+    // Unlocked, with the word's own prevalence row (none for a word with no knownness, or one
+    // that tiers on a stem's row).
+    const verdict = BATCH_TIER_VERDICT[decision.tier];
+    const seedWord = item.kind === "tier" ? item.untiered.seedWord : item.written.seedWord;
+    data.tierOverrides.append([{
+      word, verdict, measured: item.kind === "tier" ? null : measuredPrevalence(data, word), decided: new Date().toISOString(),
+      note: `Batch ${today}: written in on /${rhymeKey}/ for ${seedWord}`,
+    }]);
+    wrote.push(`data/tier-overrides.csv: ${word} ${verdict}`);
+  }
+  return { wrote: wrote.length ? wrote.join("; ") : null, changedReadings: correction !== null || excepted.length > 0, notRemade: keep?.notRemade ?? [] };
+}
+
+/**
  * Puts the list one item at a time and writes each ruling as it is made, so a
  * sitting that stops early loses nothing. Called after the Batch's last model
  * call, so a usage stop never lands mid-sitting. With no terminal, the list is
@@ -393,7 +434,7 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
   const shownOn = sittingIndex(ctx.index(), { rebuild, loadIndex: ctx.loadIndex });
   try {
     for (const [i, { item, group }] of ruled.entries()) {
-      const { word, rhymeKey } = itemPair(item);
+      const { word } = itemPair(item);
       const shownIndex = shownOn.showing(word);
       const { lines, parse } = presentItem(item, shownIndex, ctx.extract);
       if (group && ruled[i - 1]?.group !== group) for (const line of groupLines(group)) console.error(`\n${line}`);
@@ -405,47 +446,14 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
         if (got) { decision = got; break; }
         console.error("  That does not read, and nothing was written. Type one of the commands above, then Enter.");
       }
-      let wrote: string | null = null;
-      // A correction or keep replaces every reading the word had; a confirm joins one. A keep that
-      // drops a reading Normalisation appended to a kept one writes a Normalisation Exception too.
-      const keep = decision.kind === "keep" ? keepWrites(shownIndex.readingsOf(word), decision) : null;
-      const replacing = decision.kind === "correction" ? [decision.reading] : decision.kind === "keep" && keep!.rewrite ? decision.readings : [];
-      const correction: CorrectionAsk | null = replacing.length
-        ? { word, phonemes: replacing.at(-1)!, kept: replacing.slice(0, -1), mode: "replace" }
-        : decision.kind === "confirm" ? { word, phonemes: decision.reading, mode: "join" } : null;
-      if (correction) {
-        // Written now; the rebuild and the Seed Word test run at the end of the sitting.
-        const result = writeCorrection(correction, { context: pinnedEvidenceContext, today: () => ctx.today, source: item.kind === "hunted" ? "batch" : "batch-undecided" });
-        wrote = `data/supplement.csv: ${result.written.map((r) => `${word} ${r.join(" ")}`).join("; ")}`;
-        shownOn.wroteReading(word);
-      }
-      if (keep?.excepted.length) {
-        for (const reading of keep.excepted) appendNormalisationException(NORMALISATION_EXCEPTIONS_PATH, { word, reading });
-        wrote = [...(wrote ? [wrote] : []), `data/normalisation-exceptions.txt: ${keep.excepted.map((r) => `${word} ${r.join(" ")}`).join("; ")}`].join("; ");
-        shownOn.wroteReading(word);
-      }
-      if (keep?.notRemade.length) {
+      // Written now; the rebuild and the Seed Word test run at the end of the sitting.
+      const { wrote, changedReadings, notRemade } = writeRuling(item, decision, shownIndex.readingsOf(word), ctx);
+      if (changedReadings) shownOn.wroteReading(word);
+      if (notRemade.length) {
         console.error(
-          `  not excepted: ${keep.notRemade.map((r) => r.join(" ")).join("; ")}. The readings written change how the build spells it, ` +
+          `  not excepted: ${notRemade.map((r) => r.join(" ")).join("; ")}. The readings written change how the build spells it, ` +
           `so look ${word} up after the rebuild and write the exception by hand if the reading is still there.`,
         );
-      }
-      if (decision.kind === "demotion") {
-        appendDemotion(resolve(dataDir, "demotions.txt"), { word, reason: decision.reason });
-        wrote = `data/demotions.txt: ${word} ${decision.reason}`;
-      } else if (decision.kind === "decline") {
-        appendDecline(DECLINES_PATH, { word, rhymeKey });
-        wrote = `data/declines.txt: ${word} ${rhymeKey}`;
-      } else if (decision.kind === "tier" && (item.kind === "tier" || item.kind === "written-in-answer")) {
-        // Unlocked, with the word's own prevalence row (none for a word with no knownness, or one
-        // that tiers on a stem's row).
-        const verdict = BATCH_TIER_VERDICT[decision.tier];
-        const seedWord = item.kind === "tier" ? item.untiered.seedWord : item.written.seedWord;
-        appendTierOverride(TIER_OVERRIDES_PATH, {
-          word, verdict, measured: item.kind === "tier" ? null : measuredPrevalence().get(word) ?? null, decided: new Date().toISOString(),
-          note: `Batch ${ctx.today}: written in on /${rhymeKey}/ for ${seedWord}`,
-        });
-        wrote = `data/tier-overrides.csv: ${word} ${verdict}`;
       }
       if (wrote) console.error(`  wrote ${wrote}`);
       settled.push({ item, ...(group ? { group } : {}), decision, wrote });

@@ -10,7 +10,7 @@
  * check repairs a day. No network.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { manufactureIndexData } from "../src/manufacture.ts";
 import { checkContinuity, continuityLines } from "../src/continuity.ts";
@@ -20,11 +20,12 @@ import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { checkTierSentinels } from "../src/tierOverride.ts";
 import { listedSeedWords } from "../src/unconfirmedRhymes.ts";
 import { ANSWER_LINE } from "../src/verdict.ts";
-import { MANIFEST_FILENAME, writeIndexArtifact } from "./indexArtifact.ts";
+import { MANIFEST_FILENAME, missingInputs, writeIndexArtifact } from "./indexArtifact.ts";
 import { buildRefusal, checkLocalSources } from "./sourceMirror.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
-const dataDir = resolve(repoRoot, "data");
+const files = openDataFiles(resolve(repoRoot, "data"));
 const outDir = resolve(repoRoot, "dist-data");
 
 // The Answer line the Tier sitting placed (ADR-0003, amended): `docility` (1.03)
@@ -55,20 +56,19 @@ if (sentinelFaults.length > 0) {
 
 // The uncommitted sources must be the bytes `data/sources.sha256` pins, which CI
 // fetches too, or the two builders ship different judges from one commit (ADR-0013).
-const sourceFaults = checkLocalSources(dataDir);
+const sourceFaults = checkLocalSources(files.folder);
 if (sourceFaults.length > 0) {
   console.error(buildRefusal(sourceFaults));
   process.exit(1);
 }
 
 function read(name: string): string {
-  return readFileSync(resolve(dataDir, name), "utf8");
+  return readFileSync(resolve(files.folder, name), "utf8");
 }
 
-/** A missing file is "none yet", not a broken build: no Editor's Pass or Session Record need have written it. */
-function readOptional(name: string): string {
-  return existsSync(resolve(dataDir, name)) ? read(name) : "";
-}
+// A missing Demotion list would read as no Demotions, and the build would serve every name on it as a word.
+const missing = missingInputs(repoRoot);
+if (missing.length > 0) throw new Error(`The index was not built. Missing: ${missing.join(", ")}.`);
 
 const sources = JSON.parse(read("sources.json")) as Record<string, string>;
 
@@ -79,12 +79,12 @@ const { data, demoted, derived, dropped, overridden, moved, excepted, unconfirme
   words: read("words.txt"),
   names: read("names.txt"),
   prevalence: read("prevalence.csv"),
-  demotions: read("demotions.txt"),
-  supplement: read("supplement.csv"),
-  tierOverrides: readOptional("tier-overrides.csv"),
-  tierMoves: readOptional("tier-moves.csv"),
-  normalisationExceptions: read("normalisation-exceptions.txt"),
-  unconfirmedRhymes: read("unconfirmed-rhymes.txt"),
+  demotions: files.demotions.text(),
+  supplement: files.supplement.text(),
+  tierOverrides: files.tierOverrides.text(),
+  tierMoves: files.tierMoves.text(),
+  normalisationExceptions: files.normalisationExceptions.text(),
+  unconfirmedRhymes: files.unconfirmedRhymes.text(),
 });
 
 mkdirSync(outDir, { recursive: true });
@@ -149,7 +149,7 @@ console.log(
 // comes round again. Repairs `data/schedule.json` where it can and counts Free Play
 // where it cannot. Never blocks the build: with nobody attending, a blocked build
 // never unblocks.
-const schedulePath = resolve(dataDir, "schedule.json");
+const schedulePath = resolve(files.folder, "schedule.json");
 try {
   const raw = JSON.parse(readFileSync(schedulePath, "utf8")) as Record<string, unknown>;
   const schedule = parseSchedule(raw);

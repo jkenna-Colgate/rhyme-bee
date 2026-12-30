@@ -9,7 +9,7 @@
  * from the bucket.
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CANDIDATE_KEY_PREFIX } from "../src/supplementCandidate.ts";
 import {
@@ -20,10 +20,10 @@ import {
   type AppealObject,
 } from "./appealPull.ts";
 import { getObject, listObjects } from "./r2Bucket.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
-const dataDir = resolve(repoRoot, "data");
-const queuePath = resolve(dataDir, "supplement-candidates.jsonl");
+const { appeals } = openDataFiles(resolve(repoRoot, "data"));
 const credentialsPath = resolve(repoRoot, "credentials.env");
 
 function readIfPresent(path: string): string {
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   }
 
   // The append-only queue holds every record ever pulled, so it alone says which objects to skip.
-  const held = candidateKeysIn(readIfPresent(queuePath));
+  const held = candidateKeysIn(appeals.text());
   const fresh = keys.filter((key) => !held.has(key));
 
   console.log(
@@ -81,10 +81,9 @@ async function main(): Promise<void> {
     return;
   }
 
-  mkdirSync(dataDir, { recursive: true });
-  appendFileSync(queuePath, selection.append, "utf8");
+  appeals.append(selection.added);
 
-  console.log(`\nAppended ${selection.added.length} candidate(s) to ${queuePath}:`);
+  console.log(`\nAppended ${selection.added.length} candidate(s) to ${appeals.path}:`);
   for (const candidate of selection.added) {
     console.log(`  ${candidate.word}   (against seed "${candidate.seedWord}", ${candidate.reason})`);
   }

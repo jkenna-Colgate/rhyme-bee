@@ -1,6 +1,6 @@
 /**
- * Correcting a word the engine already reads wrongly. Writes `data/supplement.csv`
- * and rebuilds; a proposal writes nothing, so declining one costs nothing (ADR-0017).
+ * Correcting a word the engine already reads wrongly. Writes the supplement and
+ * rebuilds; a proposal writes nothing, so declining one costs nothing (ADR-0017).
  *
  * Replace and join are two contents for one row: a join writes the engine's
  * readings and the new one as alternates (ADR-0017). It carries over the readings
@@ -27,7 +27,7 @@ import type {
 } from "../web/src/editor/correction.ts";
 import { authorWithAgent, type AgentAuthor } from "./editorAdd.ts";
 import { readScheduledDay, type DayReadout } from "./editorDay.ts";
-import { appendSupplementRows, SUPPLEMENT_PATH } from "./supplementFile.ts";
+import type { DataFiles } from "./shared/dataFiles.ts";
 
 /**
  * Ask an agent for a corrected reading, and write nothing. Judged with the same
@@ -83,14 +83,14 @@ export interface CorrectionAsk {
  * because it is called on both sides of the rebuild.
  */
 export interface CorrectionDeps {
+  /** Where the reading lands. */
+  data: DataFiles;
   context: () => EvidenceContext;
   schedule: () => Schedule;
   /** The editor's calendar date, which the row carries, and from which each rechecked day's next date is found. */
   today: () => string;
   openIndex: () => RhymeIndex;
   rebuild: () => Promise<RebuildResult>;
-  /** Where the reading lands. `data/supplement.csv`, live. */
-  supplementPath?: string;
   /** Where the editor approved it, which the supplement row's note names. The Editor's Pass unless said. */
   source?: CorrectionSource;
 }
@@ -150,7 +150,7 @@ export type CorrectionWritten = Pick<CorrectionWriteResult, "word" | "mode" | "w
  */
 export function writeCorrection(
   ask: CorrectionAsk,
-  deps: Pick<CorrectionDeps, "context" | "today" | "supplementPath" | "source">,
+  deps: Pick<CorrectionDeps, "data" | "context" | "today" | "source">,
 ): CorrectionWritten {
   const planned = planCorrection(ask, deps.context());
   appendPlanned(planned, deps);
@@ -168,9 +168,9 @@ function planCorrection(ask: CorrectionAsk, ctx: EvidenceContext): CorrectionWri
 /** Append a planned correction to the supplement as the word's newest row, noting where it was approved. */
 function appendPlanned(
   { word, written }: CorrectionWritten,
-  { supplementPath = SUPPLEMENT_PATH, today, source = "editors-pass" }: Pick<CorrectionDeps, "today" | "supplementPath" | "source">,
+  { data, today, source = "editors-pass" }: Pick<CorrectionDeps, "data" | "today" | "source">,
 ): void {
-  appendSupplementRows(supplementPath, [{ word, readings: written, date: today(), by: "maintainer", note: APPROVED_IN[source] }]);
+  data.supplement.append([{ word, readings: written, date: today(), by: "maintainer", note: APPROVED_IN[source] }]);
 }
 
 /**

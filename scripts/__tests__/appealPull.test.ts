@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   candidateKey,
-  parseCandidates,
   serialiseCandidate,
   type SupplementCandidate,
 } from "../../src/supplementCandidate.ts";
@@ -36,15 +35,11 @@ function objectFor(candidate: SupplementCandidate): AppealObject {
 }
 
 describe("choosing what to pull", () => {
-  it("appends the batch as JSON Lines the existing queue reader accepts", () => {
-    const selection = selectNewCandidates([objectFor(airburst), objectFor(overjoy)], new Set());
-
-    expect(selection.added).toEqual([airburst, overjoy]);
-    expect(parseCandidates(selection.append)).toEqual([airburst, overjoy]);
-    expect(selection.append.endsWith("\n")).toBe(true);
+  it("adds every record of a bucket the queue has none of", () => {
+    expect(selectNewCandidates([objectFor(airburst), objectFor(overjoy)], new Set()).added).toEqual([airburst, overjoy]);
   });
 
-  it("appends objects in listing order, which the key makes chronological", () => {
+  it("adds objects in listing order, which the key makes chronological", () => {
     const listed = [objectFor(airburst), objectFor(overjoy)].sort((a, b) =>
       a.key.localeCompare(b.key),
     );
@@ -54,31 +49,22 @@ describe("choosing what to pull", () => {
     ]);
   });
 
-  it("produces a queue byte-identical to the one the dev flow writes", () => {
-    const devFlow = serialiseCandidate(airburst) + serialiseCandidate(overjoy);
-    expect(selectNewCandidates([objectFor(airburst), objectFor(overjoy)], new Set()).append).toBe(
-      devFlow,
-    );
-  });
-
   it("handles an empty bucket without complaint", () => {
     expect(selectNewCandidates([], new Set())).toEqual({
       added: [],
-      append: "",
       unreadable: [],
       misfiled: [],
     });
   });
 
-  it("appends nothing on a second run over the same bucket", () => {
+  it("adds nothing on a second run over the same bucket", () => {
     const bucket = [objectFor(airburst), objectFor(overjoy)];
     const first = selectNewCandidates(bucket, candidateKeysIn(""));
 
-    const second = selectNewCandidates(bucket, candidateKeysIn(first.append));
+    const second = selectNewCandidates(bucket, candidateKeysIn(first.added.map(serialiseCandidate).join("")));
 
     expect(first.added).toEqual([airburst, overjoy]);
     expect(second.added).toEqual([]);
-    expect(second.append).toBe("");
   });
 
   it("keeps a record the queue has not seen alongside ones it has", () => {

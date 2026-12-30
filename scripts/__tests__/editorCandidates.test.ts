@@ -14,7 +14,6 @@ import {
   type JudgeLeftovers,
 } from "../editorCandidates.ts";
 
-/** The stubs are inert, so a write is caught here and never reaches the real `data/`. */
 const fsWrites = vi.hoisted(() => ({
   writeFileSync: vi.fn(),
   appendFileSync: vi.fn(),

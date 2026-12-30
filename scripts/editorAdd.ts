@@ -1,15 +1,16 @@
 /**
  * The add half of the Editor's Pass: compose a reading for a missing word from a
  * compound split, hand what it cannot resolve to an agent, hold both to
- * `verifyReading` (ADR-0014), append what passes to `data/supplement.csv` and
- * what fails to the deferred queue. Reads the pinned sources, never the built index.
+ * `verifyReading` (ADR-0014), append what passes to the supplement and what
+ * fails to the deferred readings. Reads the pinned sources, never the built index.
  *
- * Writes `data/` and spawns `claude -p`. The writes stay in `add` rather than in
- * a caller, so no consumer of an `AddOutcome` can forget to perform them.
+ * Writes the data folder it is given and spawns `claude -p`. The writes stay in
+ * `add` rather than in a caller, so no consumer of an `AddOutcome` can forget to
+ * perform them.
  */
 
 import { spawn } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { normaliseWord, parseCmudict } from "../src/cmudict.ts";
 import type { Pronunciation } from "../src/phonology.ts";
@@ -23,7 +24,6 @@ import {
   type EvidenceContext,
   type WordEvidence,
 } from "../src/supplementEvidence.ts";
-import { DEFERRED_READINGS_PATH } from "../web/deferredFile.ts";
 import { killTree } from "../web/killTree.ts";
 import type {
   AddOutcome,
@@ -33,10 +33,9 @@ import type {
   WordOutcome,
   WrittenOutcome,
 } from "../web/src/editor/addOutcome.ts";
-import type { DeferredReading } from "./editorDeferred.ts";
+import type { DeferredRecord } from "./editorDeferred.ts";
 import { parseReading } from "./editorReading.ts";
-import { repoRoot } from "./shared/repoRoot.ts";
-import { appendSupplementRows, SUPPLEMENT_PATH } from "./supplementFile.ts";
+import type { DataFiles } from "./shared/dataFiles.ts";
 
 /** How an add asks an agent to author a reading: real in `add`, stubbed in tests. */
 export type AgentAuthor = (evidence: WordEvidence) => Promise<Pronunciation | null>;
@@ -93,20 +92,18 @@ export async function resolveAddOutcome(
   return { target, provenance, seed, words: results };
 }
 
-/** What `add` takes from a caller instead of reaching for itself; every default is the real thing. */
+/** What `add` takes from a caller instead of reaching for itself. */
 export interface AddDeps {
+  /** Where accepted readings and misses land, and where the pinned sources are read from. */
+  data: DataFiles;
   /** How a word no split resolves gets a reading. `authorWithAgent`, live. */
   author?: AgentAuthor;
-  /** Where accepted readings land. `data/supplement.csv`, live. */
-  supplementPath?: string;
-  /** Where misses land. `data/deferred-readings.jsonl`, live. */
-  deferredPath?: string;
   /**
    * Words raised from the Candidate Queue rather than typed. The note on each
    * one's supplement row says a player asked for it. Changes no judgement.
    */
   appealed?: readonly string[];
-  /** Defaults to `pinnedEvidenceContext()`, read afresh because a previous add may have written the supplement. */
+  /** Defaults to `pinnedEvidenceContext`, read afresh because a previous add may have written the supplement. */
   context?: EvidenceContext;
   /** The editor's calendar date, which each row carries. */
   today?: () => string;
@@ -116,12 +113,12 @@ export interface AddDeps {
 export async function add(
   words: readonly string[],
   aim: AddTarget,
-  deps: AddDeps = {},
+  deps: AddDeps,
 ): Promise<AddOutcome> {
-  const outcome = await resolveAddOutcome(words, aim, deps.context ?? pinnedEvidenceContext(), deps.author);
+  const outcome = await resolveAddOutcome(words, aim, deps.context ?? pinnedEvidenceContext(deps.data), deps.author);
   const date = (deps.today ?? localCalendarDate)();
-  appendSupplementRows(deps.supplementPath ?? SUPPLEMENT_PATH, addedRows(outcome, deps.appealed ?? [], date));
-  appendToDeferredQueue(deferredReadings(outcome), deps.deferredPath ?? DEFERRED_READINGS_PATH);
+  deps.data.supplement.append(addedRows(outcome, deps.appealed ?? [], date));
+  deps.data.deferredReadings.append(deferredRecords(outcome, new Date().toISOString()));
   return outcome;
 }
 
@@ -141,7 +138,7 @@ function addedRows(outcome: AddOutcome, appealed: readonly string[], date: strin
     }));
 }
 
-function deferredReadings(outcome: AddOutcome): DeferredReading[] {
+function deferredRecords(outcome: AddOutcome, timestamp: string): DeferredRecord[] {
   return outcome.words
     .filter((w): w is DeferredOutcome => w.outcome === "deferred")
     .map((w) => ({
@@ -149,6 +146,7 @@ function deferredReadings(outcome: AddOutcome): DeferredReading[] {
       rhymeKey: outcome.target,
       reason: w.reason,
       proposed: w.proposed,
+      timestamp,
     }));
 }
 
@@ -162,12 +160,12 @@ function deferredReadings(outcome: AddOutcome): DeferredReading[] {
  * later word's compound; that needs a second add. Folding each accepted
  * reading back in would make the order of the words significant.
  */
-export function pinnedEvidenceContext(): EvidenceContext {
-  const read = (name: string) => readFileSync(resolve(repoRoot, "data", name), "utf8");
+export function pinnedEvidenceContext(data: DataFiles): EvidenceContext {
+  const read = (name: string) => readFileSync(resolve(data.folder, name), "utf8");
   const pronunciations = parseCmudict(read("cmudict.dict"));
   const words = parseWordList(read("words.txt"));
   const names = parseWordList(read("names.txt"));
-  applySupplement(readFileSync(SUPPLEMENT_PATH, "utf8"), { pronunciations, words, names });
+  applySupplement(data.supplement.text(), { pronunciations, words, names });
   return evidenceContextFrom({ pronunciations, words, names });
 }
 
@@ -235,17 +233,6 @@ function correctionContext({ direct, target }: WordEvidence): string[] {
 
 /** One word answers in seconds; erring long, because too short defers a word the agent would have authored. */
 const AGENT_TIMEOUT_MS = 60_000;
-
-/**
- * Append-only: nothing reads this file and then shortens it. It is what makes
- * the composition's miss rate countable, and the Candidate Queue reads it back.
- */
-function appendToDeferredQueue(deferred: DeferredReading[], path: string): void {
-  if (deferred.length === 0) return;
-  const timestamp = new Date().toISOString();
-  const lines = deferred.map((d) => JSON.stringify({ ...d, timestamp })).join("\n");
-  appendFileSync(path, `${lines}\n`);
-}
 
 /** The scheduled day's Rhyme Key, or `null` when the date is off the run. */
 export function targetIn(schedule: Schedule, date: string): ScheduledAddTarget | null {

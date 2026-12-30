@@ -7,6 +7,7 @@ import {
   UNBUILT_ARTIFACT_FILENAME,
   readIndexManifest,
 } from "../scripts/indexArtifact.ts";
+import { openDataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { deployHeadersPlugin } from "./deployHeadersPlugin.ts";
 import { frontPagePlugin } from "./frontPagePlugin.ts";
@@ -27,6 +28,7 @@ import { supplementPlugin } from "./supplementPlugin.ts";
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
 const distDataDir = resolve(repoRoot, "dist-data");
+const data = openDataFiles(resolve(repoRoot, "data"));
 
 /**
  * Where this build is served from, for the absolute URLs a link card needs.
@@ -84,15 +86,15 @@ export default defineConfig(({ command }) => {
       shareAssetPlugin(shareOrigin),
       editorDayPlugin(),
       editorStatusPlugin(),
-      editorCandidatesPlugin(),
-      editorTierPlugin(),
-      editorDemotionPlugin(),
-      editorDeclinePlugin(),
-      editorEvidencePlugin(),
-      editorCorrectionPlugin(),
-      editorAddPlugin(),
+      editorCandidatesPlugin(data),
+      editorTierPlugin(data),
+      editorDemotionPlugin(data),
+      editorDeclinePlugin(data),
+      editorEvidencePlugin(data),
+      editorCorrectionPlugin(data),
+      editorAddPlugin(data),
       feedbackPlugin(),
-      supplementPlugin(),
+      supplementPlugin(data),
     ],
     build: {
       /**

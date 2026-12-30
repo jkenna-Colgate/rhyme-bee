@@ -140,6 +140,11 @@ function readDeferral(record: DeferredRecord, ctx: EvidenceContext): ReadDeferra
   return { ...identity, state: "unreached" };
 }
 
+/** One record as a newline-terminated line, ready to append. */
+export function serialiseDeferredReading({ word, rhymeKey, reason, proposed, timestamp }: DeferredRecord): string {
+  return `${JSON.stringify({ word, rhymeKey, reason, proposed, timestamp })}\n`;
+}
+
 /**
  * One JSON object per line; a line that will not read is dropped, not thrown,
  * like `parseCandidates` and `parseDeclines`, so one bad line cannot blank a

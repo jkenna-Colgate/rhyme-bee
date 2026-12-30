@@ -84,6 +84,7 @@ import {
   type HuntLeg,
 } from "./batchHunt.ts";
 import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, UsageStopError, writeRunReport, type ModelReply, type PinnedModel } from "./modelCall.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 // ---- the settings --------------------------------------------------------------
@@ -128,11 +129,9 @@ const confirmed = argv.includes("--yes");
 trustVerdict([0], gate); // refuses an n that leaves no look after a fix, before anything is called
 
 const BATCHES = resolve(repoRoot, "data/batches.json");
-const DECLINES = resolve(repoRoot, "data/declines.txt");
-const readOrEmpty = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
+const data = openDataFiles(resolve(repoRoot, "data"));
 /** Each word's standing Tier layers, read fresh, so a Trust tally sees the verdicts the index was built with. */
-const readTierLayers = () =>
-  standingLayers(readOrEmpty(resolve(repoRoot, "data/tier-overrides.csv")), readOrEmpty(resolve(repoRoot, "data/tier-moves.csv")));
+const readTierLayers = () => standingLayers(data.tierOverrides.text(), data.tierMoves.text());
 
 const date = today();
 const { raw: scheduleRaw, schedule } = readScheduleFile();
@@ -244,7 +243,7 @@ const allRulings: (ReturnType<typeof reportRuling> & { look: number; landed: str
 const lookRulings: JudgeRulingRecord[] = [];
 /** The rulings this Batch's looks made, not met: where the written-in words to Tier are picked from. */
 const writtenIn: JudgeRulingRecord[] = [];
-const readDeclines = () => parseDeclines(existsSync(DECLINES) ? readFileSync(DECLINES, "utf8") : "");
+const readDeclines = () => parseDeclines(data.declines.text());
 const writes = noWrites();
 const note = (r: ModelReply) => {
   calls.player++;
@@ -313,7 +312,7 @@ for (let lookNo = 1; lookNo <= gate.n && !stopped; lookNo++) {
       const word = c.word.trim().toLowerCase();
       return { day: d, word, seedWord: d.seed.seedWord, rhymeKey: d.rhymeKey, question: judgeQuestion(wordFacts(index, word), d.rhymeKey) };
     }));
-  const { send, ruledBefore } = planJudging(items, readRulings(), readDeclines());
+  const { send, ruledBefore } = planJudging(items, readRulings(data), readDeclines());
   const rhymeCallCount = rhymeCalls(send);
   console.error(`${items.length} Candidates, ${send.filter((i) => "ask" in i.question).length} for the Judge (${ruledBefore.length} ruled on before): ${rhymeCallCount} rhyme calls, then the wordhood question for any that would act`);
   if (rhymeCallCount > maxJudgeCalls) {
@@ -323,7 +322,7 @@ for (let lookNo = 1; lookNo <= gate.n && !stopped; lookNo++) {
   }
   const leg = await orUsageStop(runJudge(send, { model: JUDGE, run, askWordhood: true, label: `look-${lookNo}` }));
   noteLeg(leg);
-  const landings = landJudgeLeg(leg, { model: JUDGE.id, date });
+  const landings = landJudgeLeg(leg, { model: JUDGE.id, date, data });
   addWrites(writes, landings);
   const recorded = new Map<string, JudgeRulingRecord>(landings.records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
   for (const { record } of ruledBefore) recorded.set(rulingKey(record.word, record.rhymeKey), record);
@@ -420,7 +419,7 @@ const rulingItems: RulingItem[] = [
   }),
   ...answersWrittenIn.map((written): RulingItem => ({ kind: "written-in-answer", written })),
 ];
-const settled = await settleRulingList(rulingItems, { index: () => index, extract: wiktionary, today: date, loadIndex });
+const settled = await settleRulingList(rulingItems, { index: () => index, extract: wiktionary, today: date, loadIndex, data });
 // The sitting's one rebuild, then the Seed Word test for a reading given to a scheduled Seed Word.
 const sittingEnd = rebuildAfterSitting(settled, { rebuild, loadIndex, schedule });
 for (const line of sittingEnd.seedWordLines) console.error(`  ${line}`);

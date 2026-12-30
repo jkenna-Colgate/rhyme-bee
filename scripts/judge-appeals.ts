@@ -12,7 +12,7 @@
  * its owner.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseDeclines } from "../src/declines.ts";
 import { judgeQuestion } from "../src/judge.ts";
@@ -36,9 +36,8 @@ import {
 } from "./judgeRun.ts";
 import { describeModel, nextRun, today } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, planAppeals, type AppealsPart } from "./monthlyRun.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
-
-const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const at = process.argv.indexOf("--limit");
 const limit = at === -1 ? NaN : Number(process.argv[at + 1]);
@@ -48,12 +47,13 @@ if (!Number.isInteger(limit) || limit < 0) {
 }
 
 const index = loadIndex();
-const queue = parseCandidates(readIfPresent(resolve(repoRoot, "data/supplement-candidates.jsonl")));
+const data = openDataFiles(resolve(repoRoot, "data"));
+const queue = parseCandidates(data.appeals.text());
 const plan = planAppeals(queue, {
   question: (word, rhymeKey) => judgeQuestion(wordFacts(index, word), rhymeKey),
   seedKeys: (seedWord) => index.rhymeKeysOf(seedWord),
-  rulings: readRulings(),
-  declines: parseDeclines(readIfPresent(resolve(repoRoot, "data/declines.txt"))),
+  rulings: readRulings(data),
+  declines: parseDeclines(data.declines.text()),
   limit,
 });
 
@@ -67,7 +67,7 @@ console.error(
 const leg: JudgeLeg = plan.send.length > 0
   ? await runJudge(plan.send, { model: JUDGE, run, askWordhood: true })
   : { items: [], calls: noCalls(), answeredBy: [] };
-const landings = landJudgeLeg(leg, { model: JUDGE.id, date });
+const landings = landJudgeLeg(leg, { model: JUDGE.id, date, data });
 const recorded = new Map(landings.records.map((r) => [rulingKey(r.word, r.rhymeKey), r]));
 
 const landed: Record<string, number> = {};

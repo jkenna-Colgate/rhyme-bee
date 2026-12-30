@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,18 +7,19 @@ import type { Pronunciation } from "../../src/phonology.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import type { EvidenceContext } from "../../src/supplementEvidence.ts";
 import { makeTestIndex } from "../../src/__fixtures__/index.ts";
+import { openDataFiles, type DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { editorCorrectionSpec } from "../editorCorrectionPlugin.ts";
 import { MAX_CORRECTION_BODY_BYTES } from "../editorCorrectionRequest.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
 
 let dir: string;
-let supplementPath: string;
+let data: DataFiles;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-route-"));
-  supplementPath = join(dir, "supplement.csv");
-  writeFileSync(supplementPath, "# a committed supplement\n");
+  data = openDataFiles(dir);
+  writeFileSync(data.supplement.path, "# a committed supplement\n");
 });
 
 afterEach(() => {
@@ -57,23 +58,22 @@ function context(): EvidenceContext {
 
 const rebuild = vi.fn(async () => ({ ok: true as const }));
 
-/** The route over a temp supplement, so nothing ever touches the repository's `data/`. */
 function endpoint(author: () => Promise<Pronunciation | null> = async () => ["K", "EY1", "T"]) {
   return editorMiddleware(
     editorCorrectionSpec({
+      data,
       context,
       schedule: () => schedule,
       openIndex: () => index,
       rebuild,
       author,
-      supplementPath,
     }),
   );
 }
 
 const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
 
-const supplement = () => readFileSync(supplementPath, "utf8");
+const supplement = () => data.supplement.text();
 
 describe("asking for a proposal", () => {
   it("answers with the agent's reading beside the engine's, and writes nothing", async () => {

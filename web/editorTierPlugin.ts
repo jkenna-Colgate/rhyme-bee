@@ -24,11 +24,9 @@ import { reachOf, tierPickerState } from "./editorTierPayload.ts";
 import { MAX_TIER_BODY_BYTES, tierWriteRequest } from "./editorTierRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
-import { readOptional } from "./readOptional.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
-import { appendTierOverride, readTierOverrideText } from "./tierOverrideFile.ts";
 
-/** Every unit test of this route appends to an array, never to `data/`. */
 export interface EditorTierDeps {
   schedule: () => Schedule;
   /** Passed on unopened: a date outside the run costs no index read. */
@@ -134,11 +132,6 @@ function record(
   return { state, appended, reach: reachOf(word, deps.openIndex(), valueOf) };
 }
 
-export const overridePath = resolve(repoRoot, "data/tier-overrides.csv");
-
-/** Written only by `npm run tier:moves`. */
-export const movesPath = resolve(repoRoot, "data/tier-moves.csv");
-
 /** Parsed once: a pinned third-party source nothing here writes. */
 let norms: Map<string, number> | undefined;
 export function measuredPrevalence(): ReadonlyMap<string, number> {
@@ -146,16 +139,16 @@ export function measuredPrevalence(): ReadonlyMap<string, number> {
   return norms;
 }
 
-export function editorTierPlugin(): Plugin {
+export function editorTierPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorTierSpec({
       schedule: readSchedule,
       openIndex: builtIndex,
       today: () => localCalendarDate(),
       measured: measuredPrevalence,
-      overrides: () => readTierOverrideText(overridePath),
-      moves: () => readOptional(movesPath),
-      append: (row) => appendTierOverride(overridePath, row),
+      overrides: data.tierOverrides.text,
+      moves: data.tierMoves.text,
+      append: (row) => data.tierOverrides.append([row]),
       now: () => new Date().toISOString(),
       knownnessThreshold: builtKnownnessThreshold,
     }),

@@ -10,19 +10,16 @@
  * maintainer as a correction that never happened.
  */
 
-import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { parseDemotions, type Demotion } from "../src/demotions.ts";
 import { EDITOR_DEMOTION_PATH } from "./src/endpoints.ts";
 import type { DemotionState, DemotionWriteResult } from "./src/editor/demote.ts";
-import { appendDemotion, readDemotionText } from "./demotionFile.ts";
 import { MAX_DEMOTION_BODY_BYTES, demotionWriteRequest } from "./editorDemotionRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
-import { repoRoot } from "../scripts/shared/repoRoot.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 
-/** Every unit test of this route appends to an array, never to `data/`. */
 export interface EditorDemotionDeps {
   /** `data/demotions.txt` as text; empty when there is no file. */
   demotions: () => string;
@@ -77,13 +74,11 @@ export function editorDemotionSpec(deps: EditorDemotionDeps): EditorRouteSpec {
   };
 }
 
-const demotionPath = resolve(repoRoot, "data/demotions.txt");
-
-export function editorDemotionPlugin(): Plugin {
+export function editorDemotionPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorDemotionSpec({
-      demotions: () => readDemotionText(demotionPath),
-      append: (demotion) => appendDemotion(demotionPath, demotion),
+      demotions: data.demotions.text,
+      append: (demotion) => data.demotions.append([demotion]),
     }),
   );
 }

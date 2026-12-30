@@ -1,35 +1,33 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseDeclines } from "../../src/declines.ts";
+import { openDataFiles, type DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { editorDeclineSpec } from "../editorDeclinePlugin.ts";
 import { MAX_DECLINE_BODY_BYTES, declineWriteRequest } from "../editorDeclineRequest.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
 
 let dir: string;
-let path: string;
-let unconfirmedPath: string;
+let data: DataFiles;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "rhyme-bee-decline-route-"));
-  path = join(dir, "declines.txt");
-  unconfirmedPath = join(dir, "unconfirmed-rhymes.txt");
+  data = openDataFiles(dir);
 });
 
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-/** The route over a temp file, so nothing ever touches the repository's `data/`. */
 function endpoint(file?: string) {
-  if (file !== undefined) writeFileSync(path, file);
-  return editorMiddleware(editorDeclineSpec({ declinesPath: path, unconfirmedPath }));
+  if (file !== undefined) writeFileSync(data.declines.path, file);
+  return editorMiddleware(editorDeclineSpec(data));
 }
 
 function onDisk() {
-  return parseDeclines(readFileSync(path, "utf8"));
+  return parseDeclines(data.declines.text());
 }
 
 const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
@@ -61,12 +59,12 @@ describe("writing a Decline", () => {
       "hat judge:claude-sonnet-5-5 overrule high EY T",
       "",
     ].join("\n");
-    writeFileSync(unconfirmedPath, list);
+    writeFileSync(data.unconfirmedRhymes.path, list);
     const answered = await call(endpoint(), post({ word: "clique", rhymeKey: "IH K" }));
 
     expect(JSON.parse(answered.body).unlisted).toBe(true);
     expect(onDisk()).toEqual([{ word: "clique", rhymeKey: "IH K" }]);
-    expect(readFileSync(unconfirmedPath, "utf8")).toBe(list.replace("clique judge:claude-sonnet-5-5 overrule high IH K\n", ""));
+    expect(data.unconfirmedRhymes.text()).toBe(list.replace("clique judge:claude-sonnet-5-5 overrule high IH K\n", ""));
   });
 
   it("records one word's two Rhyme Keys as two rulings", async () => {
@@ -127,7 +125,7 @@ describe("what the endpoint refuses, and writes nothing for", () => {
     });
 
     expect(answered.status).toBe(413);
-    expect(() => readFileSync(path, "utf8")).toThrow();
+    expect(existsSync(data.declines.path)).toBe(false);
   });
 
   it("refuses a body that is not a Decline, and names what was wrong", async () => {
@@ -149,7 +147,7 @@ describe("what the endpoint refuses, and writes nothing for", () => {
 
       expect(answered.status).toBe(400);
       expect(JSON.parse(answered.body).error).toContain(fragment);
-      expect(() => readFileSync(path, "utf8")).toThrow();
+      expect(existsSync(data.declines.path)).toBe(false);
     }
   });
 
@@ -163,11 +161,7 @@ describe("what the endpoint refuses, and writes nothing for", () => {
   });
 
   it("relays a file it could not write to, rather than reporting success", async () => {
-    // A path whose parent is a *file* cannot be written, and the cause names it.
-    writeFileSync(path, "");
-    const handler = editorMiddleware(
-      editorDeclineSpec({ declinesPath: join(path, "declines.txt"), unconfirmedPath }),
-    );
+    const handler = editorMiddleware(editorDeclineSpec(openDataFiles(join(dir, "not-there"))));
     const answered = await call(handler, post({ word: "docked", rhymeKey: "AA K T" }));
 
     expect(answered.status).toBe(500);

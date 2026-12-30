@@ -1,11 +1,14 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import { add } from "../../scripts/editorAdd.ts";
 import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import { openDataFiles, type DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../../scripts/shared/repoRoot.ts";
+import { evidenceContextFrom } from "../../src/supplementEvidence.ts";
 import type { AddSubmitRequest, AddSubmitResult, RebuildResult } from "../src/editor/add.ts";
 import type { AddOutcome, AddTarget } from "../src/editor/addOutcome.ts";
 import { MAX_ADD_BODY_BYTES, addWriteRequest } from "../editorAddRequest.ts";
@@ -359,29 +362,13 @@ describe("submitting with nothing queued", () => {
     expect(result.outcome).toBeNull();
   });
 
-  it("leaves every file the pass writes byte-identical", async () => {
-    const watched = [
-      "data/tier-overrides.csv",
-      "data/demotions.txt",
-      "data/supplement.csv",
-      "data/deferred-readings.jsonl",
-      // Never written by the pass; watched because the schedule is a reviewed artifact.
-      "data/schedule.json",
-    ].map((name) => resolve(repoRoot, name));
-    const snapshot = () =>
-      watched.map((path) =>
-        existsSync(path)
-          ? { path, text: readFileSync(path, "utf8"), mtimeMs: statSync(path).mtimeMs }
-          : { path, text: null, mtimeMs: null },
-      );
-
-    const before = snapshot();
-    const { handler, acts } = endpoint({ staleness: () => stale, runAdds: (words, aim, appealed) => add(words, aim, { appealed }) });
+  it("never runs an add, which is the one call here that writes", async () => {
+    const { handler, acts, added } = endpoint({ staleness: () => stale });
     const answered = await call(handler, submit({ date: "2026-08-10", words: [] }));
 
     expect(answered.status).toBe(200);
     expect(acts).toEqual(["rebuild", "open-index"]);
-    expect(snapshot()).toEqual(before);
+    expect(added).toEqual([]);
   });
 
   it("does not consult the schedule, having nothing to aim", async () => {
@@ -402,41 +389,39 @@ describe("submitting with nothing queued", () => {
   });
 });
 
-describe("what Submit does not write", () => {
-  const paths = (names: string[]) => names.map((name) => resolve(repoRoot, name));
-  // A Tier verdict can never be regenerated (ADR-0015).
-  const verdicts = paths(["data/tier-overrides.csv", "data/demotions.txt"]);
-  const addsOwn = paths(["data/supplement.csv", "data/deferred-readings.jsonl"]);
+describe("what a Submit writes", () => {
+  let dir: string;
+  let data: DataFiles;
 
-  const snapshot = (watched: string[]) =>
-    watched.map((path) =>
-      existsSync(path)
-        ? { path, text: readFileSync(path, "utf8"), mtimeMs: statSync(path).mtimeMs }
-        : { path, text: null, mtimeMs: null },
-    );
-
-  it("leaves data/tier-overrides.csv and data/demotions.txt untouched", async () => {
-    const before = snapshot(verdicts);
-    const { handler } = endpoint();
-    const answered = await call(handler, submit(batch));
-
-    expect(answered.status).toBe(200);
-    expect(snapshot(verdicts)).toEqual(before);
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-route-"));
+    data = openDataFiles(dir);
+    data.supplement.append([{ word: "hat", readings: [["HH", "AE1", "T"]], date: "2026-08-01", by: "maintainer", note: "" }]);
+    data.tierOverrides.append([{ word: "hat", verdict: "bonus", measured: 1, decided: "2026-08-01T00:00:00.000Z", note: "" }]);
+    data.demotions.append([{ word: "kate", reason: "proper-noun" }]);
   });
 
-  // A real add parses cmudict, and in CI it shares the runner with the index build.
-  it("leaves them untouched across a real add, which is the call that could write", { timeout: 15000 }, async () => {
-    const watched = [...verdicts, ...addsOwn];
-    const before = snapshot(watched);
-    const { handler } = endpoint({ runAdds: (words, aim, appealed) => add(words, aim, { appealed }) });
-    // Deliberately not a word that would be written: that appends to the committed
-    // `data/supplement.csv`, and may spawn the `claude` CLI and wait a minute on it.
-    const answered = await call(handler, submit({ date: "2026-08-10", words: ["adjust"] }));
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("adds the readings and the misses, and leaves the Tier verdicts and Demotions as they were", async () => {
+    // A Tier verdict can never be regenerated (ADR-0015).
+    const verdicts = [data.tierOverrides.text(), data.demotions.text()];
+    const { handler } = endpoint({
+      runAdds: (words, aim, appealed) => add(words, aim, {
+        data,
+        appealed,
+        author: async ({ word }) => (word === "gleeb" ? ["G", "L", "AH1", "S", "T"] : null),
+        context: evidenceContextFrom({ pronunciations: new Map(), words: new Set(), names: new Set() }),
+      }),
+    });
+    const answered = await call(handler, submit({ date: "2026-08-10", words: ["gleeb", "zorp"] }));
 
     expect(answered.status).toBe(200);
-    const result = JSON.parse(answered.body) as AddSubmitResult;
-    expect(result.outcome!.words.map((word) => word.outcome)).toEqual(["already-reads"]);
-    expect(snapshot(watched)).toEqual(before);
+    expect(data.supplement.text()).toContain("gleeb,G L AH1 S T,");
+    expect(data.deferredReadings.text()).toContain('"word":"zorp"');
+    expect([data.tierOverrides.text(), data.demotions.text()]).toEqual(verdicts);
   });
 });
 

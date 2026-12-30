@@ -11,7 +11,8 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { resolve } from "node:path";
+import { openDataFiles } from "./shared/dataFiles.ts";
 
 /** Names the current artifact. Written by the build, read only at build time. */
 export const MANIFEST_FILENAME = "index.manifest.json";
@@ -90,8 +91,8 @@ export function indexArtifactPath(outDir: string): string {
 // --- Is the built artifact still current? --------------------------------------
 
 /**
- * Every file `build-index.ts` reads; a forgotten one is a fix that silently
- * never ships, and a test checks the list against the script.
+ * With `rulingInputs`, every file `build-index.ts` reads; a forgotten one is a
+ * fix that silently never ships, and a test checks the list against the script.
  *
  * `data/schedule.json` is absent on purpose: only the web bundle reads it, so a
  * Seed Word swap needs no index rebuild. `sources.sha256` is here because a
@@ -99,27 +100,38 @@ export function indexArtifactPath(outDir: string): string {
  * built from the old bytes. `words.txt` and `names.txt` are gitignored and may be
  * absent on a fresh clone, which counts as stale.
  */
-const DATA_INPUTS = [
+const SOURCE_INPUTS = [
   "sources.json",
   "sources.sha256",
   "cmudict.dict",
   "words.txt",
   "names.txt",
   "prevalence.csv",
-  "demotions.txt",
-  "supplement.csv",
-  "tier-overrides.csv",
-  "tier-moves.csv",
-  "unconfirmed-rhymes.txt",
-  "normalisation-exceptions.txt",
 ];
+
+/** The files rulings are added to, less those the build never reads: a Decline, say, changes no verdict. */
+function rulingInputs(root: string): string[] {
+  const data = openDataFiles(resolve(root, "data"));
+  return [
+    data.demotions, data.supplement, data.tierOverrides, data.tierMoves, data.unconfirmedRhymes, data.normalisationExceptions,
+  ].map((file) => file.path);
+}
 
 /**
  * Absent is a legitimate no-op for these (ADR-0015), the same as empty, so they
  * are exempt from missing-is-stale; otherwise a project with no overrides would
  * rebuild on every deploy. A newer mtime still makes the index stale.
  */
-const OPTIONAL_DATA_INPUTS = new Set(["tier-overrides.csv", "tier-moves.csv"]);
+function optionalInputs(root: string): ReadonlySet<string> {
+  const data = openDataFiles(resolve(root, "data"));
+  return new Set([data.tierOverrides.path, data.tierMoves.path]);
+}
+
+/** The inputs the build cannot do without that are not there. */
+export function missingInputs(root: string): string[] {
+  const optional = optionalInputs(root);
+  return indexInputs(root).filter((input) => !optional.has(input) && !existsSync(input));
+}
 
 /**
  * The build's own code is an input too: an edit to a Normalisation rule is no
@@ -127,7 +139,7 @@ const OPTIONAL_DATA_INPUTS = new Set(["tier-overrides.csv", "tier-moves.csv"]);
  * rather than the import graph, because over-reaching costs a rebuild and
  * under-reaching reaches players. The rest of `scripts/` cannot change a verdict.
  */
-const CODE_INPUTS = ["scripts/build-index.ts", "scripts/indexArtifact.ts"];
+const CODE_INPUTS = ["scripts/build-index.ts", "scripts/indexArtifact.ts", "scripts/shared/dataFiles.ts"];
 const CODE_INPUT_DIR = "src";
 const CODE_INPUT_PATTERN = /\.ts$/;
 const CODE_INPUT_SKIP = /^(__tests__|__fixtures__)$/;
@@ -135,7 +147,8 @@ const CODE_INPUT_SKIP = /^(__tests__|__fixtures__)$/;
 /** Absolute paths of every input the built index depends on, present or not. */
 export function indexInputs(root: string): string[] {
   return [
-    ...DATA_INPUTS.map((name) => resolve(root, "data", name)),
+    ...SOURCE_INPUTS.map((name) => resolve(root, "data", name)),
+    ...rulingInputs(root),
     ...CODE_INPUTS.map((name) => resolve(root, name)),
     ...typeScriptFiles(resolve(root, CODE_INPUT_DIR)),
   ];
@@ -172,10 +185,11 @@ export function indexStaleness(root: string, outDir = resolve(root, "dist-data")
   if (manifest === null) return { stale: true, reason: "no-artifact" };
   const builtAt = statSync(resolve(outDir, manifest.index)).mtimeMs;
 
+  const optional = optionalInputs(root);
   for (const input of indexInputs(root)) {
     if (!existsSync(input)) {
       // An optional input's absence is a legitimate state, not an unclear one.
-      if (OPTIONAL_DATA_INPUTS.has(basename(input))) continue;
+      if (optional.has(input)) continue;
       return { stale: true, reason: "missing-input", input };
     }
     // `>=`: a same-millisecond tie is unresolvable, so it breaks toward rebuilding.

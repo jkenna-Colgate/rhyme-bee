@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   applySupplement,
@@ -12,6 +11,10 @@ import {
 import type { RhymeIndex } from "../rhymeIndex.ts";
 import { makeTestData, makeTestIndex, supplementOf, type TestInputs } from "../__fixtures__/index.ts";
 import type { Pronunciation } from "../phonology.ts";
+import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
+
+const COMMITTED = openDataFiles(resolve(repoRoot, "data")).supplement.text();
 
 function target(overrides: {
   pronunciations?: [string, Pronunciation[]][];
@@ -302,9 +305,7 @@ describe("the -ule family sweep (#71)", () => {
 });
 
 describe("the committed supplement", () => {
-  const entries = supplementReadings(
-    readFileSync(fileURLToPath(new URL("../../data/supplement.csv", import.meta.url)), "utf8"),
-  );
+  const entries = supplementReadings(COMMITTED);
 
   it("carries the hurricane correction, both readings, neither ending in Z", () => {
     const readings = entries.get("hurricane");
@@ -415,12 +416,8 @@ describe("the hand-written readings of #253", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.csv", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["wild", "dialed"],
@@ -487,12 +484,8 @@ describe("the stray final stress of #284", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.csv", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["dirty", "thirty"],
@@ -569,12 +562,8 @@ describe("the weak endings stress promotion stressed (#298)", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.csv", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["gutless", "chess"],
@@ -627,12 +616,8 @@ describe("the endings stress promotion's coda limit skips (#353)", () => {
     words,
     prevalence: words.map((w): [string, number] => [w, 2.4]),
   };
-  const committed = readFileSync(
-    fileURLToPath(new URL("../../data/supplement.csv", import.meta.url)),
-    "utf8",
-  );
   const before = makeTestIndex(upstream);
-  const after = makeTestIndex({ ...upstream, supplement: committed });
+  const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
 
   it.each([
     ["thyroid", "void"],

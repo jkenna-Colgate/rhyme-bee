@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeTestIndex } from "../../src/__fixtures__/index.ts";
 import type { SessionRecord } from "../../src/sessionRecord.ts";
-import { parseTierMoves } from "../../src/tierMoves.ts";
 import { serialiseTierOverride } from "../../src/tierOverride.ts";
 import { runTierMoves, type TierMovesRunInput } from "../tierMovesRun.ts";
 
@@ -33,9 +32,11 @@ function input(over: Partial<TierMovesRunInput>): TierMovesRunInput {
 }
 
 describe("a run of the Tier moves", () => {
-  it("moves a Bonus Word every Session found, and writes the row", () => {
+  it("moves a Bonus Word every Session found, and dates the move", () => {
     const run = runTierMoves(input({}));
-    expect(parseTierMoves(run.rows)).toEqual(new Set(["objurgate"]));
+    expect(run.moves).toEqual([
+      { word: "objurgate", finds: 2, sessions: 2, lowerBound: expect.closeTo(0.224, 3), moved: "2026-12-01T00:00:00.000Z" },
+    ]);
     expect(run.report).toContain("  objurgate: 2 of 2 Sessions, lower bound 0.224");
   });
 
@@ -48,7 +49,7 @@ describe("a run of the Tier moves", () => {
         },
       }),
     );
-    expect(run.rows).toBe("");
+    expect(run.moves).toEqual([]);
     expect(run.report).toContain("Moved nothing to Answer.");
     expect(run.report).toContain("No day under the Reachability floor.");
   });
@@ -66,7 +67,7 @@ describe("a run of the Tier moves", () => {
         }),
       }),
     );
-    expect(run.rows).toBe("");
+    expect(run.moves).toEqual([]);
     expect(run.report.some((line) => line.startsWith("  objurgate: the editor's verdict is locked"))).toBe(true);
   });
 

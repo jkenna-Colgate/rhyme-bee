@@ -21,8 +21,8 @@ import {
   type BuildProvenance,
   type LookupArgs,
 } from "./indexLookup.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
-import { SUPPLEMENT_PATH } from "./supplementFile.ts";
 
 let args: LookupArgs;
 try {
@@ -48,15 +48,14 @@ if (args.kind === "key") {
 }
 
 function loadProvenance(): BuildProvenance {
+  const data = openDataFiles(resolve(repoRoot, "data"));
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
   const derivedReport = read(resolve(distData, "derived-report.json"));
   const derived: DerivedWord[] = derivedReport === "" ? [] : JSON.parse(derivedReport);
   return {
-    wordList: parseWordList(read(resolve(repoRoot, "data", "words.txt"))),
-    supplemented: new Set(supplementReadings(read(SUPPLEMENT_PATH)).keys()),
+    wordList: parseWordList(read(resolve(data.folder, "words.txt"))),
+    supplemented: new Set(supplementReadings(data.supplement.text()).keys()),
     derived: new Map(derived.map(({ word, stem, rule }) => [word, { stem, rule }])),
-    demotions: new Map(
-      parseDemotions(read(resolve(repoRoot, "data", "demotions.txt"))).map(({ word, reason }) => [word, reason]),
-    ),
+    demotions: new Map(parseDemotions(data.demotions.text()).map(({ word, reason }) => [word, reason])),
   };
 }

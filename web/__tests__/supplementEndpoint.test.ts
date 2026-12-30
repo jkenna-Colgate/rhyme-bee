@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
+import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { supplementHandler } from "../supplementPlugin.ts";
 import { callRoute as call } from "./routeCall.ts";
 
-function endpoint(options: { append?: (line: string) => Promise<void> } = {}) {
-  const queued: string[] = [];
+function endpoint(options: { append?: () => void } = {}) {
+  const queued: SupplementCandidate[] = [];
   const handler = supplementHandler({
     append:
       options.append ??
-      (async (line) => {
-        queued.push(line);
+      ((candidate) => {
+        queued.push(candidate);
       }),
   });
   return { handler, queued };
@@ -44,7 +45,7 @@ describe("the verbs it answers", () => {
 });
 
 describe("a report the endpoint accepts", () => {
-  it("appends exactly one line and echoes the word back", async () => {
+  it("appends exactly one record and echoes the word back", async () => {
     const { handler, queued } = endpoint();
     const answered = await call(handler, post(REPORT));
 
@@ -53,13 +54,11 @@ describe("a report the endpoint accepts", () => {
     expect(queued).toHaveLength(1);
   });
 
-  it("queues one JSON Lines record, ending in a newline", async () => {
+  it("queues the report as the engine captured it", async () => {
     const { handler, queued } = endpoint();
     await call(handler, post(REPORT));
 
-    expect(queued[0]!.endsWith("\n")).toBe(true);
-    expect(queued[0]!.trimEnd()).not.toContain("\n");
-    expect(JSON.parse(queued[0]!)).toMatchObject(REPORT);
+    expect(queued[0]).toMatchObject(REPORT);
   });
 
   it("stamps the record with an instant the sender did not choose", async () => {
@@ -67,7 +66,7 @@ describe("a report the endpoint accepts", () => {
     const before = Date.now();
     await call(handler, post(REPORT));
 
-    const stamped = JSON.parse(queued[0]!) as { timestamp: string };
+    const stamped = queued[0]!;
     expect(Date.parse(stamped.timestamp)).toBeGreaterThanOrEqual(before);
     expect(Date.parse(stamped.timestamp)).toBeLessThanOrEqual(Date.now());
   });
@@ -110,7 +109,9 @@ describe("what it refuses, and writes nothing for", () => {
 
   it("answers 500 when the append fails, and does not claim the word landed", async () => {
     const { handler } = endpoint({
-      append: () => Promise.reject(new Error("EACCES: data/supplement-candidates.jsonl")),
+      append: () => {
+        throw new Error("EACCES: data/supplement-candidates.jsonl");
+      },
     });
     const answered = await call(handler, post(REPORT));
 

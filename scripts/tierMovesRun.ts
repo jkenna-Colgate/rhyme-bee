@@ -12,12 +12,12 @@ import {
   decideMoves,
   parseTierMoves,
   poolFinds,
-  serialiseTierMove,
   TIER_MOVE_SETTINGS,
   type DaySession,
   type PlayedSession,
   type StandingEditorVerdict,
 } from "../src/tierMoves.ts";
+import type { DatedTierMove } from "./shared/dataFiles.ts";
 import { parseTierOverrides, resolveTierOverrides } from "../src/tierOverride.ts";
 
 /** The Rank the Playability Bar's Reachability part names. */
@@ -45,8 +45,8 @@ export interface TierMovesRunInput {
 }
 
 export interface TierMovesRun {
-  /** The rows to append to `data/tier-moves.csv`; empty when nothing moved. */
-  rows: string;
+  /** The moves to append to `data/tier-moves.csv`; empty when nothing moved. */
+  moves: DatedTierMove[];
   /** The run report, a line at a time. */
   report: string[];
 }
@@ -133,7 +133,7 @@ export function runTierMoves(input: TierMovesRunInput): TierMovesRun {
   ];
 
   return {
-    rows: decided.moves.map((m) => serialiseTierMove(m, input.now)).join(""),
+    moves: decided.moves.map((m) => ({ ...m, moved: input.now })),
     report,
   };
 }

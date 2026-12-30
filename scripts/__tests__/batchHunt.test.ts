@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { RhymeKey } from "../../src/phonology.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import { makeTestIndex, supplementOf } from "../../src/__fixtures__/index.ts";
 import type { RebuildResult } from "../../web/src/editor/add.ts";
-import { keepWrites, rebuildAfterSitting, sittingIndex, type Settled } from "../batchHunt.ts";
+import { parseSupplement } from "../../src/supplement.ts";
+import { parseTierOverrides } from "../../src/tierOverride.ts";
+import { keepWrites, rebuildAfterSitting, sittingIndex, writeRuling, type Settled } from "../batchHunt.ts";
+import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
 
 const before = makeTestIndex();
 const after = makeTestIndex({ supplement: supplementOf({ gate: "G EY1 T | G AE1 T" }) });
@@ -156,5 +162,82 @@ describe("the rebuild at the end of the sitting", () => {
     const end = rebuildAfterSitting([confirmedGate], { ...build, schedule: gateDay }, () => {});
     expect(end.rebuilt).toEqual({ ok: false, error: "the Continuity check failed" });
     expect(end.seedWordLines).toEqual([expect.stringContaining("could not run")]);
+  });
+});
+
+describe("writing a ruling to a data folder", () => {
+  let dir: string;
+  let data: DataFiles;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "rhyme-bee-batch-"));
+    data = openDataFiles(dir);
+    const sources = { "cmudict.dict": "gate G EY1 T\n", "words.txt": "gate\ncat\n", "names.txt": "", "prevalence.csv": "Word,Prevalence\ncat,2.5\n" };
+    for (const [name, text] of Object.entries(sources)) writeFileSync(join(dir, name), text);
+    writeFileSync(data.supplement.path, supplementOf({ hat: "HH AE1 T" }));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const p = (s: string) => s.split(" ");
+  const write = (item: Settled["item"], decision: Settled["decision"], held: Parameters<typeof keepWrites>[0] = []) =>
+    writeRuling(item, decision, held, { data, today: "2026-12-29" });
+  const newestRow = () => parseSupplement(data.supplement.text()).at(-1);
+
+  it("joins a confirmed rhyme to the readings the word has on disk, twice in one sitting too", () => {
+    expect(write(undecided("gate"), { kind: "confirm", reading: p("G AE1 T") })).toEqual({
+      wrote: "data/supplement.csv: gate G EY1 T; gate G AE1 T",
+      changedReadings: true,
+      notRemade: [],
+    });
+    write(undecided("gate"), { kind: "confirm", reading: p("G IY1 T") });
+
+    expect(newestRow()).toMatchObject({
+      word: "gate",
+      readings: [p("G EY1 T"), p("G AE1 T"), p("G IY1 T")],
+      note: "Batch ruling, a rhyme the Judge left undecided (#293)",
+    });
+  });
+
+  it("replaces every reading for a correction", () => {
+    write(undecided("gate"), { kind: "correction", reading: p("G AE1 T") });
+
+    expect(newestRow()).toMatchObject({ word: "gate", readings: [p("G AE1 T")] });
+  });
+
+  it("writes only the exception for a keep that leaves the given readings alone", () => {
+    const before = data.supplement.text();
+    const held = [{ pronunciation: p("F L AW1 ER0"), generated: false }, { pronunciation: p("F L AW1 R"), generated: true }];
+    const { wrote } = write(undecided("flower"), { kind: "keep", readings: [p("F L AW1 ER0")], excepted: [p("F L AW1 R")] }, held);
+
+    expect(wrote).toBe("data/normalisation-exceptions.txt: flower F L AW1 R");
+    expect(data.normalisationExceptions.text()).toBe("flower F L AW1 R\n");
+    expect(data.supplement.text()).toBe(before);
+  });
+
+  it("writes a Demotion and a Decline each to its own file", () => {
+    expect(write(undecided("cat"), { kind: "demotion", reason: "proper-noun" }).wrote).toBe("data/demotions.txt: cat proper-noun");
+    expect(write(undecided("cat"), { kind: "decline" }).wrote).toBe(`data/declines.txt: cat ${hatKey}`);
+
+    expect(data.demotions.text()).toBe("cat proper-noun\n");
+    expect(data.declines.text()).toBe(`cat ${hatKey}\n`);
+  });
+
+  it("writes an unlocked Tier verdict with the word's own prevalence, and none for a word with no knownness", () => {
+    write({ kind: "written-in-answer", written: { word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness: 2.5 } }, { kind: "tier", tier: "bonus" });
+    write({ kind: "tier", untiered: { word: "gate", seedWord: "hat", rhymeKey: hatKey } }, { kind: "tier", tier: "answer" });
+
+    const note = `Batch 2026-12-29: written in on /${hatKey}/ for hat`;
+    expect(parseTierOverrides(data.tierOverrides.text())).toEqual([
+      { word: "cat", verdict: "bonus", measured: 2.5, decided: expect.any(String), note },
+      { word: "gate", verdict: "answer-common", measured: null, decided: expect.any(String), note },
+    ]);
+  });
+
+  it("writes nothing for a word left unruled", () => {
+    expect(write(undecided("cat"), { kind: "unruled" })).toEqual({ wrote: null, changedReadings: false, notRemade: [] });
+    expect([data.demotions.text(), data.declines.text(), data.tierOverrides.text()]).toEqual(["", "", ""]);
   });
 });

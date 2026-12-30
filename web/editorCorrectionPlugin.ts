@@ -1,7 +1,7 @@
 /**
  * Corrects a reading from the Editor's Pass. A body with no reading asks an
  * agent to propose one and writes nothing; a body naming a reading and a mode
- * approves it, writes `data/supplement.csv`, rebuilds and rechecks the days its
+ * approves it, writes the supplement, rebuilds and rechecks the days its
  * keys reach. The proposal is not held between the two requests: an approval
  * names its phonemes and they are validated as though nothing had proposed them.
  */
@@ -19,6 +19,7 @@ import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { rebuildIndex } from "./indexRebuild.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import type { RebuildResult } from "./src/editor/add.ts";
 import { EDITOR_CORRECTION_PATH } from "./src/endpoints.ts";
@@ -29,6 +30,8 @@ import { EDITOR_CORRECTION_PATH } from "./src/endpoints.ts";
  * request so a correction approved earlier is in it.
  */
 export interface EditorCorrectionDeps {
+  /** Where an approved reading lands. */
+  data: DataFiles;
   context: () => EvidenceContext;
   schedule: () => Schedule;
   /** The editor's calendar date, from which a recheck names each day's next date. Today when unsaid. */
@@ -36,8 +39,6 @@ export interface EditorCorrectionDeps {
   openIndex: () => RhymeIndex;
   rebuild: () => Promise<RebuildResult>;
   author?: AgentAuthor;
-  /** Where an approved reading lands. `data/supplement.csv` when unsaid. */
-  supplementPath?: string;
 }
 
 /**
@@ -73,12 +74,12 @@ export function editorCorrectionHandler(deps: EditorCorrectionDeps) {
           mode: asked.mode,
         },
         {
+          data: deps.data,
           context: deps.context,
           schedule: deps.schedule,
           today: deps.today ?? (() => localCalendarDate()),
           openIndex: deps.openIndex,
           rebuild: deps.rebuild,
-          supplementPath: deps.supplementPath,
         },
       );
       sendJson(res, 200, result);
@@ -102,10 +103,11 @@ export function editorCorrectionSpec(deps: EditorCorrectionDeps): EditorRouteSpe
   };
 }
 
-export function editorCorrectionPlugin(): Plugin {
+export function editorCorrectionPlugin(data: DataFiles): Plugin {
   return editorRoute(
     editorCorrectionSpec({
-      context: pinnedEvidenceContext,
+      data,
+      context: () => pinnedEvidenceContext(data),
       schedule: readSchedule,
       openIndex: builtIndex,
       rebuild: () => rebuildIndex(repoRoot),

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,7 @@ import {
   readingsToWrite,
   writeCorrection,
 } from "../editorCorrection.ts";
+import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
 
 function context(overrides: {
   pronunciations?: [string, Pronunciation[]][];
@@ -288,13 +289,12 @@ describe("what counts as a day having moved", () => {
 
 describe("applyCorrection", () => {
   let dir: string;
-  let supplementPath: string;
+  let data: DataFiles;
 
   beforeEach(() => {
-    // A correction given no `supplementPath` is written to the repository's own `data/supplement.csv`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
-    supplementPath = join(dir, "supplement.csv");
-    writeFileSync(supplementPath, "# a committed supplement\n");
+    data = openDataFiles(dir);
+    writeFileSync(data.supplement.path, "# a committed supplement\n");
   });
 
   afterEach(() => {
@@ -323,7 +323,7 @@ describe("applyCorrection", () => {
         rebuilt = true;
         return { ok: true as const };
       },
-      supplementPath,
+      data,
     };
   }
 
@@ -335,7 +335,7 @@ describe("applyCorrection", () => {
 
   it("writes a join as one row holding both readings, dated, as the maintainer's", async () => {
     await applyCorrection(joinAsk, deps(supplementOf({ gate: "G EY1 T | G AE1 T" })));
-    expect(parseSupplement(readFileSync(supplementPath, "utf8"))).toEqual([{
+    expect(parseSupplement(data.supplement.text())).toEqual([{
       word: "gate",
       readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
       date: "2026-08-31",
@@ -369,7 +369,7 @@ describe("applyCorrection", () => {
     expect(result.written).toEqual([["G", "AE1", "T"]]);
     expect(result.keysBefore).toEqual([ateKey]);
     expect(result.keysAfter).toEqual([hatKey]);
-    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gate")).toEqual([["G", "AE1", "T"]]);
+    expect(supplementReadings(data.supplement.text()).get("gate")).toEqual([["G", "AE1", "T"]]);
   });
 
   it("writes an honest reading for a word the engine reads not at all", async () => {
@@ -385,14 +385,14 @@ describe("applyCorrection", () => {
           rebuilt = true;
           return { ok: true as const };
         },
-        supplementPath,
+        data,
       },
     );
     expect(rebuilt).toBe(true);
     expect(result.written).toEqual([["G", "L", "IY1", "B"]]);
     expect(result.keysBefore).toEqual([]);
     expect(result.keysAfter).toEqual(["IY B"]);
-    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gleeb")).toEqual([["G", "L", "IY1", "B"]]);
+    expect(supplementReadings(data.supplement.text()).get("gleeb")).toEqual([["G", "L", "IY1", "B"]]);
     // No scheduled day is on `IY B`.
     expect(result.days).toEqual([]);
   });
@@ -427,7 +427,7 @@ describe("applyCorrection", () => {
     ["batch-undecided", "Batch ruling, a rhyme the Judge left undecided (#293)"],
   ] as const)("notes a correction approved in a %s sitting as such", async (source, note) => {
     await applyCorrection(joinAsk, { ...deps(""), source });
-    expect(parseSupplement(readFileSync(supplementPath, "utf8"))[0]!.note).toBe(note);
+    expect(parseSupplement(data.supplement.text())[0]!.note).toBe(note);
   });
 });
 
@@ -484,13 +484,12 @@ function dayReadout({
 
 describe("writeCorrection", () => {
   let dir: string;
-  let supplementPath: string;
+  let data: DataFiles;
 
   beforeEach(() => {
-    // A correction given no `supplementPath` is written to the repository's own `data/supplement.csv`.
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-correction-"));
-    supplementPath = join(dir, "supplement.csv");
-    writeFileSync(supplementPath, "# a committed supplement\n");
+    data = openDataFiles(dir);
+    writeFileSync(data.supplement.path, "# a committed supplement\n");
   });
 
   afterEach(() => {
@@ -499,14 +498,14 @@ describe("writeCorrection", () => {
 
   const deps = () => ({
     context: () => context({ pronunciations: [["gate", [["G", "EY1", "T"]]]], words: ["gate"] }),
-    supplementPath,
+    data,
     today: () => "2026-12-29",
     source: "batch" as const,
   });
 
   it("has the row in the supplement when it returns, and says what it wrote", () => {
     const result = writeCorrection({ word: "Gate", phonemes: ["G", "AE1", "T"], mode: "join" }, deps());
-    expect(parseSupplement(readFileSync(supplementPath, "utf8"))).toEqual([{
+    expect(parseSupplement(data.supplement.text())).toEqual([{
       word: "gate",
       readings: [["G", "EY1", "T"], ["G", "AE1", "T"]],
       date: "2026-12-29",
@@ -528,6 +527,6 @@ describe("writeCorrection", () => {
       deps(),
     );
     expect(result.written).toEqual([["G", "EH1", "T"], ["G", "AE1", "T"]]);
-    expect(supplementReadings(readFileSync(supplementPath, "utf8")).get("gate")).toEqual([["G", "EH1", "T"], ["G", "AE1", "T"]]);
+    expect(supplementReadings(data.supplement.text()).get("gate")).toEqual([["G", "EH1", "T"], ["G", "AE1", "T"]]);
   });
 });

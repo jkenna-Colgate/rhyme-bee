@@ -19,6 +19,7 @@ import { pinnedEvidenceContext } from "../scripts/editorAdd.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { MAX_EVIDENCE_BODY_BYTES, evidenceReadRequest } from "./editorEvidenceRequest.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
+import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import type { EvidenceReply, WordFacts } from "./src/editor/evidence.ts";
 import { EDITOR_EVIDENCE_PATH } from "./src/endpoints.ts";
@@ -75,8 +76,8 @@ function measuredPrevalence(): ReadonlyMap<string, number> {
   return norms;
 }
 
-export function editorEvidencePlugin(): Plugin {
+export function editorEvidencePlugin(data: DataFiles): Plugin {
   return editorRoute(
-    editorEvidenceSpec({ context: pinnedEvidenceContext, prevalence: measuredPrevalence }),
+    editorEvidenceSpec({ context: () => pinnedEvidenceContext(data), prevalence: measuredPrevalence }),
   );
 }

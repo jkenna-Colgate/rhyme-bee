@@ -12,7 +12,6 @@
 import {
   candidateKey,
   parseCandidates,
-  serialiseCandidate,
   type SupplementCandidate,
 } from "../src/supplementCandidate.ts";
 
@@ -128,8 +127,6 @@ export interface AppealObject {
 export interface PullSelection {
   /** The candidates new to the queue, in listing order, which is chronological. */
   added: SupplementCandidate[];
-  /** Precisely what to append: JSON Lines the existing queue reader accepts. */
-  append: string;
   /** Keys whose body held no readable candidate. */
   unreadable: string[];
   /** Keys no record in their own body derives: format drift between the two ends. */
@@ -170,7 +167,6 @@ export function selectNewCandidates(
 
   return {
     added,
-    append: added.map(serialiseCandidate).join(""),
     unreadable,
     misfiled,
   };

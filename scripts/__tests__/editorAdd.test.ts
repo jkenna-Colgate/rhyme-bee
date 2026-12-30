@@ -10,6 +10,7 @@ import type { AddTarget } from "../../web/src/editor/addOutcome.ts";
 import { parseSchedule } from "../../src/schedule.ts";
 import { add, pinnedEvidenceContext, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
 import { parseDeferredReadings } from "../editorDeferred.ts";
+import { openDataFiles, type DataFiles } from "../shared/dataFiles.ts";
 import { repoRoot } from "../shared/repoRoot.ts";
 
 function context(overrides: {
@@ -163,22 +164,19 @@ describe("resolveAddOutcome", () => {
 
 describe("add, over a temp dir with a stubbed agent", () => {
   let dir: string;
-  let supplementPath: string;
-  let deferredPath: string;
-  // The real `data/` sources. The words below are nonsense, so none finds a reading there and all reach
-  // the stubbed agent.
+  let data: DataFiles;
+  // The real sources, read and never written. The words below are nonsense, so none finds a reading
+  // there and all reach the stubbed agent.
   let pinned: EvidenceContext;
 
   beforeAll(() => {
-    pinned = pinnedEvidenceContext();
+    pinned = pinnedEvidenceContext(openDataFiles(resolve(repoRoot, "data")));
   });
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "rhyme-bee-add-"));
-    supplementPath = join(dir, "supplement.csv");
-    deferredPath = join(dir, "deferred-readings.jsonl");
-    // `add` given no paths writes to the repository's own `data/`.
-    writeFileSync(supplementPath, "");
+    data = openDataFiles(dir);
+    writeFileSync(data.supplement.path, "");
   });
 
   afterEach(() => {
@@ -189,12 +187,8 @@ describe("add, over a temp dir with a stubbed agent", () => {
     return async ({ word }) => readings[word] ?? null;
   }
 
-  function lines(path: string): string[] {
-    return readFileSync(path, "utf8").split("\n").filter(Boolean);
-  }
-
   function rows(): SupplementRow[] {
-    return parseSupplement(readFileSync(supplementPath, "utf8"));
+    return parseSupplement(data.supplement.text());
   }
 
   const GLEEB: SupplementRow = {
@@ -208,8 +202,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
   it("appends an accepted word's reading to the supplement, dated, as the maintainer's", async () => {
     const outcome = await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
       today: () => "2026-12-29",
     });
@@ -218,14 +211,13 @@ describe("add, over a temp dir with a stubbed agent", () => {
       { outcome: "written", word: "gleeb", phonemes: ["G", "L", "EY1", "T"], composed: null },
     ]);
     expect(rows()).toEqual([GLEEB]);
-    expect(existsSync(deferredPath)).toBe(false);
+    expect(existsSync(data.deferredReadings.path)).toBe(false);
   });
 
   it("records that a player Appealed a word, in the note on the reading it wrote", async () => {
     await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
       appealed: ["gleeb"],
     });
@@ -236,8 +228,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
   it("notes only the words a player asked for in a mixed batch", async () => {
     await add(["gleeb", "zorp"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"], zorp: ["Z", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
       appealed: ["zorp"],
     });
@@ -251,8 +242,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
   it("matches an Appealed word by the spelling the outcome reports", async () => {
     await add(["gleeb"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
       appealed: ["  Gleeb "],
     });
@@ -263,42 +253,39 @@ describe("add, over a temp dir with a stubbed agent", () => {
   it("writes no row for an Appealed word that never reached a reading", async () => {
     await add(["zorp"], AIM, {
       author: authoring({}),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
       appealed: ["zorp"],
     });
 
-    expect(readFileSync(supplementPath, "utf8")).toBe("");
+    expect(data.supplement.text()).toBe("");
   });
 
   it("appends a deferred word to the deferred queue, with the key it must reach", async () => {
     const outcome = await add(["zorp"], AIM, {
       author: authoring({}),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
     });
 
     expect(outcome.words).toEqual([
       { outcome: "deferred", word: "zorp", reason: "agent-unavailable", proposed: null },
     ]);
-    const [entry] = lines(deferredPath).map((line) => JSON.parse(line));
+    const entry = JSON.parse(data.deferredReadings.text());
     expect(entry).toMatchObject({ word: "zorp", rhymeKey: TARGET, reason: "agent-unavailable" });
     expect(typeof entry.timestamp).toBe("string");
-    expect(readFileSync(supplementPath, "utf8")).toBe("");
+    expect(data.supplement.text()).toBe("");
   });
 
   it("records the reading a proposal was refused for, so it can be judged later", async () => {
     const missed: Pronunciation = ["F", "L", "AA1", "B"];
     await add(["zorp"], AIM, {
       author: authoring({ zorp: missed }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
     });
 
-    expect(parseDeferredReadings(readFileSync(deferredPath, "utf8"))).toEqual([
+    expect(parseDeferredReadings(data.deferredReadings.text())).toEqual([
       {
         word: "zorp",
         rhymeKey: TARGET,
@@ -307,14 +294,13 @@ describe("add, over a temp dir with a stubbed agent", () => {
         timestamp: expect.any(String),
       },
     ]);
-    expect(readFileSync(supplementPath, "utf8")).toBe("");
+    expect(data.supplement.text()).toBe("");
   });
 
   it("sends each word of a mixed batch to the file its outcome names", async () => {
     const outcome = await add(["gleeb", "zorp"], AIM, {
       author: authoring({ gleeb: ["G", "L", "EY1", "T"] }),
-      supplementPath,
-      deferredPath,
+      data,
       context: pinned,
     });
 
@@ -323,7 +309,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
       ["zorp", "deferred"],
     ]);
     expect(rows().map((r) => r.word)).toEqual(["gleeb"]);
-    const deferred = readFileSync(deferredPath, "utf8");
+    const deferred = data.deferredReadings.text();
     expect(deferred).toContain('"word":"zorp"');
     expect(deferred).not.toContain("gleeb");
   });

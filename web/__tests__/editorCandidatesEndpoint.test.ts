@@ -1,13 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTestData } from "../../src/__fixtures__/index.ts";
-import type { Decline } from "../../src/declines.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { evidenceContextFrom } from "../../src/supplementEvidence.ts";
 import type { CandidateQueueContext } from "../../scripts/editorCandidates.ts";
+import { openDataFiles, type DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { editorCandidatesSpec } from "../editorCandidatesPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
@@ -60,11 +60,12 @@ function context(): CandidateQueueContext {
 }
 
 let dir: string;
-let deferredPath: string;
+let data: DataFiles;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "rhyme-bee-queue-"));
-  deferredPath = join(dir, "deferred-readings.jsonl");
+  data = openDataFiles(dir);
+  data.appeals.append(QUEUE);
 });
 
 afterEach(() => {
@@ -75,18 +76,15 @@ function endpoint(overrides: Partial<Parameters<typeof editorCandidatesSpec>[0]>
   const read: string[] = [];
   const handler = editorMiddleware(
     editorCandidatesSpec({
-      queue: () => {
-        read.push("queue");
-        return QUEUE;
+      data,
+      schedule: () => {
+        read.push("schedule");
+        return SCHEDULE;
       },
-      schedule: () => SCHEDULE,
-      declines: () => [] as Decline[],
       context: () => {
         read.push("context");
         return context();
       },
-      // The route reads `data/deferred-readings.jsonl` when it is not given one.
-      deferredPath,
       ...overrides,
     }),
   );
@@ -120,7 +118,8 @@ describe("the dev-only Candidate Queue endpoint", () => {
   });
 
   it("answers an empty queue rather than treating it as a failure", async () => {
-    const { handler } = endpoint({ queue: () => [] });
+    rmSync(data.appeals.path);
+    const { handler } = endpoint();
     const answered = await call(handler, { url: "/" });
 
     expect(answered.status).toBe(200);
@@ -135,17 +134,14 @@ describe("the dev-only Candidate Queue endpoint", () => {
   });
 
   it("answers with the deferred readings beside the Candidates", async () => {
-    writeFileSync(
-      deferredPath,
-      JSON.stringify({
-        word: "zorp",
-        rhymeKey: DOCKED,
-        reason: "agent-reading-failed-verification",
-        proposed: ["Z", "AO1", "R", "P"],
-        timestamp: "2026-08-12T21:00:00.000Z",
-      }) + "\n",
-    );
-    const { handler } = endpoint({ deferredPath });
+    data.deferredReadings.append([{
+      word: "zorp",
+      rhymeKey: DOCKED,
+      reason: "agent-reading-failed-verification",
+      proposed: ["Z", "AO1", "R", "P"],
+      timestamp: "2026-08-12T21:00:00.000Z",
+    }]);
+    const { handler } = endpoint();
     const answered = await call(handler, { url: "/" });
 
     expect(answered.status).toBe(200);
@@ -158,18 +154,9 @@ describe("the dev-only Candidate Queue endpoint", () => {
     });
   });
 
-  it("answers a deferred file that was never written with an empty section", async () => {
-    const { handler } = endpoint({ deferredPath: join(dir, "never-written.jsonl") });
-    const answered = await call(handler, { url: "/" });
-
-    expect(answered.status).toBe(200);
-    expect(JSON.parse(answered.body).deferred).toEqual({ entries: [], outstanding: 0 });
-  });
-
   it("carries a standing Decline through without deciding anything about it", async () => {
-    const { handler } = endpoint({
-      declines: () => [{ word: "undocked", rhymeKey: DOCKED }],
-    });
+    data.declines.append([{ word: "undocked", rhymeKey: DOCKED }]);
+    const { handler } = endpoint();
     const answered = await call(handler, { url: "/" });
 
     const body = JSON.parse(answered.body) as { outstanding: number; groups: { candidates: { word: string; state: string }[] }[] };
@@ -178,6 +165,23 @@ describe("the dev-only Candidate Queue endpoint", () => {
       ["undocked", "declined"],
     ]);
     expect(body.outstanding).toBe(0);
+  });
+
+  it("answers with the Judge's ruling, and with its Unconfirmed Rhymes less the demoted words", async () => {
+    const listed = (word: string) =>
+      ({ word, rhymeKey: "EY T", writer: "judge:claude-sonnet-5-5", ruling: "overrule", confidence: "high" }) as const;
+    data.unconfirmedRhymes.append([listed("hat"), listed("bed")]);
+    data.demotions.append([{ word: "bed", reason: "not-a-known-word" }]);
+    data.judgeRulings.append([{
+      date: "2026-08-08", word: "hat", rhymeKey: "EY T", seedWord: "ate", model: "claude-sonnet-5-5", knew: "overrule",
+      verdict: "rhyme", reading: "HH EY1 T", confidence: "high", why: "stubbed", landed: "unconfirmed-rhyme",
+    }]);
+    const { handler } = endpoint();
+    const answered = await call(handler, { url: "/" });
+
+    expect(JSON.parse(answered.body).unconfirmedRhymes).toMatchObject([
+      { line: { word: "hat" }, judged: { reading: "HH EY1 T" } },
+    ]);
   });
 
   it("answers anything but GET with this route's own refusal, reading nothing", async () => {

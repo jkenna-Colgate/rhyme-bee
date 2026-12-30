@@ -26,17 +26,11 @@ import { bareSound, rhymeKeyOf, stressOf, type Pronunciation } from "../src/phon
 import { parsePrevalenceCsv, parseWordList } from "../src/pipeline.ts";
 import { RhymeIndex } from "../src/rhymeIndex.ts";
 import { applySupplement } from "../src/supplement.ts";
+import { openDataFiles } from "./shared/dataFiles.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
-const dataDir = resolve(repoRoot, "data");
-const read = (name: string) => readFileSync(resolve(dataDir, name), "utf8");
-const readOptional = (name: string) => {
-  try {
-    return read(name);
-  } catch {
-    return "";
-  }
-};
+const files = openDataFiles(resolve(repoRoot, "data"));
+const read = (name: string) => readFileSync(resolve(files.folder, name), "utf8");
 
 const args = process.argv.slice(2);
 const flag = (name: string, fallback: string) => {
@@ -55,11 +49,11 @@ const inputs = {
   words: read("words.txt"),
   names: read("names.txt"),
   prevalence: read("prevalence.csv"),
-  demotions: readOptional("demotions.txt"),
-  supplement: readOptional("supplement.csv"),
-  tierOverrides: readOptional("tier-overrides.csv"),
-  tierMoves: readOptional("tier-moves.csv"),
-  unconfirmedRhymes: readOptional("unconfirmed-rhymes.txt"),
+  demotions: files.demotions.text(),
+  supplement: files.supplement.text(),
+  tierOverrides: files.tierOverrides.text(),
+  tierMoves: files.tierMoves.text(),
+  unconfirmedRhymes: files.unconfirmedRhymes.text(),
 };
 
 const { data } = manufactureIndexData(inputs);
