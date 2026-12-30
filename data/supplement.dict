@@ -2968,3 +2968,799 @@ covert(2) K OW1 V ER2 T
 caramel K EH1 R AH0 M AH0 L
 caramel(2) K EH1 R AH0 M L
 caramel(3) K EH1 R AH0 M EH2 L
+# sheered (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+sheered SH IY1 R D
+# queered (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+queered K W IY1 R D
+# ungeared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+ungeared AH0 N G IH1 R D
+# unfeared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+unfeared AH0 N F IH1 R D
+# unspeared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+unspeared AH0 N S P IH1 R D
+# unseared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beard` on IH R D at high confidence.
+unseared AH0 N S IH1 R D
+# hocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+hocked HH AA1 K T
+# uncocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+uncocked AH0 N K AA1 K T
+# unstocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+unstocked AH0 N S T AA1 K T
+# crocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+crocked K R AA1 K T
+# ticktocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+ticktocked T IH1 K T AA2 K T
+# chocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+chocked CH AA1 K T
+# nocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+nocked N AA1 K T
+# unwalked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+unwalked AH0 N W AO1 K T
+# recocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+recocked R IY0 K AA1 K T
+# smocked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shellshocked` on AA K T at high confidence.
+smocked S M AA1 K T
+# enflame (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `blame` on EY M at high confidence.
+enflame EH0 N F L EY1 M
+# misframe (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `blame` on EY M at high confidence.
+misframe M IH0 S F R EY1 M
+# untame (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `blame` on EY M at high confidence.
+untame AH0 N T EY1 M
+# retame (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `blame` on EY M at high confidence.
+retame R IY0 T EY1 M
+# unkept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `slept` on EH P T at high confidence.
+unkept AH0 N K EH1 P T
+# unadept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `slept` on EH P T at high confidence.
+unadept AH0 N AH0 D EH1 P T
+# unswept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `slept` on EH P T at high confidence.
+unswept AH0 N S W EH1 P T
+# incept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `slept` on EH P T at high confidence.
+incept IH0 N S EH1 P T
+# unslept (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `slept` on EH P T at high confidence.
+unslept AH0 N S L EH1 P T
+# infall (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wall` on AA L at high confidence.
+infall IH1 N F AO2 L
+# reendorse (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `horse` on AO R S at high confidence.
+reendorse R IY2 IH0 N D AO1 R S
+# hobbyhorse (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `horse` on AO R S at high confidence.
+hobbyhorse HH AA1 B IY0 HH AO2 R S
+# racecourse (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `horse` on AO R S at high confidence.
+racecourse R EY1 S K AO2 R S
+# nondetrimental (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sentimental` on EH N T AH L at high confidence.
+nondetrimental N AA2 N D EH2 T R AH0 M EH1 N T AH0 L
+# momental (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sentimental` on EH N T AH L at high confidence.
+momental M OW0 M EH1 N T AH0 L
+# rerental (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sentimental` on EH N T AH L at high confidence.
+rerental R IY0 R EH1 N T AH0 L
+# argumental (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sentimental` on EH N T AH L at high confidence.
+argumental AA2 R G Y AH0 M EH1 N T AH0 L
+# doored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+doored D AO1 R D
+# hoared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+hoared HH AO1 R D
+# whored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+whored HH AO1 R D
+# sord (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+sord S AO1 R D
+# rescored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+rescored R IY0 S K AO1 R D
+# overscored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+overscored OW2 V ER0 S K AO1 R D
+# unscored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+unscored AH0 N S K AO1 R D
+# unadored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+unadored AH2 N AH0 D AO1 R D
+# spored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+spored S P AO1 R D
+# repoured (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+repoured R IY0 P AO1 R D
+# unstored (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+unstored AH0 N S T AO1 R D
+# footboard (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `landlord` on AO R D at high confidence.
+footboard F UH1 T B AO2 R D
+# apport (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `import` on AO R T at high confidence.
+apport AH0 P AO1 R T
+# resupport (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `import` on AO R T at high confidence.
+resupport R IY2 S AH0 P AO1 R T
+# unsort (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `import` on AO R T at high confidence.
+unsort AH0 N S AO1 R T
+# mopper (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grasshopper` on AA P ER at high confidence.
+mopper M AA1 P ER0
+# showstopper (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grasshopper` on AA P ER at high confidence.
+showstopper SH OW1 S T AA2 P ER0
+# clodhopper (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grasshopper` on AA P ER at high confidence.
+clodhopper K L AA1 D HH AA2 P ER0
+# woodchopper (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grasshopper` on AA P ER at high confidence.
+woodchopper W UH1 D CH AA2 P ER0
+# outlander (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `commander` on AE N D ER at high confidence.
+outlander AW1 T L AE2 N D ER0
+# faired (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+faired F EH1 R D
+# unscared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+unscared AH0 N S K EH1 R D
+# unsnared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+unsnared AH0 N S N EH1 R D
+# unsquared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+unsquared AH0 N S K W EH1 R D
+# unspared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+unspared AH0 N S P EH1 R D
+# hared (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `laird` on EH R D at high confidence.
+hared HH EH1 R D
+# poohs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `booze` on UW Z at high confidence.
+poohs P UW1 Z
+# mews (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `booze` on UW Z at high confidence.
+mews M Y UW1 Z
+# slews (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `booze` on UW Z at high confidence.
+slews S L UW1 Z
+# retint (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sprint` on IH N T at high confidence.
+retint R IY0 T IH1 N T
+# remint (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sprint` on IH N T at high confidence.
+remint R IY0 M IH1 N T
+# flocs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+flocs F L AA1 K S
+# smocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+smocks S M AA1 K S
+# caulks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+caulks K AO1 K S
+# gawks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+gawks G AO1 K S
+# restocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+restocks R IY0 S T AA1 K S
+# chickenpox (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+chickenpox CH IH1 K AH0 N P AA2 K S
+# schlocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+schlocks SH L AA1 K S
+# uncocks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+uncocks AH0 N K AA1 K S
+# auks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+auks AO1 K S
+# beanstalks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `smallpox` on AA K S at high confidence.
+beanstalks B IY1 N S T AO2 K S
+# beader (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cheerleader` on IY D ER at high confidence.
+beader B IY1 D ER0
+# needer (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cheerleader` on IY D ER at high confidence.
+needer N IY1 D ER0
+# nonbreeder (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cheerleader` on IY D ER at high confidence.
+nonbreeder N AA2 N B R IY1 D ER0
+# lairs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+lairs L EH1 R Z
+# tares (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+tares T EH1 R Z
+# unbears (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+unbears AH0 N B EH1 R Z
+# flairs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+flairs F L EH1 R Z
+# fanfares (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+fanfares F AE1 N F EH2 R Z
+# highchairs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `housewares` on EH R Z at high confidence.
+highchairs HH AY1 CH EH2 R Z
+# unground (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+unground AH0 N G R AW1 N D
+# clowned (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+clowned K L AW1 N D
+# unround (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+unround AH0 N R AW1 N D
+# reground (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+reground R IY0 G R AW1 N D
+# undrowned (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+undrowned AH0 N D R AW1 N D
+# gowned (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ground` on AW N D at high confidence.
+gowned G AW1 N D
+# dragoon (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `noon` on UW N at high confidence.
+dragoon D R AH0 G UW1 N
+# detune (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `noon` on UW N at high confidence.
+detune D IY0 T UW1 N
+# soupspoon (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `noon` on UW N at high confidence.
+soupspoon S UW1 P S P UW2 N
+# refaced (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+refaced R IY0 F EY1 S T
+# maced (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+maced M EY1 S T
+# relaced (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+relaced R IY0 L EY1 S T
+# unreplaced (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+unreplaced AH2 N R IH0 P L EY1 S T
+# repaste (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+repaste R IY0 P EY1 S T
+# unbased (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+unbased AH0 N B EY1 S T
+# unerased (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `toothpaste` on EY S T at high confidence.
+unerased AH2 N IH0 R EY1 S T
+# swale (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `male` on EY L at high confidence.
+swale S W EY1 L
+# remail (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `male` on EY L at high confidence.
+remail R IY0 M EY1 L
+# cottontail (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `male` on EY L at high confidence.
+cottontail K AA1 T AH0 N T EY2 L
+# renail (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `male` on EY L at high confidence.
+renail R IY0 N EY1 L
+# pintail (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `male` on EY L at high confidence.
+pintail P IH1 N T EY2 L
+# plaice (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+plaice P L EY1 S
+# rebrace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+rebrace R IY0 B R EY1 S
+# unlace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+unlace AH0 N L EY1 S
+# enlace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+enlace EH0 N L EY1 S
+# relace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+relace R IY0 L EY1 S
+# outrace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+outrace AW2 T R EY1 S
+# abase (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+abase AH0 B EY1 S
+# respace (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `base` on EY S at high confidence.
+respace R IY0 S P EY1 S
+# retiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+retiled R IY0 T AY1 L D
+# defiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+defiled D IH0 F AY1 L D
+# guiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+guiled G AY1 L D
+# unpiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+unpiled AH0 N P AY1 L D
+# recompiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+recompiled R IY2 K AH0 M P AY1 L D
+# misfiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+misfiled M IH0 S F AY1 L D
+# aisled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+aisled AY1 L D
+# isled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+isled AY1 L D
+# unstyled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+unstyled AH0 N S T AY1 L D
+# whiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+whiled W AY1 L D
+# spiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+spiled S P AY1 L D
+# uncompiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+uncompiled AH2 N K AH0 M P AY1 L D
+# manchild (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+manchild M AE1 N CH AY2 L D
+# untiled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+untiled AH0 N T AY1 L D
+# unwild (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wild` on AY L D at high confidence.
+unwild AH0 N W AY1 L D
+# hatpin (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `win` on IH N at high confidence.
+hatpin HH AE1 T P IH2 N
+# respin (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `win` on IH N at high confidence.
+respin R IY0 S P IH1 N
+# unspin (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `win` on IH N at high confidence.
+unspin AH0 N S P IH1 N
+# repin (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `win` on IH N at high confidence.
+repin R IY0 P IH1 N
+# galoot (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+galoot G AH0 L UW1 T
+# recompute (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+recompute R IY2 K AH0 M P Y UW1 T
+# snoot (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+snoot S N UW1 T
+# elute (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+elute IH0 L UW1 T
+# bumbershoot (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+bumbershoot B AH1 M B ER0 SH UW2 T
+# reexecute (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+reexecute R IY0 EH1 K S AH0 K Y UW2 T
+# cheroot (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `shoot` on UW T at high confidence.
+cheroot SH ER0 UW1 T
+# unchain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+unchain AH0 N CH EY1 N
+# recane (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+recane R IY0 K EY1 N
+# replane (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+replane R IY0 P L EY1 N
+# restain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+restain R IY0 S T EY1 N
+# entrain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+entrain EH0 N T R EY1 N
+# ingrain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+ingrain IH0 N G R EY1 N
+# engrain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+engrain EH0 N G R EY1 N
+# woodgrain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+woodgrain W UH1 D G R EY2 N
+# midbrain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+midbrain M IH1 D B R EY2 N
+# watermain (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `gain` on EY N at high confidence.
+watermain W AO1 T ER0 M EY2 N
+# vill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+vill V IH1 L
+# unwill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+unwill AH0 N W IH1 L
+# unfill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+unfill AH0 N F IH1 L
+# duckbill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+duckbill D AH1 K B IH2 L
+# windowsill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+windowsill W IH1 N D OW0 S IH2 L
+# gristmill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+gristmill G R IH1 S T M IH2 L
+# ginmill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+ginmill JH IH1 N M IH2 L
+# infill (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bill` on IH L at high confidence.
+infill IH1 N F IH2 L
+# snick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+snick S N IH1 K
+# unbrick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+unbrick AH0 N B R IH1 K
+# spick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+spick S P IH1 K
+# candlewick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+candlewick K AE1 N D AH0 L W IH2 K
+# heartsick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+heartsick HH AA1 R T S IH2 K
+# lovesick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+lovesick L AH1 V S IH2 K
+# walkingstick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+walkingstick W AO1 K IH0 NG S T IH2 K
+# repick (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `trick` on IH K at high confidence.
+repick R IY0 P IH1 K
+# clave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+clave K L EY1 V
+# resave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+resave R IY0 S EY1 V
+# unpave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+unpave AH0 N P EY1 V
+# reengrave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+reengrave R IY2 AH0 N G R EY1 V
+# regave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+regave R IY0 G EY1 V
+# unbrave (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cave` on EY V at high confidence.
+unbrave AH0 N B R EY1 V
+# croupe (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `group` on UW P at high confidence.
+croupe K R UW1 P
+# jupe (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `group` on UW P at high confidence.
+jupe ZH UW1 P
+# unloop (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `group` on UW P at high confidence.
+unloop AH0 N L UW1 P
+# supe (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `group` on UW P at high confidence.
+supe S UW1 P
+# stupe (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `group` on UW P at high confidence.
+stupe S T UW1 P
+# hest (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+hest HH EH1 S T
+# egest (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+egest IY0 JH EH1 S T
+# regressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+regressed R IH0 G R EH1 S T
+# unpressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unpressed AH0 N P R EH1 S T
+# drest (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+drest D R EH1 S T
+# redressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+redressed R IY0 D R EH1 S T
+# tressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+tressed T R EH1 S T
+# unblessed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unblessed AH0 N B L EH1 S T
+# undistressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+undistressed AH2 N D IH0 S T R EH1 S T
+# unconfessed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unconfessed AH2 N K AH0 N F EH1 S T
+# unoppressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unoppressed AH2 N AH0 P R EH1 S T
+# undepressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+undepressed AH2 N D IH0 P R EH1 S T
+# unredressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unredressed AH2 N R IY0 D R EH1 S T
+# destressed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+destressed D IY0 S T R EH1 S T
+# unobsessed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suggest` on EH S T at high confidence.
+unobsessed AH2 N AH0 B S EH1 S T
+# reglued (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+reglued R IY0 G L UW1 D
+# occlude (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+occlude AH0 K L UW1 D
+# trued (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+trued T R UW1 D
+# shoed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+shoed SH UW1 D
+# snood (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+snood S N UW1 D
+# quaalude (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+quaalude K W AA1 L UW2 D
+# pulchritude (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+pulchritude P AH1 L K R AH0 T UW2 D
+# mooed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+mooed M UW1 D
+# oohed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+oohed UW1 D
+# slewed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+slewed S L UW1 D
+# flued (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+flued F L UW1 D
+# unsubdued (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+unsubdued AH2 N S AH0 B D UW1 D
+# crewed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `exclude` on UW D at high confidence.
+crewed K R UW1 D
+# papoose (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `juice` on UW S at high confidence.
+papoose P AH0 P UW1 S
+# frilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+frilled F R IH1 L D
+# hilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+hilled HH IH1 L D
+# pilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+pilled P IH1 L D
+# quilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+quilled K W IH1 L D
+# rilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+rilled R IH1 L D
+# twilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+twilled T W IH1 L D
+# shilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+shilled SH IH1 L D
+# shrilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+shrilled SH R IH1 L D
+# tilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+tilled T IH1 L D
+# trilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+trilled T R IH1 L D
+# rebilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+rebilled R IY0 B IH1 L D
+# nonskilled (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `build` on IH L D at high confidence.
+nonskilled N AA2 N S K IH1 L D
+# easternmost (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ghost` on OW S T at high confidence.
+easternmost IY1 S T ER0 N M OW2 S T
+# dosed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ghost` on OW S T at high confidence.
+dosed D OW1 S T
+# ribroast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ghost` on OW S T at high confidence.
+ribroast R IH1 B R OW2 S T
+# bandsaw (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `jaw` on AA at high confidence.
+bandsaw B AE1 N D S AO2
+# glug (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mug` on AH G at high confidence.
+glug G L AH1 G
+# shutterbug (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mug` on AH G at high confidence.
+shutterbug SH AH1 T ER0 B AH2 G
+# chugalug (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mug` on AH G at high confidence.
+chugalug CH AH1 G AH0 L AH2 G
+# redug (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mug` on AH G at high confidence.
+redug R IY0 D AH1 G
+# smuts (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `klutz` on AH T S at high confidence.
+smuts S M AH1 T S
+# tuts (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `klutz` on AH T S at high confidence.
+tuts T AH1 T S
+# pish (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `dish` on IH SH at high confidence.
+pish P IH1 SH
+# squish (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `dish` on IH SH at high confidence.
+squish S K W IH1 SH
+# codfish (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `dish` on IH SH at high confidence.
+codfish K AA1 D F IH2 SH
+# shish (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `dish` on IH SH at high confidence.
+shish SH IH1 SH
+# adduction (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `seduction` on AH K SH AH N at high confidence.
+adduction AH0 D AH1 K SH AH0 N
+# subduction (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `seduction` on AH K SH AH N at high confidence.
+subduction S AH0 B D AH1 K SH AH0 N
+# cuck (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suck` on AH K at high confidence.
+cuck K AH1 K
+# untuck (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suck` on AH K at high confidence.
+untuck AH0 N T AH1 K
+# sawbuck (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suck` on AH K at high confidence.
+sawbuck S AO1 B AH2 K
+# retuck (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `suck` on AH K at high confidence.
+retuck R IY0 T AH1 K
+# gip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+gip JH IH1 P
+# handgrip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+handgrip HH AE1 N D G R IH2 P
+# regrip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+regrip R IY0 G R IH1 P
+# rechip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+rechip R IY0 CH IH1 P
+# redip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+redip R IY0 D IH1 P
+# backflip (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ship` on IH P at high confidence.
+backflip B AE1 K F L IH2 P
+# dop (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `hop` on AA P at high confidence.
+dop D AA1 P
+# eardrop (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `hop` on AA P at high confidence.
+eardrop IH1 R D R AA2 P
+# jutes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+jutes JH UW1 T S
+# buttes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+buttes B Y UW1 T S
+# snoots (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+snoots S N UW1 T S
+# reshoots (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+reshoots R IY0 SH UW1 T S
+# imputes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+imputes IH0 M P Y UW1 T S
+# reputes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+reputes R IH0 P Y UW1 T S
+# reroutes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+reroutes R IY0 R UW1 T S
+# elutes (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `grassroots` on UW T S at high confidence.
+elutes IH0 L UW1 T S
+# haymaking (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `breathtaking` on EY K AH NG at high confidence.
+haymaking HH EY1 M EY2 K IH0 NG
+# unmaking (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `breathtaking` on EY K AH NG at high confidence.
+unmaking AH0 N M EY1 K IH0 NG
+# beermaking (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `breathtaking` on EY K AH NG at high confidence.
+beermaking B IH1 R M EY2 K IH0 NG
+# stresser (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `compressor` on EH S ER at high confidence.
+stresser S T R EH1 S ER0
+# pressor (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `compressor` on EH S ER at high confidence.
+pressor P R EH1 S ER0
+# addresser (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `compressor` on EH S ER at high confidence.
+addresser AH0 D R EH1 S ER0
+# regressor (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `compressor` on EH S ER at high confidence.
+regressor R IH0 G R EH1 S ER0
+# remanding (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `longstanding` on AE N D AH NG at high confidence.
+remanding R IH0 M AE1 N D IH0 NG
+# unhanding (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `longstanding` on AE N D AH NG at high confidence.
+unhanding AH0 N HH AE1 N D IH0 NG
+# flossed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lost` on AA S T at high confidence.
+flossed F L AO1 S T
+# untossed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lost` on AA S T at high confidence.
+untossed AH0 N T AO1 S T
+# recrossed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lost` on AA S T at high confidence.
+recrossed R IY0 K R AO1 S T
+# unembossed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lost` on AA S T at high confidence.
+unembossed AH2 N IH0 M B AO1 S T
+# dinks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sphinx` on IH NG K S at high confidence.
+dinks D IH1 NG K S
+# plinks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sphinx` on IH NG K S at high confidence.
+plinks P L IH1 NG K S
+# rethinks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sphinx` on IH NG K S at high confidence.
+rethinks R IY0 TH IH1 NG K S
+# syncs (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sphinx` on IH NG K S at high confidence.
+syncs S IH1 NG K S
+# cufflinks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `sphinx` on IH NG K S at high confidence.
+cufflinks K AH1 F L IH2 NG K S
+# degrease (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `police` on IY S at high confidence.
+degrease D IY0 G R IY1 S
+# regrease (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `police` on IY S at high confidence.
+regrease R IY0 G R IY1 S
+# mog (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `hog` on AA G at high confidence.
+mog M AA1 G
+# tog (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `hog` on AA G at high confidence.
+tog T AA1 G
+# spex (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `flex` on EH K S at high confidence.
+spex S P EH1 K S
+# artefact (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `act` on AE K T at high confidence.
+artefact AA1 R T AH0 F AE2 K T
+# flacked (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `act` on AE K T at high confidence.
+flacked F L AE1 K T
+# coddy (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `body` on AA D IY at high confidence.
+coddy K AA1 D IY0
+# doddy (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `body` on AA D IY at high confidence.
+doddy D AA1 D IY0
+# noddy (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `body` on AA D IY at high confidence.
+noddy N AA1 D IY0
+# glub (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `pub` on AH B at high confidence.
+glub G L AH1 B
+# trub (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `pub` on AH B at high confidence.
+trub T R AH1 B
+# motocross (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `cross` on AA S at high confidence.
+motocross M OW1 T OW0 K R AO2 S
+# cantilever (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `beaver` on IY V ER at high confidence.
+cantilever K AE1 N T AH0 L IY2 V ER0
+# relight (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `quite` on AY T at high confidence.
+relight R IY0 L AY1 T
+# evite (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `quite` on AY T at high confidence.
+evite IH0 V AY1 T
+# koi (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `joy` on OY at high confidence.
+koi K OY1
+# reemploy (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `joy` on OY at high confidence.
+reemploy R IY2 AH0 M P L OY1
+# decagon (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+decagon D EH1 K AH0 G AA2 N
+# tawn (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+tawn T AO1 N
+# nonagon (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+nonagon N AA1 N AH0 G AA2 N
+# tetragon (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+tetragon T EH1 T R AH0 G AA2 N
+# frogspawn (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+frogspawn F R AO1 G Z S P AO2 N
+# awn (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `lawn` on AA N at high confidence.
+awn AO1 N
+# ghast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+ghast G AE1 S T
+# unpassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+unpassed AH0 N P AE1 S T
+# unclassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+unclassed AH0 N K L AE1 S T
+# outgassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+outgassed AW2 T G AE1 S T
+# repassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+repassed R IY0 P AE1 S T
+# trespassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+trespassed T R EH1 S P AE2 S T
+# clast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+clast K L AE1 S T
+# unfast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+unfast AH0 N F AE1 S T
+# degassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+degassed D IY0 G AE1 S T
+# overpassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+overpassed OW2 V ER0 P AE1 S T
+# teargassed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+teargassed T IY1 R G AE2 S T
+# shipmast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+shipmast SH IH1 P M AE2 S T
+# undercast (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `vast` on AE S T at high confidence.
+undercast AH1 N D ER0 K AE2 S T
+# wracks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+wracks R AE1 K S
+# fallbacks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+fallbacks F AO1 L B AE2 K S
+# clacks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+clacks K L AE1 K S
+# knapsacks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+knapsacks N AE1 P S AE2 K S
+# placks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+placks P L AE1 K S
+# shellacks (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `wax` on AE K S at high confidence.
+shellacks SH AH0 L AE1 K S
+# recursed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `thirst` on ER S T at high confidence.
+recursed R IY0 K ER1 S T
+# inversed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `thirst` on ER S T at high confidence.
+inversed IH0 N V ER1 S T
+# uncursed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `thirst` on ER S T at high confidence.
+uncursed AH0 N K ER1 S T
+# redock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+redock R IY0 D AA1 K
+# relock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+relock R IY0 L AA1 K
+# unstock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+unstock AH0 N S T AA1 K
+# armlock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+armlock AA1 R M L AA2 K
+# headlock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+headlock HH EH1 D L AA2 K
+# understock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+understock AH2 N D ER0 S T AA2 K
+# gunlock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+gunlock G AH1 N L AA2 K
+# overtalk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+overtalk OW1 V ER0 T AO2 K
+# backtalk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+backtalk B AE1 K T AO2 K
+# beanstalk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+beanstalk B IY1 N S T AO2 K
+# tictoc (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+tictoc T IH1 K T AA2 K
+# ticktock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+ticktock T IH1 K T AA2 K
+# stopblock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+stopblock S T AA1 P B L AA2 K
+# stopcock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+stopcock S T AA1 P K AA2 K
+# picklock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+picklock P IH1 K L AA2 K
+# uncock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+uncock AH0 N K AA1 K
+# burdock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+burdock B ER1 D AA2 K
+# moc (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+moc M AA1 K
+# recock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+recock R IY0 K AA1 K
+# cardstock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+cardstock K AA1 R D S T AA2 K
+# woodblock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+woodblock W UH1 D B L AA2 K
+# awk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+awk AA1 K
+# reblock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+reblock R IY0 B L AA1 K
+# headstock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+headstock HH EH1 D S T AA2 K
+# tailstock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+tailstock T EY1 L S T AA2 K
+# sillcock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+sillcock S IH1 L K AA2 K
+# mudrock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+mudrock M AH1 D R AA2 K
+# moonwalk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+moonwalk M UW1 N W AO2 K
+# cakewalk (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+cakewalk K EY1 K W AO2 K
+# halfcock (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `mock` on AA K at high confidence.
+halfcock HH AE1 F K AA2 K
+# reignition (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+reignition R IY2 IH0 G N IH1 SH AH0 N
+# monition (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+monition M AH0 N IH1 SH AH0 N
+# arithmetician (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+arithmetician ER0 IH2 TH M AH0 T IH1 SH AH0 N
+# reaudition (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+reaudition R IY2 AO0 D IH1 SH AH0 N
+# preaddition (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+preaddition P R IY2 AH0 D IH1 SH AH0 N
+# recommission (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+recommission R IY2 K AH0 M IH1 SH AH0 N
+# electrotechnician (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+electrotechnician IH2 L EH2 K T R OW0 T EH0 K N IH1 SH AH0 N
+# unsuspicion (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+unsuspicion AH2 N S AH0 S P IH1 SH AH0 N
+# malposition (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `ambition` on IH SH AH N at high confidence.
+malposition M AE2 L P AH0 Z IH1 SH AH0 N
+# unallowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+unallowed AH2 N AH0 L AW1 D
+# becloud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+becloud B IH0 K L AW1 D
+# thundercloud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+thundercloud TH AH1 N D ER0 K L AW2 D
+# chowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+chowed CH AW1 D
+# lowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+lowed L AW1 D
+# embowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+embowed IH0 M B AW1 D
+# uncloud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+uncloud AH0 N K L AW1 D
+# unvowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+unvowed AH0 N V AW1 D
+# prowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+prowed P R AW1 D
+# overcloud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+overcloud OW2 V ER0 K L AW1 D
+# reendowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+reendowed R IY2 EH0 N D AW1 D
+# overproud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+overproud OW2 V ER0 P R AW1 D
+# unshroud (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+unshroud AH0 N SH R AW1 D
+# uncowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+uncowed AH0 N K AW1 D
+# unavowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+unavowed AH2 N AH0 V AW1 D
+# unendowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+unendowed AH2 N EH0 N D AW1 D
+# meowed (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `proud` on AW D at high confidence.
+meowed M IY0 AW1 D
+# stob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+stob S T AA1 B
+# nob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+nob N AA1 B
+# kob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+kob K AA1 B
+# yob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+yob Y AA1 B
+# scob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+scob S K AA1 B
+# kabob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+kabob K AH0 B AA1 B
+# kebob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+kebob K AH0 B AA1 B
+# scrob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+scrob S K R AA1 B
+# kabab (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+kabab K AH0 B AA1 B
+# swob (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `snob` on AA B at high confidence.
+swob S W AA1 B
+# kips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+kips K IH1 P S
+# gips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+gips JH IH1 P S
+# gyps (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+gyps JH IH1 P S
+# yips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+yips Y IH1 P S
+# unships (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+unships AH0 N SH IH2 P S
+# handgrips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+handgrips HH AE1 N D G R IH2 P S
+# scrips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+scrips S K R IH1 P S
+# midships (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+midships M IH1 D SH IH2 P S
+# athwartships (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+athwartships AH0 TH W AO1 R T SH IH2 P S
+# reequips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+reequips R IY2 IH0 K W IH1 P S
+# redips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+redips R IY0 D IH1 P S
+# horsewhips (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `eclipse` on IH P S at high confidence.
+horsewhips HH AO1 R S W IH2 P S
+# reclad (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bad` on AE D at high confidence.
+reclad R IY1 K L AE1 D
+# crawdad (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bad` on AE D at high confidence.
+crawdad K R AO1 D AE2 D
+# kneepad (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bad` on AE D at high confidence.
+kneepad N IY1 P AE2 D
+# footpad (#266): no reading upstream; the Judge (claude-sonnet-5-5, 2026-12-29) ruled it a Rhyme for `bad` on AE D at high confidence.
+footpad F UH1 T P AE2 D
