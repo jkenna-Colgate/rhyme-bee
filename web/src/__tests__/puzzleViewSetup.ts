@@ -1,3 +1,4 @@
+import { act } from "react";
 import { vi } from "vitest";
 
 type Curation = typeof import("../../../src/curation.ts");
@@ -16,4 +17,21 @@ export async function curationWithOnlyAte(importOriginal: <T>() => Promise<T>): 
 export function setTodayBeforeSchedule(): void {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2000, 0, 1));
+}
+
+export function stubReducedMotion(): void {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+}
+
+export const answerBox = () => document.querySelector<HTMLInputElement>(".entry__input")!;
+
+export function submitWord(word: string): void {
+  act(() => {
+    const input = answerBox();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, word);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  act(() => {
+    answerBox().form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
 }

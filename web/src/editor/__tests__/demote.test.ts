@@ -3,13 +3,13 @@ import { measureAnswers } from "../../../../src/curation.ts";
 import type { Demotion } from "../../../../src/demotions.ts";
 import { demotedWords, showsDemotionReassurance, withoutDemoted } from "../demote.ts";
 import { retierDay } from "../retier.ts";
-import { ATE, demotionFile, index, KATE, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
+import { ATE, buildAteDayIndex, demotionFile, KATE, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
 
 describe("a demotion takes the word out of the day", () => {
   it("removes a demoted Answer from the list, matching a rebuild", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
-    const rebuilt = listsOf(index({ demotions: demotionFile(KATE) }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(KATE) }), ATE);
 
     expect(words(lists.answers)).toContain("kate");
     const shown = withoutDemoted(lists, measureAnswers(lists.answers), demotedWords([KATE]));
@@ -19,9 +19,9 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("re-measures the three figures to where a rebuild puts them", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
-    const rebuilt = listsOf(index({ demotions: demotionFile(KATE) }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(KATE) }), ATE);
     const before = measureAnswers(lists.answers);
 
     const shown = withoutDemoted(lists, before, demotedWords([KATE]));
@@ -32,12 +32,12 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("leaves the figures alone when the demoted word was a Bonus Word", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     // `sate` is absent from the fixture's prevalence data, so it defaults to a
     // Bonus Word at any Answer line.
     const sate: Demotion = { word: "sate", reason: "not-a-known-word" };
-    const rebuilt = listsOf(index({ demotions: demotionFile(sate) }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(sate) }), ATE);
     const before = measureAnswers(lists.answers);
 
     expect(words(lists.bonusWords)).toContain("sate");
@@ -49,7 +49,7 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("leaves a day with no demotions on it exactly as it arrived", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const before = measureAnswers(lists.answers);
 
@@ -60,7 +60,7 @@ describe("a demotion takes the word out of the day", () => {
   });
 
   it("ignores a demotion of a word the day does not contain", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const before = measureAnswers(lists.answers);
 
@@ -76,10 +76,10 @@ describe("a demotion takes the word out of the day", () => {
 
   it("composes with a standing Tier verdict, still matching a rebuild of both", () => {
     const overrides = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
-    const built = index();
+    const built = buildAteDayIndex();
     const lists = listsOf(built, ATE);
     const rebuilt = listsOf(
-      index({ demotions: demotionFile(KATE), tierOverrides: overrides }),
+      buildAteDayIndex({ demotions: demotionFile(KATE), tierOverrides: overrides }),
       ATE,
     );
 

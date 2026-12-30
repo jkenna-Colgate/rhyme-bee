@@ -6,7 +6,7 @@ import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { appealReport } from "../../../src/appeal.ts";
 import { APPEAL_PATH } from "../endpoints.ts";
 import { PuzzleView } from "../PuzzleView.tsx";
-import { setTodayBeforeSchedule } from "./puzzleViewSetup.ts";
+import { setTodayBeforeSchedule, stubReducedMotion, submitWord } from "./puzzleViewSetup.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
@@ -18,23 +18,10 @@ let root: Root;
 
 const appealButton = () => document.querySelector<HTMLButtonElement>(".feedback button");
 
-function type(word: string) {
-  act(() => {
-    const input = document.querySelector<HTMLInputElement>(".entry__input")!;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, word);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  act(() => {
-    document
-      .querySelector<HTMLInputElement>(".entry__input")!
-      .form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  });
-}
-
 beforeEach(() => {
   setTodayBeforeSchedule();
   localStorage.clear();
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+  stubReducedMotion();
   vi.stubGlobal("fetch", send);
   const container = document.createElement("main");
   document.body.append(container);
@@ -56,7 +43,7 @@ it.each([
   ["a Bonus Word", "sate"],
 ])("sends the built report for %s when the button is pressed", async (_, word) => {
   const seed = index.pinSeed("ate");
-  type(word);
+  submitWord(word);
   expect(send).not.toHaveBeenCalled();
 
   await act(async () => appealButton()!.click());
@@ -73,7 +60,7 @@ it.each([
 });
 
 it("offers no button on an Answer", () => {
-  type("late");
+  submitWord("late");
 
   expect(document.querySelector(".feedback")!.textContent).toContain("late, 4 points");
   expect(appealButton()).toBeNull();

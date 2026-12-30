@@ -3,7 +3,7 @@ import type { ScheduledDayReadout } from "../../../../scripts/editor/editorDay.t
 import { measureAnswers } from "../../../../src/curation.ts";
 import type { RhymeIndex } from "../../../../src/rhymeIndex.ts";
 import { correctedDay } from "../correctedDay.ts";
-import { ATE, DATE, demotionFile, index, KATE, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
+import { ATE, buildAteDayIndex, DATE, demotionFile, KATE, listsOf, overrideFile, stateFor, words } from "./ateDay.ts";
 
 function readoutFor(built: RhymeIndex, date = DATE): ScheduledDayReadout {
   const lists = listsOf(built, ATE);
@@ -36,7 +36,7 @@ function readoutFor(built: RhymeIndex, date = DATE): ScheduledDayReadout {
 
 describe("a day nobody has corrected", () => {
   it("shows the readout's own words and figures, and has not moved", () => {
-    const readout = readoutFor(index());
+    const readout = readoutFor(buildAteDayIndex());
     const corrected = correctedDay(readout, null, null);
 
     expect(words(corrected.answers)).toEqual(words(readout.answers));
@@ -46,7 +46,7 @@ describe("a day nobody has corrected", () => {
   });
 
   it("carries no verdict on any word, because no state has been applied", () => {
-    const corrected = correctedDay(readoutFor(index()), null, null);
+    const corrected = correctedDay(readoutFor(buildAteDayIndex()), null, null);
 
     expect(corrected.answers.length).toBeGreaterThan(5);
     const all = [...corrected.answers, ...corrected.bonusWords];
@@ -54,7 +54,7 @@ describe("a day nobody has corrected", () => {
   });
 
   it("has not moved when a live state stands over it with nothing in it", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const readout = readoutFor(built);
     const state = stateFor(built, listsOf(built, ATE), "");
 
@@ -68,7 +68,7 @@ describe("a day nobody has corrected", () => {
 
 describe("a picker state fetched for another day", () => {
   it("is not applied, leaving the day as if no state had arrived at all", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const readout = readoutFor(built, "2026-08-10");
     const file = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
     const yesterday = stateFor(built, listsOf(built, ATE), file, { date: "2026-08-09" });
@@ -87,9 +87,9 @@ describe("a picker state fetched for another day", () => {
 describe("the two corrections composed", () => {
   it("drops a word that is both demoted and judged, and matches a rebuild of both", () => {
     const overrides = overrideFile("kate,bonus,2.5,2026-08-09T10:00:00.000Z,");
-    const built = index();
+    const built = buildAteDayIndex();
     const readout = readoutFor(built);
-    const rebuilt = listsOf(index({ demotions: demotionFile(KATE), tierOverrides: overrides }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(KATE), tierOverrides: overrides }), ATE);
 
     const corrected = correctedDay(
       readout,
@@ -108,9 +108,9 @@ describe("the two corrections composed", () => {
 
   it("moves the day on a Tier verdict alone, to where a rebuild would put it", () => {
     const overrides = overrideFile("collate,bonus,1.8,2026-08-09T10:00:00.000Z,");
-    const built = index();
+    const built = buildAteDayIndex();
     const readout = readoutFor(built);
-    const rebuilt = listsOf(index({ tierOverrides: overrides }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ tierOverrides: overrides }), ATE);
 
     const corrected = correctedDay(readout, stateFor(built, listsOf(built, ATE), overrides), null);
 
@@ -121,9 +121,9 @@ describe("the two corrections composed", () => {
   });
 
   it("moves the day on a demotion alone, with no picker state in sight", () => {
-    const rebuilt = listsOf(index({ demotions: demotionFile(KATE) }), ATE);
+    const rebuilt = listsOf(buildAteDayIndex({ demotions: demotionFile(KATE) }), ATE);
 
-    const corrected = correctedDay(readoutFor(index()), null, { standing: [KATE] });
+    const corrected = correctedDay(readoutFor(buildAteDayIndex()), null, { standing: [KATE] });
 
     expect(words(corrected.answers)).toEqual(words(rebuilt.answers));
     expect(corrected.facts).toEqual(measureAnswers(rebuilt.answers));
@@ -131,7 +131,7 @@ describe("the two corrections composed", () => {
   });
 
   it("has not moved when the demoted word was a Bonus Word", () => {
-    const built = index();
+    const built = buildAteDayIndex();
     const readout = readoutFor(built);
     const bonus = readout.bonusWords[0]!.word;
 

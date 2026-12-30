@@ -15,7 +15,6 @@ import {
 import { DEFAULT_SCORING_CONFIG, isRare } from "../scoring.ts";
 import { ANSWER_LINE, tierFor } from "../verdict.ts";
 
-
 function row(over: Partial<TierOverrideRow> = {}): TierOverrideRow {
   return {
     word: "counterthrust",

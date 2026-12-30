@@ -476,7 +476,7 @@ describe("the written-in words that score, put to the maintainer to keep or make
     date: "2026-11-12", model: "claude-sonnet-5-5", word, seedWord, rhymeKey, knew: "missing-reading", verdict: "rhyme",
     reading: null, confidence: "high", why: "rhymes", landed: l,
   });
-  const KNOWNNESS: Record<string, number> = { afterschool: 1.33, meringue: 2.1, creased: 0.5, retool: 0.2 };
+  const KNOWNNESS: Record<string, number> = { afterschool: 1.33, meringue: 2.1, creased: ANSWER_LINE, retool: 0.2 };
   const knownness = (word: string) => KNOWNNESS[word] ?? null;
 
   it("lists each written-in word at or above the Answer line, with its knownness and the Rhyme Key it was found on", () => {
@@ -485,9 +485,9 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("throwdown", "down", "AW N"),
       landed("retool", "cool", "UW L"),
       landed("creased", "feast", "IY S T"),
-    ], knownness, 0.5)).toEqual([
+    ], knownness, ANSWER_LINE)).toEqual([
       { word: "afterschool", seedWord: "cool", rhymeKey: "UW L", knownness: 1.33 },
-      { word: "creased", seedWord: "feast", rhymeKey: "IY S T", knownness: 0.5 },
+      { word: "creased", seedWord: "feast", rhymeKey: "IY S T", knownness: ANSWER_LINE },
     ]);
   });
 
@@ -496,7 +496,7 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("afterschool", "cool", "UW L"),
       landed("creased", "feast", "IY S T"),
       landed("meringue", "cool", "UW L"),
-    ], knownness, 0.5).map((w) => w.word)).toEqual(["afterschool", "meringue", "creased"]);
+    ], knownness, ANSWER_LINE).map((w) => w.word)).toEqual(["afterschool", "meringue", "creased"]);
   });
 
   it("lists a word once, and none whose ruling wrote no reading", () => {
@@ -504,6 +504,6 @@ describe("the written-in words that score, put to the maintainer to keep or make
       landed("afterschool", "cool", "UW L"),
       landed("afterschool", "school", "UW L"),
       landed("meringue", "cool", "UW L", "unconfirmed-rhyme"),
-    ], knownness, 0.5).map((w) => [w.word, w.seedWord])).toEqual([["afterschool", "cool"]]);
+    ], knownness, ANSWER_LINE).map((w) => [w.word, w.seedWord])).toEqual([["afterschool", "cool"]]);
   });
 });

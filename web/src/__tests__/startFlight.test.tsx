@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestIndex } from "../../../src/__fixtures__/index.ts";
 import { PuzzleView } from "../PuzzleView.tsx";
 import { speak } from "../speech.ts";
-import { setTodayBeforeSchedule } from "./puzzleViewSetup.ts";
+import { answerBox, setTodayBeforeSchedule, submitWord } from "./puzzleViewSetup.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../speech.ts", () => ({ speak: vi.fn(), speechSupported: () => true }));
@@ -44,7 +44,6 @@ function tapStart() {
   act(() => document.querySelector<HTMLButtonElement>(".start-gate__start")!.click());
 }
 
-const answerBox = () => document.querySelector<HTMLInputElement>(".entry__input")!;
 const flight = () => document.querySelector(".flight");
 const seedWord = () => document.querySelector(".seed__word .visually-hidden")!.textContent;
 
@@ -56,17 +55,6 @@ function leftovers(): string[] {
     ...styled.map((element) => `inline style on .${element.className}`),
     ...[...document.querySelectorAll(".flight, .panel--arriving, .arriving")].map((e) => `.${e.className}`),
   ];
-}
-
-function type(word: string) {
-  act(() => {
-    const input = answerBox();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, word);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  act(() => {
-    answerBox().form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  });
 }
 
 beforeEach(() => {
@@ -120,7 +108,7 @@ describe("a flight in progress", () => {
     expect(flight()).not.toBeNull();
     expect(document.activeElement).toBe(answerBox());
 
-    type("late");
+    submitWord("late");
 
     expect(document.querySelector(".words__list")?.textContent).toContain("late");
     expect(answerBox().value).toBe("");

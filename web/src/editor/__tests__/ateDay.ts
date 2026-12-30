@@ -20,7 +20,7 @@ export const KATE: Demotion = { word: "kate", reason: "proper-noun" };
 
 const MEASURED = buildTestIndex(UNDEMOTED_NAME).data.prevalence;
 
-export function index(inputs: TestInputs = {}): RhymeIndex {
+export function buildAteDayIndex(inputs: TestInputs = {}): RhymeIndex {
   return makeTestIndex({ ...UNDEMOTED_NAME, ...inputs, knownnessThreshold: ANSWER_LINE });
 }
 
