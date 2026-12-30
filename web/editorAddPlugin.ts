@@ -23,7 +23,7 @@ import { MAX_ADD_BODY_BYTES, addWriteRequest } from "./editorAddRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 
 /**
  * What the handler needs from the world, so a test can drive it with no dev
@@ -73,7 +73,7 @@ export function editorAddHandler(deps: EditorAddDeps) {
       let aim: AddTarget | null;
       if (asked.rhymeKey !== undefined) {
         // Raised from the Candidate Queue, aimed at the Appeal's own key: most
-        // Candidates belong to no scheduled day. No `seed`, as with the CLI's `--rhymeKey`.
+        // Candidates belong to no scheduled day, and so have no `seed`.
         aim = { target: asked.rhymeKey, provenance: `${asked.rhymeKey}, from the Candidate Queue` };
       } else {
         try {

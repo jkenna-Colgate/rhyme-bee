@@ -1,6 +1,5 @@
 /**
- * A day of the Editor's Pass on screen; `scripts/editorRead.ts` renders the
- * same readout to a terminal (ADR-0016). No figure is this page's own: each is
+ * A day of the Editor's Pass on screen. No figure is this page's own: each is
  * read off the readout or re-measured by `correctedDay`, and a day the editor
  * has moved has its band verdicts withdrawn rather than recomputed.
  */

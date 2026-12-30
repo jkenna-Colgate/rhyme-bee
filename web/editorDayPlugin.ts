@@ -1,7 +1,6 @@
 /**
- * Serves one day's Editor's Pass readout, built by `scripts/editorDay.ts`, the
- * same function the terminal renderer calls, so the two cannot disagree about a
- * day. It writes nothing.
+ * Serves one day's Editor's Pass readout, built by `scripts/editorDay.ts`. It
+ * writes nothing.
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";

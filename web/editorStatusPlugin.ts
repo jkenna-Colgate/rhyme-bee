@@ -15,7 +15,7 @@ import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { sendJson } from "./editorTransport.ts";
 import { EDITOR_STATUS_PATH } from "./src/endpoints.ts";
 import { WRITTEN_FILES, type EditorStatus } from "./src/editor/status.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { uncommittedPorcelain } from "./workingTree.ts";
 
 /** A status read carries no body; this only bounds one that arrives anyway. */

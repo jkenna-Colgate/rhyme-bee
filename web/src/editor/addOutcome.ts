@@ -20,9 +20,8 @@ export interface AddTarget {
 }
 
 /**
- * An aim taken from a scheduled day, which always has a Seed Word.
- * `AddTarget.seed` stays optional for the command line's `--rhymeKey` aim,
- * which has no Puzzle behind it.
+ * An aim taken from a scheduled day, which always has a Seed Word. An aim taken
+ * from the Candidate Queue has none.
  */
 export interface ScheduledAddTarget extends AddTarget {
   seed: string;

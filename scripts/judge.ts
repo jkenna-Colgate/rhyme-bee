@@ -37,7 +37,8 @@ import {
   wordFacts,
   type JudgeItem,
 } from "./judgeRun.ts";
-import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);
 const index = loadIndex();
@@ -65,7 +66,7 @@ async function rule(file: string) {
     const rhymeKey = index.pinSeed(c.seedWord, c.rhymeKey ?? scheduledKey(c.seedWord)).rhymeKey;
     return { word: c.word.toLowerCase(), seedWord: c.seedWord, rhymeKey, question: judgeQuestion(wordFacts(index, c.word), rhymeKey) };
   });
-  const { send, ruledBefore, declined } = planJudging(candidates, readRulings(), parseDeclines(readFileSync(resolve(root, "data/declines.txt"), "utf8")));
+  const { send, ruledBefore, declined } = planJudging(candidates, readRulings(), parseDeclines(readFileSync(resolve(repoRoot, "data/declines.txt"), "utf8")));
   const stem = `judge.${file.replace(/^.*[\\/]/, "").replace(/\.json$/, "")}.${model}`;
   const run = nextRun(stem);
   const date = today();
@@ -103,7 +104,7 @@ async function rule(file: string) {
 }
 
 function readSet(name: string): LabelSet {
-  return parseLabelSet(JSON.parse(readFileSync(resolve(root, "data/judge-labels", `${name}.json`), "utf8")));
+  return parseLabelSet(JSON.parse(readFileSync(resolve(repoRoot, "data/judge-labels", `${name}.json`), "utf8")));
 }
 
 async function score(names: string[], withTakenBack: boolean) {

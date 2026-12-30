@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { repoRoot } from "../shared/repoRoot.ts";
 
-const workflow = readFileSync(new URL("../../.github/workflows/monthly.yml", import.meta.url), "utf8");
+const workflow = readFileSync(resolve(repoRoot, ".github/workflows/monthly.yml"), "utf8");
 
 function stepRunning(command: string): string {
   const step = workflow.split(/^(?=\s*- name:)/m).find((block) => block.includes(command) && /^\s*run:/m.test(block));

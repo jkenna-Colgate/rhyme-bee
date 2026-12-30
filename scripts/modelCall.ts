@@ -18,12 +18,11 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const cacheDir = resolve(root, ".model-cache");
-export const runsDir = resolve(root, "data/judge-runs");
+const cacheDir = resolve(repoRoot, ".model-cache");
+export const runsDir = resolve(repoRoot, "data/judge-runs");
 
 /** An exact model id (`claude-sonnet-5-5`), never an alias (`sonnet`), which would answer with a model nobody measured. */
 export function exactModelId(id: string): string {

@@ -83,7 +83,8 @@ import {
   type HuntDay,
   type HuntLeg,
 } from "./batchHunt.ts";
-import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, UsageStopError, writeRunReport, type ModelReply, type PinnedModel } from "./modelCall.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, UsageStopError, writeRunReport, type ModelReply, type PinnedModel } from "./modelCall.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 // ---- the settings --------------------------------------------------------------
 
@@ -126,12 +127,12 @@ const maxJudgeCallsGiven = flag("max-judge-calls") === undefined ? undefined : n
 const confirmed = argv.includes("--yes");
 trustVerdict([0], gate); // refuses an n that leaves no look after a fix, before anything is called
 
-const BATCHES = resolve(root, "data/batches.json");
-const DECLINES = resolve(root, "data/declines.txt");
+const BATCHES = resolve(repoRoot, "data/batches.json");
+const DECLINES = resolve(repoRoot, "data/declines.txt");
 const readOrEmpty = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 /** Each word's standing Tier layers, read fresh, so a Trust tally sees the verdicts the index was built with. */
 const readTierLayers = () =>
-  standingLayers(readOrEmpty(resolve(root, "data/tier-overrides.csv")), readOrEmpty(resolve(root, "data/tier-moves.csv")));
+  standingLayers(readOrEmpty(resolve(repoRoot, "data/tier-overrides.csv")), readOrEmpty(resolve(repoRoot, "data/tier-moves.csv")));
 
 const date = today();
 const { raw: scheduleRaw, schedule } = readScheduleFile();
@@ -566,7 +567,7 @@ const reportPath = writeRunReport(date, stem, run, {
   },
 });
 
-const reportFromRoot = relative(root, reportPath).replace(/\\/g, "/");
+const reportFromRoot = relative(repoRoot, reportPath).replace(/\\/g, "/");
 /** The day's No False Accepts result as the record keeps it, when the hunt ran on it. */
 function huntEntry(seedWord: string): BatchEntry["noFalseAccepts"] {
   const r = hunt?.results.get(seedWord);

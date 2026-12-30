@@ -12,8 +12,7 @@
  */
 
 import { createInterface } from "node:readline";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds, type FamilyEntry } from "../src/curation.ts";
 import { loadRhymeIndex } from "../src/loader.ts";
 import type { SeedWord } from "../src/rhymeIndex.ts";
@@ -21,9 +20,9 @@ import { isAccepted, REJECTION_MESSAGE } from "../src/verdict.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { DAYS, parsePlayArgs, type PlayArgs } from "./playArgs.ts";
 import { Session, type SubmissionResult } from "../src/session.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const index = loadRhymeIndex(indexArtifactPath(resolve(root, "dist-data")));
+const index = loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data")));
 
 const BAND_MIN = Number(process.env.BAND_MIN ?? DEFAULT_PLAYABLE_BAND.min);
 const BAND_MAX = Number(process.env.BAND_MAX ?? DEFAULT_PLAYABLE_BAND.max);

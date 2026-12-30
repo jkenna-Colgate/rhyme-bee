@@ -25,7 +25,7 @@ import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { readOptional } from "./readOptional.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { EDITOR_CANDIDATES_PATH } from "./src/endpoints.ts";
 
 /** A queue read carries no body; this only bounds one that arrives anyway. */

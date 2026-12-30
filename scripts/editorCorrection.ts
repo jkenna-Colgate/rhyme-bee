@@ -30,7 +30,7 @@ import type {
 } from "../web/src/editor/correction.ts";
 import { authorWithAgent, type AgentAuthor } from "./editorAdd.ts";
 import { readScheduledDay, type DayReadout } from "./editorDay.ts";
-import { root } from "./editorShell.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 /**
  * Ask an agent for a corrected reading, and write nothing. Judged with the same
@@ -177,7 +177,7 @@ function appendPlanned(
   deps: Pick<CorrectionDeps, "supplementPath" | "source">,
 ): void {
   appendCorrection(
-    deps.supplementPath ?? resolve(root, "data", SUPPLEMENT),
+    deps.supplementPath ?? resolve(repoRoot, "data", SUPPLEMENT),
     { word: planned.word, mode: planned.mode, target, readings: planned.written, source: deps.source },
   );
 }

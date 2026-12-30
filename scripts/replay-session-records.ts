@@ -11,15 +11,14 @@
  * saw, and one with no hash (a past date when it was sent) is marked the same.
  */
 
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { loadRhymeIndex } from "../src/loader.ts";
 import { replaySessionRecord } from "../src/sessionRecordReplay.ts";
 import { indexArtifactPath, readIndexManifest } from "./indexArtifact.ts";
 import { readPulledRecords, SESSION_RECORDS_DIR } from "./sessionRecordStore.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const distData = resolve(root, "dist-data");
+const distData = resolve(repoRoot, "dist-data");
 const onlyDate = process.argv[2];
 
 if (onlyDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(onlyDate)) {
@@ -27,7 +26,7 @@ if (onlyDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(onlyDate)) {
   process.exit(1);
 }
 
-const pulled = readPulledRecords(resolve(root, SESSION_RECORDS_DIR));
+const pulled = readPulledRecords(resolve(repoRoot, SESSION_RECORDS_DIR));
 for (const path of pulled.unreadable) console.warn(`  ! ${path} holds no readable Session Record.`);
 
 const records = pulled.records.filter((r) => onlyDate === undefined || r.date === onlyDate);

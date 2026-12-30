@@ -11,14 +11,13 @@
 
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { candidateFromReport, serialiseCandidate } from "../src/supplementCandidate.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { APPEAL_PATH } from "./src/endpoints.ts";
 
-const rootDir = dirname(fileURLToPath(import.meta.url));
-const QUEUE_PATH = resolve(rootDir, "../data/supplement-candidates.jsonl");
+const QUEUE_PATH = resolve(repoRoot, "data/supplement-candidates.jsonl");
 
 function readJson(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {

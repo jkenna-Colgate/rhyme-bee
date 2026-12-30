@@ -7,6 +7,7 @@ import {
   UNBUILT_ARTIFACT_FILENAME,
   readIndexManifest,
 } from "../scripts/indexArtifact.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { deployHeadersPlugin } from "./deployHeadersPlugin.ts";
 import { frontPagePlugin } from "./frontPagePlugin.ts";
 import { indexAssetPlugin } from "./indexAssetPlugin.ts";
@@ -25,7 +26,7 @@ import { feedbackPlugin } from "./feedbackPlugin.ts";
 import { supplementPlugin } from "./supplementPlugin.ts";
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
-const distDataDir = resolve(rootDir, "../dist-data");
+const distDataDir = resolve(repoRoot, "dist-data");
 
 /**
  * Where this build is served from, for the absolute URLs a link card needs.

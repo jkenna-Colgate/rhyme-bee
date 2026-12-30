@@ -1,11 +1,11 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import { add } from "../../scripts/editorAdd.ts";
 import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import type { AddSubmitRequest, AddSubmitResult, RebuildResult } from "../src/editor/add.ts";
 import type { AddOutcome, AddTarget } from "../src/editor/addOutcome.ts";
 import { MAX_ADD_BODY_BYTES, addWriteRequest } from "../editorAddRequest.ts";
@@ -25,8 +25,6 @@ function spellings(n: number): string[] {
 import { editorAddSpec } from "../editorAddPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call, type Answered } from "./routeCall.ts";
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const SCHEDULE: Schedule = {
   startDate: "2026-08-10",

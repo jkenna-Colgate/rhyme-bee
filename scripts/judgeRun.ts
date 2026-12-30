@@ -36,7 +36,8 @@ import { parseSchedule, type Schedule } from "../src/schedule.ts";
 import type { ScoringConfig } from "../src/session.ts";
 import { serialiseUnconfirmedRhyme } from "../src/unconfirmedRhymes.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
-import { callModel, inParallel, root, type PinnedModel } from "./modelCall.ts";
+import { callModel, inParallel, type PinnedModel } from "./modelCall.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 /** The model and effort the Judge was measured at. Neither moves without a `judge --score` run at the new setting (ADR-0021). */
 export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
@@ -45,7 +46,7 @@ export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
 export const DEFAULT_PLAYER: PinnedModel = { id: "claude-opus-5-6", effort: "high" };
 
 export function loadIndex(): RhymeIndex {
-  return loadRhymeIndex(indexArtifactPath(resolve(root, "dist-data")));
+  return loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data")));
 }
 
 export function wordFacts(index: RhymeIndex, word: string): WordFacts {
@@ -83,7 +84,7 @@ export function seedKeyNow(index: RhymeIndex, seedWord: string, seedReading: str
   return keys.length === 1 ? keys[0]! : null;
 }
 
-const SCHEDULE = resolve(root, "data/schedule.json");
+const SCHEDULE = resolve(repoRoot, "data/schedule.json");
 
 /** `data/schedule.json` as written, which a rewrite carries through, and as a Schedule. */
 export interface ScheduleFile {
@@ -114,9 +115,9 @@ export function scheduledKey(seedWord: string): RhymeKey | undefined {
   return scheduledDays().find((d) => d.seed === seedWord)?.rhymeKey;
 }
 
-const RULINGS = resolve(root, "data/judge-rulings.jsonl");
-const SUPPLEMENT = resolve(root, "data/supplement.dict");
-const UNCONFIRMED = resolve(root, "data/unconfirmed-rhymes.txt");
+const RULINGS = resolve(repoRoot, "data/judge-rulings.jsonl");
+const SUPPLEMENT = resolve(repoRoot, "data/supplement.dict");
+const UNCONFIRMED = resolve(repoRoot, "data/unconfirmed-rhymes.txt");
 
 /** Every Candidate the Judge has ruled on, from `data/judge-rulings.jsonl`. A line that does not read is named and dropped. */
 export function readRulings(): JudgeRulingRecord[] {

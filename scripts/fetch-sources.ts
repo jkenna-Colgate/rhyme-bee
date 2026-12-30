@@ -15,15 +15,14 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { parseEnvFile, readCredentials } from "./appealPull.ts";
 import { getObjectBytes } from "./r2Bucket.ts";
 import { CHECKSUM_FILE, fetchedFiles, fetchSources, type SourceFault } from "./sourceMirror.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
-const credentialsPath = resolve(root, "credentials.env");
+const dataDir = resolve(repoRoot, "data");
+const credentialsPath = resolve(repoRoot, "credentials.env");
 
 const settings: Record<string, string | undefined> = {
   ...parseEnvFile(existsSync(credentialsPath) ? readFileSync(credentialsPath, "utf8") : ""),

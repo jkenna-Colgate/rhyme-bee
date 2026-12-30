@@ -11,8 +11,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { manufactureIndexData } from "../src/manufacture.ts";
 import { checkContinuity, continuityLines } from "../src/continuity.ts";
 import { parseSchedule } from "../src/schedule.ts";
@@ -23,10 +22,10 @@ import { listedSeedWords } from "../src/unconfirmedRhymes.ts";
 import { ANSWER_LINE } from "../src/verdict.ts";
 import { MANIFEST_FILENAME, writeIndexArtifact } from "./indexArtifact.ts";
 import { buildRefusal, checkLocalSources } from "./sourceMirror.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
-const outDir = resolve(root, "dist-data");
+const dataDir = resolve(repoRoot, "data");
+const outDir = resolve(repoRoot, "dist-data");
 
 // The Answer line the Tier sitting placed (ADR-0003, amended): `docility` (1.03)
 // is an Answer and `servility` (0.84) a Bonus Word. The env var override is held

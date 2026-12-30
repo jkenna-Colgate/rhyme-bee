@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { undeclaredAmendments } from "../adrStatus.js";
+import { repoRoot } from "../shared/repoRoot.ts";
 
 const adr = (status: string | null, ...headings: string[]) =>
   [
@@ -64,13 +65,13 @@ describe("undeclaredAmendments", () => {
 });
 
 describe("the ADRs in docs/adr", () => {
-  const dir = fileURLToPath(new URL("../../docs/adr/", import.meta.url));
+  const dir = resolve(repoRoot, "docs/adr");
 
   it("each name every amendment date in their Status line", () => {
     const undeclared = Object.fromEntries(
       readdirSync(dir)
         .filter((name) => name.endsWith(".md"))
-        .map((name) => [name, undeclaredAmendments(readFileSync(dir + name, "utf8"))] as const)
+        .map((name) => [name, undeclaredAmendments(readFileSync(resolve(dir, name), "utf8"))] as const)
         .filter(([, dates]) => dates.length > 0),
     );
     expect(undeclared).toEqual({});

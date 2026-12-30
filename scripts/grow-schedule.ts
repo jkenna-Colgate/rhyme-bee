@@ -19,7 +19,7 @@ import { echoLines, scheduleEchoes } from "../src/echo.ts";
 import { addDays, localCalendarDate, type SizeBand } from "../src/schedule.ts";
 import { growSchedule } from "../src/scheduleGrowth.ts";
 import { loadIndex, readScheduleFile, writeScheduleFile } from "./judgeRun.ts";
-import { root } from "./modelCall.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
@@ -36,7 +36,7 @@ if (bandAt !== -1) {
 const named = args.filter((a, i) => !a.startsWith("--") && (bandAt === -1 || i !== bandAt + 1));
 
 const { raw, schedule } = readScheduleFile();
-const batchesPath = resolve(root, "data", "batches.json");
+const batchesPath = resolve(repoRoot, "data", "batches.json");
 const record = parseBatchRecord(existsSync(batchesPath) ? readFileSync(batchesPath, "utf8") : null);
 
 // A player east of the maintainer may already be on tomorrow, and that day's

@@ -10,7 +10,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { serialiseDecline, type Decline } from "../src/declines.ts";
 import { readOptional } from "./readOptional.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 
 /** Shared by the queue route and the decline route, so both name one location. */
 export const DECLINES_PATH = resolve(repoRoot, "data/declines.txt");

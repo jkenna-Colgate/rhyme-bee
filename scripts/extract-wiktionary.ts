@@ -11,14 +11,13 @@
  */
 
 import { createReadStream, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
 import { createGunzip } from "node:zlib";
 import { extractLines, serialiseWiktionaryExtract } from "../src/wiktionary.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const out = resolve(root, "data", "wiktionary.tsv");
+const out = resolve(repoRoot, "data", "wiktionary.tsv");
 
 const argv = process.argv.slice(2);
 const dumpPath = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--dated");

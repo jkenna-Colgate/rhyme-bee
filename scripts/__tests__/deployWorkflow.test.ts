@@ -3,11 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { repoRoot } from "../shared/repoRoot.ts";
 
-const workflow = readFileSync(
-  new URL("../../.github/workflows/deploy.yml", import.meta.url),
-  "utf8",
-);
+const workflow = readFileSync(resolve(repoRoot, ".github/workflows/deploy.yml"), "utf8");
 
 interface Step {
   block: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendedOnlyAnswers, reachesKeyOnlyByAppended } from "../appendedReadings.ts";
+import { reachesKeyOnlyByAppended } from "../appendedReadings.ts";
 import type { Pronunciation } from "../phonology.ts";
 
 const r = (s: string): Pronunciation => s.split(" ");
@@ -27,19 +27,5 @@ describe("reachesKeyOnlyByAppended", () => {
 
   it("and an appended reading on the Schwa Twin, with nothing from a source on either key, puts it in", () => {
     expect(reachesKeyOnlyByAppended([source("K AH1 M EH0 K SH AH0 N"), appended("K AH1 M EH2 K SH N")], ["EH K SH AH N", "EH K SH N"])).toBe(true);
-  });
-});
-
-describe("appendedOnlyAnswers", () => {
-  const READINGS: Record<string, ReturnType<typeof source>[]> = {
-    annual: [source("AE1 N Y UW0 AH0 L"), appended("AE1 N Y UW2 L")],
-    manual: [source("M AE1 N Y UW0 AH0 L"), appended("M AE1 N Y UW2 L")],
-    module: [source("M AA1 JH UW0 L"), source("M AA1 JH UW2 L")],
-    pool: [source("P UW1 L")],
-  };
-
-  it("picks the day's Answers on the key only through appended readings, once each, in alphabetical order", () => {
-    const got = appendedOnlyAnswers(["pool", "manual", "module", "annual", "manual"], ["UW L"], (w) => READINGS[w] ?? []);
-    expect(got).toEqual(["annual", "manual"]);
   });
 });

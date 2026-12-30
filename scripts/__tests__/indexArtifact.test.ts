@@ -2,11 +2,9 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { indexInputs, indexStaleness, writeIndexArtifact } from "../indexArtifact.ts";
-
-const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+import { repoRoot } from "../shared/repoRoot.ts";
 
 function inputsOf(root: string): string[] {
   return indexInputs(root).map((path) => path.slice(root.length).replace(/\\/g, "/"));

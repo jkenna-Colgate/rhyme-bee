@@ -18,10 +18,11 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { JUDGE } from "./judgeRun.ts";
-import { nextRun, root, today, writeRunReport } from "./modelCall.ts";
+import { nextRun, today, writeRunReport } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, monthlyReport, type AppealsPart } from "./monthlyRun.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const dir = resolve(root, MONTHLY_RUN_DIR);
+const dir = resolve(repoRoot, MONTHLY_RUN_DIR);
 const part = (name: string) => resolve(dir, name);
 const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
@@ -47,6 +48,6 @@ const { report, subject } = monthlyReport({
 const path = writeRunReport(date, stem, run, report);
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
-writeFileSync(part("commit-message.txt"), `${subject}\n\nThe run report is ${relative(root, path).replace(/\\/g, "/")} (#274).\n`);
+writeFileSync(part("commit-message.txt"), `${subject}\n\nThe run report is ${relative(repoRoot, path).replace(/\\/g, "/")} (#274).\n`);
 console.log(subject);
 console.log(`report: ${path}`);

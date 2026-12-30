@@ -12,17 +12,16 @@
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { loadRhymeIndex } from "../src/loader.ts";
 import { parsePrevalenceCsv, parseWordList } from "../src/pipeline.ts";
 import { TIER_MOVES_HEADER } from "../src/tierMoves.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
 import { readPulledRecords, SESSION_RECORDS_DIR } from "./sessionRecordStore.ts";
 import { runTierMoves } from "./tierMovesRun.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
+const dataDir = resolve(repoRoot, "data");
 const movesPath = resolve(dataDir, "tier-moves.csv");
 const dryRun = process.argv.includes("--dry-run");
 
@@ -39,12 +38,12 @@ function readOptional(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-const pulled = readPulledRecords(resolve(root, SESSION_RECORDS_DIR));
+const pulled = readPulledRecords(resolve(repoRoot, SESSION_RECORDS_DIR));
 const existing = readOptional(movesPath);
 
 const run = runTierMoves({
   records: pulled.records,
-  openIndex: () => loadRhymeIndex(indexArtifactPath(resolve(root, "dist-data"))),
+  openIndex: () => loadRhymeIndex(indexArtifactPath(resolve(repoRoot, "dist-data"))),
   measured: parsePrevalenceCsv(readFileSync(resolve(dataDir, "prevalence.csv"), "utf8")),
   names: parseWordList(readFileSync(resolve(dataDir, "names.txt"), "utf8")),
   overrides: readOptional(resolve(dataDir, "tier-overrides.csv")),

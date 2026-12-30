@@ -42,9 +42,9 @@ import {
 import { indexArtifactPath, readIndexManifest } from "./indexArtifact.ts";
 import { sittingDays } from "./sittingDays.ts";
 import { sittingPage } from "./tierSittingPage.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(import.meta.dirname, "..");
-const distData = resolve(root, "dist-data");
+const distData = resolve(repoRoot, "dist-data");
 
 function flag(args: string[], name: string, fallback: string): string {
   const i = args.indexOf(`--${name}`);
@@ -59,7 +59,7 @@ function loadIndex(): { index: RhymeIndex; hash: string } {
 
 /** Every scheduled day with the Answers its Puzzle holds in the built index. */
 function scheduledDays(index: RhymeIndex): SittingDay[] {
-  const schedule = parseSchedule(JSON.parse(readFileSync(resolve(root, "data/schedule.json"), "utf8")));
+  const schedule = parseSchedule(JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")));
   if (!schedule) throw new Error("data/schedule.json does not read as a Schedule");
   return sittingDays(index, schedule.days);
 }
@@ -84,7 +84,7 @@ function passingPoolFamilies(index: RhymeIndex): PoolFamily[] {
 function draw(args: string[]) {
   const set = flag(args, "set", "tier-1");
   const labeller = flag(args, "labeller", "jkenna");
-  const out = resolve(root, flag(args, "out", "dist/tier-sitting.html"));
+  const out = resolve(repoRoot, flag(args, "out", "dist/tier-sitting.html"));
   const { index, hash } = loadIndex();
   const items = drawSample(scheduledDays(index));
   mkdirSync(dirname(out), { recursive: true });
@@ -106,11 +106,11 @@ const dayLine = (d: DayAtLines) => `${d.date} ${d.seedWord} (${d.answerCount} An
 
 function place(args: string[]) {
   const name = flag(args, "set", "tier-1");
-  const file = resolve(root, flag(args, "file", `data/judge-labels/${name}.json`));
+  const file = resolve(repoRoot, flag(args, "file", `data/judge-labels/${name}.json`));
   const set = parseLabelSet(JSON.parse(readFileSync(file, "utf8")));
   const labeller = flag(args, "labeller", set.labelledBy[0] ?? "");
   const { index, hash } = loadIndex();
-  const frequency = parsePrevalenceCsv(readFileSync(resolve(root, "data/prevalence.csv"), "utf8"), "FreqZipfUS");
+  const frequency = parsePrevalenceCsv(readFileSync(resolve(repoRoot, "data/prevalence.csv"), "utf8"), "FreqZipfUS");
 
   const marks: MarkedWord[] = [];
   const skipped: string[] = [];

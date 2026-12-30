@@ -34,8 +34,9 @@ import {
   wordFacts,
   type JudgeLeg,
 } from "./judgeRun.ts";
-import { describeModel, nextRun, root, today } from "./modelCall.ts";
+import { describeModel, nextRun, today } from "./modelCall.ts";
 import { MONTHLY_RUN_DIR, MONTHLY_STEM, planAppeals, type AppealsPart } from "./monthlyRun.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 const readIfPresent = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
@@ -47,12 +48,12 @@ if (!Number.isInteger(limit) || limit < 0) {
 }
 
 const index = loadIndex();
-const queue = parseCandidates(readIfPresent(resolve(root, "data/supplement-candidates.jsonl")));
+const queue = parseCandidates(readIfPresent(resolve(repoRoot, "data/supplement-candidates.jsonl")));
 const plan = planAppeals(queue, {
   question: (word, rhymeKey) => judgeQuestion(wordFacts(index, word), rhymeKey),
   seedKeys: (seedWord) => index.rhymeKeysOf(seedWord),
   rulings: readRulings(),
-  declines: parseDeclines(readIfPresent(resolve(root, "data/declines.txt"))),
+  declines: parseDeclines(readIfPresent(resolve(repoRoot, "data/declines.txt"))),
   limit,
 });
 
@@ -94,7 +95,7 @@ const part: AppealsPart = {
   declined: plan.declined.map(candidatePair),
   keyGone,
 };
-const dir = resolve(root, MONTHLY_RUN_DIR);
+const dir = resolve(repoRoot, MONTHLY_RUN_DIR);
 mkdirSync(dir, { recursive: true });
 writeFileSync(resolve(dir, "appeals.json"), `${JSON.stringify(part, null, 2)}\n`);
 console.log(`\nlanded: ${JSON.stringify(landed)}\nleft for the run report: ${MONTHLY_RUN_DIR}/appeals.json\nrebuild the index for the writes to take effect: npm run build:index`);

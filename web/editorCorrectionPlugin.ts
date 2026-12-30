@@ -19,7 +19,7 @@ import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { readSchedule } from "./editorSchedule.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { rebuildIndex } from "./indexRebuild.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import type { RebuildResult } from "./src/editor/add.ts";
 import { EDITOR_CORRECTION_PATH } from "./src/endpoints.ts";
 

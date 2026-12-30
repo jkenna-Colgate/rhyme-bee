@@ -1,5 +1,7 @@
 # The Editor's Pass is a browser tool, not a CLI
 
+**Status:** amended 2026-12-29. The CLI is gone, and auditioning a replacement Seed Word went with it: it never became a button, because nobody used it.
+
 The Editor's Pass moves from `scripts/editor.ts` to a **dev-only web mode**, and the CLI retires once it works. The browser renders and clicks; every computation stays in Node, reached through dev-server endpoints in the established `apply: "serve"` Vite plugin pattern of `web/supplementPlugin.ts`. Both halves of the pass move together — the readout, the Tier judgements ([ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md)) and the adds — because a pass split across two surfaces is worse than either surface alone.
 
 ## Why the CLI is the wrong shape for this work
@@ -55,3 +57,19 @@ The decisive reason is that **`add` must be server-side regardless**: it appends
 ## Superseded in part (2026-08-11)
 
 [ADR-0017](./0017-candidates-are-judged-in-the-editors-pass.md) supersedes one narrow point recorded alongside this pass — that a disagreement over a reading is settled **offline against the Candidate Queue** rather than from the browser. Judging Candidates becomes a surface inside the Editor's Pass. **Nothing this ADR decides is amended:** the browser still computes nothing, dev-only is still structural, and the queue's readout is served over a dev-only endpoint exactly as the day's is.
+
+## Amendment, 2026-12-29: the CLI is gone, and `audition` is dropped
+
+Settled in #365 and carried out in #369. The web mode covers the pass, so the CLI
+retired as the Consequences above planned: `scripts/editor.ts`,
+`scripts/editorArgs.ts`, `scripts/editorRead.ts` and the two `editor:*` commands
+are deleted.
+
+**`audition` does not become a button.** The Consequences above planned one beside
+the day it would replace. It was never built, and nobody used the command, so
+reading an unscheduled Seed Word before committing to it is dropped rather than
+moved. A day whose Seed Word fails is repaired by the Seed Word test
+(`npm run seeds:test`) and by the Continuity check at each index build
+([ADR-0012](./0012-the-schedule-is-a-reviewed-artifact.md), amended), and a word
+with no place in the Schedule is read by giving it a Batch
+([ADR-0021](./0021-the-unattended-loop-calls-a-model-in-one-place.md)).

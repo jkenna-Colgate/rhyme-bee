@@ -4,8 +4,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { parseCmudict } from "../src/cmudict.ts";
 import { parseDemotions } from "../src/demotions.ts";
 import { parseWordList } from "../src/pipeline.ts";
@@ -22,6 +21,7 @@ import {
   type BuildProvenance,
   type LookupArgs,
 } from "./indexLookup.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 let args: LookupArgs;
 try {
@@ -36,8 +36,7 @@ if (args.kind === "help") {
   process.exit(0);
 }
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const distData = resolve(root, "dist-data");
+const distData = resolve(repoRoot, "dist-data");
 const index = loadRhymeIndex(indexArtifactPath(distData));
 
 if (args.kind === "key") {
@@ -49,18 +48,18 @@ if (args.kind === "key") {
 
 function loadProvenance(): BuildProvenance {
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
-  const supplement = read(resolve(root, "data", "supplement.dict"))
+  const supplement = read(resolve(repoRoot, "data", "supplement.dict"))
     .split(/\r?\n/)
     .filter((line) => !line.trim().startsWith("#"))
     .join("\n");
   const derivedReport = read(resolve(distData, "derived-report.json"));
   const derived: DerivedWord[] = derivedReport === "" ? [] : JSON.parse(derivedReport);
   return {
-    wordList: parseWordList(read(resolve(root, "data", "words.txt"))),
+    wordList: parseWordList(read(resolve(repoRoot, "data", "words.txt"))),
     supplemented: new Set(parseCmudict(supplement).keys()),
     derived: new Map(derived.map(({ word, stem, rule }) => [word, { stem, rule }])),
     demotions: new Map(
-      parseDemotions(read(resolve(root, "data", "demotions.txt"))).map(({ word, reason }) => [word, reason]),
+      parseDemotions(read(resolve(repoRoot, "data", "demotions.txt"))).map(({ word, reason }) => [word, reason]),
     ),
   };
 }

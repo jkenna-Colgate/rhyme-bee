@@ -10,8 +10,7 @@
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { CANDIDATE_KEY_PREFIX } from "../src/supplementCandidate.ts";
 import {
   candidateKeysIn,
@@ -21,11 +20,11 @@ import {
   type AppealObject,
 } from "./appealPull.ts";
 import { getObject, listObjects } from "./r2Bucket.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
+const dataDir = resolve(repoRoot, "data");
 const queuePath = resolve(dataDir, "supplement-candidates.jsonl");
-const credentialsPath = resolve(root, "credentials.env");
+const credentialsPath = resolve(repoRoot, "credentials.env");
 
 function readIfPresent(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";

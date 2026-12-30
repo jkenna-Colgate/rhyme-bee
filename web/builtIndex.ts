@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { deserialise, type SerialisedIndex } from "../src/serialise.ts";
 import { indexArtifactPath } from "../scripts/indexArtifact.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 
 interface Built {
   index: RhymeIndex;

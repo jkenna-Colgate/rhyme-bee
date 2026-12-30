@@ -16,8 +16,7 @@
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { parseCmudict } from "../src/cmudict.ts";
 import { applyCoverage } from "../src/coverage.ts";
 import { applyDemotions } from "../src/demotions.ts";
@@ -27,9 +26,9 @@ import { bareSound, rhymeKeyOf, stressOf, type Pronunciation } from "../src/phon
 import { parsePrevalenceCsv, parseWordList } from "../src/pipeline.ts";
 import { RhymeIndex } from "../src/rhymeIndex.ts";
 import { applySupplement } from "../src/supplement.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
+const dataDir = resolve(repoRoot, "data");
 const read = (name: string) => readFileSync(resolve(dataDir, name), "utf8");
 const readOptional = (name: string) => {
   try {
@@ -210,7 +209,7 @@ const table = [
 ].join("\n");
 
 if (OUT) {
-  writeFileSync(resolve(root, OUT), `${table}\n`);
+  writeFileSync(resolve(repoRoot, OUT), `${table}\n`);
   console.log(`\nwrote ${rows.length} rows to ${OUT}`);
 } else {
   console.log(`\n${table}`);

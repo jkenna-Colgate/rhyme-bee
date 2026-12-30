@@ -1,14 +1,15 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Derivation, IndexDataSource } from "../../src/derivation.ts";
 import type { Pronunciation, RhymeKey } from "../../src/phonology.ts";
 import type { EvidenceContext, WordEvidence } from "../../src/supplementEvidence.ts";
 import type { AddTarget } from "../../web/src/editor/addOutcome.ts";
 import { parseSchedule } from "../../src/schedule.ts";
-import { add, pinnedEvidenceContext, printAddOutcome, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
+import { add, pinnedEvidenceContext, resolveAddOutcome, targetIn, type AgentAuthor } from "../editorAdd.ts";
 import { parseDeferredReadings } from "../editorDeferred.ts";
+import { repoRoot } from "../shared/repoRoot.ts";
 
 function context(overrides: {
   pronunciations?: [string, Pronunciation[]][];
@@ -156,77 +157,6 @@ describe("resolveAddOutcome", () => {
       ["gleeb", "written"],
       ["zorp", "deferred"],
     ]);
-  });
-});
-
-describe("printAddOutcome", () => {
-  function captured(outcome: Awaited<ReturnType<typeof resolveAddOutcome>>): string[] {
-    const lines: string[] = [];
-    const log = vi.spyOn(console, "log").mockImplementation((line: string) => {
-      lines.push(line);
-    });
-    printAddOutcome(outcome);
-    log.mockRestore();
-    return lines;
-  }
-
-  it("renders a reading the agent authored, and the written summary", async () => {
-    const author = vi.fn(async () => ["G", "L", "EY1", "T"] as Pronunciation);
-    const outcome = await resolveAddOutcome(["gleeb"], AIM, ctx, author);
-
-    expect(captured(outcome)).toEqual([
-      "",
-      "  Adding 1 word(s) against EY T  ·  test",
-      "",
-      "  gleeb",
-      "    no compound split reaches EY T — asking the agent to author one.",
-      "    the agent proposed  G L EY1 T  — verified against EY T.",
-      "",
-      "  1 reading(s) appended to data/supplement.dict.",
-      "  Commit it, then npm run deploy — the fix applies to every Puzzle",
-      "  the word appears in, and a Session already in progress picks it up.",
-      "",
-    ]);
-  });
-
-  it("renders a word the agent did not answer for, and the deferred summary", async () => {
-    const author = vi.fn(async () => null);
-    const outcome = await resolveAddOutcome(["zorp"], AIM, ctx, author);
-
-    expect(captured(outcome)).toEqual([
-      "",
-      "  Adding 1 word(s) against EY T  ·  test",
-      "",
-      "  zorp",
-      "    no compound split reaches EY T — asking the agent to author one.",
-      "    the agent did not answer. Deferred.",
-      "",
-      "  1 word(s) appended to data/deferred-readings.jsonl for a later pass.",
-      "",
-    ]);
-  });
-
-  it("renders a word the agent proposed but failed verification, naming the proposal", async () => {
-    const author = vi.fn(async () => ["F", "L", "AA1", "B"] as Pronunciation);
-    const outcome = await resolveAddOutcome(["flurb"], AIM, ctx, author);
-
-    expect(captured(outcome)).toEqual([
-      "",
-      "  Adding 1 word(s) against EY T  ·  test",
-      "",
-      "  flurb",
-      "    no compound split reaches EY T — asking the agent to author one.",
-      "    the agent proposed  F L AA1 B, which does not reach EY T. Deferred.",
-      "",
-      "  1 word(s) appended to data/deferred-readings.jsonl for a later pass.",
-      "",
-    ]);
-  });
-
-  it("renders 'Nothing to write' when every word was refused or already read", async () => {
-    const outcome = await resolveAddOutcome(["Kate", "gate"], AIM, ctx, unreachable);
-    const lines = captured(outcome);
-    expect(lines.at(-2)).toBe("  Nothing to write.");
   });
 });
 
@@ -407,7 +337,7 @@ describe("add, over a temp dir with a stubbed agent", () => {
 
 describe("an add aimed at a date past the first lap (#257)", () => {
   const schedule = parseSchedule(
-    JSON.parse(readFileSync(new URL("../../data/schedule.json", import.meta.url), "utf8")),
+    JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")),
   )!;
 
   it("lands on the Rhyme Key of the day the date repeats", () => {

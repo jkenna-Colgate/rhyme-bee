@@ -20,7 +20,7 @@ import { MAX_DECLINE_BODY_BYTES, declineWriteRequest } from "./editorDeclineRequ
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { readOptional } from "./readOptional.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import type { DeclineWriteResult } from "./src/editor/decline.ts";
 import { EDITOR_DECLINE_PATH } from "./src/endpoints.ts";
 

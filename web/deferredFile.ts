@@ -7,7 +7,7 @@
 import { resolve } from "node:path";
 import { parseDeferredReadings, type DeferredRecord } from "../scripts/editorDeferred.ts";
 import { readOptional } from "./readOptional.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 
 export const DEFERRED_READINGS_PATH = resolve(repoRoot, "data/deferred-readings.jsonl");
 

@@ -17,7 +17,8 @@ import { judgeQuestion } from "../src/judge.ts";
 import { startSession, type ScoringConfig } from "../src/session.ts";
 import { parsePlayerReply, playerPrompt, playWords } from "../src/syntheticPlayer.ts";
 import { DEFAULT_PLAYER, JUDGE, landingCounts, loadIndex, reportRuling, rhymeCalls, runJudge, scheduledKey, wordFacts, type JudgeItem } from "./judgeRun.ts";
-import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, root, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { callModel, describeModel, effortLevel, exactModelId, inParallel, nextRun, today, writeRunReport, type PinnedModel } from "./modelCall.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
@@ -33,7 +34,7 @@ if (!seeds.length) {
 }
 
 const index = loadIndex();
-const schedule = JSON.parse(readFileSync(resolve(root, "data/schedule.json"), "utf8")) as { scoring: ScoringConfig };
+const schedule = JSON.parse(readFileSync(resolve(repoRoot, "data/schedule.json"), "utf8")) as { scoring: ScoringConfig };
 const stem = `synthetic-player.${seeds.join("+")}.${player.id}`;
 const run = nextRun(stem);
 console.error(`playing ${seeds.join(", ")} on ${describeModel(player)}, run ${run}: ${seeds.length} player calls`);

@@ -23,10 +23,7 @@ export function editorDayRequest(url: string, today: string): EditorDayRequest {
   return { ok: true, date: named };
 }
 
-/**
- * Local time throughout, because the day the editor means is on their own
- * calendar. Not imported from `scripts/editorArgs.ts`, which ADR-0016 retires with the CLI.
- */
+/** Local time throughout, because the day the editor means is on their own calendar. */
 function dayAfter(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
   const date = new Date(year, month - 1, day + 1);

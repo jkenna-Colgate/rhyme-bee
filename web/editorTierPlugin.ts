@@ -25,7 +25,7 @@ import { MAX_TIER_BODY_BYTES, tierWriteRequest } from "./editorTierRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";
 import { readOptional } from "./readOptional.ts";
-import { repoRoot } from "./repoRoot.ts";
+import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { appendTierOverride, readTierOverrideText } from "./tierOverrideFile.ts";
 
 /** Every unit test of this route appends to an array, never to `data/`. */

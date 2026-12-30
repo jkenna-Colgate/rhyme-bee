@@ -54,10 +54,11 @@ import { appendTierOverride } from "../web/tierOverrideFile.ts";
 import { pinnedEvidenceContext } from "./editorAdd.ts";
 import { writeCorrection, type CorrectionAsk } from "./editorCorrection.ts";
 import { askBoth, type JudgeCalls } from "./judgeRun.ts";
-import { root, type PinnedModel } from "./modelCall.ts";
+import type { PinnedModel } from "./modelCall.ts";
 import { checkLocalSources, WIKTIONARY_SOURCE } from "./sourceMirror.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const dataDir = resolve(root, "data");
+const dataDir = resolve(repoRoot, "data");
 
 /**
  * The pinned extract, or why there is none. CI never fetches it, so a clone that
@@ -168,7 +169,7 @@ function wiktionaryOffered(extract: WiktionaryExtract, word: string): Pronunciat
 
 /** Rebuild the Rhyme Index, as a Batch does after each look that lands a write and once after the sitting. */
 export function rebuild(): RebuildResult {
-  const built = spawnSync("npx", ["tsx", "scripts/build-index.ts"], { cwd: root, shell: true, encoding: "utf8" });
+  const built = spawnSync("npx", ["tsx", "scripts/build-index.ts"], { cwd: repoRoot, shell: true, encoding: "utf8" });
   return built.status === 0 ? { ok: true } : { ok: false, error: built.stderr };
 }
 

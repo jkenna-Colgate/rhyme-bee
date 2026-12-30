@@ -16,8 +16,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { APPEAL_BUCKET, parseEnvFile } from "./appealPull.ts";
 import {
   CHECKSUM_FILE,
@@ -27,11 +26,11 @@ import {
   withChecksum,
   type SourceFile,
 } from "./sourceMirror.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = resolve(root, "data");
+const dataDir = resolve(repoRoot, "data");
 const checksumPath = resolve(dataDir, CHECKSUM_FILE);
-const credentialsPath = resolve(root, "credentials.env");
+const credentialsPath = resolve(repoRoot, "credentials.env");
 
 const settings: Record<string, string | undefined> = {
   ...parseEnvFile(existsSync(credentialsPath) ? readFileSync(credentialsPath, "utf8") : ""),
@@ -70,7 +69,7 @@ for (const file of files as SourceFile[]) {
   const { status } = spawnSync(
     `npx wrangler r2 object put "${target}" --file "${path}" ` +
       "--content-type application/octet-stream --remote",
-    { cwd: resolve(root, "web"), shell: true, stdio: "inherit" },
+    { cwd: resolve(repoRoot, "web"), shell: true, stdio: "inherit" },
   );
   if (status !== 0) {
     console.error(`The upload of ${file} failed, so its checksum was left as it was.`);

@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { normaliseWord, parseCmudict } from "../src/cmudict.ts";
-import type { Pronunciation, RhymeKey } from "../src/phonology.ts";
+import type { Pronunciation } from "../src/phonology.ts";
 import { parseWordList } from "../src/pipeline.ts";
 import { scheduledDayFor, type Schedule } from "../src/schedule.ts";
 import { applySupplement } from "../src/supplement.ts";
@@ -36,7 +36,7 @@ import type {
 } from "../web/src/editor/addOutcome.ts";
 import type { DeferredReading } from "./editorDeferred.ts";
 import { parseReading } from "./editorReading.ts";
-import { fail, root } from "./editorShell.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
 /** How an add asks an agent to author a reading: real in `add`, stubbed in tests. */
 export type AgentAuthor = (evidence: WordEvidence) => Promise<Pronunciation | null>;
@@ -119,7 +119,7 @@ export async function add(
   const outcome = await resolveAddOutcome(words, aim, deps.context ?? pinnedEvidenceContext(), deps.author);
   appendToSupplement(
     writtenReadings(outcome, deps.appealed ?? []),
-    deps.supplementPath ?? resolve(root, "data", SUPPLEMENT),
+    deps.supplementPath ?? resolve(repoRoot, "data", SUPPLEMENT),
   );
   appendToDeferredQueue(deferredReadings(outcome), deps.deferredPath ?? DEFERRED_READINGS_PATH);
   return outcome;
@@ -168,11 +168,11 @@ function deferredReadings(outcome: AddOutcome): DeferredReading[] {
  * reports a disagreement about the accent as one about the rhyme.
  *
  * A snapshot: a word accepted earlier in this invocation cannot be a part of a
- * later word's compound; that needs a second `editor:add`. Folding each accepted
- * reading back in would make the order of `--words` significant.
+ * later word's compound; that needs a second add. Folding each accepted
+ * reading back in would make the order of the words significant.
  */
 export function pinnedEvidenceContext(): EvidenceContext {
-  const read = (name: string) => readFileSync(resolve(root, "data", name), "utf8");
+  const read = (name: string) => readFileSync(resolve(repoRoot, "data", name), "utf8");
   const pronunciations = parseCmudict(read("cmudict.dict"));
   const words = parseWordList(read("words.txt"));
   const names = parseWordList(read("names.txt"));
@@ -246,8 +246,6 @@ function correctionContext({ direct, target }: WordEvidence): string[] {
 const AGENT_TIMEOUT_MS = 60_000;
 
 const SUPPLEMENT = "supplement.dict";
-/** For the terminal's sentence only; the file's location lives in `web/deferredFile.ts`. */
-const DEFERRED_QUEUE = "deferred-readings.jsonl";
 
 /**
  * Written once. An editor's add carries no per-entry comment, because its reason
@@ -281,92 +279,7 @@ function appendToDeferredQueue(deferred: DeferredReading[], path: string): void 
   appendFileSync(path, `${lines}\n`);
 }
 
-/** The terminal's rendering of an `AddOutcome`. Writes nothing. */
-export function printAddOutcome(outcome: AddOutcome): void {
-  const { target, provenance, words } = outcome;
-
-  console.log("");
-  console.log(`  Adding ${words.length} word(s) against ${target}  ·  ${provenance}`);
-  console.log("");
-
-  for (const w of words) {
-    console.log(`  ${w.word}`);
-    printWordOutcome(w, target);
-  }
-
-  const written = words.filter((w) => w.outcome === "written");
-  const deferred = words.filter((w) => w.outcome === "deferred");
-
-  console.log("");
-  if (written.length > 0) {
-    console.log(`  ${written.length} reading(s) appended to data/${SUPPLEMENT}.`);
-    console.log(`  Commit it, then npm run deploy — the fix applies to every Puzzle`);
-    console.log(`  the word appears in, and a Session already in progress picks it up.`);
-  }
-  if (deferred.length > 0) {
-    console.log(`  ${deferred.length} word(s) appended to data/${DEFERRED_QUEUE} for a later pass.`);
-  }
-  if (written.length === 0 && deferred.length === 0) {
-    console.log(`  Nothing to write.`);
-  }
-  console.log("");
-}
-
-function printWordOutcome(w: WordOutcome, target: RhymeKey): void {
-  switch (w.outcome) {
-    case "refused-name":
-      console.log(`    refused: a Proper Noun stays a Proper Noun, however well it rhymes.`);
-      return;
-    case "already-reads":
-      console.log(
-        `    already reads on ${target} — the reading an add would write is there, nothing to add.` +
-          ` Whether it is an Answer or a Bonus Word is its wordhood and its Tier, not this.`,
-      );
-      for (const reading of w.readings) console.log(`      ${reading.phonemes.join(" ")}`);
-      return;
-    case "reads-on-another-key":
-      console.log(
-        `    already has a reading that does not rhyme. That is a CORRECTION, not an add:` +
-          ` overriding an upstream pronunciation stays a deliberate hand-edit in` +
-          ` data/supplement.dict.`,
-      );
-      for (const reading of w.readings) console.log(`      ${reading.phonemes.join(" ")}`);
-      return;
-    case "written":
-      if (w.composed !== null) {
-        const { head, tail, phonemes } = w.composed;
-        console.log(`    composed  ${phonemes.join(" ")}`);
-        console.log(
-          `    from      ${head.word} (${head.phonemes.join(" ")}) + ` +
-            `${tail.word} (${tail.phonemes.join(" ")}), the tail taking secondary stress`,
-        );
-      } else {
-        console.log(`    no compound split reaches ${target} — asking the agent to author one.`);
-        console.log(`    the agent proposed  ${w.phonemes.join(" ")}  — verified against ${target}.`);
-      }
-      return;
-    case "deferred":
-      console.log(`    no compound split reaches ${target} — asking the agent to author one.`);
-      if (w.reason === "agent-unavailable") {
-        console.log(`    the agent did not answer. Deferred.`);
-      } else {
-        console.log(
-          `    the agent proposed  ${w.proposed!.join(" ")}, which does not reach ${target}. Deferred.`,
-        );
-      }
-      return;
-    default: {
-      const exhaustive: never = w;
-      throw new Error(`unreachable word outcome: ${JSON.stringify(exhaustive)}`);
-    }
-  }
-}
-
-/**
- * The scheduled day's Rhyme Key, or `null` when the date is off the run. Callers
- * decide: the command exits, and the dev server must refuse one request rather
- * than take itself down with `process.exit`.
- */
+/** The scheduled day's Rhyme Key, or `null` when the date is off the run. */
 export function targetIn(schedule: Schedule, date: string): ScheduledAddTarget | null {
   // A date past the first lap aims at the day it repeats.
   const day = scheduledDayFor(schedule, date);
@@ -376,13 +289,4 @@ export function targetIn(schedule: Schedule, date: string): ScheduledAddTarget |
     provenance: `${date}, the ${day.seed} Puzzle`,
     seed: day.seed,
   };
-}
-
-/** The Rhyme Key an add is aimed at, for a command: a date off the run is fatal. */
-export function targetFor(schedule: Schedule, date: string): ScheduledAddTarget {
-  const aim = targetIn(schedule, date);
-  if (aim === null) {
-    fail(`No Daily Puzzle scheduled for ${date}. Pass --rhymeKey to add against a key directly.`);
-  }
-  return aim;
 }

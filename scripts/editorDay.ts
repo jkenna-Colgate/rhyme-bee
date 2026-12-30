@@ -1,6 +1,5 @@
 /**
- * One scheduled day of the Editor's Pass as a value, which `editorRead.ts` prints
- * and the web view draws, so the two cannot disagree. The index arrives unopened,
+ * One scheduled day of the Editor's Pass as a value. The index arrives unopened,
  * as a function, so a mistyped date is answered without loading the artifact.
  * Every failure is a case in the value, never a process exit: an unpinnable Seed
  * reaches players as a silent Free Play, and the diagnosis is the point.
@@ -20,7 +19,7 @@ import {
   type ScheduleDay,
   type Weekday,
 } from "../src/schedule.ts";
-import { message } from "./editorShell.ts";
+import { message } from "./errorMessage.ts";
 
 /**
  * Extends `Scorable` so a client re-measuring a rearranged day lands on the

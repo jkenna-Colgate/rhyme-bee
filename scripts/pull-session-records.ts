@@ -10,8 +10,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import {
   parseSessionRecord,
   sessionRecordKey,
@@ -25,10 +24,10 @@ import {
   SESSION_RECORDS_DIR,
   writePulledRecord,
 } from "./sessionRecordStore.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const recordsDir = resolve(root, SESSION_RECORDS_DIR);
-const credentialsPath = resolve(root, "credentials.env");
+const recordsDir = resolve(repoRoot, SESSION_RECORDS_DIR);
+const credentialsPath = resolve(repoRoot, "credentials.env");
 
 const settings: Record<string, string | undefined> = {
   ...parseEnvFile(existsSync(credentialsPath) ? readFileSync(credentialsPath, "utf8") : ""),

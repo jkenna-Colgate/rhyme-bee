@@ -9,16 +9,15 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { DEFAULT_PLAYABLE_BAND, playableSeeds } from "../src/curation.ts";
 import { dealSchedule, lapStartOf, reviewSchedule } from "../src/schedule.ts";
 import { DEFAULT_SCORING_CONFIG } from "../src/scoring.ts";
 import { deserialise, type SerialisedIndex } from "../src/serialise.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const out = resolve(root, "data", "schedule.json");
+const out = resolve(repoRoot, "data", "schedule.json");
 
 const args = process.argv.slice(2);
 const force = args.includes("--force");
@@ -38,7 +37,7 @@ if (existsSync(out) && !force) {
 }
 
 const artifact = JSON.parse(
-  readFileSync(indexArtifactPath(resolve(root, "dist-data")), "utf8"),
+  readFileSync(indexArtifactPath(resolve(repoRoot, "dist-data")), "utf8"),
 ) as SerialisedIndex;
 const index = deserialise(artifact);
 

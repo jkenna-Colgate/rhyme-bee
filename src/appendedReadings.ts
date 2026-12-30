@@ -21,12 +21,3 @@ export function reachesKeyOnlyByAppended(readings: readonly MarkedReading[], key
   });
   return on.length > 0 && on.every((r) => r.generated);
 }
-
-/** A day's Answers that reach its keys only through appended readings, once each, in alphabetical order. */
-export function appendedOnlyAnswers(
-  answers: readonly string[],
-  keys: readonly RhymeKey[],
-  readingsOf: (word: string) => readonly MarkedReading[],
-): string[] {
-  return [...new Set(answers)].sort().filter((w) => reachesKeyOnlyByAppended(readingsOf(w), keys));
-}

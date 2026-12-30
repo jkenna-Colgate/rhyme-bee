@@ -8,16 +8,15 @@
  */
 
 import { readFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { RhymeIndex } from "../src/rhymeIndex.ts";
 import { deserialise, type SerialisedIndex } from "../src/serialise.ts";
 import { curate, DEFAULT_PLAYABLE_BAND } from "../src/curation.ts";
 import { indexArtifactPath } from "./indexArtifact.ts";
+import { repoRoot } from "./shared/repoRoot.ts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const artifact = JSON.parse(
-  readFileSync(indexArtifactPath(resolve(root, "dist-data")), "utf8"),
+  readFileSync(indexArtifactPath(resolve(repoRoot, "dist-data")), "utf8"),
 ) as SerialisedIndex;
 
 const index: RhymeIndex = deserialise(artifact);

@@ -1,18 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import { editorStatusSpec } from "../editorStatusPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";
 import { callRoute as call } from "./routeCall.ts";
 import { porcelainCodes, writtenStatus } from "../editorStatusReport.ts";
 import { WRITTEN_FILES, type EditorStatus } from "../src/editor/status.ts";
 import { uncommittedPorcelain } from "../workingTree.ts";
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 function endpoint(
   options: {
