@@ -8,7 +8,7 @@ import { makeTestIndex, supplementOf } from "../../../src/__fixtures__/index.ts"
 import type { RebuildResult } from "../../editor/rebuildResult.ts";
 import { parseSupplement } from "../../../src/supplement.ts";
 import { parseTierOverrides } from "../../../src/tierOverride.ts";
-import { keepWrites, rebuildAfterSitting, sittingIndex, writeRuling, type Settled } from "../batchHunt.ts";
+import { keepWrites, rebuildAfterSitting, sittingIndex, writeRuling, writtenInAnswerEntry, type Settled } from "../batchHunt.ts";
 import { openDataFiles, type DataFiles } from "../../shared/dataFiles.ts";
 
 const before = makeTestIndex();
@@ -286,5 +286,25 @@ describe("writing a ruling to a data folder", () => {
   it("writes nothing for a word left unruled", () => {
     expect(write(undecided("cat"), { kind: "unruled" })).toEqual({ wrote: null, changedReadings: false, notRemade: [] });
     expect([data.demotions.text(), data.declines.text(), data.tierOverrides.text()]).toEqual(["", "", ""]);
+  });
+});
+
+describe("a written-in word that scored, as the Batch report gives it", () => {
+  const entry = (knownness: number) =>
+    writtenInAnswerEntry({
+      written: { word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness },
+      decision: { kind: "leave" },
+      wrote: null,
+    }, 1);
+
+  it("says which side of the Answer line the word fell on, and not its prevalence", () => {
+    expect(entry(2.5)).toEqual({
+      word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness: "at-or-above-answer-line", decision: { kind: "leave" }, wrote: null,
+    });
+    expect(entry(0.5).knownness).toBe("below-answer-line");
+  });
+
+  it("puts a word on the line with the Answers", () => {
+    expect(entry(1).knownness).toBe("at-or-above-answer-line");
   });
 });

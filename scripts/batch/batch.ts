@@ -39,6 +39,7 @@ import {
   rebuildAfterSitting,
   settledHunted,
   settleRulingList,
+  writtenInAnswerEntry,
   type HuntDay,
   type HuntLeg,
 } from "./batchHunt.ts";
@@ -397,9 +398,7 @@ const report = {
     answerLine: index.knownnessThreshold,
     listed: answersWrittenInSettled.length,
     moved: answersWrittenInMoved,
-    decided: answersWrittenInSettled.map(({ written: w, decision, wrote }) => ({
-      word: w.word, seedWord: w.seedWord, rhymeKey: w.rhymeKey, knownness: w.knownness, decision, wrote,
-    })),
+    decided: answersWrittenInSettled.map((settledWord) => writtenInAnswerEntry(settledWord, index.knownnessThreshold)),
   },
 };
 

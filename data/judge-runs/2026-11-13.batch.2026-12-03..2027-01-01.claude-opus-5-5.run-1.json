@@ -19931,7 +19931,7 @@
         "word": "nightcap",
         "seedWord": "flap",
         "rhymeKey": "AE P",
-        "knownness": 2.0546857669777276,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -19941,7 +19941,7 @@
         "word": "snowcap",
         "seedWord": "flap",
         "rhymeKey": "AE P",
-        "knownness": 1.8674952413768704,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -19951,7 +19951,7 @@
         "word": "thunderclap",
         "seedWord": "flap",
         "rhymeKey": "AE P",
-        "knownness": 1.7067680746854337,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -19961,7 +19961,7 @@
         "word": "firetrap",
         "seedWord": "flap",
         "rhymeKey": "AE P",
-        "knownness": 1.1853634246813267,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -19972,7 +19972,7 @@
         "word": "millipede",
         "seedWord": "succeed",
         "rhymeKey": "IY D",
-        "knownness": 1.8285502026139557,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -19982,7 +19982,7 @@
         "word": "tumbleweed",
         "seedWord": "succeed",
         "rhymeKey": "IY D",
-        "knownness": 2.3291570695829575,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -19992,7 +19992,7 @@
         "word": "refereed",
         "seedWord": "succeed",
         "rhymeKey": "IY D",
-        "knownness": 2.318520454288214,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20002,7 +20002,7 @@
         "word": "hairpiece",
         "seedWord": "police",
         "rhymeKey": "IY S",
-        "knownness": 2.4398848760843235,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20012,7 +20012,7 @@
         "word": "mantelpiece",
         "seedWord": "police",
         "rhymeKey": "IY S",
-        "knownness": 1.6427595503718855,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20022,7 +20022,7 @@
         "word": "headpiece",
         "seedWord": "police",
         "rhymeKey": "IY S",
-        "knownness": 2.0151634045438716,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20032,7 +20032,7 @@
         "word": "warthog",
         "seedWord": "hog",
         "rhymeKey": "AA G",
-        "knownness": 1.485975073714818,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20042,7 +20042,7 @@
         "word": "sheepdog",
         "seedWord": "hog",
         "rhymeKey": "AA G",
-        "knownness": 2.262684055315369,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20052,7 +20052,7 @@
         "word": "pecks",
         "seedWord": "flex",
         "rhymeKey": "EH K S",
-        "knownness": 2.3249181760445645,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20062,7 +20062,7 @@
         "word": "codex",
         "seedWord": "flex",
         "rhymeKey": "EH K S",
-        "knownness": 1.0020936954585484,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20072,7 +20072,7 @@
         "word": "rechecks",
         "seedWord": "flex",
         "rhymeKey": "EH K S",
-        "knownness": 1.2515405548614353,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20082,7 +20082,7 @@
         "word": "shipwrecks",
         "seedWord": "flex",
         "rhymeKey": "EH K S",
-        "knownness": 2.330537171350137,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20092,7 +20092,7 @@
         "word": "quacked",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 2.5758293035489,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20102,7 +20102,7 @@
         "word": "yakked",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 1.460192091865862,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20113,7 +20113,7 @@
         "word": "shacked",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 2.2167722975861177,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20123,7 +20123,7 @@
         "word": "knacked",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 2.0274954949566166,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20133,7 +20133,7 @@
         "word": "refract",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 1.4407781962928934,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20143,7 +20143,7 @@
         "word": "clacked",
         "seedWord": "act",
         "rhymeKey": "AE K T",
-        "knownness": 1.0090996845462807,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20153,7 +20153,7 @@
         "word": "qualm",
         "seedWord": "bomb",
         "rhymeKey": "AA M",
-        "knownness": 1.7213359836811384,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20163,7 +20163,7 @@
         "word": "safecracker",
         "seedWord": "tracker",
         "rhymeKey": "AE K ER",
-        "knownness": 1.1945960380257903,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20174,7 +20174,7 @@
         "word": "smite",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.689182245925871,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20184,7 +20184,7 @@
         "word": "stalactite",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.1374260306149995,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20194,7 +20194,7 @@
         "word": "streetlight",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.9633975352686546,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20204,7 +20204,7 @@
         "word": "lamplight",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.8513236420988246,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20214,7 +20214,7 @@
         "word": "firelight",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.6359231603261613,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20225,7 +20225,7 @@
         "word": "fistfight",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.7040908483232138,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20236,7 +20236,7 @@
         "word": "sidelight",
         "seedWord": "quite",
         "rhymeKey": "AY T",
-        "knownness": 1.0938973526034392,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20247,7 +20247,7 @@
         "word": "newsboy",
         "seedWord": "joy",
         "rhymeKey": "OY",
-        "knownness": 1.4876153321142143,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20258,7 +20258,7 @@
         "word": "choirboy",
         "seedWord": "joy",
         "rhymeKey": "OY",
-        "knownness": 1.5488963038468213,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20269,7 +20269,7 @@
         "word": "bonbon",
         "seedWord": "lawn",
         "rhymeKey": "AA N",
-        "knownness": 1.4412566294484903,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20279,7 +20279,7 @@
         "word": "hereupon",
         "seedWord": "lawn",
         "rhymeKey": "AA N",
-        "knownness": 1.0879132266938427,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20290,7 +20290,7 @@
         "word": "begone",
         "seedWord": "lawn",
         "rhymeKey": "AA N",
-        "knownness": 1.6337674363297325,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20300,7 +20300,7 @@
         "word": "sportscast",
         "seedWord": "vast",
         "rhymeKey": "AE S T",
-        "knownness": 1.397352178100776,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20311,7 +20311,7 @@
         "word": "sassed",
         "seedWord": "vast",
         "rhymeKey": "AE S T",
-        "knownness": 1.1867484029077888,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20321,7 +20321,7 @@
         "word": "yaks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 1.460192091865862,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20331,7 +20331,7 @@
         "word": "thumbtacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 1.5258616029017364,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20341,7 +20341,7 @@
         "word": "almanacs",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 1.5154031915228285,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20351,7 +20351,7 @@
         "word": "insomniacs",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.0857640650923477,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20361,7 +20361,7 @@
         "word": "cardiacs",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.15697057055796,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20372,7 +20372,7 @@
         "word": "lumberjacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.4335880219056474,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20382,7 +20382,7 @@
         "word": "hijacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.3332498379666218,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20392,7 +20392,7 @@
         "word": "piggybacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.1646777635093506,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20402,7 +20402,7 @@
         "word": "beeswax",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.019863094070062,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20412,7 +20412,7 @@
         "word": "pickaxe",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 1.5163014093518843,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20422,7 +20422,7 @@
         "word": "throwbacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.3229851801459622,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20432,7 +20432,7 @@
         "word": "outbacks",
         "seedWord": "wax",
         "rhymeKey": "AE K S",
-        "knownness": 2.4308382313572894,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20442,7 +20442,7 @@
         "word": "sunburst",
         "seedWord": "thirst",
         "rhymeKey": "ER S T",
-        "knownness": 1.7382656891699109,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20452,7 +20452,7 @@
         "word": "hearsed",
         "seedWord": "thirst",
         "rhymeKey": "ER S T",
-        "knownness": 1.5164841113721321,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20463,7 +20463,7 @@
         "word": "seismograph",
         "seedWord": "graph",
         "rhymeKey": "AE F",
-        "knownness": 1.5169587127425361,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20473,7 +20473,7 @@
         "word": "highbrowed",
         "seedWord": "proud",
         "rhymeKey": "AW D",
-        "knownness": 1.6203889994848346,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20483,7 +20483,7 @@
         "word": "courtships",
         "seedWord": "eclipse",
         "rhymeKey": "IH P S",
-        "knownness": 2.1989974469629257,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20493,7 +20493,7 @@
         "word": "filmstrips",
         "seedWord": "eclipse",
         "rhymeKey": "IH P S",
-        "knownness": 1.7639711170556018,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20503,7 +20503,7 @@
         "word": "catnips",
         "seedWord": "eclipse",
         "rhymeKey": "IH P S",
-        "knownness": 1.8196528938490781,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20513,7 +20513,7 @@
         "word": "unzips",
         "seedWord": "eclipse",
         "rhymeKey": "IH P S",
-        "knownness": 2.06219484623535,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20523,7 +20523,7 @@
         "word": "dishrag",
         "seedWord": "rag",
         "rhymeKey": "AE G",
-        "knownness": 1.2321314096932214,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20534,7 +20534,7 @@
         "word": "beanbag",
         "seedWord": "rag",
         "rhymeKey": "AE G",
-        "knownness": 2.2286079744946066,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20544,7 +20544,7 @@
         "word": "fleabag",
         "seedWord": "rag",
         "rhymeKey": "AE G",
-        "knownness": 1.5816225495720029,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20554,7 +20554,7 @@
         "word": "scallywag",
         "seedWord": "rag",
         "rhymeKey": "AE G",
-        "knownness": 1.6687784738355478,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20564,7 +20564,7 @@
         "word": "factorial",
         "seedWord": "tutorial",
         "rhymeKey": "AO R IY AH L",
-        "knownness": 1.4109448725908404,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20574,7 +20574,7 @@
         "word": "homebody",
         "seedWord": "body",
         "rhymeKey": "AA D IY",
-        "knownness": 1.419559234149803,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20584,7 +20584,7 @@
         "word": "footlocker",
         "seedWord": "locker",
         "rhymeKey": "AA K ER",
-        "knownness": 1.8029545755994665,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20594,7 +20594,7 @@
         "word": "uncross",
         "seedWord": "cross",
         "rhymeKey": "AA S",
-        "knownness": 1.318354550016659,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20605,7 +20605,7 @@
         "word": "cosmetician",
         "seedWord": "ambition",
         "rhymeKey": "IH SH AH N",
-        "knownness": 1.2417621696957584,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "tier",
           "tier": "bonus"
@@ -20616,7 +20616,7 @@
         "word": "sketchpad",
         "seedWord": "bad",
         "rhymeKey": "AE D",
-        "knownness": 2.1169427618625845,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
@@ -20626,7 +20626,7 @@
         "word": "helipad",
         "seedWord": "bad",
         "rhymeKey": "AE D",
-        "knownness": 1.607999473375317,
+        "knownness": "at-or-above-answer-line",
         "decision": {
           "kind": "leave"
         },
