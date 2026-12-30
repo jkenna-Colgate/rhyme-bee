@@ -10,11 +10,11 @@ import type {
   ScheduledDayReadout,
   UnpinnableDayReadout,
   UnscheduledDateReadout,
-} from "../../../scripts/editorDay.ts";
+} from "../../../scripts/editor/editorDay.ts";
 import { DEMOTION_REASONS, type Demotion, type DemotionReason } from "../../../src/demotions.ts";
 import type { DriftReason } from "../../../src/schedule.ts";
 import { VERDICTS, type TierVerdict } from "../../../src/tierOverride.ts";
-import type { CandidateQueueReadout } from "../../../scripts/editorCandidates.ts";
+import type { CandidateQueueReadout } from "../../../scripts/editor/editorCandidates.ts";
 import { AddQueueView } from "./AddQueueView.tsx";
 import { DayCandidatesView, DayUnconfirmedRhymesView, type CandidateActs } from "./CandidateQueueView.tsx";
 import { correctedDay } from "./correctedDay.ts";

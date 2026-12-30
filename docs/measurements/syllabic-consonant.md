@@ -25,7 +25,7 @@ script applies — a reading CMUdict already listed both ways is not the rule's
 doing — and the comparable count here is 1,044, so #209's two conditions took
 roughly 40 words out of reach and the check accounts for the other 6.
 
-Reproduce with `tsx scripts/measure-syllabic-reach.ts`. The population is
+Reproduce with `tsx scripts/explore/measure-syllabic-reach.ts`. The population is
 enumerated by *effect* — the build is run twice, once stopping short of
 normalisation — so a condition added to or removed from the rule changes the
 count without the script being told.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { CandidateQueueReadout } from "../../scripts/editorCandidates.ts";
-import type { DeferredRecord, ReadDeferral } from "../../scripts/editorDeferred.ts";
+import type { CandidateQueueReadout } from "../../scripts/editor/editorCandidates.ts";
+import type { DeferredRecord, ReadDeferral } from "../../scripts/editor/editorDeferred.ts";
 import { deferredReadings, isDeferralOutstanding, proposalFor } from "../src/editor/deferredReadings.ts";
 
 const DOCKED = "AA K T";

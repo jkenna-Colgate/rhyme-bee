@@ -13,9 +13,9 @@ import type { DemotionReason } from "../../../src/demotions.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import { respell } from "../../../src/respelling.ts";
 import type { ComposedReading } from "../../../src/supplementEvidence.ts";
-import type { DayReadout, DayWord } from "../../../scripts/editorDay.ts";
+import type { DayReadout, DayWord } from "../../../scripts/editor/editorDay.ts";
 import { isWord } from "./add.ts";
-import type { AddOutcome } from "./addOutcome.ts";
+import type { AddOutcome } from "../../../scripts/editor/addOutcome.ts";
 import type { EvidenceReply, WordFacts } from "./evidence.ts";
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Serves one day's Editor's Pass readout, built by `scripts/editorDay.ts`. It
+ * Serves one day's Editor's Pass readout, built by `scripts/editor/editorDay.ts`. It
  * writes nothing.
  */
 
@@ -7,7 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { localCalendarDate, type Schedule } from "../src/schedule.ts";
-import { readScheduledDay } from "../scripts/editorDay.ts";
+import { readScheduledDay } from "../scripts/editor/editorDay.ts";
 import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { builtIndex } from "./builtIndex.ts";
 import { EDITOR_DAY_PATH } from "./src/endpoints.ts";

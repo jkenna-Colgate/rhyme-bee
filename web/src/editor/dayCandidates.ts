@@ -16,7 +16,7 @@ import {
   type CandidateQueueReadout,
   type ReadCandidate,
   type ReadUnconfirmedRhyme,
-} from "../../../scripts/editorCandidates.ts";
+} from "../../../scripts/editor/editorCandidates.ts";
 
 /** One day's slice of the queue. */
 export interface DayCandidates {

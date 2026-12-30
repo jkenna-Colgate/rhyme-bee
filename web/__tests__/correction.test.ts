@@ -7,9 +7,8 @@ import {
   correctionModes,
   honestReading,
   movedDays,
-  type CorrectionWriteResult,
-  type DayMovement,
 } from "../src/editor/correction.ts";
+import type { CorrectionWriteResult, DayMovement } from "../../scripts/editor/correctionOutcome.ts";
 
 describe("which modes a correction offers", () => {
   it("offers both when the engine holds a reading to join to", () => {

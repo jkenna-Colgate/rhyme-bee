@@ -2,7 +2,7 @@
 
 The scripts here take flags: `play` takes `--day 1..7` (1 easiest to 7 hardest)
 or `--seed <word>`, `seeds:test` and `schedule:grow` take `--write`, and
-`scripts/lookup.ts` and `scripts/wayfinder.ts` take `--key`, `--section`,
+`scripts/explore/lookup.ts` and `scripts/repo/wayfinder.ts` take `--key`, `--section`,
 `--line` and `--dry-run`. PowerShell mangles flags in three separate ways. Git
 Bash does none of them, so this page is only about PowerShell.
 
@@ -16,7 +16,7 @@ error. The equals form is not a fix; it fails the same way.
 Invoke tsx directly, or quote the separator:
 
 ```
-npx tsx scripts/play.ts --day 6        # nothing to lose
+npx tsx scripts/explore/play.ts --day 6        # nothing to lose
 npm run play '--' '--day=6'            # quoting survives PowerShell
 ```
 
@@ -40,7 +40,7 @@ quote missing and no error. Write each such quote as `\"` inside a
 single-quoted argument:
 
 ```
-npx tsx scripts/wayfinder.ts decide 218 --section "Decisions so far" --line '- [Say \"yes\"](url): gist'
+npx tsx scripts/repo/wayfinder.ts decide 218 --section "Decisions so far" --line '- [Say \"yes\"](url): gist'
 ```
 
 Git Bash passes the quote through as written.

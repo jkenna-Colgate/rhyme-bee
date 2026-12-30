@@ -4,14 +4,15 @@
  * derived in Node; the proposal is `honestReading`'s, so there is one approval path.
  */
 
-import type { CandidateQueueReadout } from "../../../scripts/editorCandidates.ts";
+import type { CandidateQueueReadout } from "../../../scripts/editor/editorCandidates.ts";
 import {
   isDeferralOutstanding,
   NO_DEFERRALS,
   type DeferredSection,
   type ReadDeferral,
-} from "../../../scripts/editorDeferred.ts";
-import { honestReading, type CorrectionProposal } from "./correction.ts";
+} from "../../../scripts/editor/editorDeferred.ts";
+import type { CorrectionProposal } from "../../../scripts/editor/correctionOutcome.ts";
+import { honestReading } from "./correction.ts";
 
 /** Total, never null: unloaded, failed and empty all render as an empty section. */
 export function deferredReadings(queue: CandidateQueueReadout | null): DeferredSection {

@@ -16,8 +16,8 @@ import {
   forgetBuiltIndex,
   type IndexCache,
 } from "./builtIndex.ts";
-import { killTree } from "./killTree.ts";
-import type { RebuildResult } from "./src/editor/add.ts";
+import { killTree } from "../scripts/shared/killTree.ts";
+import type { RebuildResult } from "../scripts/editor/rebuildResult.ts";
 
 export interface RebuildDeps {
   /** The loaded index this rebuild invalidates. */

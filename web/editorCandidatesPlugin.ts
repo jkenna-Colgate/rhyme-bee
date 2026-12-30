@@ -1,6 +1,6 @@
 /**
  * Serves the Candidate Queue readout to the Editor's Pass, with every
- * Candidate's state already resolved in `scripts/editorCandidates.ts`. It writes
+ * Candidate's state already resolved in `scripts/editor/editorCandidates.ts`. It writes
  * nothing, and resolution is derived on every read, so a Candidate fixed
  * elsewhere in the build clears itself.
  */
@@ -13,9 +13,9 @@ import { parseCandidates } from "../src/supplementCandidate.ts";
 import { standingTierOf } from "../src/tierOverride.ts";
 import { parseDemotions } from "../src/demotions.ts";
 import { parseRulingRecords } from "../src/judgeLanding.ts";
-import { readCandidateQueue, type CandidateQueueContext, type JudgeLeftovers } from "../scripts/editorCandidates.ts";
-import { parseDeferredReadings } from "../scripts/editorDeferred.ts";
-import { pinnedEvidenceContext } from "../scripts/editorAdd.ts";
+import { readCandidateQueue, type CandidateQueueContext, type JudgeLeftovers } from "../scripts/editor/editorCandidates.ts";
+import { parseDeferredReadings } from "../scripts/editor/editorDeferred.ts";
+import { pinnedEvidenceContext } from "../scripts/editor/editorAdd.ts";
 import { builtIndex, builtKnownnessThreshold } from "./builtIndex.ts";
 import { measuredPrevalence } from "./editorTierPlugin.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";

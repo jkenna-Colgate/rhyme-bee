@@ -4,7 +4,7 @@
  * word with no wordhood has no Tier to move to.
  */
 
-import type { ScheduledDayReadout, DayWord } from "../../../scripts/editorDay.ts";
+import type { ScheduledDayReadout, DayWord } from "../../../scripts/editor/editorDay.ts";
 import type { PuzzleFacts } from "../../../src/schedule.ts";
 import { demotedWords, withoutDemoted, type DemotionState } from "./demote.ts";
 import { retierDay, type RetieredDay, type RetieredWord, type TierPickerState } from "./retier.ts";

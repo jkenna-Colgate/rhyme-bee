@@ -1,6 +1,6 @@
 /**
  * A Batch's rules (ADR-0021). This module calls no model and touches no file;
- * `scripts/batch.ts` does both, and everything it decides is decided here.
+ * `scripts/batch/batch.ts` does both, and everything it decides is decided here.
  *
  * A run whose words fall mostly on another Rhyme Key misheard the Seed Word and
  * says nothing about the day; the off-key line sits in a measured gap. The

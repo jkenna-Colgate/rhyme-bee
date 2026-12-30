@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOutstanding, type ReadCandidate } from "../../scripts/editorCandidates.ts";
+import { isOutstanding, type ReadCandidate } from "../../scripts/editor/editorCandidates.ts";
 import { DEMOTION_REASONS } from "../../src/demotions.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import {

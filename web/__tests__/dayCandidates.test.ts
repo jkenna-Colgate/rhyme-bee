@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   CandidateQueueReadout,
   ReadCandidate,
-} from "../../scripts/editorCandidates.ts";
+} from "../../scripts/editor/editorCandidates.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { candidatesForDay, cardFor, evidenceFor } from "../src/editor/dayCandidates.ts";
 

@@ -12,8 +12,8 @@ import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { localCalendarDate, type Schedule } from "../src/schedule.ts";
 import { SupplementRowError } from "../src/supplement.ts";
 import type { EvidenceContext } from "../src/supplementEvidence.ts";
-import { pinnedEvidenceContext, type AgentAuthor } from "../scripts/editorAdd.ts";
-import { applyCorrection, proposeCorrection } from "../scripts/editorCorrection.ts";
+import { pinnedEvidenceContext, type AgentAuthor } from "../scripts/editor/editorAdd.ts";
+import { applyCorrection, proposeCorrection } from "../scripts/editor/editorCorrection.ts";
 import { builtIndex } from "./builtIndex.ts";
 import { MAX_CORRECTION_BODY_BYTES, correctionRequest } from "./editorCorrectionRequest.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
@@ -21,7 +21,7 @@ import { relayCause, sendJson } from "./editorTransport.ts";
 import { rebuildIndex } from "./indexRebuild.ts";
 import type { DataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
-import type { RebuildResult } from "./src/editor/add.ts";
+import type { RebuildResult } from "../scripts/editor/rebuildResult.ts";
 import { EDITOR_CORRECTION_PATH } from "./src/endpoints.ts";
 
 /**

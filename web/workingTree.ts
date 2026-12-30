@@ -6,7 +6,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { killTree } from "./killTree.ts";
+import { killTree } from "../scripts/shared/killTree.ts";
 
 /** Not a guess at the duration: it makes sure a hung `git` ends, since this runs on every status read. */
 const GIT_TIMEOUT_MS = 5_000;

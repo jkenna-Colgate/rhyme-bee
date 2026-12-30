@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/scripts/checkCommentsHook.mjs", "--hook"],
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/repo/checkCommentsHook.mjs", "--hook"],
             "timeout": 15
           }
         ]

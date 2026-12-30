@@ -10,7 +10,7 @@
 
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
-import { indexStaleness } from "./indexArtifact.ts";
+import { indexStaleness } from "./shared/indexArtifact.ts";
 import { repoRoot } from "./shared/repoRoot.ts";
 
 const staleness = indexStaleness(repoRoot);

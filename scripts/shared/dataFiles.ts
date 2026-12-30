@@ -20,7 +20,7 @@ import { serialiseCandidate } from "../../src/supplementCandidate.ts";
 import { serialiseTierMove, TIER_MOVES_HEADER, type TierMove } from "../../src/tierMoves.ts";
 import { serialiseTierOverride, TIER_OVERRIDE_HEADER } from "../../src/tierOverride.ts";
 import { serialiseUnconfirmedRhyme, withoutUnconfirmed } from "../../src/unconfirmedRhymes.ts";
-import { serialiseDeferredReading } from "../editorDeferred.ts";
+import { serialiseDeferredReading } from "../editor/editorDeferred.ts";
 import { replaceFile } from "./replaceFile.ts";
 
 export type DataFiles = ReturnType<typeof openDataFiles>;

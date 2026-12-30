@@ -24,7 +24,7 @@ import type { RhymeIndex } from "../../src/rhymeIndex.ts";
 import type { PuzzleContext, ScoringConfig } from "../../src/session.ts";
 import { exampleRhyme, parsePlayerReply, playerPrompt, playWords, type SyntheticPlay } from "../../src/syntheticPlayer.ts";
 import { standingLayers } from "../../src/tierOverride.ts";
-import { sessionOn } from "../batchHunt.ts";
+import { sessionOn } from "./batchHunt.ts";
 import {
   addCalls,
   addWrites,
@@ -39,8 +39,8 @@ import {
   type JudgeItem,
   type JudgeLeg,
   type LandedWrites,
-} from "../judgeRun.ts";
-import { inParallel, type ModelReply } from "../modelCall.ts";
+} from "../judge/judgeRun.ts";
+import { inParallel, type ModelReply } from "../judge/modelCall.ts";
 import { holdingDataFiles, type DataFiles, type HeldLine } from "../shared/dataFiles.ts";
 import type { BatchRun } from "./savedRun.ts";
 

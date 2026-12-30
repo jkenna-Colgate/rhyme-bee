@@ -7,10 +7,11 @@
  */
 
 import { normaliseWord } from "../../../src/cmudict.ts";
-import type { DayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import type { ScheduledSeedWordCheck } from "../../../src/seedWord.ts";
-import type { AddOutcome } from "./addOutcome.ts";
+import type { AddOutcome } from "../../../scripts/editor/addOutcome.ts";
+import type { RebuildResult } from "../../../scripts/editor/rebuildResult.ts";
 
 /** A scheduled day or a Rhyme Key named outright, as a union so a queue cannot be aimed at both or neither. */
 export type AddAim =
@@ -40,7 +41,7 @@ export const MAX_QUEUED_WORDS = 50;
 export const MAX_SUBMITTED_WORDS = 2000;
 
 /**
- * The per-word agent bound in `scripts/editorAdd.ts`, copied because importing
+ * The per-word agent bound in `scripts/editor/editorAdd.ts`, copied because importing
  * it would pull process spawning into the browser bundle. It only sizes a
  * sentence about how long a Submit might take.
  */
@@ -131,12 +132,6 @@ export interface AddSubmitRequest {
   /** Which of `words` came from the Candidate Queue, so their supplement rows say a player asked for them. */
   appealed: string[];
 }
-
-/**
- * Whether Submit's rebuild ran. A failure is not the adds': their readings are
- * already in `data/supplement.csv`, and the editor should rebuild, not retype.
- */
-export type RebuildResult = { ok: true } | { ok: false; error: string };
 
 /**
  * What the endpoint answers a Submit with. `readout` is null when the rebuild

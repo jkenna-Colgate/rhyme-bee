@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduledDayReadout } from "../../scripts/editorDay.ts";
+import type { ScheduledDayReadout } from "../../scripts/editor/editorDay.ts";
 import { measureAnswers } from "../../src/curation.ts";
 import { serialiseDemotion, type Demotion } from "../../src/demotions.ts";
 import type { PuzzleEntry, RhymeIndex } from "../../src/rhymeIndex.ts";

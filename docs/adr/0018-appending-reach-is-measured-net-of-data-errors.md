@@ -16,7 +16,7 @@ freeze is not invoked — nothing here changes a reading or a rule.
 
 ## The measurement
 
-Over `main` at `d17f082`, via `scripts/measure-syllabic-reach.ts`, for the
+Over `main` at `d17f082`, via `scripts/explore/measure-syllabic-reach.ts`, for the
 syllabic-consonant rule as it ships after #209's two conditions:
 
 | | words |

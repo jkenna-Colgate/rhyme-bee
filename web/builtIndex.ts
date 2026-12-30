@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { RhymeIndex } from "../src/rhymeIndex.ts";
 import { deserialise, type SerialisedIndex } from "../src/serialise.ts";
-import { indexArtifactPath } from "../scripts/indexArtifact.ts";
+import { indexArtifactPath } from "../scripts/shared/indexArtifact.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
 
 interface Built {

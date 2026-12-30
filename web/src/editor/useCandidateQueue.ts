@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import type { CandidateQueueReadout } from "../../../scripts/editorCandidates.ts";
+import type { CandidateQueueReadout } from "../../../scripts/editor/editorCandidates.ts";
 import { EDITOR_CANDIDATES_PATH } from "../endpoints.ts";
 import { endpointFailure, readEndpointResponse } from "./fetchError.ts";
 

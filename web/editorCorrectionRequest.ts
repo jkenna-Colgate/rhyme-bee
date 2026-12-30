@@ -8,7 +8,8 @@
 import { normaliseWord } from "../src/cmudict.ts";
 import { isRhymeKeyShape } from "../src/declines.ts";
 import { isPhoneme, type Pronunciation, type RhymeKey } from "../src/phonology.ts";
-import { CORRECTION_MODES, type CorrectionMode } from "./src/editor/correction.ts";
+import type { CorrectionMode } from "../scripts/editor/correctionOutcome.ts";
+import { CORRECTION_MODES } from "./src/editor/correction.ts";
 
 const WORD = /^[a-z]+$/;
 

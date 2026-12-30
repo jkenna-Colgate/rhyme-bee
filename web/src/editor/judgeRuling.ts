@@ -4,11 +4,11 @@
  * Judge did, never what the editor should; they are tables over closed unions.
  */
 
-import type { ReadUnconfirmedRhyme } from "../../../scripts/editorCandidates.ts";
+import type { ReadUnconfirmedRhyme } from "../../../scripts/editor/editorCandidates.ts";
 import type { JudgeRulingRecord, Landed } from "../../../src/judgeLanding.ts";
 import type { WhatTheGameKnew } from "../../../src/judge.ts";
 import { respell } from "../../../src/respelling.ts";
-import type { CorrectionProposal } from "./correction.ts";
+import type { CorrectionProposal } from "../../../scripts/editor/correctionOutcome.ts";
 
 /** What the game knew, which is what a ruling is named for. */
 export const KNEW_SENTENCE: Record<WhatTheGameKnew, string> = {

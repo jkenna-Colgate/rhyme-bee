@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import type { IndexStaleness } from "../../scripts/shared/indexArtifact.ts";
 import { repoRoot } from "../../scripts/shared/repoRoot.ts";
 import { editorStatusSpec } from "../editorStatusPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";

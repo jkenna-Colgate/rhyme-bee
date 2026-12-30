@@ -2,16 +2,16 @@
  * The Candidate Queue, rendered: the whole queue grouped by Rhyme Key, the
  * panel for the day on screen, and the deferred readings under the whole queue.
  * This file decides nothing. Every state arrives resolved from
- * `scripts/editorCandidates.ts`, which card a state draws is `cardFor`'s, and
+ * `scripts/editor/editorCandidates.ts`, which card a state draws is `cardFor`'s, and
  * the acts are handed in, so a resolved check here means the shape has gone wrong.
  */
 
 import { useState } from "react";
-import { isOutstanding, type ReadCandidate, type ReadUnconfirmedRhyme } from "../../../scripts/editorCandidates.ts";
-import type { CandidateQueueReadout, CandidateGroup } from "../../../scripts/editorCandidates.ts";
+import { isOutstanding, type ReadCandidate, type ReadUnconfirmedRhyme } from "../../../scripts/editor/editorCandidates.ts";
+import type { CandidateQueueReadout, CandidateGroup } from "../../../scripts/editor/editorCandidates.ts";
 import type { JudgeRulingRecord } from "../../../src/judgeLanding.ts";
 import type { UnconfirmedRhyme } from "../../../src/unconfirmedRhymes.ts";
-import type { DeferredSection, ReadDeferral } from "../../../scripts/editorDeferred.ts";
+import type { DeferredSection, ReadDeferral } from "../../../scripts/editor/editorDeferred.ts";
 import type { Pronunciation } from "../../../src/phonology.ts";
 import {
   DECLINE_CHOICES,
@@ -197,13 +197,13 @@ function Newest({ newest }: { newest: string | null }) {
   if (newest === null) {
     return (
       <span className="editor-queue-stale">
-        Nothing on the queue at all — run <code>npm run pull:appeals</code> if that is a surprise.
+        Nothing on the queue at all — run <code>npm run appeals:pull</code> if that is a surprise.
       </span>
     );
   }
   return (
     <span className="editor-muted">
-      Newest Candidate {newest.slice(0, 10)}; run <code>npm run pull:appeals</code> for anything
+      Newest Candidate {newest.slice(0, 10)}; run <code>npm run appeals:pull</code> for anything
       since.
     </span>
   );

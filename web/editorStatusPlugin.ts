@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
-import { indexStaleness, type IndexStaleness } from "../scripts/indexArtifact.ts";
+import { indexStaleness, type IndexStaleness } from "../scripts/shared/indexArtifact.ts";
 import { indexStatus, porcelainCodes, writtenStatus } from "./editorStatusReport.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { sendJson } from "./editorTransport.ts";

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { IndexStaleness } from "../../scripts/indexArtifact.ts";
+import type { IndexStaleness } from "../../scripts/shared/indexArtifact.ts";
 import { openDataFiles } from "../../scripts/shared/dataFiles.ts";
 import { indexStatus, porcelainCodes, writtenStatus } from "../editorStatusReport.ts";
 import {

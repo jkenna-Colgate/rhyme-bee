@@ -32,7 +32,7 @@ deploy. It also states its format, and the code refuses to load one in any other
 which a rebuild puts right. `index.manifest.json` names the current one. Nothing
 reads the manifest at runtime — the web build reads it here and bakes the
 filename into the bundle — and it is kept anyway as the upgrade path to a split
-deploy. `scripts/indexArtifact.ts` owns the naming and is what every reader resolves through; `web/README.md` has
+deploy. `scripts/shared/indexArtifact.ts` owns the naming and is what every reader resolves through; `web/README.md` has
 the deploy half.
 
 `dist-data/` is a working directory as well as a build output — the two reports
@@ -66,7 +66,7 @@ The pinned inputs pass through an ordered sequence of stages before the index is
 constructed. The **order is a contract**, not an implementation detail: adding a
 stage means choosing a position in this list and saying why. The whole order
 lives behind one call, `manufactureIndexData` in `src/manufacture.ts`, whose
-comments carry the same numbers, so `scripts/build-index.ts` cannot run a stage
+comments carry the same numbers, so `scripts/index/build-index.ts` cannot run a stage
 out of turn, twice, or not at all.
 
 | # | Stage | Code | What it asserts |
@@ -154,7 +154,7 @@ and counted as Free Play where it cannot (#256). The check never fails the build
 | `tier-moves.csv` | `word,moved,finds,sessions,lower_bound` | **committed** Bonus Words moved to Answer from Session Records, written by `npm run tier:moves`; optional to the build, and absent until the first move (ADR-0015 amended 2026-10-25, #270) |
 | `schedule.json` | JSON: the dealt days, with the size band and scoring settings they were dealt under | **committed** the Schedule; the one file in `data/` the build may write, when the Continuity check repairs a day (#256) |
 | `unconfirmed-rhymes.txt` | `<word> <writer> <ruling> <confidence> <rhyme key>`, `#` comments | **committed** Unconfirmed Rhymes the Judge writes, accepted without Points on their key (#259) |
-| `wiktionary.tsv` | `<word><TAB><IPA>`, `#` header | General American transcriptions from Wiktionary, read by a Batch's No False Accepts hunt only and **not** by the build (#268, `scripts/extract-wiktionary.ts`) |
+| `wiktionary.tsv` | `<word><TAB><IPA>`, `#` header | General American transcriptions from Wiktionary, read by a Batch's No False Accepts hunt only and **not** by the build (#268, `scripts/index/extract-wiktionary.ts`) |
 
 `words.txt` is the wordhood authority and must exclude proper nouns, so CMUdict's
 surnames do not leak in (ADR-0003). `names.txt` only affects the *reason* a

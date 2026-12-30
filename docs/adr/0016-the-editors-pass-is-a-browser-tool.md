@@ -14,7 +14,7 @@ The pass is a *read*, not a play: the editor scans a day's Answers and Bonus Wor
 
 **A Tier judgement is pick-from-a-displayed-list**, which is the task a command line is worst at and a UI is for. This is the half the CLI serves least well, and it is the half [ADR-0015](./0015-tier-overrides-record-retrieval-not-recognition.md) is about to make routine.
 
-The adds are different — composing a pronunciation is genuinely hard, and `scripts/editorAdd.ts`'s per-word verify-and-refuse readout is good at it. That asymmetry argued for moving only the Tier half. It is rejected: a pass where judgements happen in a browser and adds happen in a terminal means remembering which surface owns which act, every night, forever. One surface that is imperfect for one of its two jobs beats two surfaces that are each ideal for one.
+The adds are different — composing a pronunciation is genuinely hard, and `scripts/editor/editorAdd.ts`'s per-word verify-and-refuse readout is good at it. That asymmetry argued for moving only the Tier half. It is rejected: a pass where judgements happen in a browser and adds happen in a terminal means remembering which surface owns which act, every night, forever. One surface that is imperfect for one of its two jobs beats two surfaces that are each ideal for one.
 
 ## Why not an interactive terminal session
 

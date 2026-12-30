@@ -3,7 +3,7 @@
 #
 # `<word> <ARPAbet reading>`, `#` comments, applied by `npm run build:index`
 # straight after Normalisation. The reading is written exactly as the index
-# holds it (`npx tsx scripts/lookup.ts <word>` shows it, marked as appended by
+# holds it (`npx tsx scripts/explore/lookup.ts <word>` shows it, marked as appended by
 # Normalisation). The word keeps the reading the variant was made from and
 # loses the variant, on every day the word appears on. No rule changes.
 #

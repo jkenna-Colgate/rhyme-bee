@@ -4,7 +4,7 @@
  * the Candidate's.
  */
 
-import type { AddTarget, DeferredOutcome, WordOutcome } from "./addOutcome.ts";
+import type { AddTarget, DeferredOutcome, WordOutcome } from "../../../scripts/editor/addOutcome.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import {
   MAX_QUEUED_WORDS,

@@ -19,7 +19,7 @@ class FakeChild extends EventEmitter {
 
 const NEVER = 60_000;
 
-// The build is faked: `scripts/build-index.ts` ignores cwd, so from a temp root a
+// The build is faked: `scripts/index/build-index.ts` ignores cwd, so from a temp root a
 // real one would fail or rebuild the repository's own index.
 function harness(timeoutMs = NEVER) {
   const child = new FakeChild();

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { KNOWNNESS_THRESHOLD, buildTestIndex } from "../../src/__fixtures__/index.ts";
 import { serialise } from "../../src/serialise.ts";
-import { writeIndexArtifact } from "../../scripts/indexArtifact.ts";
+import { writeIndexArtifact } from "../../scripts/shared/indexArtifact.ts";
 import { makeIndexCache } from "../builtIndex.ts";
 
 let dir: string;

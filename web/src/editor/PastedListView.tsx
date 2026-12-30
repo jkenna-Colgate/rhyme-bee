@@ -6,7 +6,7 @@
  */
 
 import { DEMOTION_REASONS, type DemotionReason } from "../../../src/demotions.ts";
-import type { DayReadout, ScheduledDayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout, ScheduledDayReadout } from "../../../scripts/editor/editorDay.ts";
 import { DEMOTION_LABEL, DEMOTION_TITLE } from "./demote.ts";
 import { InFlight } from "./InFlight.tsx";
 import {

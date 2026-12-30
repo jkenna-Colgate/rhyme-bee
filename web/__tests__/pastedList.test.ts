@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { DayWord, ScheduledDayReadout } from "../../scripts/editorDay.ts";
+import type { DayWord, ScheduledDayReadout } from "../../scripts/editor/editorDay.ts";
 import type { Pronunciation } from "../../src/phonology.ts";
 import type { EvidenceReply, WordFacts } from "../src/editor/evidence.ts";
-import type { AddOutcome, WordOutcome } from "../src/editor/addOutcome.ts";
+import type { AddOutcome, WordOutcome } from "../../scripts/editor/addOutcome.ts";
 import {
   joinPastedList,
   mergeRefusals,

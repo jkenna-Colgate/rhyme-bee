@@ -11,8 +11,8 @@ import { resolve } from "node:path";
 import type { BatchSeed, TrustGate } from "../../src/batch.ts";
 import { normaliseWord } from "../../src/cmudict.ts";
 import type { RulingItem } from "../../src/rulingList.ts";
-import type { HuntDay, HuntLeg, SavedRuling } from "../batchHunt.ts";
-import { describeModel, runReportPath, type PinnedModel } from "../modelCall.ts";
+import type { HuntDay, HuntLeg, SavedRuling } from "./batchHunt.ts";
+import { describeModel, runReportPath, type PinnedModel } from "../judge/modelCall.ts";
 import { replaceFile } from "../shared/replaceFile.ts";
 import { newLooks, type Looks } from "./looks.ts";
 

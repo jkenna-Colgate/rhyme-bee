@@ -8,7 +8,7 @@
 import { copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { MANIFEST_FILENAME, readIndexManifest } from "../scripts/indexArtifact.ts";
+import { MANIFEST_FILENAME, readIndexManifest } from "../scripts/shared/indexArtifact.ts";
 
 /** Empty when no index has been built; the production build refuses before that. */
 export function publishedIndexFiles(distDataDir: string): string[] {

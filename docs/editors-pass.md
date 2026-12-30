@@ -44,7 +44,7 @@ The test for a Tier is whether a player hunting rhymes would come up with the
 word, not whether they would know it
 ([ADR-0015](./adr/0015-tier-overrides-record-retrieval-not-recognition.md)).
 
-A word that does not rhyme has no button. `npx tsx scripts/lookup.ts <word>`
+A word that does not rhyme has no button. `npx tsx scripts/explore/lookup.ts <word>`
 prints its readings and where they came from, and the fix is a hand edit, usually
 in `data/supplement.csv`.
 

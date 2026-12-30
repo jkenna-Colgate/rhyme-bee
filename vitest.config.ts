@@ -1,8 +1,8 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
 /**
- * The suite is `src/__tests__`, `scripts/__tests__` and the shell's tests under
- * `web/` — one Vitest run at the repo root covers all three, because `web/`
+ * The suite is the `__tests__/` folders under `src/`, `scripts/` and `web/` —
+ * one Vitest run at the repo root covers all three, because `web/`
  * imports the engine's TypeScript source directly and needs no build step.
  *
  * This file exists for its one exclusion. Implementation agents work in git

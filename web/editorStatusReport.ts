@@ -1,7 +1,7 @@
 /** What the status endpoint answers, decided apart from git and the disk so its translations can be tested. */
 
 import { relative } from "node:path";
-import type { IndexStaleness } from "../scripts/indexArtifact.ts";
+import type { IndexStaleness } from "../scripts/shared/indexArtifact.ts";
 import {
   WRITTEN_FILES,
   type IndexStatus,

@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { DayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
 import { EDITOR_EVIDENCE_PATH } from "../endpoints.ts";
 import type { AddSubmitResult } from "./add.ts";
 import type { EvidenceReply } from "./evidence.ts";

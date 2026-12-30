@@ -3,7 +3,7 @@ import type {
   CandidateQueueReadout,
   ReadCandidate,
   ReadUnconfirmedRhyme,
-} from "../../scripts/editorCandidates.ts";
+} from "../../scripts/editor/editorCandidates.ts";
 import type { JudgeRulingRecord } from "../../src/judgeLanding.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { cardFor, evidenceFor, suggestedDemotion, unconfirmedForDay } from "../src/editor/dayCandidates.ts";

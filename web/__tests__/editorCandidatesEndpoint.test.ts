@@ -6,7 +6,7 @@ import { makeTestData } from "../../src/__fixtures__/index.ts";
 import type { Schedule } from "../../src/schedule.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import { evidenceContextFrom } from "../../src/supplementEvidence.ts";
-import type { CandidateQueueContext } from "../../scripts/editorCandidates.ts";
+import type { CandidateQueueContext } from "../../scripts/editor/editorCandidates.ts";
 import { openDataFiles, type DataFiles } from "../../scripts/shared/dataFiles.ts";
 import { editorCandidatesSpec } from "../editorCandidatesPlugin.ts";
 import { editorMiddleware } from "../editorRoute.ts";

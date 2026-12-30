@@ -6,7 +6,7 @@ import {
   MANIFEST_FILENAME,
   UNBUILT_ARTIFACT_FILENAME,
   readIndexManifest,
-} from "../scripts/indexArtifact.ts";
+} from "../scripts/shared/indexArtifact.ts";
 import { openDataFiles } from "../scripts/shared/dataFiles.ts";
 import { repoRoot } from "../scripts/shared/repoRoot.ts";
 import { deployHeadersPlugin } from "./deployHeadersPlugin.ts";

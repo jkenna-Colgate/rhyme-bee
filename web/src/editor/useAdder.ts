@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DayReadout } from "../../../scripts/editorDay.ts";
+import type { DayReadout } from "../../../scripts/editor/editorDay.ts";
 import { EDITOR_ADD_PATH } from "../endpoints.ts";
 import {
   aimClash,

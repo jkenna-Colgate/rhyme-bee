@@ -15,7 +15,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { parsePrevalenceCsv } from "../src/pipeline.ts";
 import { gatherEvidence, type EvidenceContext } from "../src/supplementEvidence.ts";
-import { pinnedEvidenceContext } from "../scripts/editorAdd.ts";
+import { pinnedEvidenceContext } from "../scripts/editor/editorAdd.ts";
 import { editorRoute, type EditorRouteSpec } from "./editorRoute.ts";
 import { MAX_EVIDENCE_BODY_BYTES, evidenceReadRequest } from "./editorEvidenceRequest.ts";
 import { relayCause, sendJson } from "./editorTransport.ts";

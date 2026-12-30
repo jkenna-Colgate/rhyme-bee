@@ -9,14 +9,13 @@
 import { useState } from "react";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import type { ReadingEvidence } from "../../../src/supplementEvidence.ts";
+import type { CorrectionProposal, CorrectionWriteResult } from "../../../scripts/editor/correctionOutcome.ts";
 import {
   CORRECTION_MODE_CONSEQUENCE,
   CORRECTION_MODE_LABEL,
   CORRECTION_REACH,
   correctionModes,
   movedDays,
-  type CorrectionProposal,
-  type CorrectionWriteResult,
 } from "./correction.ts";
 import { SeedWordChecks } from "./SeedWordChecks.tsx";
 import type { Corrector } from "./useCorrector.ts";

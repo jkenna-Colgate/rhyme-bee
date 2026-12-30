@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import type { ReadCandidate } from "../../../scripts/editorCandidates.ts";
+import type { ReadCandidate } from "../../../scripts/editor/editorCandidates.ts";
 import type { RhymeKey } from "../../../src/phonology.ts";
 import { useAdder } from "./useAdder.ts";
 import { useCandidateQueue } from "./useCandidateQueue.ts";

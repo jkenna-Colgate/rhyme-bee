@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MANIFEST_FILENAME, writeIndexArtifact } from "../../scripts/indexArtifact.ts";
+import { MANIFEST_FILENAME, writeIndexArtifact } from "../../scripts/shared/indexArtifact.ts";
 import { publishedIndexFiles } from "../indexAssetPlugin.ts";
 
 const ARTIFACT_PATTERN = /^index-[0-9a-f]+\.json$/;
