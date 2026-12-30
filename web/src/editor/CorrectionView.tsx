@@ -33,12 +33,18 @@ export function CorrectionPanel({
 }) {
   const [putDown, setPutDown] = useState(false);
   const busy = corrector.busy === word;
-  // One word can sit on two Rhyme Keys' cards, and a proposal answers only its own.
+  // One word can sit on two Rhyme Keys' cards, and a proposal or a failure belongs to only one.
   const mine =
     corrector.proposal !== null &&
     corrector.proposal.word === word &&
     corrector.proposal.target === rhymeKey
       ? corrector.proposal
+      : null;
+  const failure =
+    corrector.failure !== null &&
+    corrector.failure.word === word &&
+    corrector.failure.rhymeKey === rhymeKey
+      ? corrector.failure
       : null;
   const landed =
     corrector.result !== null && corrector.result.word === word ? corrector.result : null;
@@ -87,9 +93,7 @@ export function CorrectionPanel({
 
       {landed !== null && <Landed result={landed} />}
 
-      {corrector.error !== null && busy === false && shown === null && landed === null && (
-        <p className="editor-write-failed">{corrector.error}</p>
-      )}
+      {failure !== null && <p className="editor-write-failed">{failure.message}</p>}
     </div>
   );
 }

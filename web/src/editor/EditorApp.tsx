@@ -40,8 +40,7 @@ export function EditorApp() {
   const paste = usePastedList(readout, adder.result, demoted);
 
   // Each result is a fresh object only on an accepted write. A new write route adds its result
-  // here. The disagreement recorder is missing, so its Candidate shows on the queue only after the
-  // next write or a reload.
+  // here.
   const refreshQueue = candidates.refresh;
   useEffect(() => {
     if (
@@ -49,7 +48,8 @@ export function EditorApp() {
       demoter.recorded === null &&
       adder.result === null &&
       decliner.recorded === null &&
-      corrector.result === null
+      corrector.result === null &&
+      disagreer.recorded.size === 0
     ) {
       return;
     }
@@ -61,6 +61,7 @@ export function EditorApp() {
     adder.result,
     decliner.recorded,
     corrector.result,
+    disagreer.recorded,
     refresh,
     refreshQueue,
   ]);
