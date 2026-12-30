@@ -10,7 +10,6 @@ const ORIGIN = "https://example.test";
 
 const AWKWARD_LADDERS: Record<string, LadderRank[]> = {
   "the shipped ladder": DEFAULT_RANK_LADDER,
-  "an empty ladder": [],
   "a single Rank": [{ threshold: 0, label: "Beginner" }],
   "labels that collide once slugged": [
     { threshold: 0, label: "Silver Tongue" },
@@ -88,6 +87,10 @@ describe("shareTargets", () => {
 
     expect(source).not.toMatch(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
     expect(source).not.toMatch(/\b[a-z0-9-]+\.(?:dev|com|net|org|app|io|test)\b/i);
+  });
+
+  it("returns no target for an empty ladder", () => {
+    expect(shareTargets([], ORIGIN)).toEqual([]);
   });
 
   describe.each(Object.entries(AWKWARD_LADDERS))("over %s", (_name, ladder) => {

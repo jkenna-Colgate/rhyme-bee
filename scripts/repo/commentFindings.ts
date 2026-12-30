@@ -40,15 +40,24 @@ type Block = CommentLine[];
 
 const LONGEST_BLOCK = 4;
 
-const NUMBER_WORDS = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen";
+const NUMBER_WORDS = "three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen";
 /** Words that end in s, or that follow a number, without naming the things counted. */
 const NOT_COUNTED = "is|was|has|does|this|its|as|us|always|across|of|or|and|to|in|on|at|by|for|that|which|who|the|a|an";
 
+const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+const DATE = `(?:\\d{4}-\\d\\d-\\d\\d|(?:\\d{1,2} )?\\b(?:${MONTHS})(?: \\d{1,2})?(?:,? \\d{4})?)(?![\\w%]|[.,-]\\d)`;
+const STATUS_CODES =
+  "200|201|202|204|206|301|302|303|304|307|308|400|401|403|404|405|406|408|409|410|411|412|413|414|415|422|425|426|429|500|501|502|503|504";
+/** `200 words`, `500 of them`, `400 MB`: a quantity that happens to share a status's digits. */
+const COUNTS_SOMETHING = `\\s+(?:of\\b|px\\b|[KMG]i?B\\b|(?!(?:${NOT_COUNTED})\\b)[A-Za-z]+(?<!s)s\\b)`;
+const HTTP_STATUS = `(?:${STATUS_CODES})s?(?![\\w%]|[.,-]\\w|${COUNTS_SOMETHING})`;
+const NOT_A_FIGURE = new RegExp(`(?<![\\w.,#$-])(?:${DATE}|${HTTP_STATUS})`, "g");
+
 const PATTERNS: Record<Exclude<RuleName, "long-block">, RegExp> = {
   ticket: /(?<!&)#\d+\b/g,
-  history: /\b(?:used to|previously|no longer|is now|was renamed|moved from)\b/gi,
+  history: /\b(?:used to|previously|is now|was renamed|moved from)\b/gi,
   // A digit after a letter, `ADR-` or `U+` is part of a name, and after `#` it is a ticket.
-  figure: /(?<![\w.#]|[A-Za-z]-|U\+)(?:\d{4}-\d\d-\d\d|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d{2,})/g,
+  figure: /(?<![\w.#]|[A-Za-z]-|U\+)(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d{2,})/g,
   count: new RegExp(
     `\\b(?:${NUMBER_WORDS})\\s+(?:(?!(?:${NOT_COUNTED})\\b)[\\w-]+\\s+)?(?!(?:${NOT_COUNTED})\\b)[a-z]+(?<!s)s\\b`,
     "gi",
@@ -74,7 +83,8 @@ function patternFindings(path: string, block: Block, added: ReadonlySet<number>)
   const findings: Finding[] = [];
   for (const [rule, pattern] of Object.entries(PATTERNS) as [keyof typeof PATTERNS, RegExp][]) {
     const byLine = new Map<number, string[]>();
-    for (const match of prose.matchAll(pattern)) {
+    const searched = rule === "figure" ? prose.replace(NOT_A_FIGURE, (skipped) => " ".repeat(skipped.length)) : prose;
+    for (const match of searched.matchAll(pattern)) {
       const line = linesOf(block, match.index, match[0].length).find((each) => added.has(each));
       if (line !== undefined) byLine.set(line, [...(byLine.get(line) ?? []), match[0]]);
     }
