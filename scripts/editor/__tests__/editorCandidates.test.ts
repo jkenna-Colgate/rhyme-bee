@@ -120,7 +120,6 @@ describe("a Candidate is resolved only by its word becoming an Answer", () => {
     const overrides = serialiseTierOverride({
       word: "objurgate",
       verdict: "answer-common",
-      measured: 0.2,
       decided: "2026-10-28T12:00:00.000Z",
       note: "",
     });

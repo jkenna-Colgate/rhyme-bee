@@ -272,14 +272,14 @@ describe("writing a ruling to a data folder", () => {
     expect(data.declines.text()).toBe(`cat ${hatKey}\n`);
   });
 
-  it("writes an unlocked Tier verdict with the word's own prevalence, and none for a word with no knownness", () => {
+  it("writes an unlocked Tier verdict, and never the word's prevalence", () => {
     write({ kind: "written-in-answer", written: { word: "cat", seedWord: "hat", rhymeKey: hatKey, knownness: 2.5 } }, { kind: "tier", tier: "bonus" });
     write({ kind: "tier", untiered: { word: "gate", seedWord: "hat", rhymeKey: hatKey } }, { kind: "tier", tier: "answer" });
 
     const note = `Batch 2026-12-29: written in on /${hatKey}/ for hat`;
     expect(parseTierOverrides(data.tierOverrides.text())).toEqual([
-      { word: "cat", verdict: "bonus", measured: 2.5, decided: expect.any(String), note },
-      { word: "gate", verdict: "answer-common", measured: null, decided: expect.any(String), note },
+      { word: "cat", verdict: "bonus", decided: expect.any(String), note },
+      { word: "gate", verdict: "answer-common", decided: expect.any(String), note },
     ]);
   });
 

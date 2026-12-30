@@ -307,7 +307,7 @@ describe("the looks of a Batch that stops and is resumed", () => {
     const on = newMachine();
     await stopWhen(on, "call answered: look-2.try-1 ate")();
     const decided = "2026-12-30T10:00:00.000Z";
-    on.data.tierOverrides.append([{ word: "freight", verdict: "bonus", measured: null, decided, note: "by hand" }]);
+    on.data.tierOverrides.append([{ word: "freight", verdict: "bonus", decided, note: "by hand" }]);
 
     const { looks } = await playToEnd(on.session());
 

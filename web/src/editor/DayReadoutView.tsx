@@ -230,11 +230,10 @@ function ScheduledDay({
 
       <p className="editor-lists-note">
         Click a word to set its <strong>Tier</strong>. The verdict is written to{" "}
-        <code>data/tier-overrides.csv</code> on click, with the prevalence measured at that moment
-        beside it, and governs the word itself plus any inflected form that has no prevalence row
-        of its own. The same menu removes a word that is a name or is not a word at all: that is
-        written to <code>data/demotions.txt</code>, takes the word out of every Puzzle, and is
-        reversed only by hand.
+        <code>data/tier-overrides.csv</code> on click, and governs the word itself plus any
+        inflected form that has no prevalence row of its own. The same menu removes a word that is a
+        name or is not a word at all: that is written to <code>data/demotions.txt</code>, takes the
+        word out of every Puzzle, and is reversed only by hand.
       </p>
 
       <div className="editor-lists">
@@ -315,15 +314,16 @@ const VERDICT_LABEL: Record<TierVerdict, string> = {
 };
 
 function Recorded({ recorded }: { recorded: NonNullable<TierPicker["recorded"]> }) {
-  const { appended, reach } = recorded;
+  const { appended, reach, state } = recorded;
+  const measured = state.measured[appended.word];
   return (
     <section className="editor-written">
       <p>
         Recorded <strong>{appended.word}</strong> as{" "}
         <strong>{VERDICT_LABEL[appended.verdict]}</strong>.{" "}
-        {appended.measured === null
-          ? "The prevalence data had no row for it, which the file records as an empty measurement."
-          : `Prevalence read ${appended.measured} at that moment.`}
+        {measured === undefined
+          ? "The prevalence data has no row for it."
+          : `Its measured prevalence is ${measured}.`}
       </p>
       {reach.length > 0 && (
         <p className="editor-reach">

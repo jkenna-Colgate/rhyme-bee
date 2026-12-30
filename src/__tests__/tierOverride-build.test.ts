@@ -8,7 +8,6 @@ function row(over: Partial<TierOverrideRow>): string {
   return serialiseTierOverride({
     word: "objurgate",
     verdict: "bonus",
-    measured: null,
     decided: "2026-08-08T00:00:00.000Z",
     note: "",
     ...over,
@@ -38,7 +37,7 @@ describe("the override layer, merged into the composed build", () => {
   it("keeps an `answer-rare` verdict rare on a word measured above the rare line", () => {
     // 1.8 is above the rare line, 1.278, so only the verdict makes it rare.
     const index = makeTestIndex({
-      tierOverrides: row({ word: "collate", verdict: "answer-rare", measured: 1.8 }),
+      tierOverrides: row({ word: "collate", verdict: "answer-rare" }),
       knownnessThreshold: ANSWER_LINE,
     });
 
@@ -50,7 +49,7 @@ describe("the override layer, merged into the composed build", () => {
   it("tiers an overridden word to a rare Answer — earning the rare bonus scoring reads separately", () => {
     // `sate` has no prevalence row in the fixture.
     const index = makeTestIndex({
-      tierOverrides: row({ word: "sate", verdict: "answer-rare", measured: null }),
+      tierOverrides: row({ word: "sate", verdict: "answer-rare" }),
       knownnessThreshold: ANSWER_LINE,
     });
 

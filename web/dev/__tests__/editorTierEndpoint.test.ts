@@ -116,7 +116,7 @@ describe("reading the picker's state for a day", () => {
 });
 
 describe("writing a judgement", () => {
-  it("appends the verdict with the prevalence measured at that moment beside it", async () => {
+  it("appends the verdict and its date, and never the word's prevalence", async () => {
     const { handler, written } = endpoint();
     const answered = await call(handler, {
       url: "/?date=2026-08-03",
@@ -128,32 +128,10 @@ describe("writing a judgement", () => {
       {
         word: "sedate",
         verdict: "bonus",
-        measured: 0.2,
         decided: "2026-08-08T12:00:00.000Z",
         note: "",
       },
     ]);
-  });
-
-  // ADR-0015: an empty `measured` means the word had no prevalence row at all.
-  it("records a word with no prevalence row as empty rather than as a number", async () => {
-    const { handler, written } = endpoint();
-    await call(handler, {
-      url: "/?date=2026-08-03",
-      ...post({ word: "objurgate", verdict: "answer-rare" }),
-    });
-
-    expect(written[0]!.measured).toBeNull();
-  });
-
-  it("records the word's own row and never the lemma's it tiers on", async () => {
-    const { handler, written } = endpoint();
-    await call(handler, {
-      url: "/?date=2026-08-03",
-      ...post({ word: "sedates", verdict: "bonus" }),
-    });
-
-    expect(written[0]!.measured).toBeNull();
   });
 
   it("answers with the refreshed state, so the standing verdict is the file's", async () => {
@@ -169,7 +147,6 @@ describe("writing a judgement", () => {
         verdict: "bonus",
         rows: 1,
         decided: "2026-08-08T12:00:00.000Z",
-        measured: 0.2,
       },
     ]);
   });

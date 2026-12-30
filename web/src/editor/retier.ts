@@ -26,8 +26,6 @@ export interface StandingVerdict {
   /** More than one means the word was judged again. */
   rows: number;
   decided: string;
-  /** What prevalence said when the row was written; null for no row at all. */
-  measured: number | null;
   /** Locked over the moves from Session Records. */
   locked?: true;
 }

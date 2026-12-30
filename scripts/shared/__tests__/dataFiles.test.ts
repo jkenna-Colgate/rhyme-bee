@@ -44,7 +44,7 @@ function supplementRow(word: string, ...readings: string[]): SupplementRow {
 }
 
 function override(word: string, over: Partial<TierOverrideRow> = {}): TierOverrideRow {
-  return { word, verdict: "bonus", measured: 1.2119, decided: "2026-08-08T10:00:00.000Z", note: "", ...over };
+  return { word, verdict: "bonus", decided: "2026-08-08T10:00:00.000Z", note: "", ...over };
 }
 
 function unconfirmed(word: string, rhymeKey: RhymeKey): UnconfirmedRhyme {
@@ -242,12 +242,12 @@ describe("the Tier overrides", () => {
   it("write their header once, and none over a file holding only its header", () => {
     writeFileSync(data.tierOverrides.path, TIER_OVERRIDE_HEADER);
     data.tierOverrides.append([override("counterthrust")]);
-    data.tierOverrides.append([override("misadjust", { verdict: "answer-rare", measured: 0.8149 })]);
+    data.tierOverrides.append([override("misadjust", { verdict: "answer-rare" })]);
 
     expect(data.tierOverrides.text().split("\n").filter((line) => line === TIER_OVERRIDE_HEADER)).toHaveLength(1);
     expect(parsedOverrides()).toEqual([
       override("counterthrust"),
-      override("misadjust", { verdict: "answer-rare", measured: 0.8149 }),
+      override("misadjust", { verdict: "answer-rare" }),
     ]);
   });
 

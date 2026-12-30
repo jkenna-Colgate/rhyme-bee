@@ -68,11 +68,6 @@ export function layeredValue(
 export interface TierOverrideRow {
   word: string;
   verdict: TierVerdict;
-  /**
-   * What prevalence said when the judgement was made, or null with no row. An audit trail, never a
-   * training set: overrides never calibrate the threshold (ADR-0015).
-   */
-  measured: number | null;
   decided: string;
   note: string;
   /** Last row wins, so a later row without it clears the lock. */
@@ -80,12 +75,14 @@ export interface TierOverrideRow {
 }
 
 /** `locked` is optional, so a row written without it is an unlocked verdict. */
-export const TIER_OVERRIDE_HEADER = "word,verdict,measured,decided,note,locked";
+export const TIER_OVERRIDE_HEADER = "word,verdict,decided,note,locked";
 
 const LOCKED = "locked";
 
-const COLUMNS = 5;
-const COLUMNS_WITH_LOCK = 6;
+const COLUMNS = 4;
+const COLUMNS_WITH_LOCK = 5;
+
+const DATED = /^\d{4}-\d{2}-\d{2}/;
 
 export function verdictForValue(value: number): PatchingVerdict | null {
   for (const verdict of Object.keys(VERDICT_VALUE) as PatchingVerdict[]) {
@@ -99,7 +96,6 @@ export function serialiseTierOverride(row: TierOverrideRow): string {
   const fields = [
     row.word,
     row.verdict,
-    row.measured === null ? "" : String(row.measured),
     row.decided,
     row.note.replace(/\r?\n/g, " "),
   ];
@@ -125,7 +121,7 @@ export function parseTierOverrides(text: string): TierOverrideRow[] {
       );
     }
 
-    const lock = fields[5]?.trim() ?? "";
+    const lock = fields[4]?.trim() ?? "";
     if (lock !== "" && lock !== LOCKED) {
       throw new Error(
         `Tier override "${line}": the last column is "${lock}". It is "${LOCKED}" or empty.`,
@@ -137,21 +133,16 @@ export function parseTierOverrides(text: string): TierOverrideRow[] {
       throw new Error(`Tier override "${line}": ${notAVerdict(verdict)}`);
     }
 
-    const rawMeasured = fields[2]!.trim();
-    const measured = rawMeasured === "" ? null : Number(rawMeasured);
-    if (measured !== null && Number.isNaN(measured)) {
-      throw new Error(
-        `Tier override "${line}": measured is "${rawMeasured}", which is neither a prevalence ` +
-          `nor empty. Empty means the word had no prevalence row, which is a different fact.`,
-      );
+    const decided = fields[2]!.trim();
+    if (!DATED.test(decided)) {
+      throw new Error(`Tier override "${line}": decided is "${decided}", which is not a date.`);
     }
 
     out.push({
       word: normaliseWord(fields[0]!),
       verdict,
-      measured,
-      decided: fields[3]!.trim(),
-      note: fields[4]!,
+      decided,
+      note: fields[3]!,
       ...(lock === LOCKED ? { locked: true as const } : {}),
     });
   }

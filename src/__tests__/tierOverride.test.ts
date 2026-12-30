@@ -19,7 +19,6 @@ function row(over: Partial<TierOverrideRow> = {}): TierOverrideRow {
   return {
     word: "counterthrust",
     verdict: "bonus",
-    measured: 1.2119,
     decided: "2026-08-08T21:00:00.000Z",
     note: "",
     ...over,
@@ -52,49 +51,40 @@ describe("the four verdicts", () => {
 });
 
 describe("parseTierOverrides", () => {
-  it("reads a row's five columns", () => {
+  it("reads a row's four columns", () => {
     const rows = parseTierOverrides(
-      "word,verdict,measured,decided,note\n" +
-        "counterthrust,bonus,1.2119,2026-08-08T21:00:00.000Z,no player retrieves this\n",
+      "word,verdict,decided,note\n" +
+        "counterthrust,bonus,2026-08-08T21:00:00.000Z,no player retrieves this\n",
     );
 
     expect(rows).toEqual([
       {
         word: "counterthrust",
         verdict: "bonus",
-        measured: 1.2119,
         decided: "2026-08-08T21:00:00.000Z",
         note: "no player retrieves this",
       },
     ]);
   });
 
-  it("reads an empty measured column as absent rather than as zero", () => {
-    // Empty means the word had no prevalence row (ADR-0015).
-    const [parsed] = parseTierOverrides("word,verdict,measured,decided,note\nbolder,answer-rare,,2026-08-08T21:00:00.000Z,\n");
-
-    expect(parsed!.measured).toBeNull();
-    expect(parsed!.measured).not.toBe(0);
-  });
-
   it("keeps a note containing a comma whole", () => {
     const [parsed] = parseTierOverrides(
-      'word,verdict,measured,decided,note\nreadjust,answer-common,0.7638,2026-08-08T21:00:00.000Z,"ranked below misadjust, which is the inversion"\n',
+      'word,verdict,decided,note\nreadjust,answer-common,2026-08-08T21:00:00.000Z,"ranked below misadjust, which is the inversion"\n',
     );
 
     expect(parsed!.note).toBe("ranked below misadjust, which is the inversion");
   });
 
   it("ignores blank lines and the column header", () => {
-    expect(parseTierOverrides("word,verdict,measured,decided,note\n\n\n")).toEqual([]);
+    expect(parseTierOverrides("word,verdict,decided,note\n\n\n")).toEqual([]);
     expect(parseTierOverrides("")).toEqual([]);
   });
 
   it("keeps every row for a word, in file order, rather than collapsing them", () => {
     const rows = parseTierOverrides(
-      "word,verdict,measured,decided,note\n" +
-        "counterthrust,bonus,1.2119,2026-08-08T21:00:00.000Z,\n" +
-        "counterthrust,none,1.2119,2026-08-09T21:00:00.000Z,\n",
+      "word,verdict,decided,note\n" +
+        "counterthrust,bonus,2026-08-08T21:00:00.000Z,\n" +
+        "counterthrust,none,2026-08-09T21:00:00.000Z,\n",
     );
 
     expect(rows.map((r) => r.verdict)).toEqual(["bonus", "none"]);
@@ -102,14 +92,16 @@ describe("parseTierOverrides", () => {
 
   it("throws on a verdict outside the closed set", () => {
     expect(() =>
-      parseTierOverrides("word,verdict,measured,decided,note\ncounterthrust,bonus-word,1.2,2026-08-08,\n"),
+      parseTierOverrides("word,verdict,decided,note\ncounterthrust,bonus-word,2026-08-08,\n"),
     ).toThrow(/bonus-word/);
   });
 
-  it("throws on a measured column that is neither empty nor a number", () => {
-    expect(() =>
-      parseTierOverrides("word,verdict,measured,decided,note\ncounterthrust,bonus,unknown,2026-08-08,\n"),
-    ).toThrow(/measured/i);
+  it.each([
+    ["with a figure", "counterthrust,bonus,1.5,2026-08-08T21:00:00.000Z,"],
+    ["left empty", "counterthrust,bonus,,2026-08-08T21:00:00.000Z,"],
+    ["on a locked row", "counterthrust,bonus,1.5,2026-08-08T21:00:00.000Z,,locked"],
+  ])("throws on a row that still has the prevalence column, %s", (_, line) => {
+    expect(() => parseTierOverrides(line)).toThrow(/Tier override "counterthrust/);
   });
 });
 
@@ -118,12 +110,6 @@ describe("serialiseTierOverride", () => {
     const original = row({ note: "a reader decodes it; a player never produces it" });
 
     expect(parseTierOverrides(serialiseTierOverride(original))).toEqual([original]);
-  });
-
-  it("round-trips an absent measured value as absent", () => {
-    const original = row({ word: "bolder", verdict: "answer-rare", measured: null });
-
-    expect(parseTierOverrides(serialiseTierOverride(original))[0]!.measured).toBeNull();
   });
 
   it("round-trips a note carrying a comma and a quote", () => {
@@ -148,7 +134,7 @@ describe("serialiseTierOverride", () => {
 
   it("appends to an existing file without disturbing the rows already there", () => {
     const first = row({ word: "counterthrust", verdict: "bonus" });
-    const second = row({ word: "readjust", verdict: "answer-common", measured: 0.7638 });
+    const second = row({ word: "readjust", verdict: "answer-common" });
 
     const file = serialiseTierOverride(first) + serialiseTierOverride(second);
 
@@ -183,13 +169,12 @@ describe("resolveTierOverrides", () => {
     expect(resolved.get("readjust")!.rows).toBe(1);
   });
 
-  it("keeps the last row's measured value and note, not the first's", () => {
+  it("keeps the last row's note, not the first's", () => {
     const resolved = resolveTierOverrides([
-      row({ measured: 1.2119, note: "first" }),
-      row({ measured: null, note: "second" }),
+      row({ note: "first" }),
+      row({ note: "second" }),
     ]);
 
-    expect(resolved.get("counterthrust")!.measured).toBeNull();
     expect(resolved.get("counterthrust")!.note).toBe("second");
   });
 });
@@ -217,7 +202,7 @@ describe("applyTierOverrides", () => {
 
   it("gives a word with no prevalence row one, so a coverage gap can be tiered", () => {
     const target = prevalence({});
-    applyTierOverrides(serialiseTierOverride(row({ word: "bolder", verdict: "answer-rare", measured: null })), target);
+    applyTierOverrides(serialiseTierOverride(row({ word: "bolder", verdict: "answer-rare" })), target);
 
     expect(target.prevalence.get("bolder")).toBe(1.1);
   });
@@ -272,7 +257,7 @@ describe("applyTierOverrides", () => {
   it("reports a word the prevalence data never held", () => {
     const target = prevalence({});
     const [applied] = applyTierOverrides(
-      serialiseTierOverride(row({ word: "bolder", verdict: "answer-rare", measured: null })),
+      serialiseTierOverride(row({ word: "bolder", verdict: "answer-rare" })),
       target,
     );
 
@@ -281,18 +266,18 @@ describe("applyTierOverrides", () => {
 });
 
 describe("the editor's lock", () => {
-  it("reads a sixth column of `locked` as a locked verdict", () => {
-    const [parsed] = parseTierOverrides("excuse,bonus,,2026-11-01T00:00:00.000Z,,locked\n");
+  it("reads a last column of `locked` as a locked verdict", () => {
+    const [parsed] = parseTierOverrides("excuse,bonus,2026-11-01T00:00:00.000Z,,locked\n");
     expect(parsed).toMatchObject({ word: "excuse", verdict: "bonus", locked: true });
   });
 
-  it("reads a row with no sixth column, every row written before the lock, as unlocked", () => {
-    const [parsed] = parseTierOverrides("excuse,bonus,,2026-11-01T00:00:00.000Z,\n");
+  it("reads a row with no lock column, every row written before the lock, as unlocked", () => {
+    const [parsed] = parseTierOverrides("excuse,bonus,2026-11-01T00:00:00.000Z,\n");
     expect(parsed!.locked).toBeUndefined();
   });
 
-  it("throws on a sixth column that is neither empty nor `locked`", () => {
-    expect(() => parseTierOverrides("excuse,bonus,,2026-11-01T00:00:00.000Z,,yes\n")).toThrow(
+  it("throws on a last column that is neither empty nor `locked`", () => {
+    expect(() => parseTierOverrides("excuse,bonus,2026-11-01T00:00:00.000Z,,yes\n")).toThrow(
       /locked/,
     );
   });
@@ -300,7 +285,7 @@ describe("the editor's lock", () => {
   it("round-trips a locked row, and writes an unlocked one as it always has", () => {
     const locked = row({ locked: true });
     expect(parseTierOverrides(serialiseTierOverride(locked))).toEqual([locked]);
-    expect(serialiseTierOverride(row()).trimEnd().split(",")).toHaveLength(5);
+    expect(serialiseTierOverride(row()).trimEnd().split(",")).toHaveLength(4);
   });
 
   it("is cleared by a later row for the word without it, last row winning", () => {

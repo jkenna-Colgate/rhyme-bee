@@ -60,7 +60,6 @@ describe("a run of the Tier moves", () => {
         overrides: serialiseTierOverride({
           word: "objurgate",
           verdict: "bonus",
-          measured: 0.2,
           decided: "2026-11-01T00:00:00.000Z",
           note: "",
           locked: true,

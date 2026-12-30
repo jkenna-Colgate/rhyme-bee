@@ -1,6 +1,6 @@
 # Tier overrides record retrieval, which prevalence cannot measure
 
-**Status:** amended 2026-10-25 and 2026-11-19. The editor is no longer the only writer of Tier verdicts. With nobody ruling on it, the unattended loop moves a Bonus Word to Answer once Session Records show that enough players produce it, from a file of its own read over this one, and a verdict the editor locks beats it. Nothing but the editor moves a word to Bonus Word. The threshold did move, to an Answer line of 1.00, on blind marks of Retrieval rather than on the collateral argued below (ADR-0003, amended 2026-11-10); the override is still the only lever for a ranking inversion, and the `answer-rare` sentinel is now 1.1.
+**Status:** amended 2026-10-25, 2026-11-19 and 2026-12-30. The editor is no longer the only writer of Tier verdicts. With nobody ruling on it, the unattended loop moves a Bonus Word to Answer once Session Records show that enough players produce it, from a file of its own read over this one, and a verdict the editor locks beats it. Nothing but the editor moves a word to Bonus Word. The threshold did move, to an Answer line of 1.00, on blind marks of Retrieval rather than on the collateral argued below (ADR-0003, amended 2026-11-10); the override is still the only lever for a ranking inversion, and the `answer-rare` sentinel is now 1.1. A row records the ruling and no prevalence figure.
 
 A committed layer, `data/tier-overrides.csv`, lets the puzzles editor set any word's **Tier** by name, overriding the measured prevalence the split is otherwise drawn from ([ADR-0003](./0003-word-prevalence-not-corpus-frequency.md)). It is merged over the parsed prevalence map at index-build time, before `RhymeIndex#tier` reads it, so no adjudication code learns that overrides exist. Like the pronunciation supplement it is **permanent infrastructure, not a patch** ([ADR-0009](./0009-pronunciation-supplement-is-the-permanent-override-layer.md)): any prevalence source will get some words wrong for this game's purposes, because the game needs a quantity no such source measures.
 
@@ -49,13 +49,13 @@ The cost of that choice is that a verdict's meaning depends on where two knobs s
 
 ## The circularity this must never become
 
-The `measured` column records what prevalence said at the moment of each judgement. It is an **audit trail, not a training set**.
+The verdicts in this file are **rulings, not a training set**.
 
 It is tempting, and wrong, to plot the prevalence of demoted words and slide the threshold to fit. Tuning a threshold to agree with one's own labels returns one's own opinion wearing a number, and would destroy the independent standing that makes the threshold worth having. The threshold is chosen against the Pknown table above, which requires no labels at all. **Overrides never calibrate the threshold.**
 
 ## Consequences
 
-- **The file is `data/tier-overrides.csv`**, columns `word,verdict,measured,decided,note`. It is machine-written by the Editor's Pass and never hand-edited. `measured` is left empty when the word had no prevalence row, which separates *lemmatiser gaps* (`bolder`, `bussed` — a coverage problem) from *genuine disagreements with the data* (`counterthrust` at 1.2119 — this ADR's problem). Those are different populations with different remedies and the file must keep them distinguishable.
+- **The file is `data/tier-overrides.csv`**, columns `word,verdict,decided,note`. It is machine-written by the Editor's Pass and never hand-edited.
 
 - **Four verdicts**, compiling to prevalence values:
 
@@ -132,7 +132,7 @@ anyway. Nothing checks it, and a lock or a Demotion undoes it on a later visit.
 
 Built in [#270](https://github.com/jkenna-Colgate/rhyme-bee/issues/270): the
 job is `npm run tier:moves`, its file is `data/tier-moves.csv`, and the lock is
-an optional sixth column, `locked`, on a row of this file. The bound is the
+an optional last column, `locked`, on a row of this file. The bound is the
 exact (Clopper-Pearson) one, named in `src/tierMoves.ts`, which holds the
 unclaimed settings.
 
@@ -210,3 +210,24 @@ as more than the evidence can carry: with a handful of players it would wait
 years for its first move, and it needs a guard against its own loop. It is the
 shape to start from if a move to Bonus Word is ever revisited, and Reachability
 stays measured and not held until then.
+
+## Amendment, 2026-12-30: a verdict is recorded without a prevalence figure
+
+Settled in [#360](https://github.com/jkenna-Colgate/rhyme-bee/issues/360). No
+verdict moves and no word changes Tier.
+
+Each row used to hold what prevalence said about the word when it was ruled on.
+The norms are licensed and go into no public repository
+([ADR-0013](./0013-adjudication-never-crosses-the-network.md)), so
+[#214](https://github.com/jkenna-Colgate/rhyme-bee/issues/214) blanked the
+figures before this repository went public. The code that wrote them stayed, and
+every Batch and every verdict in the Tier picker added more. The column is now
+gone, its writers with it, and a test fails if a committed row holds a number.
+
+**An empty cell used to mean something, and nothing replaces it.** It said the
+word had no prevalence row, which told a gap in the lemmatiser (`bolder`) from a
+genuine disagreement with the data (`counterthrust`). #214 blanked every figure,
+so for the rows of that time it was already lost. Whether a word has a
+prevalence row is read from the norms, and the Tier picker still shows it on
+screen, which publishes nothing. The build never used the column: a withdrawn
+verdict (`none`) takes the word's value from the norms.
