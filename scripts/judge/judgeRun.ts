@@ -32,6 +32,10 @@ export const JUDGE: PinnedModel = { id: "claude-sonnet-5-5", effort: "high" };
 /** The Synthetic Player's model is a setting (ADR-0021). */
 export const DEFAULT_PLAYER: PinnedModel = { id: "claude-opus-5-6", effort: "high" };
 
+export function judgeReportStem(file: string, model: PinnedModel): string {
+  return `judge.${file.replace(/^.*[\\/]/, "").replace(/\.json$/, "")}.${model.id}`;
+}
+
 export function wordFacts(index: RhymeIndex, word: string): WordFacts {
   return {
     isWord: index.hasWord(word),
