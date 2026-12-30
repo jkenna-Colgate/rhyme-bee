@@ -74,6 +74,22 @@ describe("what a keep that excepts a reading writes (#323)", () => {
     expect(keepWrites(fireman, decision)).toEqual({ rewrite: true, excepted: [p("F AY1 R M AH0 N"), p("F AY1 R M N")], notRemade: [] });
   });
 
+  it("writes no exception when every reading is kept, one appended to an appended reading included", () => {
+    const fireman = held(
+      ["F AY1 R M AH0 N", null],
+      ["F AY1 R M N", "F AY1 R M AH0 N"],
+      ["F AY1 ER0 M AH0 N", "F AY1 R M AH0 N"],
+      ["F AY1 ER0 M N", "F AY1 R M N"],
+    );
+    expect(keepWrites(fireman, { kind: "keep", readings: [p("F AY1 R M AH0 N")] })).toEqual({ rewrite: true, excepted: [], notRemade: [] });
+  });
+
+  it("writes no exception for a given reading left out that a reading typed in its place normalises to", () => {
+    // The build taps the typed t, so what it makes is a given reading, which an exception cannot take off.
+    const data = held(["D EY1 D AH0", null], ["D AE1 D AH0", null]);
+    expect(keepWrites(data, { kind: "keep", readings: [p("D EY1 D AH0"), p("D AE1 T AH0")] })).toEqual({ rewrite: true, excepted: [], notRemade: [] });
+  });
+
   it("writes no exception for a given reading left out that nothing kept would make", () => {
     const tear = held(["T IH1 R", null], ["T EH1 R", null]);
     expect(keepWrites(tear, { kind: "keep", readings: [p("T IH1 R")] })).toEqual({ rewrite: true, excepted: [], notRemade: [] });

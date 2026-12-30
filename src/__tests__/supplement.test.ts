@@ -666,3 +666,26 @@ describe("the endings stress promotion's coda limit skips (#353)", () => {
     expect(after.adjudicate(after.pinSeed(seed), word).outcome).not.toBe("answer");
   });
 });
+
+describe("the turret correction (#374)", () => {
+  // The second reading, one syllable, is the wrong one.
+  const upstream: TestInputs = {
+    pronunciations: [
+      ["turret", [["T", "ER1", "AH0", "T"], ["T", "ER1", "T"]]],
+      ["skirt", [["S", "K", "ER1", "T"]]],
+    ],
+    words: ["turret", "skirt"],
+    prevalence: [["turret", 1.6], ["skirt", 2.6]],
+  };
+
+  it("stops turret scoring for skirt once the committed supplement is read", () => {
+    const before = makeTestIndex(upstream);
+    const after = makeTestIndex({ ...upstream, supplement: COMMITTED });
+
+    expect(before.adjudicate(before.pinSeed("skirt"), "turret").outcome).toBe("answer");
+    expect(after.adjudicate(after.pinSeed("skirt"), "turret")).toMatchObject({
+      outcome: "rejected",
+      reason: "does-not-rhyme",
+    });
+  });
+});

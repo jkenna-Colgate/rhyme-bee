@@ -112,6 +112,13 @@ describe("a Normalisation Exception in the build", () => {
     expect(() => index.pinSeed("vampire", "AY ER")).toThrow(/generated variant/);
   });
 
+  it("holds what is left as given, and still pins the word, when its last appended reading is taken off", () => {
+    const { index } = build("flower F L AW1 R\n");
+
+    expect(index.readingsOf("flower").map((r) => r.madeFrom)).toEqual([null]);
+    expect(index.pinSeed("flower")).toEqual({ word: "flower", rhymeKey: "AW ER" });
+  });
+
   it("leaves the word's other appended readings held as made from what they were", () => {
     const { index } = build("empire EH1 M P AY2 R\n");
 
