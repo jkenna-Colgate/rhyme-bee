@@ -1,11 +1,3 @@
-/**
- * Pulled Session Records on the maintainer's machine (ADR-0019): which objects
- * a pull fetches, where each lands, and reading them back.
- *
- * `data/session-records/` is gitignored and must stay so: Session Records are
- * never committed. Nothing is deleted, here or in the bucket.
- */
-
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { addDays } from "../../src/schedule.ts";
@@ -15,10 +7,9 @@ import {
   type SessionRecord,
 } from "../../src/sessionRecord.ts";
 
-/** Where `npm run records:pull` writes, relative to the repository root. */
+/** Gitignored, and must stay so: Session Records are never committed (ADR-0019). */
 export const SESSION_RECORDS_DIR = join("data", "session-records");
 
-/** `sessions/<date>/<id>.json`, the only key shape the route writes. */
 const KEY_SHAPE = new RegExp(
   `^${SESSION_RECORD_KEY_PREFIX}(\\d{4}-\\d{2}-\\d{2})/([0-9a-f]{32})\\.json$`,
 );
@@ -29,9 +20,8 @@ function parseKey(key: string): { date: string; id: string } | null {
 }
 
 /**
- * Every key not yet pulled, and a pulled one again while its date may still be
- * in play: `today` and the day before cover every time zone. Keys of any other
- * shape are passed over, so a stray object cannot steer a write outside the directory.
+ * A pulled record is fetched again while its date may still be in play: `today` and the day before cover every time
+ * zone. Keys of any other shape are passed over, so a stray object cannot steer a write outside the directory.
  */
 export function keysToFetch(
   keys: readonly string[],
@@ -46,21 +36,18 @@ export function keysToFetch(
   });
 }
 
-/** The local file a key is kept in. Throws for a key the route would never write. */
 export function recordFilePath(dir: string, key: string): string {
   const parsed = parseKey(key);
   if (parsed === null) throw new Error(`Not a Session Record key: ${key}`);
   return resolve(dir, parsed.date, `${parsed.id}.json`);
 }
 
-/** Write one pulled object to its file, replacing an earlier pull of it. */
 export function writePulledRecord(dir: string, key: string, body: string): void {
   const path = recordFilePath(dir, key);
   mkdirSync(resolve(path, ".."), { recursive: true });
   writeFileSync(path, body, "utf8");
 }
 
-/** The keys of every record already pulled into `dir`. */
 export function pulledKeys(dir: string): Set<string> {
   const keys = new Set<string>();
   for (const { date, file } of recordFiles(dir)) {
@@ -82,13 +69,10 @@ function recordFiles(dir: string): { date: string; file: string }[] {
 }
 
 export interface PulledRecords {
-  /** Every readable record, in date order. */
   records: SessionRecord[];
-  /** Files that hold no record the route would have kept. */
   unreadable: string[];
 }
 
-/** Every record pulled into `dir`, read back. An absent directory is an empty set. */
 export function readPulledRecords(dir: string): PulledRecords {
   const records: SessionRecord[] = [];
   const unreadable: string[] = [];

@@ -1,19 +1,15 @@
-/** Runs the comment check over a range of commits or one edited file, and words its findings for each reader. */
-
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { addedLines, isCheckedFile } from "./addedLines.ts";
 import { commentFindings, RULES, type Finding } from "./commentFindings.ts";
 
-/** What `head` adds since it left `base`, as committed. */
 export function checkDiff(cwd: string, base: string, head: string): Finding[] {
   return [...addedLines(diff(cwd, `${base}...${head}`))]
     .filter(([path]) => isCheckedFile(path))
     .flatMap(([path, added]) => commentFindings(path, git(cwd, "show", `${head}:${path}`), added));
 }
 
-/** What the file named by a PostToolUse payload adds to the last commit. */
 export function checkEdit(payload: string): Finding[] {
   const file: string = JSON.parse(payload).tool_input.file_path;
   const folder = dirname(file);

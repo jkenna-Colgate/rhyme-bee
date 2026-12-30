@@ -1,14 +1,7 @@
 /**
- * Correcting a word the engine already reads wrongly. Writes the supplement and
- * rebuilds; a proposal writes nothing, so declining one costs nothing (ADR-0017).
- *
- * Replace and join are two contents for one row: a join writes the engine's
- * readings and the new one as alternates (ADR-0017). It carries over the readings
- * the editor was shown, post-Normalisation, so the editor approves what is written.
- *
- * Hazard: a join copies any reading an appending Normalisation made into the
- * supplement, where it survives the rule being re-measured or withdrawn
- * (ADR-0010). One word wide, and only where the editor chose join.
+ * Hazard: a join carries over the readings the editor was shown, post-Normalisation, so that the editor approves
+ * what is written. That copies any reading an appending rule made into the supplement, where it survives the rule
+ * being re-measured or withdrawn (ADR-0010).
  */
 
 import { normaliseWord } from "../../src/cmudict.ts";
@@ -29,12 +22,6 @@ import { readScheduledDay, type DayReadout } from "./editorDay.ts";
 import type { RebuildResult } from "./rebuildResult.ts";
 import type { DataFiles } from "../shared/dataFiles.ts";
 
-/**
- * Ask an agent for a corrected reading, and write nothing. Judged with the same
- * `gatherEvidence` call as the queue's `needs-correction`, so the two cannot
- * disagree. A word with no reading, or one already on the target, is
- * `nothing-to-correct` without asking the agent.
- */
 export async function proposeCorrection(
   word: string,
   target: RhymeKey,
@@ -67,39 +54,24 @@ export async function proposeCorrection(
   };
 }
 
-/** One approved correction, as the caller names it. */
 export interface CorrectionAsk {
   word: string;
-  /** The agent's proposal, echoed back. */
   phonemes: Pronunciation;
   mode: CorrectionMode;
   /** For a replace, readings the editor kept to stand with `phonemes`, written before it. */
   kept?: readonly Pronunciation[];
 }
 
-/**
- * `context` is read before the write: the word's old readings are half the
- * recheck's union and all of what a join carries over. `openIndex` is a function
- * because it is called on both sides of the rebuild.
- */
 export interface CorrectionDeps {
-  /** Where the reading lands. */
   data: DataFiles;
   context: () => EvidenceContext;
   schedule: () => Schedule;
-  /** The editor's calendar date, which the row carries, and from which each rechecked day's next date is found. */
   today: () => string;
   openIndex: () => RhymeIndex;
   rebuild: () => Promise<RebuildResult>;
-  /** Where the editor approved it, which the supplement row's note names. The Editor's Pass unless said. */
   source?: CorrectionSource;
 }
 
-/**
- * Where an editor approved a correction: the Editor's Pass, on an agent's
- * proposal; a Batch's No False Accepts ruling list; or that list's rhymes the
- * Judge left undecided.
- */
 export type CorrectionSource = "editors-pass" | "batch" | "batch-undecided";
 
 const APPROVED_IN: Record<CorrectionSource, string> = {
@@ -109,9 +81,8 @@ const APPROVED_IN: Record<CorrectionSource, string> = {
 };
 
 /**
- * Approve a correction: read the days, write, rebuild, read the days again. Any
- * other order reports no movement. The recheck runs even if the rebuild failed:
- * the old artifact then reads as unmoved, which is true, and `rebuilt` says why.
+ * In this order, or it reports no movement. The recheck runs even if the rebuild failed: the old artifact then
+ * reads as unmoved, which is true, and `rebuilt` says why.
  */
 export async function applyCorrection(
   ask: CorrectionAsk,
@@ -134,19 +105,15 @@ export async function applyCorrection(
     rechecked,
     rebuilt,
     days: days.map((day, i) => movementOf(word, day, before[i]!, after[i]!)),
-    // A reading given to a scheduled Seed Word is one of the times the Seed Word test runs.
     seedWords: seedWordChecksAfterWrite(schedule.days, [word], rebuilt.ok, deps.openIndex),
   };
 }
 
-/** What one correction wrote: the word, the readings in file order, and the Rhyme Keys on either side. */
 export type CorrectionWritten = Pick<CorrectionWriteResult, "word" | "mode" | "written" | "keysBefore" | "keysAfter">;
 
 /**
- * Write a correction with no rebuild and no day read: a Batch's ruling list
- * rebuilds once at the end, so the index is stale until then. `context` must
- * read the supplement from disk on every call, so a word joined twice in one
- * sitting joins the reading the first write gave it.
+ * No rebuild, so the index is stale until the caller rebuilds it. `context` must read the supplement from disk on
+ * every call, so a word joined twice in one sitting joins the reading the first write gave it.
  */
 export function writeCorrection(
   ask: CorrectionAsk,
@@ -157,7 +124,6 @@ export function writeCorrection(
   return planned;
 }
 
-/** What a correction will write, worked out from the readings the word holds before it. */
 function planCorrection(ask: CorrectionAsk, ctx: EvidenceContext): CorrectionWritten {
   const word = normaliseWord(ask.word);
   const current = ctx.pronunciations.get(word) ?? [];
@@ -165,7 +131,6 @@ function planCorrection(ask: CorrectionAsk, ctx: EvidenceContext): CorrectionWri
   return { word, mode: ask.mode, written, keysBefore: keysOf(current), keysAfter: keysOf(written) };
 }
 
-/** Append a planned correction to the supplement as the word's newest row, noting where it was approved. */
 function appendPlanned(
   { word, written }: CorrectionWritten,
   { data, today, source = "editors-pass" }: Pick<CorrectionDeps, "data" | "today" | "source">,
@@ -173,12 +138,6 @@ function appendPlanned(
   data.supplement.append([{ word, readings: written, date: today(), by: "maintainer", note: APPROVED_IN[source] }]);
 }
 
-/**
- * The readings one correction writes, in file order. Replace is the proposal
- * alone, or the editor's kept readings then the proposal. Join is every reading
- * the engine holds then the proposal. A proposal the engine already holds is not
- * written twice.
- */
 export function readingsToWrite(
   current: readonly Pronunciation[],
   proposed: Pronunciation,
@@ -196,7 +155,6 @@ export function readingsToWrite(
   return out;
 }
 
-/** Every Rhyme Key a set of readings computes to, deduplicated, unstressed dropped. */
 function keysOf(readings: readonly Pronunciation[]): RhymeKey[] {
   const keys: RhymeKey[] = [];
   for (const reading of readings) {
@@ -210,11 +168,7 @@ function union(a: readonly RhymeKey[], b: readonly RhymeKey[]): RhymeKey[] {
   return [...a, ...b.filter((key) => !a.includes(key))];
 }
 
-/**
- * The scheduled days the given Rhyme Keys reach, each under the next date it
- * plays on or after `today`: a past first-lap date is a day nobody will play.
- * Usually none, since most Candidates aim at a key the schedule never dealt.
- */
+/** Dated by the next time each day plays: a past first-lap date is a day nobody will play. */
 export function daysOnKeys(
   schedule: Schedule,
   keys: readonly RhymeKey[],
@@ -229,10 +183,7 @@ export function daysOnKeys(
   return days;
 }
 
-/**
- * `null` for a day that would not read: the reading is already written, so this
- * is reported rather than thrown past the write.
- */
+/** Null for a day that would not read, because by the second read the correction is already written. */
 function readDay(openIndex: () => RhymeIndex, schedule: Schedule, date: string): DayReadout | null {
   try {
     return readScheduledDay(openIndex, schedule, date);
@@ -241,11 +192,7 @@ function readDay(openIndex: () => RhymeIndex, schedule: Schedule, date: string):
   }
 }
 
-/**
- * `moved` is true when a figure changed or the word entered or left the day's
- * lists; a Bonus Word arriving moves no figure. The day is named from the
- * schedule, so a day the index could not build is still named.
- */
+/** A Bonus Word arriving moves no figure, so the day's lists are compared too. */
 export function movementOf(
   word: string,
   day: Pick<ScheduleDay, "date" | "seed" | "rhymeKey">,

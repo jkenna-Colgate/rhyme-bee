@@ -1,18 +1,8 @@
 /**
- * Enumerate what the syllabic-consonant rule (ADR-0010) moves, and draw a sample
- * of it for judging.
+ *   npx tsx scripts/explore/measure-syllabic-reach.ts [--sample N] [--seed S] [--out FILE]
  *
- *   tsx scripts/explore/measure-syllabic-reach.ts [--sample N] [--seed S] [--out FILE]
- *
- * The population is words the rule gives a new Rhyme partner, not words it
- * rewrites: most gain the reading with their whole family, and no verdict moves.
- *
- * Method and figures: `docs/measurements/syllabic-consonant.md`. The
- * pre-normalisation build repeats `manufacture.ts`'s stage order, so it is
- * checked to reproduce the shipped readings. Literal Rhyme Keys only: the Schwa
- * Twin fallback restates this rule and would report that nothing moved.
- *
- * Reads `data/`, not the built artifact.
+ * Method and figures: `docs/measurements/syllabic-consonant.md`. Literal Rhyme Keys only: the Schwa Twin fallback
+ * restates this rule and would report that nothing moved.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -58,7 +48,6 @@ const inputs = {
 
 const { data } = manufactureIndexData(inputs);
 
-/** The same inputs through the same stages, stopping before normalisation. */
 function buildBeforeNormalisation(): Map<string, Pronunciation[]> {
   const pronunciations = parseCmudict(inputs.cmudict);
   const words = parseWordList(inputs.words);
@@ -88,7 +77,6 @@ if (serialise(check) !== serialise(data.pronunciations)) {
 /** The game's wordhood gate, the word list alone: a word also in the names data (`rider`, `petal`) still plays. */
 const playable = (word: string) => data.words.has(word);
 
-/** Every playable word's Rhyme Keys, and every key's members. */
 const keysOf = new Map<string, Set<string>>();
 const membersOf = new Map<string, Set<string>>();
 for (const [word, readings] of data.pronunciations) {
@@ -106,7 +94,6 @@ for (const [word, readings] of data.pronunciations) {
   }
 }
 
-/** True if `dropped` is `full` minus an unstressed schwa before a final sonorant. */
 function isSchwaDrop(full: Pronunciation, dropped: Pronunciation): boolean {
   const sonorant = full.at(-1);
   const schwa = full.at(-2);
@@ -118,10 +105,8 @@ function isSchwaDrop(full: Pronunciation, dropped: Pronunciation): boolean {
 
 interface Moved {
   word: string;
-  /** The reading the rule appended, and the key it lands on. */
   reading: Pronunciation;
   key: string;
-  /** Words this word rhymes with only because of that reading. */
   partners: string[];
 }
 
@@ -154,8 +139,6 @@ console.log(`playable words the rule rewrites: ${rewritten.size}`);
 console.log(`...of which gain a rhyme partner: ${population.length}`);
 console.log(`new rhyme pairs, counted from the rewritten side: ${pairs.size}`);
 
-// How concentrated the population is: one transcription repeated hundreds of times
-// is not sampled meaningfully by uniform draws, and the reader must be told.
 const byPartner = new Map<string, number>();
 for (const word of population) {
   const all = new Set(moved.filter((m) => m.word === word).flatMap((m) => m.partners));
@@ -167,7 +150,6 @@ for (const [partner, count] of top) {
   console.log(`  ${partner}: ${count} (${((count / population.length) * 100).toFixed(1)}%)`);
 }
 
-// A deterministic sample, so the same seed always draws the same words.
 let state = SEED >>> 0;
 const random = () => {
   state = (state + 0x6d2b79f5) >>> 0;

@@ -1,13 +1,8 @@
-/**
- * The Tier sitting's static marking page. It shows one word at a time with its
- * Seed Word, in the drawn order, and never its knownness. Marks (E, H, B) survive
- * a reload and are saved as a label set for `data/judge-labels/`.
- */
+/** Never shows a word's knownness: the marks are blind. */
 
 import { TIER_MARKS } from "../../src/judgeLabels.ts";
 import type { DrawOptions, Mark, SittingItem } from "../../src/tierSitting.ts";
 
-/** How the page shows each mark: its key, its button and its meaning. */
 const SHOWN: Record<Mark, { key: string; button: string; term: string; meaning: string }> = {
   easy: { key: "e", button: "<u>E</u>asy", term: "E (easy)", meaning: "Most players would think of it." },
   "hard-find": { key: "h", button: "<u>H</u>ard find", term: "H (hard find)", meaning: "Some would, with effort." },
@@ -21,7 +16,6 @@ export interface SittingPage {
   labeller: string;
   /** The built index the sample was drawn from, so a sample is never mixed with another build's. */
   indexHash: string;
-  /** The draw the sample came from: its seed, and how many words from how wide a band. */
   draw: DrawOptions;
   items: SittingItem[];
 }

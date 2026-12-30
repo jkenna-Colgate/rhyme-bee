@@ -1,15 +1,9 @@
 /**
- * Grow the Schedule by whole weeks (ADR-0012 amended 2026-10-11).
+ *   npm run schedule:grow -- [word ...] [--band MIN,MAX] [--write]
  *
- *   npm run schedule:grow -- [word ...] [--band MIN,MAX]           # say what would change
- *   npm run schedule:grow -- [word ...] [--band MIN,MAX] --write   # and write data/schedule.json
- *
- * Takes the words named and the spares `data/batches.json` says passed their
- * last Batch; `batch --seeds` gives a word with no place its Batch. Run by the
- * maintainer, present, after `npm run build:index`. The rules are `growSchedule`
- * (`src/scheduleGrowth.ts`). The Echo check reports and refuses nothing.
- * With `--write`, `--band` also replaces the band recorded in `data/schedule.json`,
- * so later growths default to it.
+ * Run after `npm run build:index`. Takes the words named and the spares `data/batches.json` says passed their last
+ * Batch. Without `--write` it only says what would change. With it, `--band` also replaces the band recorded in
+ * `data/schedule.json`, so later growths default to it.
  */
 
 import { resolve } from "node:path";
@@ -64,8 +58,6 @@ if (growth.grown === null) {
   console.log(`The Schedule is unchanged: ${why}.`);
   process.exit(refusedNamed ? 1 : 0);
 }
-// The Echo check over the grown Schedule. It blocks nothing: which day keeps its
-// place is the maintainer's call, made in the same change.
 const { lapStart: grownLap, days: grownDays } = growth.grown;
 const change = { joining: growth.added.map((d) => d.date), before: scheduleEchoes(schedule.days, index, schedule.lapStart) };
 for (const line of echoLines(scheduleEchoes(grownDays, index, grownLap), change)) {

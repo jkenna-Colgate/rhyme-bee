@@ -1,18 +1,9 @@
 /**
- * The monthly workflow's run report, in `data/judge-runs/`.
- *
  *   npm run -s monthly:report -- [--appeals-step <outcome>]
  *
- * Reads what the earlier steps left in `data/monthly-run/`:
- *
- *   appeals.json     written by `npm run appeals:judge`
- *   tier-moves.log   the output of `npm run -s tier:moves`
- *   build.log        the output of `npm run build:index`, run after the writes
- *
- * and empties it, so one run's part never reaches the next report.
- * `--appeals-step` is GitHub's outcome for that step; by hand it is `success` when
- * `appeals.json` is there and `skipped` when not. Writes the commit subject to
- * `data/monthly-run/commit-message.txt`. Calls no model and writes nothing to the game.
+ * Reads what the earlier steps left in `data/monthly-run/`: `appeals.json` from `npm run appeals:judge`,
+ * `tier-moves.log` from `npm run -s tier:moves`, and `build.log` from `npm run build:index` run after the writes.
+ * Empties it, so one run's part never reaches the next report. `--appeals-step` is GitHub's outcome for that step.
  */
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

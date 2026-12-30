@@ -1,12 +1,7 @@
 /**
- * The No False Accepts half of a Batch, from the command line: the hunt, the
- * Judge's two questions, and the ruling list the maintainer settles in the
- * sitting. The rules are `src/noFalseAccepts.ts`.
- *
- * Calls the model, and writes the supplement, Demotions, Declines, Tier
- * overrides and Normalisation Exceptions. Each ruling is written as it is made,
- * and the index is rebuilt once at the end of the sitting, since a rebuild takes
- * most of half a minute.
+ * A sitting writes the supplement, Demotions, Declines, Tier overrides and Normalisation Exceptions, each ruling
+ * as it is made. A rebuild takes most of half a minute, so the index is rebuilt at the sitting's end, and before that
+ * only for a word that comes up again (`sittingIndex`).
  */
 
 import { spawnSync } from "node:child_process";
@@ -59,10 +54,6 @@ import { repoRoot } from "../shared/repoRoot.ts";
 
 const dataDir = resolve(repoRoot, "data");
 
-/**
- * The pinned extract, or why there is none. CI never fetches it, so a clone that
- * has only run `npm run sources:fetch` lacks it until it is asked for by name.
- */
 export function loadWiktionary(): WiktionaryExtract | { refused: string } {
   const faults = checkLocalSources(dataDir, [WIKTIONARY_SOURCE]);
   const problem = faults[0]?.problem;
@@ -76,7 +67,6 @@ export function loadWiktionary(): WiktionaryExtract | { refused: string } {
   return parseWiktionaryExtract(readFileSync(resolve(dataDir, WIKTIONARY_SOURCE), "utf8"));
 }
 
-/** The Session a Seed Word starts on its Rhyme Key, or what the index said when it would not pin. */
 export function sessionOn(index: RhymeIndex, seedWord: string, rhymeKey: RhymeKey, scoring: ScoringConfig): PuzzleContext | { failed: string } {
   try {
     return startSession(index, index.pinSeed(seedWord, rhymeKey), scoring);
@@ -85,7 +75,6 @@ export function sessionOn(index: RhymeIndex, seedWord: string, rhymeKey: RhymeKe
   }
 }
 
-/** One Seed Word's hunt: its scored Answers and the ones sent to the Judge. */
 export interface HuntDay {
   seedWord: string;
   rhymeKey: RhymeKey;
@@ -94,7 +83,6 @@ export interface HuntDay {
   hunted: HuntedAnswer[];
 }
 
-/** The hunt over the Seed Words that pin, on the index as it stands. Calls nothing. */
 export function planHunt(
   index: RhymeIndex,
   seeds: readonly { seedWord: string; rhymeKey: RhymeKey; date: string | null }[],
@@ -114,7 +102,6 @@ export function planHunt(
   });
 }
 
-/** The calls the Judge's two questions take for a hunt, before any is made, and how many Answers went as appended only. */
 export function huntCalls(days: readonly HuntDay[]): { sent: number; appendedOnly: number; rhyme: number; wordhood: number } {
   const pairs = days.flatMap((d) => d.hunted.map((h) => ({ word: h.word, seedWord: d.seedWord, rhymeKey: d.rhymeKey, reasons: h.reasons })));
   const words = new Set(pairs.map((p) => p.word)).size;
@@ -134,7 +121,6 @@ export interface HuntLeg {
 
 const NO_RULING: RhymeRuling = { verdict: "no-ruling", reading: null, confidence: "low", why: "no reply" };
 
-/** Ask the Judge both questions of every hunted Answer: the rhyme prompt as it was measured, and wordhood apart from it. */
 export async function judgeHunt(days: readonly HuntDay[], opts: { model: PinnedModel; run: number; label: string }): Promise<HuntLeg> {
   const pairs = days.flatMap((d) => d.hunted.map((answer) => ({ word: answer.word, seedWord: d.seedWord, rhymeKey: d.rhymeKey, answer })));
   const { rhyme, wordhood, calls, answeredBy } = await askBoth(pairs, opts);
@@ -145,10 +131,9 @@ export async function judgeHunt(days: readonly HuntDay[], opts: { model: PinnedM
   return { rulings, calls, answeredBy };
 }
 
-/** One word the maintainer rules on: an item of the list, or one member of a day's group, ruled as a hunted Answer. */
+/** A day's group is ruled on member by member, each as a hunted Answer. */
 type RuledItem = Exclude<RulingItem, { kind: "appended-group" }>;
 
-/** What the maintainer decided on one word, and what was written. A group's members are settled one by one. */
 export interface Settled {
   item: RuledItem;
   group?: AppendedGroup;
@@ -156,38 +141,33 @@ export interface Settled {
   wrote: string | null;
 }
 
-/** A ruling as a Batch's run saves it, once before it is written and again after. */
 export type SavedRuling = Pick<Settled, "decision" | "wrote"> & {
   /** What it writes to `data/`. Gone once all of it is written, so a line taken out by hand after that stays out. */
   unwritten?: HeldLine[];
 };
 
-/** The hunted Answers settled, a group's members among them, each with its listing, which is what the gate reads. */
 export function settledHunted(settled: readonly Settled[]): { listed: ListedAnswer; inGroup: boolean; decision: Decision; wrote: string | null }[] {
   return settled.flatMap((s) => (s.item.kind === "hunted" ? [{ listed: s.item.listed, inGroup: !!s.group, decision: s.decision, wrote: s.wrote }] : []));
 }
 
-/** Wiktionary's readings of a word, as ARPAbet before Normalisation, which the build applies. */
+/** Before Normalisation, which the build applies. */
 function wiktionaryOffered(extract: WiktionaryExtract, word: string): Pronunciation[] {
   return (extract.get(word) ?? []).flatMap(ipaReadings);
 }
 
-/** Rebuild the Rhyme Index, as a Batch does after each look that lands a write and once after the sitting. */
 export function rebuild(): RebuildResult {
   const built = spawnSync("npx", ["tsx", INDEX_BUILD_SCRIPT], { cwd: repoRoot, shell: true, encoding: "utf8" });
   return built.status === 0 ? { ok: true } : { ok: false, error: built.stderr };
 }
 
-/** The build and the read of what it wrote, which a test replaces. */
 interface IndexBuild {
   rebuild: () => RebuildResult;
   loadIndex: () => RhymeIndex;
 }
 
 /**
- * The index a sitting shows its items on. It goes stale with the first reading
- * written, which shows only if that word comes up again, so it is rebuilt on
- * demand then. A failed rebuild is not retried for the same writes.
+ * Rebuilt only when a word given a reading in this sitting comes up again. A failed rebuild is not retried for
+ * the same writes.
  */
 export function sittingIndex(
   start: RhymeIndex,
@@ -215,19 +195,12 @@ export function sittingIndex(
   };
 }
 
-/** The decisions that write a reading to the pronunciation supplement. */
 const writesReading = (decision: Decision): boolean =>
   decision.kind === "correction" || decision.kind === "keep" || decision.kind === "confirm";
 
-/** The decisions that write to a file the index is built from: a reading, a Demotion or a Tier verdict. A Decline does not. */
 const writesIndexInput = (decision: Decision): boolean =>
   writesReading(decision) || decision.kind === "demotion" || decision.kind === "tier";
 
-/**
- * One rebuild if a ruling wrote an index input, then the Seed Word test for each
- * reading written to a scheduled Seed Word. A failed rebuild is the caller's to
- * report; the lines written stay.
- */
 export function rebuildAfterSitting(
   settled: readonly Settled[],
   deps: IndexBuild & { schedule: Schedule },
@@ -245,13 +218,10 @@ export function rebuildAfterSitting(
 }
 
 /**
- * The supplement is read before Normalisation, so rewriting a word's readings
- * there can change how a variant is spelt: `acquittal` held as `D AH0 L` with the
- * variant `T L` comes back as `D L`, and an exception naming `T L` would name
- * nothing. So a keep that leaves the readings alone writes only the exceptions,
- * and one that changes them excepts only what is remade; the rest are `notRemade`,
- * for the maintainer to be told. What is remade can be a given reading left out:
- * `fire` is given both ways, and either makes the other.
+ * The supplement is read before Normalisation, so rewriting a word's readings there can change how a variant is
+ * spelt: `acquittal` held as `D AH0 L` with the variant `T L` comes back as `D L`, and an exception naming `T L`
+ * would name nothing. So a keep that leaves the readings alone writes only the exceptions. What is remade can also
+ * be a given reading left out: `fire` is given both ways, and either makes the other.
  */
 export function keepWrites(
   held: readonly MarkedReading[],
@@ -276,7 +246,6 @@ export function keepWrites(
   };
 }
 
-/** The readings Normalisation appends to a word given these. */
 function appendedSpellings(readings: readonly Pronunciation[]): Set<string> {
   const pronunciations = new Map([["", readings.map((r) => [...r])]]);
   const appendedFrom: AppendedFrom = new Map();
@@ -284,14 +253,11 @@ function appendedSpellings(readings: readonly Pronunciation[]): Set<string> {
   return new Set(markReadings(pronunciations.get("")!, appendedFrom.get("")).filter((r) => r.madeFrom).map((r) => r.pronunciation.join(" ")));
 }
 
-/** From the pinned norms, unpatched: a Tier verdict's measured value is the word's own row. */
+/** From the pinned norms, unpatched: the word's own row, so null for one that tiers on a stem's. */
 const measuredPrevalence = (data: DataFiles, word: string): number | null =>
   parsePrevalenceCsv(readFileSync(resolve(data.folder, "prevalence.csv"), "utf8")).get(word) ?? null;
 
-/**
- * Only a word with no knownness is ever Tiered an Answer here, as `answer-common`:
- * nothing measures it rare. A word that already scores is kept by writing nothing.
- */
+/** An Answer is `answer-common` because only a word with no knownness is Tiered one here, and nothing measures it rare. */
 const BATCH_TIER_VERDICT = { answer: "answer-common", bonus: "bonus" } as const satisfies Record<TierAnswer, TierVerdict>;
 
 interface SittingContext extends IndexBuild {
@@ -299,42 +265,36 @@ interface SittingContext extends IndexBuild {
   extract: WiktionaryExtract;
   today: string;
   data: DataFiles;
-  /** The rulings made so far, which a resumed sitting goes on from. Each new one is added, and kept by `save`. */
+  /** Added to in place, and kept by `save`. */
   rulings: SavedRuling[];
   save: () => void;
-  /** Puts a question to the maintainer. Null when nobody is there to answer. */
   ask: ((question: string) => Promise<string>) | null;
 }
 
-/** Words wait for a ruling and nobody can be asked. The run keeps what it has, for a resume at a terminal. */
 export class NoTerminalError extends Error {
   constructor(waiting: number) {
     super(`${waiting} ${waiting === 1 ? "word waits" : "words wait"} for your ruling, and there is no terminal to ask you on.`);
   }
 }
 
-/** The maintainer's terminal, or null when there is none. */
 export function askAtTerminal(): { ask: (question: string) => Promise<string>; close: () => void } | null {
   if (!process.stdin.isTTY) return null;
   const terminal = createInterface({ input: process.stdin, output: process.stderr });
   return { ask: (question) => terminal.question(question), close: () => terminal.close() };
 }
 
-/** The item's word and the Rhyme Key it is ruled on. */
 const itemPair = (item: RuledItem): { word: string; rhymeKey: RhymeKey } =>
   item.kind === "hunted" ? { word: item.listed.answer.word, rhymeKey: item.listed.rhymeKey }
   : item.kind === "undecided" ? item.rhyme
   : item.kind === "tier" ? item.untiered
   : item.written;
 
-/** The words of the list in the order they are put: a day's group opens into its members, each a hunted Answer. */
 function ruledItems(items: readonly RulingItem[]): { item: RuledItem; group?: AppendedGroup }[] {
   return items.flatMap((item) => item.kind === "appended-group"
     ? item.group.members.map((listed) => ({ item: { kind: "hunted" as const, listed }, group: item.group }))
     : [{ item }]);
 }
 
-/** Shown once before a day's group: why the whole day is listed, and which words the Judge held. */
 function groupLines(group: AppendedGroup): string[] {
   const held = group.members.filter((m) => m.doubts.length).map((m) => m.answer.word);
   return [
@@ -344,7 +304,6 @@ function groupLines(group: AppendedGroup): string[] {
   ];
 }
 
-/** One item's prompt and the parser for the answer. A group member shows the Judge's reasoning only if it held it. */
 function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtract): { lines: string[]; parse: (input: string) => Decision | null } {
   if (item.kind === "written-in-answer") {
     const { written } = item;
@@ -400,11 +359,6 @@ function presentItem(item: RuledItem, index: RhymeIndex, extract: WiktionaryExtr
   };
 }
 
-/**
- * Writes one ruling. A correction or keep replaces every reading the word had; a
- * confirm joins one. A keep that drops a reading Normalisation appended to a kept
- * one, or a given one it would then append, writes a Normalisation Exception too.
- */
 export function writeRuling(
   item: RuledItem,
   decision: Decision,
@@ -436,8 +390,6 @@ export function writeRuling(
     data.declines.append([{ word, rhymeKey }]);
     wrote.push(`data/declines.txt: ${word} ${rhymeKey}`);
   } else if (decision.kind === "tier" && (item.kind === "tier" || item.kind === "written-in-answer")) {
-    // Unlocked, with the word's own prevalence row (none for a word with no knownness, or one
-    // that tiers on a stem's row).
     const verdict = BATCH_TIER_VERDICT[decision.tier];
     const seedWord = item.kind === "tier" ? item.untiered.seedWord : item.written.seedWord;
     data.tierOverrides.append([{
@@ -449,16 +401,10 @@ export function writeRuling(
   return { wrote: wrote.length ? wrote.join("; ") : null, changedReadings: correction !== null || excepted.length > 0, notRemade: keep?.notRemade ?? [] };
 }
 
-/**
- * Puts the list one item at a time, from the first with no ruling, and writes each
- * ruling as it is made. Called after the Batch's last model call, so a usage stop
- * never lands mid-sitting. Throws `NoTerminalError` when words are left and there
- * is nobody to ask.
- */
+/** Called after the Batch's last model call, so a usage stop never lands mid-sitting. */
 export async function settleRulingList(items: readonly RulingItem[], ctx: SittingContext): Promise<Settled[]> {
   const { ask, data, rulings } = ctx;
   const ruled = ruledItems(items);
-  // Rebuilt only for a word listed again after a reading was written for it, so it shows what it holds now.
   const shownOn = sittingIndex(ctx.index, ctx);
   const last = rulings.at(-1);
   if (last?.unwritten) {
@@ -494,7 +440,6 @@ export async function settleRulingList(items: readonly RulingItem[], ctx: Sittin
       console.error(`  ${held.refused} Nothing was written. Type one of the commands above, then Enter.`);
       held = holdRuling(parse(await ask("  your ruling > ")));
     }
-    // Written now; the rebuild and the Seed Word test run at the end of the sitting.
     const { ruling, changedReadings, notRemade } = held;
     const { wrote } = ruling;
     rulings.push(ruling);
@@ -518,7 +463,6 @@ function writeSaved(ruling: SavedRuling, { data, save }: SittingContext): void {
   save();
 }
 
-/** What the list holds, and what a sitting stopped part way comes back to. */
 function introduceList(items: readonly RulingItem[], { words, ruledOn }: { words: ReturnType<typeof ruledItems>; ruledOn: number }): void {
   const count = (kind: RulingItem["kind"]) => items.filter((i) => i.kind === kind).length;
   const grouped = words.filter((r) => r.group).length;
@@ -537,7 +481,6 @@ function introduceList(items: readonly RulingItem[], { words, ruledOn }: { words
   );
 }
 
-/** The gate on each Seed Word, read off the index rebuilt with the rulings. */
 export function huntResults(
   days: readonly HuntDay[],
   settled: readonly Settled[],

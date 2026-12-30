@@ -1,8 +1,4 @@
-/**
- * Pure parser for an agent's authored reading. A bug here would silently defer
- * every word composition could not resolve. Deliberately narrow: `verifyReading`
- * (ADR-0014) bounds a wrong parse, so refusing a real reading costs one deferred word.
- */
+/** Narrow, because refusing a real reading costs one deferred word and `verifyReading` (ADR-0014) bounds a wrong parse. */
 
 import { isPhoneme, type Pronunciation } from "../../src/phonology.ts";
 

@@ -1,5 +1,3 @@
-/** Finds the comment lines a change adds that break the Comments rule in AGENTS.md. */
-
 import { createRequire } from "node:module";
 import type TypeScript from "typescript";
 
@@ -30,7 +28,6 @@ export interface Finding {
   path: string;
   line: number;
   rule: RuleName;
-  /** The words that broke the rule, as written. */
   matches: string[];
 }
 
@@ -39,7 +36,6 @@ interface CommentLine {
   words: string;
 }
 
-/** Comment lines with no code between them, read as one piece of prose. */
 type Block = CommentLine[];
 
 const LONGEST_BLOCK = 4;

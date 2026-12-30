@@ -1,19 +1,9 @@
 /**
- * The Judge, from the command line. Calls the pinned model on the maintainer's
- * subscription, printing the call count first.
+ * Every call is on the maintainer's subscription. A run on a file writes what each ruling earns to
+ * `data/supplement.csv` or `data/unconfirmed-rhymes.txt` (ADR-0017), and does not rebuild. `--score` writes nothing
+ * to the game's data, and scores blind verdicts only unless `--with-taken-back`.
  *
- *   npx tsx scripts/judge/judge.ts <candidates.json>
- *   npx tsx scripts/judge/judge.ts --score <set> [<set> ...] [--with-taken-back] [--model <id>] [--effort <level>]
- *
- * The first form rules on a JSON array of `{ "word", "seedWord", "rhymeKey"? }`
- * (the key only for a Seed Word read more than one way), skipping pairs already
- * in `data/judge-rulings.jsonl`. It writes what each ruling earns to
- * `data/supplement.csv` or `data/unconfirmed-rhymes.txt` (ADR-0017) and a run
- * report to `data/judge-runs/`, and does not rebuild: run `npm run build:index`.
- *
- * `--score` scores the Judge against label sets in `data/judge-labels/`, on blind
- * verdicts unless `--with-taken-back`; unlabelled pairs are labelled by the
- * game's rules as they stand. It writes nothing to the game's data.
+ * The file is a JSON array of `{ "word", "seedWord", "rhymeKey"? }`, the key only for a Seed Word read more than one way.
  */
 
 import { readFileSync } from "node:fs";
@@ -112,7 +102,6 @@ function readSet(name: string): LabelSet {
 async function score(names: string[], withTakenBack: boolean) {
   if (!names.length) throw new Error("name at least one label set");
   const sets = names.map(readSet);
-  // A tier set holds the Tier sitting's marks, a question the Judge is never asked.
   for (const set of sets) if (set.question === "tier") throw new Error(`${set.set} is a Tier sitting's marks; place the lines with npm run tier:place`);
   const opts = { blindOnly: !withTakenBack };
   const stem = `judge-score.${names.join("+")}.${model.id}.${model.effort}`;

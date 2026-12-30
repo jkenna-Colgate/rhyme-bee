@@ -1,15 +1,4 @@
-/**
- * The Synthetic Player, from the command line: plays Seed Words, hands the
- * Candidates to the Judge, and writes only a run report in `data/judge-runs/`.
- *
- *   npx tsx scripts/judge/synthetic-player.ts <seed> [<seed> ...] [--model <id>] [--effort <level>] [--max-judge-calls N]
- *
- * One player call per Seed Word, then the Judge on its pinned model, in batches
- * of `RHYME_BATCH` and `WORDHOOD_BATCH` (`src/judge.ts`). The run stops before the
- * rhyme leg if it would take more than `--max-judge-calls` (30 by default). Every call is on the
- * maintainer's subscription. A Seed Word's Trust count is the Candidates the Judge
- * rules a Rhyme with a reading that reaches the key.
- */
+/** Every call is on the maintainer's subscription. Writes only a run report in `data/judge-runs/`. */
 
 import { resolve } from "node:path";
 import { judgeQuestion } from "../../src/judge.ts";

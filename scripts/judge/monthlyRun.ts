@@ -1,8 +1,3 @@
-/**
- * The pure parts of the monthly workflow (ADR-0021 amended 2026-10-26): which
- * Appeals go to the Judge this run, and the run report the workflow commits.
- */
-
 import { normaliseWord } from "../../src/cmudict.ts";
 import type { Decline } from "../../src/declines.ts";
 import type { JudgeQuestion } from "../../src/judge.ts";
@@ -11,57 +6,36 @@ import type { RhymeKey } from "../../src/phonology.ts";
 import type { SupplementCandidate } from "../../src/supplementCandidate.ts";
 import type { Effort } from "./modelCall.ts";
 
-/**
- * Where the steps leave their parts of the run report for `monthly:report`.
- * Under `data/`, so gitignored, and emptied by the report that reads it.
- */
 export const MONTHLY_RUN_DIR = "data/monthly-run";
 
-/** The run report's stem in `data/judge-runs/`, which also numbers the run. */
 export const MONTHLY_STEM = (model: string) => `monthly.${model}`;
 
-/** One Appealed pair, as the Judge's leg takes it. */
 export interface AppealItem {
   word: string;
   seedWord: string;
   rhymeKey: RhymeKey;
   question: JudgeQuestion;
-  /** When the earliest Appeal of this pair was raised. */
   timestamp: string;
 }
 
 export interface AppealsContext {
-  /** Whether the Judge is asked about a word on a Rhyme Key, and as what: `judgeQuestion` on the index. */
   question: (word: string, rhymeKey: RhymeKey) => JudgeQuestion;
-  /** The Rhyme Keys a Seed Word reads on in the index now. */
   seedKeys: (seedWord: string) => readonly RhymeKey[];
-  /** `data/judge-rulings.jsonl`: every pair already ruled on. */
   rulings: readonly JudgeRulingRecord[];
-  /** `data/declines.txt`: every pair the editor has Declined. */
   declines: readonly Decline[];
-  /** The most Candidates this run sends to the Judge. */
   limit: number;
 }
 
 export interface AppealsPlan {
-  /** Sent to the Judge this run, oldest Appeal first, no more than the limit. */
   send: AppealItem[];
-  /** Would be sent but for the limit: the next run's, first in line. */
   waiting: AppealItem[];
-  /** Not sent, and costing nothing: the index already settles them, or the word list has no word to rule on. */
   setAside: AppealItem[];
   ruledBefore: { item: AppealItem; record: JudgeRulingRecord }[];
   declined: AppealItem[];
-  /** Appeals whose Seed Word no longer reads on the Rhyme Key they were raised on, so no ruling could land on it. */
   keyGone: SupplementCandidate[];
 }
 
-/**
- * Which Appeals the Judge rules on this run. A pair is sent once: one already
- * ruled on or Declined is never sent, two Appeals of one pair are one
- * Candidate, and a pair the limit holds back is not recorded, so it is first in
- * line next run.
- */
+/** A pair the limit holds back is not recorded, so it is first in line next run. */
 export function planAppeals(queue: readonly SupplementCandidate[], ctx: AppealsContext): AppealsPlan {
   const ordered = [...queue].sort((a, b) => (a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0));
   const keyGone: SupplementCandidate[] = [];
@@ -88,16 +62,12 @@ export function planAppeals(queue: readonly SupplementCandidate[], ctx: AppealsC
   };
 }
 
-// ---- the run report --------------------------------------------------------------
-
-/** A pair as the report names it. */
 export interface NamedPair {
   word: string;
   seedWord: string;
   rhymeKey: RhymeKey;
 }
 
-/** What `scripts/judge/judge-appeals.ts` leaves in `data/monthly-run/appeals.json` once its writes have landed. */
 export interface AppealsPart {
   date: string;
   model: string;
@@ -121,7 +91,6 @@ export interface AppealsPart {
   keyGone: NamedPair[];
 }
 
-/** The line that opens with `Continuity:` and the indented lines under it. */
 export function continuityLinesIn(buildLog: string): string[] {
   const lines = buildLog.split(/\r?\n/);
   const start = lines.findIndex((l) => l.startsWith("Continuity:"));
@@ -137,25 +106,19 @@ export function continuityLinesIn(buildLog: string): string[] {
 export interface MonthlyReportInput {
   date: string;
   run: number;
-  /** The pinned model, said even when the Appeals step never reached it. */
   model: string;
   effort: Effort;
-  /** The Appeals step's outcome as GitHub gives it (`success`, `failure`), or `by-hand`. */
   appealsStep: string;
-  /** What the Appeals step left, or null when it left nothing. */
   appeals: AppealsPart | null;
   /** The output of `npm run tier:moves`: every line is a report line. */
   tierMovesLog: string;
-  /** The output of the build that ran after the writes. */
   buildLog: string;
 }
 
-/** GitHub's step outcomes, as a sentence says them. */
 const STEP_ENDED: Record<string, string> = { failure: "failed", cancelled: "was cancelled", skipped: "did not run", success: "succeeded" };
 
 const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
-/** The monthly run's report, in the run report format of `data/judge-runs/`, and the subject of the commit that carries it. */
 export function monthlyReport(input: MonthlyReportInput): { report: Record<string, unknown>; subject: string } {
   const a = input.appeals;
   const tierMoves = input.tierMovesLog.trimEnd().split(/\r?\n/).filter((l) => l !== "");
