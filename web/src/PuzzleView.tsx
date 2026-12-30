@@ -6,18 +6,13 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { appealReport, type AppealReport } from "../../src/appeal.ts";
 import { playableSeeds } from "../../src/curation.ts";
 import type { PuzzleEntry, RhymeIndex, SeedWord } from "../../src/rhymeIndex.ts";
 import { localCalendarDate } from "../../src/schedule.ts";
 import type { LadderRank } from "../../src/scoring.ts";
 import type { Session, SubmissionResult } from "../../src/session.ts";
-import {
-  appealedVerdict,
-  isAccepted,
-  isTiered,
-  REJECTION_MESSAGE,
-  type AppealedVerdict,
-} from "../../src/verdict.ts";
+import { isAccepted, REJECTION_MESSAGE } from "../../src/verdict.ts";
 import { dailyPuzzle, freePlayPuzzle, openingPuzzle, SCHEDULE, type PuzzleKind } from "./bootPuzzle.ts";
 import { GAME_NAME, PREMISE } from "./brand.ts";
 import { dateline } from "./dateline.ts";
@@ -731,6 +726,7 @@ function browserShareCapabilities(): Pick<ShareContext, "share" | "copy"> {
 /** Plain-English messages for the closed rejection set, one distinct line each. */
 function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }) {
   const { verdict, word, scoreDelta } = result;
+  const report = appealReport(seed, word, verdict);
 
   if (!isAccepted(verdict)) {
     return (
@@ -740,12 +736,7 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
         </span>
         {/* A Session Record carries rejected words, but only the player can say a
             rejection is wrong, so this control is the sensor for that. */}
-        <ShouldCountButton
-          word={word}
-          seed={seed}
-          verdict={verdict.reason}
-          engineRespelling={verdict.respelling ?? null}
-        />
+        {report !== null && <ShouldCountButton report={report} />}
       </p>
     );
   }
@@ -762,20 +753,12 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
 
   // Every word shown as a Bonus Word can be Appealed, since the player cannot
   // tell them apart (ADR-0020).
-  const appealed = appealedVerdict(verdict);
   return (
     <p className="feedback" role="status" aria-live="polite">
       <span>
         ★ <b className="feedback__word">{word}</b> is a Bonus Word!
       </span>
-      {appealed !== null && (
-        <ShouldCountButton
-          word={word}
-          seed={seed}
-          verdict={appealed}
-          engineRespelling={isTiered(verdict) ? verdict.respelling : null}
-        />
-      )}
+      {report !== null && <ShouldCountButton report={report} />}
     </p>
   );
 }
@@ -785,17 +768,7 @@ function Feedback({ result, seed }: { result: SubmissionResult; seed: SeedWord }
  * Fire-and-forget with no retry: the verdict was already reached in the browser
  * (ADR-0013), so a failed report costs a report, never a Puzzle.
  */
-function ShouldCountButton({
-  word,
-  seed,
-  verdict,
-  engineRespelling,
-}: {
-  word: string;
-  seed: SeedWord;
-  verdict: AppealedVerdict;
-  engineRespelling: string | null;
-}) {
+function ShouldCountButton({ report }: { report: AppealReport }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function appeal() {
@@ -805,13 +778,7 @@ function ShouldCountButton({
       const res = await fetch(APPEAL_PATH, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          word,
-          seedWord: seed.word,
-          seedRhymeKey: seed.rhymeKey,
-          reason: verdict,
-          engineRespelling,
-        }),
+        body: JSON.stringify(report),
       });
       setStatus(res.ok ? "sent" : "error");
     } catch {
