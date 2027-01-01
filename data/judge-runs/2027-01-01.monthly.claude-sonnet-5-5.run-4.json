@@ -1,0 +1,2136 @@
+{
+  "date": "2027-01-01",
+  "command": "monthly",
+  "run": 4,
+  "model": "claude-sonnet-5-5",
+  "effort": "high",
+  "answeredBy": [
+    "claude-sonnet-5-5"
+  ],
+  "calls": {
+    "rhyme": 5,
+    "wordhood": 1,
+    "fromCache": 0
+  },
+  "candidatesJudged": 40,
+  "landed": {
+    "nothing": 37,
+    "reading": 3
+  },
+  "writes": {
+    "readings": [
+      {
+        "word": "undersigner",
+        "reading": "AH2 N D ER0 S AY2 N ER0"
+      },
+      {
+        "word": "gam",
+        "reading": "G AE1 M"
+      },
+      {
+        "word": "picogram",
+        "reading": "P IY1 K OW0 G R AE2 M"
+      }
+    ],
+    "unconfirmedRhymes": [],
+    "suggestedDemotions": []
+  },
+  "note": "Every write is listed under writes, and every ruling is recorded in data/judge-rulings.jsonl. Appeals over the limit wait for the next run (#274).",
+  "appeals": {
+    "step": "success",
+    "limit": 40,
+    "waiting": [
+      {
+        "word": "macadam",
+        "seedWord": "damn",
+        "rhymeKey": "AE M"
+      },
+      {
+        "word": "doorjamb",
+        "seedWord": "damn",
+        "rhymeKey": "AE M"
+      },
+      {
+        "word": "frag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G"
+      }
+    ],
+    "setAside": [
+      {
+        "word": "relocked",
+        "seedWord": "shellshocked",
+        "rhymeKey": "AA K T",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "albuterol",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "gumball",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "wonderwall",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "outsource",
+        "seedWord": "horse",
+        "rhymeKey": "AO R S",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "recues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "skinflint",
+        "seedWord": "sprint",
+        "rhymeKey": "IH N T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "backtalks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "kickbox",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "spayers",
+        "seedWord": "housewares",
+        "rhymeKey": "EH R Z",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "spittoon",
+        "seedWord": "noon",
+        "rhymeKey": "UW N",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "macaroon",
+        "seedWord": "noon",
+        "rhymeKey": "UW N",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "cased",
+        "seedWord": "toothpaste",
+        "rhymeKey": "EY S T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "unfaced",
+        "seedWord": "toothpaste",
+        "rhymeKey": "EY S T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "retrace",
+        "seedWord": "base",
+        "rhymeKey": "EY S",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "dialed",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "freestyled",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "redialed",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "kaboom",
+        "seedWord": "tomb",
+        "rhymeKey": "UW M",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "subsume",
+        "seedWord": "tomb",
+        "rhymeKey": "UW M",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "enroute",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "pernil",
+        "seedWord": "bill",
+        "rhymeKey": "IH L",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "heretic",
+        "seedWord": "trick",
+        "rhymeKey": "IH K",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "limerick",
+        "seedWord": "trick",
+        "rhymeKey": "IH K",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "digest",
+        "seedWord": "suggest",
+        "rhymeKey": "EH S T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "terpitude",
+        "seedWord": "exclude",
+        "rhymeKey": "UW D",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "tablesaw",
+        "seedWord": "jaw",
+        "rhymeKey": "AA",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "poptop",
+        "seedWord": "hop",
+        "rhymeKey": "AA P",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "rizz",
+        "seedWord": "wing",
+        "rhymeKey": "IH NG",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "highjinx",
+        "seedWord": "sphinx",
+        "rhymeKey": "IH NG K S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "blog",
+        "seedWord": "hog",
+        "rhymeKey": "AA G",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "vlog",
+        "seedWord": "hog",
+        "rhymeKey": "AA G",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "underemploy",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "poboy",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "wan",
+        "seedWord": "lawn",
+        "rhymeKey": "AA N",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "diecast",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "podcast",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "fracks",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "impacts",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "shellshock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "overclock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "warhawk",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "browed",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "disavowed",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "regrips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "circlips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "dragstrips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "inkpad",
+        "seedWord": "bad",
+        "rhymeKey": "AE D",
+        "why": "already-rhymes"
+      },
+      {
+        "word": "femtogram",
+        "seedWord": "damn",
+        "rhymeKey": "AE M",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "scumbag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "gulag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "yag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "sillag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "teabag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "hashtag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      },
+      {
+        "word": "dogtag",
+        "seedWord": "rag",
+        "rhymeKey": "AE G",
+        "why": "not-on-word-list"
+      }
+    ],
+    "ruledBefore": [
+      {
+        "word": "teared",
+        "seedWord": "beard",
+        "rhymeKey": "IH R D",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "drat",
+        "seedWord": "cat",
+        "rhymeKey": "AE T",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "frat",
+        "seedWord": "cat",
+        "rhymeKey": "AE T",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "gawked",
+        "seedWord": "shellshocked",
+        "rhymeKey": "AA K T",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "caulked",
+        "seedWord": "shellshocked",
+        "rhymeKey": "AA K T",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "gawked",
+        "seedWord": "shellshocked",
+        "rhymeKey": "AA K T",
+        "ruledOn": "2026-11-01",
+        "landed": "reading"
+      },
+      {
+        "word": "pepped",
+        "seedWord": "slept",
+        "rhymeKey": "EH P T",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "suscept",
+        "seedWord": "slept",
+        "rhymeKey": "EH P T",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "pepped",
+        "seedWord": "slept",
+        "rhymeKey": "EH P T",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "pawl",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "kickball",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "awl",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "sterol",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "trawl",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "googol",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "isopropanol",
+        "seedWord": "wall",
+        "rhymeKey": "AA L",
+        "ruledOn": "2026-12-02",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "sawhorse",
+        "seedWord": "horse",
+        "rhymeKey": "AO R S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "sacramental",
+        "seedWord": "sentimental",
+        "rhymeKey": "EH N T AH L",
+        "ruledOn": "2026-12-02",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "snored",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "cored",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "moored",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "unmoored",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "toured",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "unrestored",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "seaward",
+        "seedWord": "landlord",
+        "rhymeKey": "AO R D",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "wort",
+        "seedWord": "import",
+        "rhymeKey": "AO R T",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "cartography",
+        "seedWord": "pornography",
+        "rhymeKey": "AA G R AH F IY",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "filmography",
+        "seedWord": "pornography",
+        "rhymeKey": "AA G R AH F IY",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "gobstopper",
+        "seedWord": "grasshopper",
+        "rhymeKey": "AA P ER",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "dander",
+        "seedWord": "commander",
+        "rhymeKey": "AE N D ER",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "islander",
+        "seedWord": "commander",
+        "rhymeKey": "AE N D ER",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "teared",
+        "seedWord": "laird",
+        "rhymeKey": "EH R D",
+        "ruledOn": "2026-12-02",
+        "landed": "nothing"
+      },
+      {
+        "word": "tared",
+        "seedWord": "laird",
+        "rhymeKey": "EH R D",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "reshared",
+        "seedWord": "laird",
+        "rhymeKey": "EH R D",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "subdues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "coos",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "subdues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "flues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "gnus",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "imbues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "trues",
+        "seedWord": "booze",
+        "rhymeKey": "UW Z",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "spearmint",
+        "seedWord": "sprint",
+        "rhymeKey": "IH N T",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "chocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "crocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "unlocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "unblocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "hocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "undocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-02",
+        "landed": "reading"
+      },
+      {
+        "word": "smocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "caulks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "restocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "lummox",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "auks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "beanstalks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "restocks",
+        "seedWord": "smallpox",
+        "rhymeKey": "AA K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "tares",
+        "seedWord": "housewares",
+        "rhymeKey": "EH R Z",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "lairs",
+        "seedWord": "housewares",
+        "rhymeKey": "EH R Z",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "fanfares",
+        "seedWord": "housewares",
+        "rhymeKey": "EH R Z",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "highchairs",
+        "seedWord": "housewares",
+        "rhymeKey": "EH R Z",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "clowned",
+        "seedWord": "ground",
+        "rhymeKey": "AW N D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "dragoon",
+        "seedWord": "noon",
+        "rhymeKey": "UW N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "refaced",
+        "seedWord": "toothpaste",
+        "rhymeKey": "EY S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "maced",
+        "seedWord": "toothpaste",
+        "rhymeKey": "EY S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "relaced",
+        "seedWord": "toothpaste",
+        "rhymeKey": "EY S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "gunwale",
+        "seedWord": "male",
+        "rhymeKey": "EY L",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "rale",
+        "seedWord": "male",
+        "rhymeKey": "EY L",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "swale",
+        "seedWord": "male",
+        "rhymeKey": "EY L",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "plaice",
+        "seedWord": "base",
+        "rhymeKey": "EY S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "enlace",
+        "seedWord": "base",
+        "rhymeKey": "EY S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "defiled",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "recompiled",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "spiled",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "uncompiled",
+        "seedWord": "wild",
+        "rhymeKey": "AY L D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "sculpin",
+        "seedWord": "win",
+        "rhymeKey": "IH N",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "galoot",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "snoot",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "elute",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "bumbershoot",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "cheroot",
+        "seedWord": "shoot",
+        "rhymeKey": "UW T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "recane",
+        "seedWord": "gain",
+        "rhymeKey": "EY N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "entrain",
+        "seedWord": "gain",
+        "rhymeKey": "EY N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "ingrain",
+        "seedWord": "gain",
+        "rhymeKey": "EY N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "coxswain",
+        "seedWord": "gain",
+        "rhymeKey": "EY N",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "tendril",
+        "seedWord": "bill",
+        "rhymeKey": "IH L",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "lovesick",
+        "seedWord": "trick",
+        "rhymeKey": "IH K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "supe",
+        "seedWord": "group",
+        "rhymeKey": "UW P",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "regressed",
+        "seedWord": "suggest",
+        "rhymeKey": "EH S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "unconfessed",
+        "seedWord": "suggest",
+        "rhymeKey": "EH S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "occlude",
+        "seedWord": "exclude",
+        "rhymeKey": "UW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "quaalude",
+        "seedWord": "exclude",
+        "rhymeKey": "UW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "pulchritude",
+        "seedWord": "exclude",
+        "rhymeKey": "UW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "crewed",
+        "seedWord": "exclude",
+        "rhymeKey": "UW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "tilled",
+        "seedWord": "build",
+        "rhymeKey": "IH L D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "dosed",
+        "seedWord": "ghost",
+        "rhymeKey": "OW S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "resigner",
+        "seedWord": "diner",
+        "rhymeKey": "AY N ER",
+        "ruledOn": "2026-11-16",
+        "landed": "reading"
+      },
+      {
+        "word": "underliner",
+        "seedWord": "diner",
+        "rhymeKey": "AY N ER",
+        "ruledOn": "2026-11-16",
+        "landed": "reading"
+      },
+      {
+        "word": "bandsaw",
+        "seedWord": "jaw",
+        "rhymeKey": "AA",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "shutterbug",
+        "seedWord": "mug",
+        "rhymeKey": "AH G",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "squish",
+        "seedWord": "dish",
+        "rhymeKey": "IH SH",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "subduction",
+        "seedWord": "seduction",
+        "rhymeKey": "AH K SH AH N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "bricked",
+        "seedWord": "addict",
+        "rhymeKey": "IH K T",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "flicked",
+        "seedWord": "addict",
+        "rhymeKey": "IH K T",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "untuck",
+        "seedWord": "suck",
+        "rhymeKey": "AH K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "parsnip",
+        "seedWord": "ship",
+        "rhymeKey": "IH P",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "elutes",
+        "seedWord": "grassroots",
+        "rhymeKey": "UW T S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "remanding",
+        "seedWord": "longstanding",
+        "rhymeKey": "AE N D AH NG",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "flossed",
+        "seedWord": "lost",
+        "rhymeKey": "AA S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "syncs",
+        "seedWord": "sphinx",
+        "rhymeKey": "IH NG K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "cufflinks",
+        "seedWord": "sphinx",
+        "rhymeKey": "IH NG K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "degrease",
+        "seedWord": "police",
+        "rhymeKey": "IY S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "cantilever",
+        "seedWord": "beaver",
+        "rhymeKey": "IY V ER",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "koi",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "envoy",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "ruledOn": "2026-11-13",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "koi",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "poi",
+        "seedWord": "joy",
+        "rhymeKey": "OY",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "decagon",
+        "seedWord": "lawn",
+        "rhymeKey": "AA N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "peloton",
+        "seedWord": "lawn",
+        "rhymeKey": "AA N",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "outgassed",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "trespassed",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "outgassed",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "clast",
+        "seedWord": "vast",
+        "rhymeKey": "AE S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "clacks",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "bracts",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "ruledOn": "2026-12-29",
+        "landed": "nothing"
+      },
+      {
+        "word": "knapsacks",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "wracks",
+        "seedWord": "wax",
+        "rhymeKey": "AE K S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "recursed",
+        "seedWord": "thirst",
+        "rhymeKey": "ER S T",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "awk",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "sillcock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "moonwalk",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "headstock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "tailstock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "headlock",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "beanstalk",
+        "seedWord": "mock",
+        "rhymeKey": "AA K",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "reignition",
+        "seedWord": "ambition",
+        "rhymeKey": "IH SH AH N",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "unallowed",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "chowed",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "becloud",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "thundercloud",
+        "seedWord": "proud",
+        "rhymeKey": "AW D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "yips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "tulips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-11-13",
+        "landed": "nothing"
+      },
+      {
+        "word": "unships",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "worships",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-11-13",
+        "landed": "nothing"
+      },
+      {
+        "word": "parsnips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      },
+      {
+        "word": "handgrips",
+        "seedWord": "eclipse",
+        "rhymeKey": "IH P S",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "crawdad",
+        "seedWord": "bad",
+        "rhymeKey": "AE D",
+        "ruledOn": "2026-12-29",
+        "landed": "reading"
+      },
+      {
+        "word": "farad",
+        "seedWord": "bad",
+        "rhymeKey": "AE D",
+        "ruledOn": "2026-12-29",
+        "landed": "unconfirmed-rhyme"
+      }
+    ],
+    "declined": [],
+    "keyGone": [
+      {
+        "word": "abiotic",
+        "seedWord": "idiotic",
+        "rhymeKey": "AA T IH K"
+      },
+      {
+        "word": "amniotic",
+        "seedWord": "idiotic",
+        "rhymeKey": "AA T IH K"
+      },
+      {
+        "word": "synoptic",
+        "seedWord": "idiotic",
+        "rhymeKey": "AA T IH K"
+      },
+      {
+        "word": "braying",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "neighing",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "splaying",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "defraying",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "flaying",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "inveighing",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "belaying",
+        "seedWord": "taxpaying",
+        "rhymeKey": "EY IH NG"
+      },
+      {
+        "word": "masochistic",
+        "seedWord": "idealistic",
+        "rhymeKey": "IH S T IH K"
+      },
+      {
+        "word": "masochistic",
+        "seedWord": "idealistic",
+        "rhymeKey": "IH S T IH K"
+      },
+      {
+        "word": "shearwater",
+        "seedWord": "water",
+        "rhymeKey": "AA T ER"
+      },
+      {
+        "word": "globetrotter",
+        "seedWord": "water",
+        "rhymeKey": "AA T ER"
+      },
+      {
+        "word": "upwelling",
+        "seedWord": "storytelling",
+        "rhymeKey": "EH L IH NG"
+      },
+      {
+        "word": "downwelling",
+        "seedWord": "storytelling",
+        "rhymeKey": "EH L IH NG"
+      },
+      {
+        "word": "tautological",
+        "seedWord": "technological",
+        "rhymeKey": "AA JH IH K AH L"
+      },
+      {
+        "word": "paleontological",
+        "seedWord": "technological",
+        "rhymeKey": "AA JH IH K AH L"
+      },
+      {
+        "word": "geologist",
+        "seedWord": "microbiologist",
+        "rhymeKey": "AA L AH JH IH S T"
+      },
+      {
+        "word": "mycologist",
+        "seedWord": "microbiologist",
+        "rhymeKey": "AA L AH JH IH S T"
+      },
+      {
+        "word": "expletive",
+        "seedWord": "corrective",
+        "rhymeKey": "EH K T IH V"
+      },
+      {
+        "word": "speculative",
+        "seedWord": "corrective",
+        "rhymeKey": "EH K T IH V"
+      },
+      {
+        "word": "relative",
+        "seedWord": "corrective",
+        "rhymeKey": "EH K T IH V"
+      },
+      {
+        "word": "elective",
+        "seedWord": "corrective",
+        "rhymeKey": "EH K T IH V"
+      },
+      {
+        "word": "reflexive",
+        "seedWord": "corrective",
+        "rhymeKey": "EH K T IH V"
+      }
+    ]
+  },
+  "rulings": [
+    {
+      "word": "nares",
+      "seedWord": "housewares",
+      "rhymeKey": "EH R Z",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "medium",
+      "why": "'Nares' is said N EH1 R IY0 Z, which adds a syllable after the EH R, so the key is EH R IY Z, not EH R Z.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "sprayers",
+      "seedWord": "housewares",
+      "rhymeKey": "EH R Z",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "low",
+      "why": "'Sprayers' is normally said S P R EY1 ER0 Z with two syllables, so the key is EY ER Z rather than EH R Z.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "layers",
+      "seedWord": "housewares",
+      "rhymeKey": "EH R Z",
+      "knew": "overrule",
+      "verdict": "rhyme",
+      "reading": "L EH1 R Z",
+      "confidence": "medium",
+      "why": "'Layer' is commonly said like 'lair' in General American, and EH R Z matches 'housewares' (EH2 R Z).",
+      "reachesKey": true,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "basin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "Its stress falls on EY (B EY1 S AH0 N) and the last syllable is weak, so it lacks IH N.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "lanolin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "medium",
+      "why": "The usual General American reading is L AE1 N AH0 L IH0 N, with a weak final -lin, so the last stressed rime is AE N and not IH N.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "bobbin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AA (B AA1 B IH0 N) and the last syllable is weak, so the key is AA B IH N, not IH N.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "muffin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AH (M AH1 F IH0 N) and the last syllable is weak, so the key is AH F IH N, not IH N.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "statin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The last stressed syllable is AE1 (rime AE-T-IH-N), which is not the IH-N rime of 'win'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "latin",
+      "seedWord": "win",
+      "rhymeKey": "IH N",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AE (L AE1 T AH0 N) and the last syllable is a weak n, so the key is not IH N.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "mandrill",
+      "seedWord": "bill",
+      "rhymeKey": "IH L",
+      "knew": "overrule",
+      "verdict": "rhyme",
+      "reading": "M AE1 N D R IH2 L",
+      "confidence": "medium",
+      "why": "General American can say the last syllable with a full IH, as in -rill, which puts secondary stress on IH L, the key of \"bill\".",
+      "reachesKey": true,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "magic",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AE1, so the key is AE-JH-IH-K, and only the unstressed last syllable matches.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "atlantic",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on 'lan', so the key is AE-N-T-IH-K, which has extra sounds before IH-K.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "chronic",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on 'chron' (AA1), so the key is AA-N-IH-K, not IH-K.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "derrick",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on EH1, so the key is EH-R-IH-K, and only the unstressed last syllable matches 'trick'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "cleric",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on EH1, so the key is EH-R-IH-K, and only the unstressed last syllable matches 'trick'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "tantric",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AE1, so the key is AE-N-T-R-IH-K, and only the unstressed last syllable matches.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "gimmick",
+      "seedWord": "trick",
+      "rhymeKey": "IH K",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on the first syllable, so the key is IH-M-IH-K, which has an extra syllable compared with IH-K.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "tempest",
+      "seedWord": "suggest",
+      "rhymeKey": "EH S T",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The last stressed syllable is EH1 in 'tem', so the key is EH-M-P-AH-S-T, not EH-S-T.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "undersigner",
+      "seedWord": "diner",
+      "rhymeKey": "AY N ER",
+      "knew": "missing-reading",
+      "verdict": "rhyme",
+      "reading": "AH2 N D ER0 S AY2 N ER0",
+      "confidence": "high",
+      "why": "The last stressed syllable is 'sign' (AY2 N ER0), the same key as 'diner'.",
+      "reachesKey": true,
+      "wouldLand": "reading",
+      "wordhood": "word",
+      "wordhoodConfidence": "medium",
+      "wordhoodWhy": "Undersigner, one who signs below, is a rare but valid agent noun listed in larger dictionaries.",
+      "landed": "reading"
+    },
+    {
+      "word": "garish",
+      "seedWord": "dish",
+      "rhymeKey": "IH SH",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on EH1, and the weak -ish syllable does not make a rhyme with 'dish'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "garnish",
+      "seedWord": "dish",
+      "rhymeKey": "IH SH",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on AA1-R, and the weak -ish syllable does not make a rhyme with 'dish'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "freakish",
+      "seedWord": "dish",
+      "rhymeKey": "IH SH",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stress is on IY1, and the weak -ish syllable does not make a rhyme with 'dish'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "edict",
+      "seedWord": "addict",
+      "rhymeKey": "IH K T",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "Its stressed vowel is IY (IY1 D IH0 K T), not the AE of \"addict\".",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "district",
+      "seedWord": "addict",
+      "rhymeKey": "IH K T",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "Its stressed vowel is IH (D IH1 S T R IH0 K T), but \"addict\" has AE1 D IH0 K T, so the keys differ.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "instincts",
+      "seedWord": "sphinx",
+      "rhymeKey": "IH NG K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "medium",
+      "why": "Its key is IH-NG-K-T-S, with a T that 'sphinx' (IH-NG-K-S) lacks.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "chaste",
+      "seedWord": "vast",
+      "rhymeKey": "AE S T",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "'Chaste' has EY1 S T, a different vowel from the AE of 'vast'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "alas",
+      "seedWord": "vast",
+      "rhymeKey": "AE S T",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "'Alas' ends in AE1 S with no T, so it lacks the AE S T key of 'vast'.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "tracts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "medium",
+      "why": "Standard GA \"tracts\" is T R AE1 K T S, which keeps the T that \"wax\" lacks.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "retracts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The rime AE1 K T S has an extra T compared with \"wax\" (AE1 K S).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "detracts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The rime AE1 K T S has an extra T compared with \"wax\" (AE1 K S).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "attracts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The rime AE1 K T S has an extra T compared with \"wax\" (AE1 K S).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "distracts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The rime AE1 K T S has an extra T compared with \"wax\" (AE1 K S).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "reacts",
+      "seedWord": "wax",
+      "rhymeKey": "AE K S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The rime AE1 K T S has an extra T compared with \"wax\" (AE1 K S).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "apprenticeship",
+      "seedWord": "eclipse",
+      "rhymeKey": "IH P S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "It ends in IH2-P with no S, while 'eclipse' ends in IH-P-S.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "showmanship",
+      "seedWord": "eclipse",
+      "rhymeKey": "IH P S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "It ends in IH2-P with no S, while 'eclipse' ends in IH-P-S.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "turnips",
+      "seedWord": "eclipse",
+      "rhymeKey": "IH P S",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The last stressed syllable is ER1, and the final IH-P-S is unstressed.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "wad",
+      "seedWord": "bad",
+      "rhymeKey": "AE D",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "\"Wad\" has the AA vowel (W AA1 D), but \"bad\" has AE, so the vowels differ.",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    },
+    {
+      "word": "gam",
+      "seedWord": "damn",
+      "rhymeKey": "AE M",
+      "knew": "missing-reading",
+      "verdict": "rhyme",
+      "reading": "G AE1 M",
+      "confidence": "high",
+      "why": "Same stressed vowel and final consonant as 'damn' (AE1 M).",
+      "reachesKey": true,
+      "wouldLand": "reading",
+      "wordhood": "word",
+      "wordhoodConfidence": "high",
+      "wordhoodWhy": "A gam is a school of whales, and also slang for a leg; both are in dictionaries.",
+      "landed": "reading"
+    },
+    {
+      "word": "picogram",
+      "seedWord": "damn",
+      "rhymeKey": "AE M",
+      "knew": "missing-reading",
+      "verdict": "rhyme",
+      "reading": "P IY1 K OW0 G R AE2 M",
+      "confidence": "high",
+      "why": "The last syllable is a full vowel closed by M and carries secondary stress, so the key is AE M, same as 'damn'.",
+      "reachesKey": true,
+      "wouldLand": "reading",
+      "wordhood": "word",
+      "wordhoodConfidence": "high",
+      "wordhoodWhy": "Picogram is a standard metric unit of mass, one trillionth of a gram.",
+      "landed": "reading"
+    },
+    {
+      "word": "bedlam",
+      "seedWord": "damn",
+      "rhymeKey": "AE M",
+      "knew": "overrule",
+      "verdict": "no-rhyme",
+      "reading": null,
+      "confidence": "high",
+      "why": "The stressed vowel is EH and the rime is EH1 D L AH0 M, which doesn't match \"damn\" (AE1 M).",
+      "reachesKey": false,
+      "wouldLand": "editors-pass",
+      "landed": "nothing"
+    }
+  ],
+  "tierMoves": [
+    "Session Records: 132 read, 121 replayed, 11 could not be.",
+    "  cannot replay 2026-08-15 idiotic (AA T IH K): Cannot pin seed \"idiotic\" to AA T IH K: not one of its Rhyme Keys (AA D AH K).",
+    "  cannot replay 2026-08-15 idiotic (AA T IH K): Cannot pin seed \"idiotic\" to AA T IH K: not one of its Rhyme Keys (AA D AH K).",
+    "  cannot replay 2026-08-18 taxpaying (EY IH NG): Cannot pin seed \"taxpaying\" to EY IH NG: not one of its Rhyme Keys (EY AH NG).",
+    "  cannot replay 2026-08-27 idealistic (IH S T IH K): Cannot pin seed \"idealistic\" to IH S T IH K: not one of its Rhyme Keys (IH S T AH K).",
+    "  cannot replay 2026-08-27 idealistic (IH S T IH K): Cannot pin seed \"idealistic\" to IH S T IH K: not one of its Rhyme Keys (IH S T AH K).",
+    "  cannot replay 2026-09-06 water (AA T ER): Cannot pin seed \"water\" to AA T ER: not one of its Rhyme Keys (AA D ER).",
+    "  cannot replay 2026-09-22 storytelling (EH L IH NG): Cannot pin seed \"storytelling\" to EH L IH NG: not one of its Rhyme Keys (EH L AH NG).",
+    "  cannot replay 2026-10-01 microbiologist (AA L AH JH IH S T): Cannot pin seed \"microbiologist\" to AA L AH JH IH S T: not one of its Rhyme Keys (AA L AH JH AH S T).",
+    "  cannot replay 2026-10-05 facility (IH L IH T IY): Cannot pin seed \"facility\" to IH L IH T IY: not one of its Rhyme Keys (IH L AH D IY).",
+    "  cannot replay 2026-10-13 sincerity (EH R AH T IY): Cannot pin seed \"sincerity\" to EH R AH T IY: not one of its Rhyme Keys (EH R AH D IY).",
+    "  cannot replay 2026-10-20 corrective (EH K T IH V): Cannot pin seed \"corrective\" to EH K T IH V: not one of its Rhyme Keys (EH K T AH V).",
+    "Settings (unclaimed placeholders): share 0.2, Reachability floor 0.1, fewest Sessions a day 20.",
+    "Moved to Answer: 10.",
+    "  browed: 7 of 8 Sessions, lower bound 0.529",
+    "  dob: 4 of 6 Sessions, lower bound 0.271",
+    "  dram: 2 of 2 Sessions, lower bound 0.224",
+    "  fob: 5 of 6 Sessions, lower bound 0.418",
+    "  hob: 6 of 6 Sessions, lower bound 0.607",
+    "  maim: 3 of 4 Sessions, lower bound 0.249",
+    "  non: 2 of 2 Sessions, lower bound 0.224",
+    "  pock: 3 of 4 Sessions, lower bound 0.249",
+    "  pram: 2 of 2 Sessions, lower bound 0.224",
+    "  sawn: 2 of 2 Sessions, lower bound 0.224",
+    "Held back: 23.",
+    "  brock: in the names data (3 of 4 Sessions, lower bound 0.249)",
+    "  cad: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  cam: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  chad: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  choy: no prevalence row (3 of 4 Sessions, lower bound 0.249)",
+    "  crag: in the names data (4 of 4 Sessions, lower bound 0.473)",
+    "  dop: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  fram: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  frocked: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  koi: in the names data (3 of 4 Sessions, lower bound 0.249)",
+    "  macks: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  naan: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  nad: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  rad: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  recursed: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  sam: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  tam: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  tawn: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  tron: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  wan: in the names data (2 of 2 Sessions, lower bound 0.224)",
+    "  wracks: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  wurst: no prevalence row (2 of 2 Sessions, lower bound 0.224)",
+    "  zag: no prevalence row (3 of 4 Sessions, lower bound 0.249)",
+    "No day under the Reachability floor.",
+    "Appended to data/tier-moves.csv. Rebuild the index to ship the moves."
+  ],
+  "continuity": [
+    "Continuity: all 260 scheduled days pin; no Seed Word or Rhyme Key holds two places."
+  ]
+}
